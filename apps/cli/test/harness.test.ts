@@ -65,6 +65,7 @@ const variants = [
   'inverse-charge-model.mjs',
   'negative-pressure-model.mjs',
   'refusing-heavy-model.mjs',
+  'refusing-probe-model.mjs',
   'undefined-result-model.mjs',
 ]
 const result = await harness({ rows, records: recordRoots, models: ['m3', ...variants.map(fixture)], threads: 4 })
@@ -141,6 +142,12 @@ describe('harness, a variant that refuses or breaks', () => {
     expect(refusing?.reasons).toContain('refuses')
   })
 
+  it('drops a variant that refuses only charge probes of rows the unchanged model probes', () => {
+    const refusing = byName('refusing-probe-model.mjs')
+    expect(refusing?.all?.rows.refusedByOneOnly.after).toBe(0)
+    expect(refusing).toMatchObject({ kept: false, reasons: ['refuses'] })
+  })
+
   it('drops a variant that gives no result as failed and scores the others', () => {
     expect(byName('undefined-result-model.mjs')).toEqual({
       model: fixture('undefined-result-model.mjs'),
@@ -160,8 +167,8 @@ describe('scoreSource', () => {
 
 describe('reasonsOf', () => {
   it('counts a gain only where it holds on maker-tested and on independent', () => {
-    expect(reasonsOf(passed, groups(0.0195), passed)).toEqual(['noGain'])
-    expect(reasonsOf(passed, groups(0.019), passed)).toEqual([])
+    expect(reasonsOf(passed, groups(0.0195), false)).toEqual(['noGain'])
+    expect(reasonsOf(passed, groups(0.019), false)).toEqual([])
   })
 })
 

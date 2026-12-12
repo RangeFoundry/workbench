@@ -96,10 +96,10 @@ function runOf(model: InteriorModel, load: InteriorLoad): Partial<InteriorRun> |
   }
 }
 
-/** Adds the checks of `load` under `model` to `checks`: the energy balance and the pressures of its run and of the probe at {@link chargeStep} times its charge, and whether the probe's velocity falls below the run's. */
+/** Adds the checks of `load` under `model` to `checks`: the energy balance and the pressures of its run and of the probe at {@link chargeStep} times its charge, and whether the probe's velocity falls below the run's; whether both runs were valid. */
 function check(model: InteriorModel, load: InteriorLoad, checks: Checks) {
   const at = runOf(model, load)
-  if (!at) return
+  if (!at) return false
   const probe = runOf(model, { ...load, charge: load.charge * chargeStep })
   const count = (name: Check, failed: boolean) => {
     checks[name].runs++
@@ -110,6 +110,7 @@ function check(model: InteriorModel, load: InteriorLoad, checks: Checks) {
     count('negativePressure', negativePressure(run))
   }
   if (probe) count('velocityFallsWithCharge', (probe.muzzleVelocity ?? 0) < (at.muzzleVelocity ?? 0))
+  return probe !== null
 }
 
 /** The training rows of `rows` with a stated source, by their position among the rows read: the rows every fold is drawn from. */
@@ -122,10 +123,12 @@ const pooled = (rows: readonly Row[]) =>
 export const sourcesOf = (rows: readonly Row[]) =>
   [...new Set(pooled(rows).map(({ row }) => row.table ?? ''))].toSorted(compareKeys)
 
-/** What one fold gives: the outcomes of the held-out source's rows by their position among the rows read, and the checks of their loads. */
+/** What one fold gives: the outcomes of the held-out source's rows by their position among the rows read, the checks of their loads, and the rows whose probe ran. */
 export interface FoldScore {
   scored: Outcome[]
   checks: Checks
+  /** The positions among the rows read of the rows whose run and charge probe were both valid. */
+  probed: number[]
 }
 
 /** The fold of `source`: its training rows scored under `model` by a fit on the training rows of the other stated sources, each used row's load checked. */
@@ -148,11 +151,12 @@ export function scoreSource(rows: readonly Row[], records: Records, model: Inter
       ['training'],
     ),
   ).map((o, k) => ({ ...o, index: nth(held, k).index }))
+  const probed: number[] = []
   for (const [k, o] of scored.entries()) {
     const load = isUsed(o) ? loadOf(nth(held, k).row, fitted) : undefined
-    if (load !== undefined && typeof load !== 'string') check(model, load, checks)
+    if (load !== undefined && typeof load !== 'string' && check(model, load, checks)) probed.push(o.index)
   }
-  return { scored, checks }
+  return { scored, checks, probed }
 }
 
 /** One job of the pool: a model by the spec `loadModel` reads, and a source. */
@@ -216,6 +220,7 @@ function assemble(results: readonly JobResult[]) {
   return {
     scored: folds.flatMap((f) => f.scored).toSorted((a, b) => a.index - b.index),
     checks,
+    probed: new Set(folds.flatMap((f) => f.probed)),
   }
 }
 
@@ -257,12 +262,11 @@ function pressureWorse({ before, after }: Group) {
   return after.pressure.median > before.pressure.median || after.pressure.p90 > before.pressure.p90
 }
 
-/** Why a variant is dropped: each check it failed, `refuses` where it refuses a row or a charge probe `unchanged` runs, then `undecided` where `maker-tested` or `independent` has no numbers, `noGain`, `elasticity` and `pressure` by the rule of {@link protocol}; kept without a reason. */
-export function reasonsOf(checks: Checks, groups: Groups, unchanged: Checks) {
+/** Why a variant is dropped: each check it failed, `refuses` where it refuses a row or a charge probe of a row `unchanged` probes (`refusedProbe`), then `undecided` where `maker-tested` or `independent` has no numbers, `noGain`, `elasticity` and `pressure` by the rule of {@link protocol}; kept without a reason. */
+export function reasonsOf(checks: Checks, groups: Groups, refusedProbe: boolean) {
   const reasons: string[] = checkNames.filter((c) => checks[c].failed > 0)
   // a refused row leaves the pairs of both sides, so refusing the worst rows would otherwise read as a gain
-  const probes = checks.velocityFallsWithCharge.runs < unchanged.velocityFallsWithCharge.runs
-  if (groups.all.refusedByOneOnly.after > 0 || probes) reasons.push('refuses')
+  if (groups.all.refusedByOneOnly.after > 0 || refusedProbe) reasons.push('refuses')
   const gain = classesGain(groups.bySourceClass)
   if (gain === null) reasons.push('undecided')
   else if (!gain) reasons.push('noGain')
@@ -275,7 +279,8 @@ export function reasonsOf(checks: Checks, groups: Groups, unchanged: Checks) {
 function variantOf(model: string, unchanged: Assembled, own: Assembled | null) {
   if (!own) return { model, kept: false, reasons: ['failed'] }
   const groups = groupsOf(pairOutcomes(unchanged.scored, own.scored))
-  const reasons = reasonsOf(own.checks, groups, unchanged.checks)
+  const refusedProbe = [...unchanged.probed].some((index) => !own.probed.has(index))
+  const reasons = reasonsOf(own.checks, groups, refusedProbe)
   return {
     model,
     kept: reasons.length === 0,
@@ -294,7 +299,7 @@ export interface HarnessOptions {
   threads?: number | undefined
 }
 
-/** Each variant of `models` and the unchanged model scored by the folds of {@link scoreSource} on worker threads, and each variant kept or dropped by {@link reasonsOf}; aggregates only, naming no row, source or cartridge. A `Refusal` without a source to hold out; the error of the unchanged model where it fails. */
+/** Each variant of `models` and the unchanged model scored by the folds of {@link scoreSource} on worker threads, and each variant kept or dropped by {@link reasonsOf}; aggregates only, naming no row, source or cartridge. A `Refusal` without a source to hold out, or where the unchanged model fails in a fold. */
 export async function harness({ rows, records, models, threads = availableParallelism() }: HarnessOptions) {
   // fails fast on a module that is no file or cannot be loaded, before any worker starts
   for (const spec of models) await loadModel(spec)
