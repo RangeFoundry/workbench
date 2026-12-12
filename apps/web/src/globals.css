@@ -928,8 +928,7 @@ td.nowrap {
 }
 
 /* the unit suffix as a menu of the quantity's units: quiet until hovered or focused */
-/* a field's flag and its action as icons inside the input, right of the value: the text is
-   their tooltip and the field's description. One gap from the value to the flag or the unit text */
+/* the unit after the value, one gap from it */
 .field-end {
   display: inline-flex;
   align-items: stretch;
@@ -939,14 +938,8 @@ td.nowrap {
   padding-inline-start: var(--space-2xs);
 }
 
-.field-end > .field-flag,
-.field-end > .field-action,
 .field-end > span[aria-hidden] {
-  align-items: center;
   align-self: center;
-}
-
-.field-end > span[aria-hidden] {
   padding: 0 var(--space-2xs);
 }
 
@@ -972,19 +965,25 @@ td.nowrap {
   color: var(--info-text);
 }
 
-/* a hint at the input's start is a 24 px tooltip target (WCAG 2.5.8) of its own width, not the unit column's */
-.field-unit[data-position="left"],
-.workbench .workspace-inputs :is(.panel-fields, .seating-slot) .field-unit[data-position="left"] {
-  right: auto;
-  width: 1.5rem;
-  justify-content: center;
+/* a field's flag, its restore action and a hint before the value, each a 24 px tooltip target (WCAG 2.5.8) */
+.field-start {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  height: 100%;
 }
 
-.field-unit[data-position="left"] > .field-flag {
+.field-start > :is(.field-flag, .field-action) {
   min-width: 24px;
   min-height: 24px;
   align-items: center;
   justify-content: center;
+}
+
+/* the start section at its own width, not the unit column's */
+.workbench .workspace-inputs :is(.panel-fields, .seating-slot) .field-unit[data-position="left"] {
+  right: auto;
+  width: var(--section-size);
 }
 
 /* the Powder model row: the hint after its name */
@@ -1014,13 +1013,6 @@ td.nowrap {
 
 .field-action {
   color: var(--link);
-}
-
-/* a flag beside the action is a 24 px tooltip target too (WCAG 2.5.8) */
-.field-end > .field-flag:has(+ .field-action) {
-  min-width: 24px;
-  min-height: 24px;
-  justify-content: center;
 }
 
 .field-unit-switch {
@@ -4581,13 +4573,29 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* under the Cartridge card's More, the record choices that depend on the cartridge: each choice,
-   then its lot under it; brass stacks case, capacity and lot as one group */
+/* under the Cartridge card's More, the record choices that depend on the cartridge: each choice with its lot at the row's end; brass groups case, its lot and capacity */
 .workbench .keeping-fields {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: var(--space-2xs);
+}
+
+.workbench :is(.keeping-fields, .keeping-slot) > * {
+  grid-column: 1 / -1;
+}
+
+/* Add lot, or the lot field it opens, in its choice's row: opening it moves no row */
+.workbench :is(.keeping-fields, .keeping-slot) > :has(+ .lot-row) {
+  grid-column: 1;
+}
+
+.workbench :is(.keeping-fields, .keeping-slot) > .lot-row {
+  grid-column: 2;
+}
+
+.workbench :is(.keeping-fields, .keeping-slot) > .lot-row > .lot-field {
+  flex-basis: 9rem;
 }
 
 /* Add lot, or the lot field once asked for or set: narrow, as it holds a short code */
@@ -4610,8 +4618,8 @@ main .library-head.page-panel-head > .page-panel-title {
 .workbench .keeping-slot {
   display: grid;
   grid-column: 1 / -1;
-  /* the one track of .keeping-fields, written out: Chrome before 117 has no subgrid */
-  grid-template-columns: minmax(0, 1fr);
+  /* the tracks of .keeping-fields, written out: Chrome before 117 has no subgrid */
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2xs);
 }
 
@@ -4937,11 +4945,6 @@ main .library-head.page-panel-head > .page-panel-title {
   font-size: var(--mantine-font-size-xs);
 }
 
-/* Charge for a target, under the charge it finds */
-.workbench .find-charge {
-  justify-self: start;
-}
-
 /* a record's value in its card: read only, so no field box */
 :is(.workbench, .more-fields) .record-row {
   display: flex;
@@ -4989,33 +4992,21 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* the heights the brass, capacity and lot rows take, per size of the cards */
+/* the heights the brass with its lot and the capacity rows take, per size of the cards */
 .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
-  min-height: 6.849609375rem;
+  min-height: 4.60546875rem;
 }
 
-@media screen and (62em <= width < 75em) {
+@media screen and (48em <= width < 75em) {
   .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
-    min-height: 7.099609375rem;
-  }
-}
-
-@media screen and (48em <= width < 62em) {
-  .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
-    min-height: 6.703125rem;
-  }
-}
-
-@media screen and (width >= 75em) and (height < 45em) {
-  .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
-    min-height: 6.287109375rem;
+    min-height: 4.85546875rem;
   }
 }
 
 @media screen and (width < 48em) {
   .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
     /* shortcut: below 390px the capacity label wraps to a third line and moves the rows below by 3.5px; reserve per width if that is seen */
-    min-height: 8.953125rem;
+    min-height: 5.85546875rem;
   }
 }
 
@@ -5968,9 +5959,7 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* workbench cards: a 32 px head of icon, title and record picker; 28 px rows of label, value and
-   unit with hairline rules. A typed value sits in a filled field, a record's value is text, a
-   derived value is muted text; choices are segmented rows. On a phone the same rows, 44 px high */
+/* workbench cards: a head of icon, title and record picker and rows of label, value and unit, each at the row height (24 px, 44 px on a phone); a typed value sits in a filled field, a record's value is text, a derived value is muted text, choices are segmented rows */
 @media screen and (width < 48em), screen and (width >= 62em) {
   .workbench .panel {
     margin-bottom: var(--space-2xs);
@@ -5983,7 +5972,6 @@ main .library-head.page-panel-head > .page-panel-title {
   .workbench .panel-head {
     flex-wrap: nowrap;
     gap: var(--space-2xs);
-    height: 2rem;
     padding: 0 var(--space-2xs) 0 var(--space-xs);
   }
 
@@ -6123,6 +6111,11 @@ main .library-head.page-panel-head > .page-panel-title {
     --label-min: 7.5rem;
   }
 
+  /* the cards' buttons at the row's height */
+  .workbench .workspace-inputs .mantine-Button-root {
+    --button-height-xs: var(--field-height);
+  }
+
   .workbench .workspace-inputs :is(.record-row, .seating-row) {
     display: grid;
     grid-template-columns: minmax(var(--label-min), 1fr) var(--value-col) var(--unit-col);
@@ -6193,16 +6186,7 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 
   .workbench .workspace-inputs .field-end {
-    position: static;
     padding-inline-start: var(--row-gap);
-  }
-
-  /* a flag or its action inside the box, at its right end */
-  .workbench .workspace-inputs .field-end > :is(.field-flag, .field-action) {
-    position: absolute;
-    top: 50%;
-    right: calc(100% + var(--row-gap) + var(--space-2xs));
-    transform: translateY(-50%);
   }
 
   /* a segmented choice: the card's width, an input row's height, the input's fill; the chosen
@@ -6216,6 +6200,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
   .workbench .workspace-inputs .segmented-row > fieldset {
     gap: 0;
+    min-height: var(--field-height);
     height: var(--field-height);
     padding: 0;
     border: 0;
@@ -10463,8 +10448,8 @@ main .session-strings tbody tr {
     inset-block-start: 2.75rem;
   }
 
-  /* inside a field the flag and the action keep the field's height and 24 px of width (WCAG 2.5.8) */
-  .workbench .field-end > :is(.field-flag, .field-action) {
+  /* before a field the flag and the action keep the field's height and 24 px of width (WCAG 2.5.8) */
+  .workbench .field-start > :is(.field-flag, .field-action) {
     align-self: stretch;
     min-width: 1.5rem;
     justify-content: center;
@@ -13230,7 +13215,7 @@ main .cartridge-values td.dim-slot-cell {
   .workbench .panel-head {
     flex-wrap: wrap;
     height: auto;
-    min-height: 2rem;
+    min-height: var(--row-height);
   }
 }
 

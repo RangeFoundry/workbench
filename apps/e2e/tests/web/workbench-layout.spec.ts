@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { inversions, tabStops } from './tab-order.ts'
 import { storeUnits } from './units.ts'
-import { loadForm, openSavedLoad } from './workbench.ts'
+import { loadForm, openMore, openSavedLoad } from './workbench.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -28,6 +28,54 @@ for (const [width, height] of sizes)
     const stops = await tabStops(loadForm(page))
     expect(stops.length).toBeGreaterThan(20)
     expect(inversions(stops)).toEqual([])
+  })
+
+for (const [width, height] of sizes)
+  test(`at ${width} x ${height} a field's reset sits between its label and its value, before it in the keyboard order`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await gotoHydrated(page, '/workbench')
+    await openSavedLoad(page)
+    const rows = await loadForm(page)
+      .locator('.mantine-InputWrapper-root:has(.field-action)')
+      .evaluateAll((roots) =>
+        roots.map((root) => {
+          const part = (s: string) => root.querySelector(s) as Element
+          const [label, reset, value] = [part('label'), part('.field-action'), part('input')]
+          return {
+            name: label.textContent,
+            first: reset.compareDocumentPosition(value) === Node.DOCUMENT_POSITION_FOLLOWING,
+            afterLabel: reset.getBoundingClientRect().left >= label.getBoundingClientRect().right,
+            beforeValue: reset.getBoundingClientRect().right <= value.getBoundingClientRect().left,
+          }
+        }),
+      )
+    // the fixture load changes the powder temperature and the start pressure
+    expect(rows).toEqual(
+      ['Powder temperature (°C)', 'Start pressure (bar)'].map((name) => ({
+        name,
+        first: true,
+        afterLabel: true,
+        beforeValue: true,
+      })),
+    )
+  })
+
+// the screens of the wide layout (1440 and 1080 px tall): from 1400 px tall Cartridge, Gun and Bullet open their More
+for (const [height, more] of [
+  [1440, true],
+  [1080, false],
+] as const)
+  test(`at 1920 x ${height} the inputs column shows without a scroll, ${more ? 'with More open' : 'folded'}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height })
+    await gotoHydrated(page, '/workbench')
+    await openSavedLoad(page)
+    if (more) for (const card of ['cartridge', 'firearm', 'bullet'] as const) await openMore(page, card)
+    const column = page.locator('.workspace-inputs')
+    expect(await column.evaluate((c) => c.scrollHeight - c.clientHeight)).toBeLessThanOrEqual(0)
   })
 
 for (const [width, height] of sizes)

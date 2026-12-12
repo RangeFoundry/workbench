@@ -400,7 +400,7 @@
   order: 1;
 }
 
-.workbench .panel-head > :is(.mantine-ActionIcon-root, .lot-head-add) {
+.workbench .panel-head > :is(.mantine-ActionIcon-root, .lot-head-add, .find-charge) {
   margin-left: auto;
 }
 
@@ -702,7 +702,7 @@
   }
 
   /* the menu stays whole beside a long title (German "Treibladungspulver") and record name */
-  .workbench .panel-head > :is(.mantine-ActionIcon-root, .lot-head-add) {
+  .workbench .panel-head > :is(.mantine-ActionIcon-root, .lot-head-add, .find-charge) {
     flex-shrink: 0;
   }
 
@@ -774,34 +774,33 @@
     min-width: 0;
   }
 
-  /* the value's box fills its column and the row's height, the digits at its right edge */
+  /* the value's box fills its column and the row's height, the digits at its right edge; a flag or restore action before it takes the column's start */
   .workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-Input-input {
     box-sizing: border-box;
-    width: var(--value-col);
+    width: calc(var(--value-col) - var(--marker-room, 0rem));
     min-height: var(--field-height);
     height: var(--field-height);
+    margin-inline-start: var(--marker-room, 0rem);
     padding-inline: var(--space-2xs) var(--space-xs);
   }
 
-  .workbench
-    .workspace-inputs
-    .mantine-Input-wrapper:has(.field-end .field-flag, .field-end .field-action)
-    .mantine-Input-input {
-    /* room for a 24 px marker at the box's end at every pointer */
-    padding-inline-end: calc(var(--space-xl) + var(--space-2xs));
+  /* 24 px and a gap for each marker, so the label keeps its column */
+  .workbench .workspace-inputs .mantine-Input-wrapper:has(.field-start > .field-marker) {
+    --marker-room: 1.75rem;
+  }
+
+  .workbench .workspace-inputs .mantine-Input-wrapper:has(.field-start > .field-marker + .field-marker) {
+    --marker-room: 3.5rem;
   }
 }
 @media screen and (width < 48em), screen and (width >= 62em) {
-  /* a value with a flag or an action in its box widens with its digits under a text-spacing override, into the unit's column (WCAG 2.2 SC 1.4.12) */
+  /* a value with a flag or an action before its box widens with its digits under a text-spacing override, into the unit's column (WCAG 2.2 SC 1.4.12) */
   @supports (field-sizing: content) {
-    .workbench
-      .workspace-inputs
-      .mantine-Input-wrapper:has(.field-end .field-flag, .field-end .field-action)
-      .mantine-Input-input {
+    .workbench .workspace-inputs .mantine-Input-wrapper:has(.field-start > .field-marker) .mantine-Input-input {
       field-sizing: content;
       width: auto;
-      min-width: var(--value-col);
-      max-width: calc(var(--value-col) + var(--unit-col));
+      min-width: calc(var(--value-col) - var(--marker-room));
+      max-width: calc(var(--value-col) + var(--unit-col) - var(--marker-room));
     }
   }
 }
@@ -1138,7 +1137,7 @@
 }
 @media (pointer: coarse) {
   :is(.workbench, .page-bar, .mantine-AppShell-header)
-    :is(button, a.mantine-Button-root, .mantine-ActionIcon-root):not(.field-end *),
+    :is(button, a.mantine-Button-root, .mantine-ActionIcon-root):not(.field-end *, .field-start *),
   .mantine-AppShell-header a {
     min-height: 2.75rem;
   }
