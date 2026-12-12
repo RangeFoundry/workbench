@@ -63,13 +63,14 @@ The run fits the burn coefficients six times (five training folds and all traini
 
 ### Noise floor
 
-The floor asks how far the printed velocities of one load differ between sources, which no model can beat on those rows.
+The floor measures how far the printed velocities of one load differ between sources, a between-source difference that sets the scale of disagreement in the printed data.
 
 - Rows: the training split only. A load is the cartridge, bullet (of a stand-in bullet also its printed text), powder, charge to 0.01 g, barrel, COAL and temperature as printed. A velocity printed at a distance is corrected to the muzzle as for the metrics; a row that cannot be corrected, and a row without a source (`table` label), is counted and left out.
 - Per load and source, the mean velocity of its rows; a source has the class of its first row. For each pair of sources of one load, the relative difference $|v_a - v_b| / ((v_a + v_b) / 2)$.
 - Result: over all pairs and per source class pair, the loads, the pairs, the median and the P90. A group with fewer than 5 pairs is not printed. The output names no row, source or cartridge; the composition of a group is reviewed before publishing ([Decisions](#decisions)).
 
 ```sh
+pnpm run build
 node apps/cli/scripts/noise-floor.mts --rows <rows> --records <records>
 ```
 

@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import {
   compared,
   fallingSteps,
+  grouped,
   type LogEntry,
   pressureCovered,
   readLog,
@@ -241,9 +242,39 @@ const pressured = (bar: number) =>
   )
 
 describe('pressureCovered', () => {
-  it('holds while the held-out pressure P90 stays within the label of 83.9 %', () => {
+  it('holds while the held-out pressure P90 stays within the label of 83.9 % and requires at least 5 pressure rows', () => {
     expect(pressureCovered(pressured(1800))).toBe(true)
     expect(pressureCovered(pressured(1900))).toBe(false)
+    expect(pressureCovered(pressured(1800).slice(0, 4))).toBe(false)
+    expect(pressureCovered([])).toBe(false)
+  })
+})
+
+const ladderRow = (charge: number, velocity: number, table: string): Outcome => ({
+  ...at(charge, velocity, table),
+  row: { ...at(charge, velocity, table).row, velocity },
+})
+
+describe('grouped elasticity row gating', () => {
+  it('returns null elasticityRatio when fewer than 5 rows form velocity ladders', () => {
+    // 3 rows form one ladder + 2 singleton rows -> 5 used rows total, but only 3 rows in the ladder
+    const mixed: Outcome[] = [
+      ladderRow(2.0, 800, 'a'),
+      ladderRow(2.2, 820, 'a'),
+      ladderRow(2.4, 840, 'a'),
+      ladderRow(2.0, 800, 'b'),
+      ladderRow(2.0, 800, 'c'),
+    ]
+    expect(grouped(mixed).overall.rows).toBe(5)
+    expect(grouped(mixed).overall.elasticityRatio).toBeNull()
+    const fiveInLadder: Outcome[] = [
+      ladderRow(2.0, 800, 'a'),
+      ladderRow(2.2, 820, 'a'),
+      ladderRow(2.4, 840, 'a'),
+      ladderRow(2.6, 860, 'a'),
+      ladderRow(2.8, 880, 'a'),
+    ]
+    expect(grouped(fiveInLadder).overall.elasticityRatio).toBeCloseTo(1, 6)
   })
 })
 

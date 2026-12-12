@@ -1,6 +1,6 @@
 // The variant harness of apps/docs/docs/models/validation.md; it prints and logs aggregates only
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { basename, dirname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -15,11 +15,11 @@ import { DataError, ExpectedError, NoInputError, Refusal } from '../src/errors.t
 import { type InteriorModel, type Outcome, outcomes } from '../src/evaluate.ts'
 import { fittedOn } from '../src/fit.ts'
 import type { FreeRun } from '../src/free-run.ts'
-import { groupBySourceClass, halfWidthOf, isUsed, metricsOf } from '../src/metrics.ts'
+import { elasticityVelocityRows, groupBySourceClass, halfWidthOf, isUsed, metricsOf } from '../src/metrics.ts'
 import { builtInName, loadModel, moduleFiles } from '../src/model.ts'
 import { loadRecords, type Records } from '../src/records.ts'
 import type { Metrics } from '../src/result.ts'
-import { type Row, readRows, type SourceClass, sourceClasses } from '../src/rows.ts'
+import { type Row, readRows, type SourceClass, sourceClasses, sourceClassOf } from '../src/rows.ts'
 import { powderHalfOf, type Split, splitOf } from '../src/split.ts'
 import { percentile } from '../src/stats.ts'
 import { leaveOneSourceOut, type SubsetScorer } from '../src/validation-splits.ts'
@@ -209,15 +209,15 @@ export function validationRun(variant: Variant, rows: readonly Row[], records: R
   return { scored, ...run, falls, sources: 0, omitted: null }
 }
 
-/** The used rows, and the median and P90 of the velocity and the pressure error and the charge elasticity ratio of the velocity, each null on fewer than {@link fewestRows} rows, so that no number stands for a row. */
-function scoresOf(m: Metrics) {
+/** The used rows, and the median and P90 of the velocity and the pressure error and the charge elasticity ratio of the velocity, each null on fewer than {@link fewestRows} contributing rows, so that no number stands for a row. */
+function scoresOf(m: Metrics, elasticityRows: number) {
   const enough = m.rows.used >= fewestRows
   const p = m.pressure && m.pressure.rows >= fewestRows ? m.pressure : null
   return {
     rows: m.rows.used,
     velocity: enough && m.velocity ? { median: m.velocity.median, p90: m.velocity.p90 } : null,
     pressure: p && { median: p.median, p90: p.p90, rows: p.rows },
-    elasticityRatio: enough ? (m.elasticity?.velocity?.ratio ?? null) : null,
+    elasticityRatio: elasticityRows >= fewestRows ? (m.elasticity?.velocity?.ratio ?? null) : null,
   }
 }
 
@@ -226,14 +226,16 @@ function classesOf(scored: readonly Outcome[]) {
   const groups = groupBySourceClass(scored, null)
   return sourceClasses.flatMap((c) => {
     const m = groups[c]
-    return m && m.rows.used >= fewestRows ? [[c, m] as const] : []
+    return m && m.rows.used >= fewestRows
+      ? [[c, m, elasticityVelocityRows(scored.filter((o) => sourceClassOf(o.row) === c))] as const]
+      : []
   })
 }
 
 /** All rows and per source class of at least {@link fewestRows} used rows. */
-const grouped = (scored: readonly Outcome[]) => ({
-  overall: scoresOf(metricsOf(scored, null)),
-  bySourceClass: Object.fromEntries(classesOf(scored).map(([c, m]) => [c, scoresOf(m)])),
+export const grouped = (scored: readonly Outcome[]) => ({
+  overall: scoresOf(metricsOf(scored, null), elasticityVelocityRows(scored)),
+  bySourceClass: Object.fromEntries(classesOf(scored).map(([c, m, eRows]) => [c, scoresOf(m, eRows)])),
 })
 
 /** `o` as a row its side refused. */
@@ -293,7 +295,7 @@ const labelRounding = 0.0005
 /** Whether the pressure label of #155, the held-out pressure P90 of all rows, covers the pressure P90 of all `scored` rows with at least {@link fewestRows} pressure rows. */
 export function pressureCovered(scored: readonly Outcome[]) {
   const m = metricsOf(scored, null).pressure
-  return !m || m.rows < fewestRows || m.p90 <= powderConfidenceRules.pressureModelError + labelRounding
+  return Boolean(m && m.rows >= fewestRows && m.p90 <= powderConfidenceRules.pressureModelError + labelRounding)
 }
 
 /** Summary of the fits of a variant's own terms over its folds: per number the median, least and largest. */
@@ -396,11 +398,38 @@ export function readLog(path: string): SearchLog {
 const isEntry = (e: unknown): e is LogEntry =>
   typeof e === 'object' && e !== null && ['id', 'stage', 'outcome'].every((k) => typeof Reflect.get(e, k) === 'string')
 
-/** `log` written to `path` through a file beside it, so a crash never leaves half a log. */
+/** `log` written to `path` through a unique file beside it, so a crash never leaves half a log. */
 function writeLog(path: string, log: SearchLog) {
-  const part = `${path}.part`
+  const part = `${path}.${process.pid}.${Date.now()}.part`
   writeFileSync(part, `${JSON.stringify(log, null, 2)}\n`)
   renameSync(part, path)
+}
+
+/** Serializes cross-process log updates and validation claims via an exclusive lockfile beside `logPath`. */
+async function withLogLock<T>(logPath: string, fn: () => T): Promise<T> {
+  const lockPath = `${logPath}.lock`
+  const deadline = Date.now() + 10_000
+  let fd: number | undefined
+  while (fd === undefined) {
+    try {
+      fd = openSync(lockPath, 'wx')
+    } catch (error) {
+      const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
+      if (code !== 'EEXIST' || Date.now() >= deadline)
+        throw new Refusal(`could not lock ${basename(logPath)}: another harness run is active`)
+      await new Promise((r) => setTimeout(r, 25))
+    }
+  }
+  try {
+    return fn()
+  } finally {
+    closeSync(fd)
+    try {
+      unlinkSync(lockPath)
+    } catch {
+      // lock already removed
+    }
+  }
 }
 
 /** {@link readLog}, after checking that the log's folder exists, so a run is not lost at its end. */
@@ -446,6 +475,36 @@ async function runJob(job: Job, data: Data): Promise<JobResult> {
 
 const workerKind = 'rangefoundry-variant-harness'
 
+/** Resolves a module's variant id when a worker exits or errors without returning one. */
+async function fallbackVariantId(spec: string): Promise<string | undefined> {
+  try {
+    return await variantId(spec, await loadVariant(spec))
+  } catch {
+    return undefined
+  }
+}
+
+/** Runs one job on a worker thread, preserving the variant id if the worker crashes or exits early. */
+function runWorkerJob(job: Job, data: Data): Promise<JobResult> {
+  return new Promise<JobResult>((done) => {
+    let settled = false
+    const finish = (result: JobResult) => {
+      if (settled) return
+      settled = true
+      done(result)
+    }
+    const failWithId = (message: string) => {
+      void fallbackVariantId(job.spec).then((id) => finish({ ...(id !== undefined && { id }), error: message }))
+    }
+    const worker = new Worker(new URL(import.meta.url), { workerData: { kind: workerKind, job, data } })
+    worker.once('message', finish)
+    worker.once('error', (error: Error) => failWithId(error.message.split('\n')[0] ?? 'error'))
+    worker.once('exit', (code) => {
+      if (!settled) failWithId(`the worker exited with code ${code}`)
+    })
+  })
+}
+
 /** The jobs on at most `threads` worker threads at once, in this thread for 0 or for data given as values. */
 async function runAll(jobs: readonly Job[], data: Data, threads: number): Promise<JobResult[]> {
   if (threads === 0 || !('paths' in data)) {
@@ -457,12 +516,8 @@ async function runAll(jobs: readonly Job[], data: Data, threads: number): Promis
   let next = 0
   const lane = async () => {
     for (let i = next++; i < jobs.length; i = next++) {
-      results[i] = await new Promise<JobResult>((done) => {
-        const worker = new Worker(new URL(import.meta.url), { workerData: { kind: workerKind, job: jobs[i], data } })
-        worker.once('message', done)
-        worker.once('error', (error: Error) => done({ error: error.message.split('\n')[0] ?? 'error' }))
-        worker.once('exit', (code) => done({ error: `the worker exited with code ${code}` }))
-      })
+      const job = jobs[i]
+      if (job) results[i] = await runWorkerJob(job, data)
     }
   }
   await Promise.all(Array.from({ length: Math.min(threads, jobs.length) }, lane))
@@ -533,8 +588,10 @@ export async function search(data: Data, specs: readonly string[], threads: numb
   ]
   for (const [i, result] of results.entries()) entries.push(searchEntry(nth(specs, i), base, result))
   if (logPath) {
-    const log = readLog(logPath)
-    writeLog(logPath, { ...log, entries: [...log.entries, ...entries] })
+    await withLogLock(logPath, () => {
+      const log = readLog(logPath)
+      writeLog(logPath, { ...log, entries: [...log.entries, ...entries] })
+    })
   }
   return { notice: 'simulation, not load data' as const, entries }
 }
@@ -576,11 +633,13 @@ function validationEntry(spec: string, head: LogEntry, base?: JobResult, result?
 export async function validate(data: Data, spec: string, threads: number, logPath: string) {
   const variant = await loadVariant(spec)
   const id = await variantId(spec, variant)
-  const log = checkedLog(logPath)
-  if (log.entries.findLast((e) => e.id === id && e.stage === 'search')?.outcome !== 'kept')
-    throw new Refusal(`the last search in the log did not keep ${basename(spec)} as it is now`)
-  if (log.entries.some((e) => e.id === id && e.stage === 'validation'))
-    throw new Refusal(`the validation split already judged ${basename(spec)}: at most once per finalist`)
+  const assertEligible = (log: SearchLog) => {
+    if (log.entries.findLast((e) => e.id === id && e.stage === 'search')?.outcome !== 'kept')
+      throw new Refusal(`the last search in the log did not keep ${basename(spec)} as it is now`)
+    if (log.entries.some((e) => e.id === id && e.stage === 'validation'))
+      throw new Refusal(`the validation split already judged ${basename(spec)}: at most once per finalist`)
+  }
+  assertEligible(checkedLog(logPath))
   const head = {
     id,
     module: basename(spec),
@@ -589,16 +648,23 @@ export async function validate(data: Data, spec: string, threads: number, logPat
     stage: 'validation' as const,
   }
   loaded(data)
-  log.entries.push({ ...head, outcome: 'started', reasons: [] })
-  writeLog(logPath, log)
+  // atomically re-check eligibility and claim the once-per-finalist validation slot across CLI processes
+  await withLogLock(logPath, () => {
+    const log = checkedLog(logPath)
+    assertEligible(log)
+    log.entries.push({ ...head, outcome: 'started', reasons: [] })
+    writeLog(logPath, log)
+  })
   const [base, result] = await runAll(
     ['m3', spec].map((s): Job => ({ spec: s, stage: 'validation', powderSplit: variant.perCartridge === true })),
     data,
     threads,
   )
   const entry = validationEntry(spec, { ...head, outcome: 'started', reasons: [] }, base, result)
-  const after = readLog(logPath)
-  writeLog(logPath, { ...after, entries: [...after.entries, entry] })
+  await withLogLock(logPath, () => {
+    const after = readLog(logPath)
+    writeLog(logPath, { ...after, entries: [...after.entries, entry] })
+  })
   return { notice: 'simulation, not load data' as const, entry }
 }
 
