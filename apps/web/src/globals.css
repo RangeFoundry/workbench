@@ -4566,30 +4566,16 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* under the Cartridge card's More, the record choices that depend on the cartridge: each choice with its lot at the row's end; brass groups case, its lot and capacity */
+/* under the Cartridge card's More, the record choices that depend on the cartridge: each choice, then its lot; brass groups case, its lot and capacity */
 .workbench .keeping-fields {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 9rem;
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
   gap: var(--space-2xs);
 }
 
 .workbench :is(.keeping-fields, .keeping-slot) > * {
   grid-column: 1 / -1;
-}
-
-/* Add lot, or the lot field it opens, in its choice's row: opening it moves no row and narrows no choice */
-.workbench :is(.keeping-fields, .keeping-slot) > :has(+ .lot-row) {
-  grid-column: 1;
-}
-
-.workbench :is(.keeping-fields, .keeping-slot) > .lot-row:not(:first-child) {
-  grid-column: 2;
-  justify-content: flex-end;
-}
-
-.workbench :is(.keeping-fields, .keeping-slot) > .lot-row > .lot-field {
-  flex: 1 1 auto;
 }
 
 /* Add lot, or the lot field once asked for or set: narrow, as it holds a short code */
@@ -4613,8 +4599,28 @@ main .library-head.page-panel-head > .page-panel-title {
   display: grid;
   grid-column: 1 / -1;
   /* the tracks of .keeping-fields, written out: Chrome before 117 has no subgrid */
-  grid-template-columns: minmax(0, 1fr) 9rem;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2xs);
+}
+
+/* from 48em Add lot, or the lot field it opens, sits at its choice's row end: opening it moves no row and narrows no choice; a phone keeps the choice's width for its name */
+@media screen and (width >= 48em) {
+  .workbench :is(.keeping-fields, .keeping-slot) {
+    grid-template-columns: minmax(0, 1fr) 9rem;
+  }
+
+  .workbench :is(.keeping-fields, .keeping-slot) > :has(+ .lot-row) {
+    grid-column: 1;
+  }
+
+  .workbench :is(.keeping-fields, .keeping-slot) > .lot-row:not(:first-child) {
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+
+  .workbench :is(.keeping-fields, .keeping-slot) > .lot-row:not(:first-child) > .lot-field {
+    flex: 1 1 auto;
+  }
 }
 
 /* the browse button as high as its select and off the row above: it covers no unit switch there */
@@ -5000,7 +5006,7 @@ main .library-head.page-panel-head > .page-panel-title {
 @media screen and (width < 48em) {
   .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
     /* shortcut: below 390px the capacity label wraps to a third line and moves the rows below by 3.5px; reserve per width if that is seen */
-    min-height: 5.85546875rem;
+    min-height: 8.10546875rem;
   }
 }
 
