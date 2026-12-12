@@ -1651,6 +1651,11 @@ nav :is(.mantine-NavLink-root, .ui-nav-item) {
   min-height: 44px;
 }
 
+/* keep rail items and the theme switch reachable on short desktop viewports */
+.page-shell .mantine-AppShell-navbar {
+  overflow-y: auto;
+}
+
 /* Search and Settings open dialogs: buttons in the page links' look */
 button.ui-nav-item {
   width: 100%;

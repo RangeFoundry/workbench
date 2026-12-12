@@ -7,6 +7,7 @@ import { type UsedKind, usePageHost } from '@/platform/page-host.tsx'
 import type { ListedSet } from '../lib/data-sets.ts'
 import type { DirectoryState } from '../lib/directory.ts'
 import { countText, type ListNoun, widestCount } from '../lib/lists.ts'
+import { intoParam, readShownLoad } from '../lib/open-loads.ts'
 import { workbenchHref } from '../lib/query.ts'
 import type { Origin } from '../lib/sources.ts'
 import { DirectoryFilters, type Scope, type SortColumn } from './directory-table.tsx'
@@ -59,7 +60,13 @@ export function DirectoryPage({
   const hosted = usePageHost() !== undefined
   // from 1520 px (95em) list rows open beside the list in the docked side pane (#210 S28)
   const wideDock = useMediaQuery('(width >= 95em)', false, { getInitialValueInEffect: true })
-  const onUse = useCallback((kind: UsedKind, id: string) => router.push(workbenchHref(kind, id)), [router])
+  const onUse = useCallback(
+    (kind: UsedKind, id: string) => {
+      const base = workbenchHref(kind, id)
+      router.push(readShownLoad() ? `${base}&${intoParam}=open` : base)
+    },
+    [router],
+  )
   const side = useSidePane(onUse, wideDock && !hosted)
   return (
     <>

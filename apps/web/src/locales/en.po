@@ -3242,6 +3242,9 @@ msgstr "General"
 msgid "values.gildingMetal"
 msgstr "gilding metal"
 
+msgid "shell.github"
+msgstr "GitHub"
+
 msgid "log.loadOrAmmunition"
 msgstr "Give a load or factory ammunition, not both."
 

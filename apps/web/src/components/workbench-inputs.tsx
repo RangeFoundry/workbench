@@ -863,10 +863,8 @@ function MoreSection({ panel, children }: { panel: InputPanel; children: ReactNo
   const { printing, printMedia } = useLoad()
   const { t } = useTranslation()
   const id = useId()
-  const storedOpen = useMoreOpen(panel)
   const tallDesktop = useMediaQuery('(width >= 75em) and (height >= 87.5em)', false, { getInitialValueInEffect: true })
-  const [tallClosed, setTallClosed] = useState(false)
-  const open = storedOpen || (tallDesktop && panel !== 'powder' && !tallClosed)
+  const open = useMoreOpen(panel, tallDesktop && panel !== 'powder')
   const [all] = useExpertMode()
   const rows = useRef<HTMLDivElement>(null)
   const [count, setCount] = useState(0)
@@ -895,11 +893,7 @@ function MoreSection({ panel, children }: { panel: InputPanel; children: ReactNo
             aria-label={`${label}, ${t(panelTitles[panel])}`}
             aria-expanded={open}
             aria-controls={id}
-            onClick={() => {
-              const next = !open
-              setTallClosed(!next)
-              setMoreOpen(panel, next)
-            }}
+            onClick={() => setMoreOpen(panel, !open)}
           >
             {label}
           </Button>

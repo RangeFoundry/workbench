@@ -95,13 +95,20 @@ export function readShownCartridge(): string | undefined {
   }
 }
 
+/** Same-window event fired when the shown workbench load or cartridge changes. */
+export const shownLoadEvent = 'shown-load-change'
+
 /** Keeps `name` as the shown load's (and its catalogue cartridge id when set), or forgets them for an empty load. */
 export function keepShownLoad(name: string | undefined, cartridge?: string | undefined) {
   try {
+    const prevName = localStorage.getItem(shownLoadKey) || undefined
+    const prevCartridge = localStorage.getItem(shownCartridgeKey) || undefined
+    const nextCartridge = name && cartridge ? cartridge : undefined
     if (name) localStorage.setItem(shownLoadKey, name)
     else localStorage.removeItem(shownLoadKey)
-    if (name && cartridge) localStorage.setItem(shownCartridgeKey, cartridge)
+    if (nextCartridge) localStorage.setItem(shownCartridgeKey, nextCartridge)
     else localStorage.removeItem(shownCartridgeKey)
+    if (prevName !== name || prevCartridge !== nextCartridge) window.dispatchEvent(new Event(shownLoadEvent))
   } catch {}
 }
 

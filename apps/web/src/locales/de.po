@@ -4320,6 +4320,10 @@ msgstr "Allgemein"
 msgid "values.gildingMetal"
 msgstr "Tombak"
 
+# en: "GitHub"
+msgid "shell.github"
+msgstr "GitHub"
+
 # en: "Give a load or factory ammunition, not both."
 msgid "log.loadOrAmmunition"
 msgstr "Geben Sie eine Laborierung oder Fabrikmunition an, nicht beides."

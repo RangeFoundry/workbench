@@ -57,6 +57,23 @@ type Tab = {
 
 /** The undo scope of a closed tab. */
 const tabsUndo = 'tabs'
+/** Keeps a fresh tab's draft id across reloads so target sheets saved before load data stay listed in Groups. */
+const blankDraftIdKey = 'workbenchBlankDraftId'
+
+const readBlankDraftId = (): string | undefined => {
+  try {
+    return localStorage.getItem(blankDraftIdKey) || undefined
+  } catch {
+    return
+  }
+}
+
+const writeBlankDraftId = (id: string | undefined) => {
+  try {
+    if (id) localStorage.setItem(blankDraftIdKey, id)
+    else localStorage.removeItem(blankDraftIdKey)
+  } catch {}
+}
 
 let counter = 0
 const newKey = () => `tab-${++counter}`
@@ -295,7 +312,9 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     const open = tab.recordId ? holding(tab.recordId) : undefined
     if (open && !tab.unsaved) return switchTo(open.key)
     const edited = open !== undefined && (open.key === active ? unsaved : open.unsaved)
-    const back: Tab = edited ? { ...tab, recordId: undefined, file: { initial: '', unsaved: true } } : tab
+    const back: Tab = edited
+      ? { ...tab, recordId: undefined, draftId: newId(), file: { initial: '', unsaved: true } }
+      : tab
     const current = snapshot()
     setTabs((ts) => {
       const rest = replace(ts, current).filter((tb) => tb.key !== tab.key && (edited || tb.key !== open?.key))
@@ -492,20 +511,32 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     }
   }, [])
 
-  // every unsaved tab gets a stable client-side draft id; resetting a saved load rotates it so old sheets stay separate
-  const prevFileId = useRef<string | undefined>(fileId)
+  // every unsaved tab gets a stable client-side draft id; resetting a saved load on the same tab rotates it, while tab switches keep each tab's id
+  const prev = useRef<{ active: string; fileId: string | undefined }>({ active, fileId })
   useEffect(() => {
-    const resetFromSaved = prevFileId.current !== undefined && fileId === undefined
-    prevFileId.current = fileId
+    const sameTab = prev.current.active === active
+    const resetFromSaved = sameTab && prev.current.fileId !== undefined && fileId === undefined
+    prev.current = { active, fileId }
     if (!restored || fileId) return
     setTabs((ts) =>
       ts.some((tb) => tb.key === active && (resetFromSaved || !tb.draftId))
-        ? ts.map((tb) => (tb.key === active && (resetFromSaved || !tb.draftId) ? { ...tb, draftId: newId() } : tb))
+        ? ts.map((tb) => {
+            if (tb.key !== active || !(resetFromSaved || !tb.draftId)) return tb
+            const nextId = resetFromSaved ? newId() : (readBlankDraftId() ?? newId())
+            if (resetFromSaved) writeBlankDraftId(undefined)
+            return { ...tb, draftId: nextId }
+          })
         : ts,
     )
   }, [restored, active, fileId])
 
   const activeTab = tabs.find((tb) => tb.key === active)
+  // keep the blank tab's draft id across reload while fresh; forget once it holds load data or is saved
+  useEffect(() => {
+    if (!restored) return
+    if (load.fresh && !fileId && activeTab?.draftId) writeBlankDraftId(activeTab.draftId)
+    else if (!load.fresh || fileId) writeBlankDraftId(undefined)
+  }, [restored, load.fresh, fileId, activeTab?.draftId])
 
   return {
     items: tabs.map((tb, i) => ({

@@ -54,6 +54,8 @@ function GitHubIcon() {
 
 /** Repository link: icon button in the top bar from 48em, labeled row in the mobile drawer. */
 function GitHubLink({ drawer }: { drawer?: boolean }) {
+  const { i18n } = useLingui()
+  const label = i18n._({ id: 'shell.github', message: 'GitHub' })
   if (drawer)
     return (
       <MantineNavLink
@@ -61,12 +63,12 @@ function GitHubLink({ drawer }: { drawer?: boolean }) {
         href={githubUrl}
         target="_blank"
         rel="noopener"
-        label="GitHub"
+        label={label}
         leftSection={<GitHubIcon />}
       />
     )
   return (
-    <Tooltip label="GitHub">
+    <Tooltip label={label}>
       <ActionIcon
         component="a"
         href={githubUrl}
@@ -74,7 +76,7 @@ function GitHubLink({ drawer }: { drawer?: boolean }) {
         rel="noopener"
         variant="default"
         visibleFrom="sm"
-        aria-label="GitHub"
+        aria-label={label}
         className="github-link"
       >
         <GitHubIcon />

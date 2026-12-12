@@ -11024,21 +11024,21 @@ main .page-bar h1 {
     .page-bar {
       position: fixed;
       top: 0.5rem;
-      right: calc(var(--mantine-spacing-md) + var(--size-control) + var(--space-xs));
+      right: var(--mantine-spacing-md);
       left: calc(var(--app-shell-navbar-offset, 0rem) + var(--mantine-spacing-md));
       z-index: calc(var(--app-shell-header-z-index, 100) + 1);
       margin: 0;
       border: 0;
     }
 
-    /* GitHub and Report an issue buttons sit beside the theme switch: the bar ends before them */
+    /* GitHub and Report an issue buttons sit in the top bar before hydration: the bar ends before them */
     :root:has(.github-link) .page-bar,
     :root:has(.report-issue) .page-bar {
-      right: calc(var(--mantine-spacing-md) + 2 * (var(--size-control) + var(--space-xs)));
+      right: calc(var(--mantine-spacing-md) + var(--size-control) + var(--space-xs));
     }
 
     :root:has(.report-issue):has(.github-link) .page-bar {
-      right: calc(var(--mantine-spacing-md) + 3 * (var(--size-control) + var(--space-xs)));
+      right: calc(var(--mantine-spacing-md) + 2 * (var(--size-control) + var(--space-xs)));
     }
 
     /* the theme switch is as high as the bar's buttons (32 px) and, with the 1 px rule of the top
@@ -12705,6 +12705,9 @@ main .cartridge-values td.dim-slot-cell {
   flex-wrap: wrap;
   gap: var(--space-xs);
   align-items: end;
+  min-height: 0;
+  max-height: 45%;
+  overflow-y: auto;
 }
 
 /* room for "Beste Übereinstimmung" */
@@ -13447,9 +13450,9 @@ main .cartridge-values td.dim-slot-cell {
   align-self: start;
 }
 
-/* phone Results: readouts already show peak pressure, velocity and the simulation notice, so the duplicate bottom bar hides */
+/* phone Results: hide the duplicate footer when Run is not needed; when Run is shown (manual mode, stale, or error), keep it reachable */
 @media screen and (width < 48em) {
-  .workbench[data-phone-tab="results"]:has(.result:not([data-empty])) > .workspace-bar {
+  .workbench[data-phone-tab="results"]:has(.result:not([data-empty])) > .workspace-bar:not(:has(.bar-run-phone)) {
     display: none;
   }
 }

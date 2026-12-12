@@ -770,18 +770,20 @@ const useAutoRun = () => useSyncExternalStore(subscribeAutoRun, readAutoRun, () 
 /** Desktop page-bar Run button: hidden once a result exists while Run automatically is on, shown when off, before first run, or after an error. */
 function BarRunButton({
   ok,
+  stale,
   outcome,
   pending,
   run,
 }: {
   ok: OkOutcome | undefined
+  stale: boolean
   outcome: Outcome | undefined
   pending: boolean
   run: Load['run']
 }) {
   const { t } = useTranslation()
   const autoRun = useAutoRun()
-  if (autoRun && ok && outcome?.kind !== 'error') return null
+  if (autoRun && ok && !stale && outcome?.kind !== 'error') return null
   return (
     <Button
       className="bar-run"
@@ -802,19 +804,21 @@ function BarRunButton({
 function PhoneBarRun({
   outcome,
   ok,
+  stale,
   pending,
   run,
   show,
 }: {
   outcome: Outcome | undefined
   ok: OkOutcome | undefined
+  stale: boolean
   pending: boolean
   run: Load['run']
   show: () => void
 }) {
   const { t } = useTranslation()
   const autoRun = useAutoRun()
-  if (autoRun && ok && outcome?.kind !== 'error') return null
+  if (autoRun && ok && !stale && outcome?.kind !== 'error') return null
   return (
     <Button
       className="bar-run-phone"
@@ -895,7 +899,7 @@ function PhoneBar({
       ) : (
         <span className="bar-state">{state}</span>
       )}
-      <PhoneBarRun outcome={outcome} ok={ok} pending={pending} run={run} show={show} />
+      <PhoneBarRun outcome={outcome} ok={ok} stale={stale} pending={pending} run={run} show={show} />
     </>
   )
 }
@@ -1576,7 +1580,7 @@ export function Workbench() {
                         onRename={tabs.rename}
                       />
                       {/* the page's main action beside the loads; hides once auto-run succeeds */}
-                      <BarRunButton ok={ok} outcome={outcome} pending={pending} run={run} />
+                      <BarRunButton ok={ok} stale={stale} outcome={outcome} pending={pending} run={run} />
                     </>
                   }
                   actions={
