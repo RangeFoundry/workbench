@@ -185,7 +185,7 @@ const states: State[] = [
       await check('impact', '.ladder-groups')
     },
   },
-  ...['General', 'Units', 'Workbench'].map((tab) => ({
+  ...['General', 'Units', 'Workbench', 'Data'].map((tab) => ({
     name: `Settings, ${tab}`,
     open: async (page: Page, check: (view: string, include?: string) => Promise<void>) => {
       await openSettings(page, tab)

@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react'
-import { Button, Stack, Switch } from '@mantine/core'
+import { Button, Stack } from '@mantine/core'
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
@@ -14,9 +14,7 @@ import {
   citedDefaults,
   defaultKeys,
   defaultsText,
-  readAutoRun,
   readDefaults,
-  storeAutoRun,
   storeDefaults,
   validDefault,
   type WorkbenchDefaults,
@@ -51,11 +49,9 @@ export function WorkbenchDefaultsForm() {
   const [fields, setFields] = useState<Fields>({})
   // the units a refused value was checked in: its message is worded where it shows
   const [errors, setErrors] = useState<Record<string, UnitSystem | undefined>>({})
-  const [autoRun, setAutoRun] = useState(true)
   useEffect(() => {
     const d = readDefaults()
     setStored(d)
-    setAutoRun(readAutoRun())
     setFields(
       initialFields(
         specs.map((s, i) => ({ ...s, initial: d[nth(keys, i)] })),
@@ -122,15 +118,6 @@ export function WorkbenchDefaultsForm() {
 
   return (
     <Stack gap="sm" maw="40rem" className="workbench-defaults">
-      <Switch
-        label={t('Run automatically')}
-        checked={autoRun}
-        onChange={(e) => {
-          const on = e.currentTarget.checked
-          setAutoRun(on)
-          storeAutoRun(on)
-        }}
-      />
       {specs.map((spec, i) => {
         const key = nth(keys, i)
         const value = fields[spec.key]

@@ -1183,9 +1183,9 @@ msgstr "Diopter"
 msgid "preRelease.updatedTitle"
 msgstr "App aktualisiert"
 
-# en: "Appearance"
-msgid "settingsSections.appearance"
-msgstr "Darstellung"
+# en: "Appearance and language"
+msgid "settingsSections.appearanceAndLanguage"
+msgstr "Darstellung und Sprache"
 
 # en: "Apply"
 msgid "chargeTarget.apply"
@@ -2903,6 +2903,10 @@ msgstr "Gestrichelt in der Markierungsfarbe: Teile, die der Datensatz nicht angi
 msgid "bulletDesigner.dashedDrawnAssumedShape"
 msgstr "Gestrichelt: nach einer angenommenen Form gezeichnet. Abgeleitete und angenommene Werte sind nicht bemaßt."
 
+# en: "Data"
+msgid "settingsSections.data"
+msgstr "Daten"
+
 # en: "data conflict between published cartridge maximum and chamber minimum (check source)"
 msgid "cartridgeRecord.conflict"
 msgstr "Datenkonflikt zwischen veröffentlichtem Höchstmaß der Patrone und Mindestmaß des Patronenlagers (Quelle prüfen)"
@@ -2910,6 +2914,10 @@ msgstr "Datenkonflikt zwischen veröffentlichtem Höchstmaß der Patrone und Min
 # en: "Data of a pre-release version"
 msgid "preRelease.title"
 msgstr "Daten einer Vorabversion"
+
+# en: "Data settings"
+msgid "shellActions.dataSettings"
+msgstr "Dateneinstellungen"
 
 # en: "Data sources"
 msgid "settingsSections.dataSources"
@@ -3719,6 +3727,18 @@ msgstr "Vergrößern"
 # en: "Expected hole diameter; an example hole sets it to its measured size. Empty: the one size of the target's caliber classes, else the median of 3 or more measured single holes, else the bullet diameter, else the marker, else the size last chosen in this browser, else a guess."
 msgid "holeDetection.holeSizeHelp"
 msgstr "Erwarteter Schusslochdurchmesser; ein Beispiel-Schussloch setzt ihn auf seine gemessene Größe. Leer: die eine Größe der Kaliberklassen der Zielscheibe, sonst der Median von 3 oder mehr gemessenen einzelnen Schusslöchern, sonst der Geschossdurchmesser, sonst die Markierung, sonst die zuletzt in diesem Browser gewählte Größe, sonst eine Schätzung."
+
+# en: "Expert mode"
+msgid "settingsSections.expertMode"
+msgstr "Expertenmodus"
+
+# en: "Expert mode: off"
+msgid "shellActions.expertModeOff"
+msgstr "Expertenmodus: aus"
+
+# en: "Expert mode: on"
+msgid "shellActions.expertModeOn"
+msgstr "Expertenmodus: ein"
 
 # en: "exponent {exponent, decimal}"
 msgid "burnRate.exponentDetail"
@@ -5100,6 +5120,10 @@ msgstr "Laborierung"
 msgid "log.load"
 msgstr "Laborierung"
 
+# en: "Load defaults"
+msgid "settingsSections.loadDefaults"
+msgstr "Standardwerte der Laborierung"
+
 # en: "Load example"
 msgid "sessionSummary.loadExample"
 msgstr "Beispiel laden"
@@ -5691,6 +5715,10 @@ msgstr "Fehlschüsse"
 # en: "mm ruler"
 msgid "holeDetection.scaleRuler"
 msgstr "mm-Lineal"
+
+# en: "Mode and behavior"
+msgid "settingsSections.modeAndBehavior"
+msgstr "Modus und Verhalten"
 
 # en: "Model fit"
 msgid "powderRecord.modelFit"
@@ -6644,9 +6672,9 @@ msgstr "Der Körner des Treibladungspulvers."
 msgid "page.offline"
 msgstr "Offline"
 
-# en: "Offline"
-msgid "settingsSections.offline"
-msgstr "Offline"
+# en: "Offline and app"
+msgid "settingsSections.offlineAndApp"
+msgstr "Offline und App"
 
 # en: "Offline, every page works except record pages you have not opened before. Workbench runs work for loads opened online in this browser and for your own records."
 msgid "settingsSections.offlineNote"
@@ -7672,6 +7700,10 @@ msgstr "Bootsheck mit Absatz"
 msgid "recordFields.recommendedTwist"
 msgstr "Empfohlener Drall"
 
+# en: "Recomputes the simulation shortly after an input changes."
+msgid "settingsSections.autoRunHelp"
+msgstr "Berechnet die Simulation kurz nach einer Eingabeänderung neu."
+
 # en: "Record"
 msgid "powderDesigner.record"
 msgstr "Datensatz"
@@ -8208,6 +8240,10 @@ msgstr "Tabelle der Sportordnungen"
 msgid "disciplines.rules"
 msgstr "Regeln"
 
+# en: "Run automatically"
+msgid "settingsSections.autoRun"
+msgstr "Automatisch berechnen"
+
 # en: "Run simulation"
 msgid "shortcuts.action.run"
 msgstr "Simulation starten"
@@ -8688,17 +8724,13 @@ msgstr "Schulterdurchmesser bei L1"
 msgid "bulletRecord.showAll"
 msgstr "Alle {count} zeigen"
 
-# en: "Show all fields"
-msgid "settingsSections.showAllFields"
-msgstr "Alle Felder zeigen"
-
 # en: "Show panels"
 msgid "targetEditor.showPanels"
 msgstr "Bereiche einblenden"
 
-# en: "Shows every input of the load cards; More then has nothing to open."
-msgid "settingsSections.showAllFieldsHelp"
-msgstr "Zeigt jede Eingabe der Karten der Laborierung; Mehr hat dann nichts zu öffnen."
+# en: "Shows all advanced load inputs and extra simulation readouts without opening More."
+msgid "settingsSections.expertModeHelp"
+msgstr "Zeigt alle erweiterten Eingaben der Laborierung und zusätzliche Simulationswerte, ohne Mehr zu öffnen."
 
 # en: "Sight height above the bore"
 msgid "firearmFields.sightHeight"

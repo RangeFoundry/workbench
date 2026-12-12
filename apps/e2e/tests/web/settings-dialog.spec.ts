@@ -17,12 +17,13 @@ async function openFrom(page: Page, entry: Locator) {
   await expect(entry).toHaveAttribute('aria-haspopup', 'dialog')
   await entry.click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
-  await dialog.getByRole('radiogroup', { name: 'Preset' }).waitFor()
+  await dialog.getByRole('tablist', { name: 'Settings' }).waitFor()
   await expect(dialog).toHaveCSS('opacity', '1')
   return dialog
 }
 
 async function choose(dialog: Locator, name: string) {
+  await dialog.getByRole('tab', { name: 'Units' }).click()
   await dialog.getByRole('radiogroup', { name: 'Preset' }).getByText(name, { exact: true }).click()
   await expect(dialog.getByRole('radio', { name, exact: true })).toBeChecked()
 }
@@ -109,7 +110,7 @@ test('with unsaved firearm edits Settings and Units open the dialog without a qu
   expect(asked).toEqual([])
 })
 
-test('the Manufacturers section of General deletes a user manufacturer that no record or open field names', async ({
+test('the Manufacturers section of Data deletes a user manufacturer that no record or open field names', async ({
   page,
 }) => {
   // the catalogue's list answered: a name is committed at once, not after a retry
@@ -123,7 +124,7 @@ test('the Manufacturers section of General deletes a user manufacturer that no r
   await field.fill('Kept')
   await field.blur()
   const dialog = await openFrom(page, sidebarSettings(page))
-  await dialog.getByRole('tab', { name: 'General' }).click()
+  await dialog.getByRole('tab', { name: 'Data' }).click()
   const panel = dialog.getByRole('region', { name: 'Manufacturers in this browser' })
   await expect(panel).toContainText('Gone unused')
   await expect(panel).toContainText('Kept used by 1')
@@ -182,8 +183,7 @@ test('each settings tab is reached by keyboard', async ({ page }) => {
   const dialog = await openFrom(page, sidebarSettings(page))
   const tabs = dialog.getByRole('tablist', { name: 'Settings' })
   await expect(tabs).toHaveAttribute('aria-orientation', 'vertical')
-  // the catalog ships a data set, so the Data sources tab is listed
-  const names = ['General', 'Units', 'Workbench', 'Data sources']
+  const names = ['General', 'Units', 'Workbench', 'Data']
   await expect(tabs.getByRole('tab')).toHaveText(names)
   await tabs.getByRole('tab', { name: 'General' }).focus()
   for (const name of names.slice(1)) {
@@ -238,7 +238,7 @@ test('Settings turns the single-key shortcuts off: "/" and "?" do nothing, the c
 
   const dialog = await openFrom(page, sidebarSettings(page))
   await dialog.getByRole('tab', { name: 'General' }).click()
-  const box = dialog.getByRole('checkbox', { name: 'Single-key shortcuts' })
+  const box = dialog.getByRole('switch', { name: 'Single-key shortcuts' })
   await expect(box).toBeChecked()
   await expect(dialog.getByText('Shortcuts with Ctrl or Cmd always work.')).toBeVisible()
   await box.uncheck()
@@ -257,7 +257,7 @@ test('Settings turns the single-key shortcuts off: "/" and "?" do nothing, the c
 
   const again = await openFrom(page, sidebarSettings(page))
   await again.getByRole('tab', { name: 'General' }).click()
-  await again.getByRole('checkbox', { name: 'Single-key shortcuts' }).check()
+  await again.getByRole('switch', { name: 'Single-key shortcuts' }).check()
   await page.keyboard.press('Escape')
   await expect(again).toBeHidden()
   await press('?')
@@ -283,4 +283,24 @@ test('the Units button shows its preset from 108em, an icon below, and its name 
   await expect(page.locator('.page-bar').getByRole('button', { name: /^Einheiten: Metrisch \(SI\)/ })).toContainText(
     'Metrisch (SI)',
   )
+})
+
+test('Settings on the workbench opens on the Workbench tab, and Expert mode expands all load fields', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await gotoHydrated(page, '/workbench?cartridge=308-win')
+  await expect(page.locator('.more-toggle').first()).toBeVisible()
+  const dialog = await openFrom(page, sidebarSettings(page))
+  await expect(dialog.getByRole('tab', { name: 'Workbench' })).toHaveAttribute('aria-selected', 'true')
+  const toggle = dialog.getByRole('switch', { name: 'Expert mode' })
+  await expect(toggle).not.toBeChecked()
+  await toggle.click()
+  await expect(toggle).toBeChecked()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('.more-toggle')).toHaveCount(0)
+  await expect(page.locator('.defaults-settings')).toContainText('Expert mode on:')
+  await page.reload()
+  await expect(page.locator('.more-toggle')).toHaveCount(0)
 })

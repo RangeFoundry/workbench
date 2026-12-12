@@ -10,6 +10,7 @@ import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json
 import { openSafety } from './safety-dialog.tsx'
 import { SettingsDialog } from './settings-dialog.ts'
 import { openShortcuts, useSingleKeys } from './shortcuts.tsx'
+import { setExpertMode, useExpertMode } from './use-more-fields.ts'
 
 loadEnglish(englishMessages, sectionsEnglish)
 
@@ -22,6 +23,7 @@ export function useShellActions(): { pages: Command[]; commands: Command[] } {
   const openSettings = useContext(SettingsDialog)
   const { setColorScheme } = useMantineColorScheme()
   const singleKeys = useSingleKeys()
+  const [expert] = useExpertMode()
   const { i18n } = useLingui()
   return {
     pages: [
@@ -44,6 +46,16 @@ export function useShellActions(): { pages: Command[]; commands: Command[] } {
       {
         label: i18n._({ id: 'shellActions.workbenchSettings', message: 'Workbench settings' }),
         run: () => openSettings('workbench'),
+      },
+      {
+        label: i18n._({ id: 'shellActions.dataSettings', message: 'Data settings' }),
+        run: () => openSettings('data'),
+      },
+      {
+        label: expert
+          ? i18n._({ id: 'shellActions.expertModeOff', message: 'Expert mode: off' })
+          : i18n._({ id: 'shellActions.expertModeOn', message: 'Expert mode: on' }),
+        run: () => setExpertMode(!expert),
       },
       {
         label: i18n._({ id: 'shellActions.safetyNotice', message: 'Safety notice' }),

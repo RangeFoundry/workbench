@@ -9,8 +9,8 @@ const openCards = storedChoice<readonly string[]>(
   (text) => (text ? text.split(',') : none),
   (cards) => (cards.length > 0 ? cards.join(',') : null),
 )
-/** The setting "Show all fields": every input card lists the rows of its More. */
-const showAllFields = storedChoice(
+/** Expert mode (`showAllFields` storage key kept for existing browsers): shows every advanced load field and extra simulation readout without opening More. */
+const expertMode = storedChoice(
   'showAllFields',
   (text) => text === 'true',
   (on) => (on ? 'true' : null),
@@ -31,8 +31,11 @@ export function revealInMore(node: Element | null | undefined) {
   if (card) setMoreOpen(card as InputPanel, true)
 }
 
-/** The setting's state, kept per browser, and its setter. */
-export function useShowAllFields() {
-  const on = useSyncExternalStore(showAllFields.subscribe, showAllFields.read, () => false)
-  return [on, showAllFields.set] as const
+/** Expert mode state, kept per browser, and its setter. */
+export function useExpertMode() {
+  const on = useSyncExternalStore(expertMode.subscribe, expertMode.read, () => false)
+  return [on, expertMode.set] as const
 }
+
+/** Sets expert mode directly from commands outside a React hook. */
+export const setExpertMode = expertMode.set

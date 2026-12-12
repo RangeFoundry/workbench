@@ -40,6 +40,7 @@ import { baselineStep, keyDelta, keyQuantities } from './run-delta.ts'
 import { PanelTable } from './scroll-region.tsx'
 import { RecordSourcesLink } from './sources.tsx'
 import { StandardBadge } from './standard-badge.tsx'
+import { useExpertMode } from './use-more-fields.ts'
 import { useResult } from './workbench-context.ts'
 import { derived, loadRatioText, needsNetwork, notReached, type Outcome, type ShownStep } from './workbench-outcome.ts'
 
@@ -366,15 +367,24 @@ const secondaryReadouts = storedChoice(
 
 const useSecondaryReadouts = () => useSyncExternalStore(secondaryReadouts.subscribe, secondaryReadouts.read, () => true)
 
+/** Extra readouts are shown whenever Expert mode is on, or when the user has not folded them. */
+function useReadoutVisibility() {
+  const [expert] = useExpertMode()
+  const secondary = useSecondaryReadouts()
+  return { expert, allOpen: expert || secondary }
+}
+
 /** The key readouts' changes against the same step of the baseline run, and the control that keeps the shown run as the baseline; one line, so nothing below moves. */
 function RunChange({
   ok,
   system,
   allOpen,
+  expert,
 }: {
   ok: Extract<Outcome, { kind: 'ok' }>
   system: UnitSystem
   allOpen: boolean
+  expert: boolean
 }) {
   const { t } = useTranslation()
   const { baseline, keepBaseline } = useResult()
@@ -408,14 +418,16 @@ function RunChange({
           >
             {t('Keep as baseline')}
           </Button>
-          <Button
-            variant="subtle"
-            size="compact-xs"
-            aria-expanded={allOpen}
-            onClick={() => secondaryReadouts.set(!allOpen)}
-          >
-            {allOpen ? t('Hide extra values') : t('All values')}
-          </Button>
+          {!expert && (
+            <Button
+              variant="subtle"
+              size="compact-xs"
+              aria-expanded={allOpen}
+              onClick={() => secondaryReadouts.set(!allOpen)}
+            >
+              {allOpen ? t('Hide extra values') : t('All values')}
+            </Button>
+          )}
         </div>
       </dd>
     </div>
@@ -436,7 +448,7 @@ export function Readouts({
   printed?: boolean
 }) {
   const { t } = useTranslation()
-  const allOpen = useSecondaryReadouts()
+  const { expert, allOpen } = useReadoutVisibility()
   const { result: r, pressureRange: range } = ok.body
   // one pressure range on screen and in print: the tolerance range the CIP limit warnings check (#209)
   const toleranceRange = { low: range.lowPressure, high: range.highPressure }
@@ -509,7 +521,7 @@ export function Readouts({
           </dt>
           <dd className="readout-big">{big(formatQuantity('energy', system, r.muzzleEnergy), system.energy.symbol)}</dd>
         </div>
-        {!printed && <RunChange ok={ok} system={system} allOpen={allOpen} />}
+        {!printed && <RunChange ok={ok} system={system} allOpen={allOpen} expert={expert} />}
       </dl>
       {(printed || allOpen) && (
         <dl className="readouts readout-list" data-stale={stale || undefined}>

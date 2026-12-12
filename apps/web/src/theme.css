@@ -899,6 +899,11 @@
   .settings-dialog .mantine-Tabs-root {
     min-height: min(31rem, 100dvh - 10rem);
   }
+
+  .settings-dialog .mantine-Tabs-list[data-orientation="vertical"] {
+    min-width: 10.5rem;
+    gap: var(--space-2xs);
+  }
 }
 
 /* the open section in weight 600 on the accent tint, not only Mantine's 2 px bar */
@@ -909,6 +914,27 @@
 
 .settings-dialog .mantine-Tabs-tab {
   min-height: var(--size-target);
+}
+
+/* card-grouped settings blocks keep categories scannable in light and dark schemes */
+.settings-card {
+  padding: var(--space-md);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.settings-card h3 {
+  margin: 0;
+  font-size: var(--mantine-font-size-md);
+}
+
+/* theme and language sit side by side on wider screens without overflowing narrow phones */
+.settings-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md) var(--space-lg);
+  align-items: flex-start;
 }
 
 /* the header and the footer stay in view, only the tab area scrolls (as the safety dialog) */
@@ -924,7 +950,7 @@
 }
 
 /* help text at the app's 12 px minimum */
-.settings-dialog :is(.mantine-Checkbox-description, .mantine-InputWrapper-description) {
+.settings-dialog :is(.mantine-Checkbox-description, .mantine-Switch-description, .mantine-InputWrapper-description) {
   font-size: 0.75rem;
 }
 /* workbench defaults: the label and its note left, the field right */

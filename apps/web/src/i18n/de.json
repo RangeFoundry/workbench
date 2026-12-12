@@ -603,7 +603,6 @@
   "Row {n} mean": "Mittelwert in Zeile {n}",
   "Row {n} shots": "Schüsse in Zeile {n}",
   "Run": "Starten",
-  "Run automatically": "Automatisch starten",
   "Run simulation": "Simulation starten",
   "Run simulation ({keys})": "Simulation starten ({keys})",
   "Run simulation needs every step.": "„Simulation starten“ braucht alle Schritte.",
@@ -2076,8 +2075,6 @@
   "Change": "Ändern",
   "{count} more": "{count} weitere",
   "Fewer": "Weniger",
-  "Defaults for every load:": "Standardwerte für jede Ladung:",
-  "Settings": "Einstellungen",
   "The record has no {model} BC: type one, or choose the other drag model.": "Der Datensatz hat keinen {model}-BC: Geben Sie einen ein oder wählen Sie das andere Luftwiderstandsmodell.",
   "Approximate: {capacity}, less the seated bullet.": "Näherungsweise: {capacity}, abzüglich des gesetzten Geschosses.",
   "\"{cells}\" may be one velocity with a decimal comma or a thousands separator; {remedy}": "„{cells}“ kann eine Geschwindigkeit mit Dezimalkomma oder Tausendertrennzeichen sein; {remedy}",
@@ -2447,5 +2444,8 @@
   "All values": "Alle Werte",
   "Hide extra values": "Weitere Werte ausblenden",
   "Simulated vs. measured velocity ({unit})": "Simulierte vs. gemessene Geschwindigkeit ({unit})",
-  "Measured mean (±1 SD)": "Gemessener Mittelwert (±1 SD)"
+  "Measured mean (±1 SD)": "Gemessener Mittelwert (±1 SD)",
+  "Defaults and expert mode:": "Standardwerte und Expertenmodus:",
+  "Expert mode on:": "Expertenmodus aktiv:",
+  "Workbench settings": "Werkbank-Einstellungen"
 }

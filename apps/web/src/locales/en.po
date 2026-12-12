@@ -889,8 +889,8 @@ msgstr "aperture"
 msgid "preRelease.updatedTitle"
 msgstr "App updated"
 
-msgid "settingsSections.appearance"
-msgstr "Appearance"
+msgid "settingsSections.appearanceAndLanguage"
+msgstr "Appearance and language"
 
 msgid "chargeTarget.apply"
 msgstr "Apply"
@@ -2179,11 +2179,17 @@ msgstr "Dashed in the flag color: parts the record does not give, drawn from an 
 msgid "bulletDesigner.dashedDrawnAssumedShape"
 msgstr "Dashed: drawn from an assumed shape. Derived and assumed values are not dimensioned."
 
+msgid "settingsSections.data"
+msgstr "Data"
+
 msgid "cartridgeRecord.conflict"
 msgstr "data conflict between published cartridge maximum and chamber minimum (check source)"
 
 msgid "preRelease.title"
 msgstr "Data of a pre-release version"
+
+msgid "shellActions.dataSettings"
+msgstr "Data settings"
 
 msgid "settingsSections.dataSources"
 msgstr "Data sources"
@@ -2791,6 +2797,15 @@ msgstr "Expand"
 
 msgid "holeDetection.holeSizeHelp"
 msgstr "Expected hole diameter; an example hole sets it to its measured size. Empty: the one size of the target's caliber classes, else the median of 3 or more measured single holes, else the bullet diameter, else the marker, else the size last chosen in this browser, else a guess."
+
+msgid "settingsSections.expertMode"
+msgstr "Expert mode"
+
+msgid "shellActions.expertModeOff"
+msgstr "Expert mode: off"
+
+msgid "shellActions.expertModeOn"
+msgstr "Expert mode: on"
 
 msgid "burnRate.exponentDetail"
 msgstr "exponent {exponent, decimal}"
@@ -3827,6 +3842,9 @@ msgstr "Load"
 msgid "log.load"
 msgstr "Load"
 
+msgid "settingsSections.loadDefaults"
+msgstr "Load defaults"
+
 msgid "sessionSummary.loadExample"
 msgstr "Load example"
 
@@ -4270,6 +4288,9 @@ msgstr "Misses"
 
 msgid "holeDetection.scaleRuler"
 msgstr "mm ruler"
+
+msgid "settingsSections.modeAndBehavior"
+msgstr "Mode and behavior"
 
 msgid "powderRecord.modelFit"
 msgstr "Model fit"
@@ -4985,8 +5006,8 @@ msgstr "Of the propellant grains."
 msgid "page.offline"
 msgstr "Offline"
 
-msgid "settingsSections.offline"
-msgstr "Offline"
+msgid "settingsSections.offlineAndApp"
+msgstr "Offline and app"
 
 msgid "settingsSections.offlineNote"
 msgstr "Offline, every page works except record pages you have not opened before. Workbench runs work for loads opened online in this browser and for your own records."
@@ -5756,6 +5777,9 @@ msgstr "rebated-boat-tail"
 msgid "recordFields.recommendedTwist"
 msgstr "Recommended twist"
 
+msgid "settingsSections.autoRunHelp"
+msgstr "Recomputes the simulation shortly after an input changes."
+
 msgid "powderDesigner.record"
 msgstr "Record"
 
@@ -6158,6 +6182,9 @@ msgstr "Rule books table"
 msgid "disciplines.rules"
 msgstr "Rules"
 
+msgid "settingsSections.autoRun"
+msgstr "Run automatically"
+
 msgid "shortcuts.action.run"
 msgstr "Run simulation"
 
@@ -6518,14 +6545,11 @@ msgstr "shoulder diameter at L1"
 msgid "bulletRecord.showAll"
 msgstr "Show all {count}"
 
-msgid "settingsSections.showAllFields"
-msgstr "Show all fields"
-
 msgid "targetEditor.showPanels"
 msgstr "Show panels"
 
-msgid "settingsSections.showAllFieldsHelp"
-msgstr "Shows every input of the load cards; More then has nothing to open."
+msgid "settingsSections.expertModeHelp"
+msgstr "Shows all advanced load inputs and extra simulation readouts without opening More."
 
 msgid "firearmFields.sightHeight"
 msgstr "Sight height above the bore"

@@ -9,6 +9,7 @@ test('an en-US browser with nothing stored gets Metric, common use', async ({ pa
   await gotoHydrated(page, '/firearms')
   await settingsEntry(page).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
+  await dialog.getByRole('tab', { name: 'Units' }).click()
   // the preset form renders only once the stored choice is read, so the checked radio is the applied default, not the first render's
   await expect(
     dialog.getByRole('radiogroup', { name: 'Preset' }).getByRole('radio', {

@@ -79,15 +79,13 @@ test('an own case group is a Mine row of the Cases list, opened in its editor, p
   await expect(capacity).toHaveValue('')
 })
 
-test('Settings, General: Your data counts the records per kind and opens the list filtered to Mine', async ({
-  page,
-}) => {
+test('Settings, Data: Your data counts the records per kind and opens the list filtered to Mine', async ({ page }) => {
   await gotoHydrated(page, '/cases')
   await putRecords(page, records)
   await page.reload()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Settings' }).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
-  await dialog.getByRole('tab', { name: 'General' }).click()
+  await dialog.getByRole('tab', { name: 'Data' }).click()
   const table = dialog.getByRole('table')
   const count = (kind: string) =>
     table.getByRole('row').filter({ has: page.getByRole('link', { name: kind, exact: true }) })
