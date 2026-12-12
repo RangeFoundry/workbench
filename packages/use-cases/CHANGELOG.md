@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.2](https://github.com/RangeFoundry/workbench/compare/use-cases-v0.1.1...use-cases-v0.1.2) (2026-12-12)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/catalog bumped to 0.1.2
+    * @rangefoundry/schema bumped to 0.1.2
+
 ## [0.1.1](https://github.com/RangeFoundry/workbench/compare/use-cases-v0.1.0...use-cases-v0.1.1) (2026-12-10)
 
 

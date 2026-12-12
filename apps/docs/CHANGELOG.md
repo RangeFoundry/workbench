@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.2.1](https://github.com/RangeFoundry/workbench/compare/docs-v0.2.0...docs-v0.2.1) (2026-12-12)
+
+
+### Features
+
+* **target-recognition:** leave out non-hole marks outside the rings ([#280](https://github.com/RangeFoundry/workbench/issues/280)) ([c088a5b](https://github.com/RangeFoundry/workbench/commit/c088a5be59cb0dc46300f37da1a6ba2aff8cdae3))
+* **target-recognition:** print the ring score share and the false shots outside the rings in the gate ([#281](https://github.com/RangeFoundry/workbench/issues/281)) ([c736483](https://github.com/RangeFoundry/workbench/commit/c736483cf689b5e452229c9452ea5e73b934df6b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/api bumped to 0.1.2
+  * devDependencies
+    * @rangefoundry/cli bumped to 0.1.2
+    * @rangefoundry/catalog bumped to 0.1.2
+    * @rangefoundry/svg-drawings bumped to 0.1.2
+    * @rangefoundry/importers bumped to 0.1.2
+    * @rangefoundry/schema bumped to 0.1.2
+    * @rangefoundry/web bumped to 0.2.1
+
 ## [0.2.0](https://github.com/RangeFoundry/workbench/compare/docs-v0.1.0...docs-v0.2.0) (2026-12-10)
 
 

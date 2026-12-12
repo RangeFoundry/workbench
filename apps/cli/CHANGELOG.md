@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.2](https://github.com/RangeFoundry/workbench/compare/cli-v0.1.1...cli-v0.1.2) (2026-12-12)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/catalog bumped to 0.1.2
+    * @rangefoundry/catalog-files bumped to 0.1.2
+    * @rangefoundry/svg-drawings bumped to 0.1.2
+    * @rangefoundry/schema bumped to 0.1.2
+    * @rangefoundry/use-cases bumped to 0.1.2
+  * devDependencies
+    * @rangefoundry/api bumped to 0.1.2
+
 ## [0.1.1](https://github.com/RangeFoundry/workbench/compare/cli-v0.1.0...cli-v0.1.1) (2026-12-10)
 
 

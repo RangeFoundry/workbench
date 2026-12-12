@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.2.1](https://github.com/RangeFoundry/workbench/compare/web-v0.2.0...web-v0.2.1) (2026-12-12)
+
+
+### Features
+
+* **web:** improve workbench UX, playback modal, designer layout, and R3 redesign ([#284](https://github.com/RangeFoundry/workbench/issues/284)) ([87470ea](https://github.com/RangeFoundry/workbench/commit/87470eaa896ed64ec415438d4a6e121928daeeb9))
+* **web:** multi-file session viewer, training photo submission, and designer axe fix ([#287](https://github.com/RangeFoundry/workbench/issues/287)) ([865dbc8](https://github.com/RangeFoundry/workbench/commit/865dbc87bfd3047aa24e0c07f4fbcc6b54d69125))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/api bumped to 0.1.2
+    * @rangefoundry/catalog bumped to 0.1.2
+    * @rangefoundry/importers bumped to 0.1.2
+    * @rangefoundry/schema bumped to 0.1.2
+    * @rangefoundry/svg-drawings bumped to 0.1.2
+    * @rangefoundry/use-cases bumped to 0.1.2
+  * devDependencies
+    * @rangefoundry/catalog-files bumped to 0.1.2
+
 ## [0.2.0](https://github.com/RangeFoundry/workbench/compare/web-v0.1.0...web-v0.2.0) (2026-12-10)
 
 

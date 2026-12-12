@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.2](https://github.com/RangeFoundry/workbench/compare/api-v0.1.1...api-v0.1.2) (2026-12-12)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/catalog bumped to 0.1.2
+    * @rangefoundry/schema bumped to 0.1.2
+    * @rangefoundry/use-cases bumped to 0.1.2
+
 ## [0.1.1](https://github.com/RangeFoundry/workbench/compare/api-v0.1.0...api-v0.1.1) (2026-12-10)
 
 

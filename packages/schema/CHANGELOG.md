@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/RangeFoundry/workbench/compare/schema-v0.1.1...schema-v0.1.2) (2026-12-12)
+
+
+### Features
+
+* **web:** multi-file session viewer, training photo submission, and designer axe fix ([#287](https://github.com/RangeFoundry/workbench/issues/287)) ([865dbc8](https://github.com/RangeFoundry/workbench/commit/865dbc87bfd3047aa24e0c07f4fbcc6b54d69125))
+
 ## [0.1.1](https://github.com/RangeFoundry/workbench/compare/schema-v0.1.0...schema-v0.1.1) (2026-12-10)
 
 
