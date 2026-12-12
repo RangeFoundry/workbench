@@ -138,8 +138,8 @@ function quantityElasticity(
   return { model: m, printed: p, ratio: p > 0 ? m / p : null, groups: model.length }
 }
 
-/** The charge elasticity of `used`: per group of one cartridge, bullet (of a stand-in also its printed text), powder and table (`unstated` without one) with at least three distinct charges, the slope of ln value on ln charge of the model and of the printed values, and the median over the groups. */
-function elasticityOf(used: readonly Used[]) {
+/** Groups used rows into charge ladders by cartridge, bullet, powder and table. */
+function elasticityGroups(used: readonly Used[]): Used[][] {
   const groups = new Map<string, Used[]>()
   for (const o of used) {
     const key = JSON.stringify([
@@ -154,7 +154,21 @@ function elasticityOf(used: readonly Used[]) {
     list.push(o)
     groups.set(key, list)
   }
-  const list = [...groups.values()]
+  return [...groups.values()]
+}
+
+/** Number of used rows that belong to velocity charge ladders of at least three distinct charges. */
+export function elasticityVelocityRows(outcomes: readonly Outcome[]): number {
+  let rows = 0
+  for (const group of elasticityGroups(outcomes.filter(isUsed))) {
+    if (new Set(group.map((o) => Math.log(o.row.charge))).size >= 3) rows += group.length
+  }
+  return rows
+}
+
+/** The charge elasticity of `used`: per group of one cartridge, bullet (of a stand-in also its printed text), powder and table (`unstated` without one) with at least three distinct charges, the slope of ln value on ln charge of the model and of the printed values, and the median over the groups. */
+function elasticityOf(used: readonly Used[]) {
+  const list = elasticityGroups(used)
   return {
     velocity: quantityElasticity(list, (o) => [o.prediction.velocity, o.row.velocity]),
     pressure: quantityElasticity(list, (o) =>
