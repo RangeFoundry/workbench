@@ -155,8 +155,18 @@ export const startCellOfRow = (row: Row, records: Records) =>
 const withFreeRun = (load: InteriorLoad, records: Records, seatedBullet: SeatedBullet) =>
   records.freeRun ? records.freeRun(load, seatedBullet) : load
 
-/** The load of a row from its records, or why it cannot be built. */
-export function loadOf(row: Row, records: Records): InteriorLoad | Reason {
+/** What a load was built from that core's load does not carry: the row's cartridge id, for a term per cartridge. */
+export interface LoadFacts {
+  cartridge: string
+}
+
+/** The {@link LoadFacts} {@link loadOf} attached to `load`, which the pooled fit's spreads of the load keep; undefined on a load from elsewhere. */
+export const factsOf = (load: InteriorLoad): LoadFacts | undefined => (hasFacts(load) ? load.facts : undefined)
+
+const hasFacts = (load: InteriorLoad): load is InteriorLoad & { facts: LoadFacts } => 'facts' in load
+
+/** The load of a row from its records with its {@link LoadFacts}, or why it cannot be built. */
+export function loadOf(row: Row, records: Records): (InteriorLoad & { facts: LoadFacts }) | Reason {
   const found = recordsOf(row, records)
   if (typeof found === 'string') return found
   const { cartridge, bullet } = found
@@ -182,7 +192,7 @@ export function loadOf(row: Row, records: Records): InteriorLoad | Reason {
       ...(row.barrel !== undefined && { barrel: toSi('length', row.barrel) }),
       ...(row.temperature !== undefined && { temperature: toSi('temperature', row.temperature) }),
     })
-    return withFreeRun(load, records, seatedBullet)
+    return { ...withFreeRun(load, records, seatedBullet), facts: { cartridge: row.cartridge } }
   } catch (error) {
     if (error instanceof ValueError) return 'missingCartridgeValue'
     if (error instanceof InputError) return 'modelRefused'

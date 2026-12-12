@@ -251,7 +251,7 @@ const pos = (v: number | undefined) => v !== undefined && Number.isFinite(v) && 
 const nonNeg = (v: number | undefined) => v !== undefined && Number.isFinite(v) && v >= 0
 
 /** Specific energy at the propellant temperature, J/kg: the input scaled by `energyTemperature`. */
-function energyAtTemperature(load: InteriorLoad): number {
+export function energyAtTemperature(load: InteriorLoad): number {
   const { specificEnergy, energyTemperature, temperatureSensitivity: t } = load.propellant
   return t === undefined || !energyTemperature
     ? specificEnergy

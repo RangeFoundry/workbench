@@ -68,7 +68,7 @@
     },
     "apps/cli": {
       // the tests load the model fixtures by path, as `--model` does
-      "entry": ["src/bin.ts", "scripts/*.mts", "test/fixtures/*.mjs"]
+      "entry": ["src/bin.ts", "scripts/*.mts", "scripts/variants/*.mts", "test/fixtures/*.mjs"]
     },
     "apps/api": {
       "entry": ["src/openapi.ts", "src/static.ts", "src/compute/worker.ts", "src/catalogue/write.ts"]

@@ -36,17 +36,27 @@ function meanLogError(used: readonly Outcome[], records: Records, model: Interio
   return logs.reduce((s, x) => s + x, 0) / logs.length
 }
 
-/** The burn coefficient factor of one cartridge from `rows` of it: the factor at which the mean log velocity error of its n used rows at factor 1 (an estimated capacity not used) is 0, its log shrunk toward 0 by n / (n + {@link shrinkageRows}); `tooFewRows` under {@link fewestFactorRows} such rows, `outOfRange` where the factor lies outside 0.5 to 2. */
+/** The burn coefficient factor of one cartridge from `rows` of it: {@link burnFactorOf} of its used rows at factor 1 (an estimated capacity not used). */
 export function cartridgeBurnFactor(rows: readonly Row[], records: Records, model: InteriorModel) {
   const used = outcomes(rows, records, model, splits)
     .filter(isUsed)
     .filter((o) => !o.estimatedCapacity)
+  return burnFactorOf(used, records, model)
+}
+
+/** The factor at which the mean log velocity error of the n `used` outcomes of one cartridge is 0, its log shrunk toward 0 by n / (n + `shrinkRows`); `tooFewRows` under `fewestRows` outcomes, `outOfRange` where the factor lies outside 0.5 to 2. */
+export function burnFactorOf(
+  used: readonly Outcome[],
+  records: Records,
+  model: InteriorModel,
+  { fewestRows = fewestFactorRows, shrinkRows = shrinkageRows } = {},
+) {
   const n = used.length
-  if (n < fewestFactorRows) return { rows: n, reason: 'tooFewRows' as const }
+  if (n < fewestRows) return { rows: n, reason: 'tooFewRows' as const }
   const at = (logFactor: number) => meanLogError(used, records, model, Math.exp(logFactor))
   const [low, high] = searched
   // a faster burn gives a higher velocity, so the mean error rises with the factor
   if (!(at(low) <= 0 && at(high) >= 0)) return { rows: n, reason: 'outOfRange' as const }
   const fitted = bisect((x) => at(x) < 0, searched, 30, true)
-  return { rows: n, factor: Math.exp((n / (n + shrinkageRows)) * fitted) }
+  return { rows: n, factor: Math.exp((n / (n + shrinkRows)) * fitted) }
 }

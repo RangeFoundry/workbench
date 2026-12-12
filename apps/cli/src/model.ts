@@ -86,6 +86,9 @@ export function refitFiles() {
   return [...new Map(files.map((f) => [f.label, f])).values()]
 }
 
+/** The module at `path` and the files it imports by a relative specifier, directly or not, labeled `candidate/...`. */
+export const moduleFiles = (path: string) => closure(resolve(path), dirname(resolve(path)), 'candidate')
+
 /** `m3` (the installed core model) or the path of a module that exports `interior(load, options?)` with the signature of the core function; throws a `NoInputError` for a path that is no file and a `DataError` for a module that cannot be loaded or has no such export. */
 export async function loadModel(spec: string): Promise<Model> {
   const { statistics, ballistics, files } = sharedFiles()
@@ -127,6 +130,6 @@ export async function loadModel(spec: string): Promise<Model> {
         throw new DataError(`the model module ${spec} threw: ${cause}`)
       }
     },
-    files: [...coreModel, ...closure(path, dirname(path), 'candidate')],
+    files: [...coreModel, ...moduleFiles(path)],
   }
 }

@@ -363,6 +363,9 @@ export type DragTable = readonly (readonly [mach: number, cd: number])[];
 export function dynamicVivacity(burn: VivacityBurn, z: number): number;
 
 // @public
+export function energyAtTemperature(load: InteriorLoad): number;
+
+// @public
 export type EstimatedInput = 'axialInertia' | 'transverseInertia' | 'momentSlope';
 
 // @public

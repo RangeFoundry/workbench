@@ -204,6 +204,7 @@ export {
   chargeTooSmall,
   chargeTooSmallRatio,
   convectiveDefaults,
+  energyAtTemperature,
   type InteriorEnergy,
   type InteriorInvalid,
   type InteriorLeakage,
