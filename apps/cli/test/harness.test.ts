@@ -59,7 +59,14 @@ const specs: Spec[] = [
 const truth = await loadModel(fixture('gamma-model.mjs'))
 const rows = writeRows(rowsCsv(specs, records, truth.interior))
 
-const variants = ['gamma-model.mjs', 'worse-model.mjs', 'inverse-charge-model.mjs', 'negative-pressure-model.mjs']
+const variants = [
+  'gamma-model.mjs',
+  'worse-model.mjs',
+  'inverse-charge-model.mjs',
+  'negative-pressure-model.mjs',
+  'refusing-heavy-model.mjs',
+  'undefined-result-model.mjs',
+]
 const result = await harness({ rows, records: recordRoots, models: ['m3', ...variants.map(fixture)], threads: 4 })
 const byName = (name: string) => result.variants.find((v) => v.model.endsWith(name))
 
@@ -89,7 +96,7 @@ describe('harness', () => {
 
   it('passes every check on the unchanged model', () => {
     for (const c of Object.values(result.unchanged.checks)) {
-      expect(c.loads).toBeGreaterThan(0)
+      expect(c.runs).toBeGreaterThan(0)
       expect(c.failed).toBe(0)
     }
   })
@@ -110,9 +117,9 @@ describe('harness', () => {
 })
 
 const passed = {
-  energyBalance: { loads: 1, failed: 0 },
-  velocityFallsWithCharge: { loads: 1, failed: 0 },
-  negativePressure: { loads: 1, failed: 0 },
+  energyBalance: { runs: 1, failed: 0 },
+  velocityFallsWithCharge: { runs: 1, failed: 0 },
+  negativePressure: { runs: 1, failed: 0 },
 }
 
 const group = (before: number, after: number) => ({
@@ -123,22 +130,38 @@ const group = (before: number, after: number) => ({
 /** A gain of 1 percentage point on all rows and `maker-tested`, and the median velocity error of `independent` from 2 % to `independent`. */
 const groups = (independent: number) =>
   ({
-    all: group(0.02, 0.01),
+    all: { ...group(0.02, 0.01), refusedByOneOnly: { before: 0, after: 0 } },
     bySourceClass: { 'maker-tested': group(0.02, 0.01), independent: group(0.02, independent) },
   }) as unknown as Parameters<typeof reasonsOf>[1]
+
+describe('harness, a variant that refuses or breaks', () => {
+  it('drops a variant that refuses rows the unchanged model runs, though it is exact on the rest', () => {
+    const refusing = byName('refusing-heavy-model.mjs')
+    expect(refusing?.kept).toBe(false)
+    expect(refusing?.reasons).toContain('refuses')
+  })
+
+  it('drops a variant that gives no result as failed and scores the others', () => {
+    expect(byName('undefined-result-model.mjs')).toEqual({
+      model: fixture('undefined-result-model.mjs'),
+      kept: false,
+      reasons: ['failed'],
+    })
+    expect(byName('gamma-model.mjs')?.kept).toBe(true)
+  })
+})
 
 describe('scoreSource', () => {
   it('fits without the held-out source, so a powder only it names has no value', () => {
     const fold = scoreSource(readRows(rows).rows, records, interior, 'table-e')
-    expect(fold.refused).toBe(false)
     expect(fold.scored.map((o) => o.prediction)).toEqual([{ reason: 'noPowderModel' }, { reason: 'noPowderModel' }])
   })
 })
 
 describe('reasonsOf', () => {
   it('counts a gain only where it holds on maker-tested and on independent', () => {
-    expect(reasonsOf(passed, groups(0.0195))).toEqual(['noGain'])
-    expect(reasonsOf(passed, groups(0.019))).toEqual([])
+    expect(reasonsOf(passed, groups(0.0195), passed)).toEqual(['noGain'])
+    expect(reasonsOf(passed, groups(0.019), passed)).toEqual([])
   })
 })
 
@@ -164,7 +187,7 @@ describe('harness.mts', () => {
     expect(written).toBe(printed)
     expect(JSON.parse(written).variants).toMatchObject([{ model: 'm3', kept: false, reasons: ['noGain'] }])
     writeFileSync(log, 'earlier search')
-    expect(run).toThrow(/never overwritten/)
+    expect(run).toThrow(expect.objectContaining({ status: 2 }))
     expect(readFileSync(log, 'utf8')).toBe('earlier search')
   })
 })

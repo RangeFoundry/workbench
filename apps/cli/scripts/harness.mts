@@ -10,7 +10,7 @@ import { classesGain, fewestRows, groupsOf, keepsElasticity, pairOutcomes } from
 import { estimatedNotUsed } from '../src/commands.ts'
 import { Refusal } from '../src/errors.ts'
 import { type InteriorModel, loadOf, type Outcome, outcomes } from '../src/evaluate.ts'
-import { fittedOn } from '../src/fit.ts'
+import { fittedOn, fittedOnVelocitySigma } from '../src/fit.ts'
 import { isUsed } from '../src/metrics.ts'
 import { builtInName, loadModel } from '../src/model.ts'
 import type { Records } from '../src/records.ts'
@@ -28,11 +28,11 @@ export const protocol = {
   split: 'training',
   splitSalt,
   folds: 'leave-one-source-out',
-  fit: { velocitySigma: 0.03 },
+  fit: { velocitySigma: fittedOnVelocitySigma },
   chargeStep,
   energyTolerance,
   fewestRows,
-  rule: 'median velocity error at least 0.1 percentage points lower and P90 not higher on maker-tested and independent; elasticity ratio of all rows not more than 0.05 further from 1; pressure median and P90 of all rows not higher',
+  rule: 'every check passed, no row or charge probe the unchanged model runs refused; median velocity error at least 0.1 percentage points lower and P90 not higher on maker-tested and independent; elasticity ratio of all rows not more than 0.05 further from 1; pressure median and P90 of all rows not higher',
 } as const
 
 /** The physical checks a variant must pass on every load it is scored on. */
@@ -40,13 +40,13 @@ export const checkNames = ['energyBalance', 'velocityFallsWithCharge', 'negative
 
 type Check = (typeof checkNames)[number]
 
-/** Per check the loads it was run on and those that failed it. */
-type Checks = Record<Check, { loads: number; failed: number }>
+/** Per check the runs it read and those that failed it: the energy and pressure of each run and of its probe, the velocity once per probe. */
+type Checks = Record<Check, { runs: number; failed: number }>
 
 const noChecks = (): Checks => ({
-  energyBalance: { loads: 0, failed: 0 },
-  velocityFallsWithCharge: { loads: 0, failed: 0 },
-  negativePressure: { loads: 0, failed: 0 },
+  energyBalance: { runs: 0, failed: 0 },
+  velocityFallsWithCharge: { runs: 0, failed: 0 },
+  negativePressure: { runs: 0, failed: 0 },
 })
 
 const near = (a: number, b: number) => Math.abs(a - b) <= energyTolerance * Math.max(Math.abs(a), Math.abs(b))
@@ -73,7 +73,14 @@ function balanced(run: Partial<InteriorRun>, bulletMass: number) {
 
 /** Whether a peak, muzzle or point pressure of `run` is below 0 or not a number. */
 function negativePressure(run: Partial<InteriorRun>) {
-  const peaks = [run.peakBreechPressure, run.maxBasePressure, run.maxMeanPressure]
+  const peaks = [
+    run.peakBreechPressure,
+    run.maxBasePressure,
+    run.maxMeanPressure,
+    run.muzzleBreechPressure,
+    run.muzzleBasePressure,
+    run.muzzleMeanPressure,
+  ]
   const points = (run.points ?? []).flatMap((p) => [p.breechPressure, p.basePressure, p.meanPressure])
   return [...peaks, ...points].some((p) => !(p !== undefined && p >= 0))
 }
@@ -95,7 +102,7 @@ function check(model: InteriorModel, load: InteriorLoad, checks: Checks) {
   if (!at) return
   const probe = runOf(model, { ...load, charge: load.charge * chargeStep })
   const count = (name: Check, failed: boolean) => {
-    checks[name].loads++
+    checks[name].runs++
     if (failed) checks[name].failed++
   }
   for (const run of probe ? [at, probe] : [at]) {
@@ -115,39 +122,24 @@ const pooled = (rows: readonly Row[]) =>
 export const sourcesOf = (rows: readonly Row[]) =>
   [...new Set(pooled(rows).map(({ row }) => row.table ?? ''))].toSorted(compareKeys)
 
-/** What one fold gives: the outcomes of the held-out source's rows by their position among the rows read, the checks of their loads, and whether its fit was refused. */
+/** What one fold gives: the outcomes of the held-out source's rows by their position among the rows read, and the checks of their loads. */
 export interface FoldScore {
   scored: Outcome[]
   checks: Checks
-  refused: boolean
 }
 
-/** The fold of `source`: its training rows scored under `model` by a fit on the training rows of the other stated sources, each used row's load checked; a refused fit leaves its rows `noPowderModel`. */
+/** The fold of `source`: its training rows scored under `model` by a fit on the training rows of the other stated sources, each used row's load checked. */
 export function scoreSource(rows: readonly Row[], records: Records, model: InteriorModel, source: string): FoldScore {
   const all = pooled(rows)
   const held = all.filter(({ row }) => row.table === source)
   const kept = all.filter(({ row }) => row.table !== source).map(({ row }) => row)
   const checks = noChecks()
-  let fitted: Records
-  try {
-    fitted = fittedOn(
-      kept,
-      records,
-      model,
-      held.map(({ row }) => row),
-    )
-  } catch (error) {
-    if (!(error instanceof Refusal)) throw error
-    const scored = estimatedNotUsed(
-      outcomes(
-        held.map(({ row }) => row),
-        records,
-        model,
-        ['training'],
-      ),
-    ).map((o, k): Outcome => ({ ...o, index: nth(held, k).index, prediction: { reason: 'noPowderModel' } }))
-    return { scored, checks, refused: true }
-  }
+  const fitted = fittedOn(
+    kept,
+    records,
+    model,
+    held.map(({ row }) => row),
+  )
   const scored = estimatedNotUsed(
     outcomes(
       held.map(({ row }) => row),
@@ -160,7 +152,7 @@ export function scoreSource(rows: readonly Row[], records: Records, model: Inter
     const load = isUsed(o) ? loadOf(nth(held, k).row, fitted) : undefined
     if (load !== undefined && typeof load !== 'string') check(model, load, checks)
   }
-  return { scored, checks, refused: false }
+  return { scored, checks }
 }
 
 /** One job of the pool: a model by the spec `loadModel` reads, and a source. */
@@ -169,7 +161,7 @@ export interface Job {
   source: string
 }
 
-/** What a worker gives for a job: its fold, or `failed` where the model threw. */
+/** What a worker gives for a job: its fold, or `failed` where a variant threw or gave a result the harness cannot read. */
 export type JobResult = FoldScore | { failed: true }
 
 /** Runs `jobs` on at most `threads` worker threads, each reading `rows` and `records` once; the results in the order of `jobs`. */
@@ -208,7 +200,7 @@ async function runPool(jobs: readonly Job[], data: { rows: string; records: read
   return results
 }
 
-/** The folds of one model put together: its outcomes by row position, its checks summed and its refused folds counted; null where it threw in a fold. */
+/** The folds of one model put together: its outcomes by row position and its checks summed; null where it failed in a fold. */
 function assemble(results: readonly JobResult[]) {
   const folds: FoldScore[] = []
   for (const r of results) {
@@ -218,13 +210,12 @@ function assemble(results: readonly JobResult[]) {
   const checks = noChecks()
   for (const f of folds)
     for (const c of checkNames) {
-      checks[c].loads += f.checks[c].loads
+      checks[c].runs += f.checks[c].runs
       checks[c].failed += f.checks[c].failed
     }
   return {
     scored: folds.flatMap((f) => f.scored).toSorted((a, b) => a.index - b.index),
     checks,
-    foldsRefused: folds.filter((f) => f.refused).length,
   }
 }
 
@@ -266,9 +257,12 @@ function pressureWorse({ before, after }: Group) {
   return after.pressure.median > before.pressure.median || after.pressure.p90 > before.pressure.p90
 }
 
-/** Why a variant is dropped: each check it failed, then `undecided` where `maker-tested` or `independent` has no numbers, `noGain`, `elasticity` and `pressure` by the rule of {@link protocol}; kept without a reason. */
-export function reasonsOf(checks: Checks, groups: Groups) {
+/** Why a variant is dropped: each check it failed, `refuses` where it refuses a row or a charge probe `unchanged` runs, then `undecided` where `maker-tested` or `independent` has no numbers, `noGain`, `elasticity` and `pressure` by the rule of {@link protocol}; kept without a reason. */
+export function reasonsOf(checks: Checks, groups: Groups, unchanged: Checks) {
   const reasons: string[] = checkNames.filter((c) => checks[c].failed > 0)
+  // a refused row leaves the pairs of both sides, so refusing the worst rows would otherwise read as a gain
+  const probes = checks.velocityFallsWithCharge.runs < unchanged.velocityFallsWithCharge.runs
+  if (groups.all.refusedByOneOnly.after > 0 || probes) reasons.push('refuses')
   const gain = classesGain(groups.bySourceClass)
   if (gain === null) reasons.push('undecided')
   else if (!gain) reasons.push('noGain')
@@ -281,12 +275,11 @@ export function reasonsOf(checks: Checks, groups: Groups) {
 function variantOf(model: string, unchanged: Assembled, own: Assembled | null) {
   if (!own) return { model, kept: false, reasons: ['failed'] }
   const groups = groupsOf(pairOutcomes(unchanged.scored, own.scored))
-  const reasons = reasonsOf(own.checks, groups)
+  const reasons = reasonsOf(own.checks, groups, unchanged.checks)
   return {
     model,
     kept: reasons.length === 0,
     reasons,
-    foldsRefused: own.foldsRefused,
     checks: own.checks,
     all: scoresOf(groups.all),
     bySourceClass: Object.fromEntries(Object.entries(groups.bySourceClass).map(([c, g]) => [c, scoresOf(g)])),
@@ -301,7 +294,7 @@ export interface HarnessOptions {
   threads?: number | undefined
 }
 
-/** Each variant of `models` and the unchanged model scored by the folds of {@link scoreSource} on worker threads, and each variant kept or dropped by {@link reasonsOf}; aggregates only, naming no row, source or cartridge. A `Refusal` without a source to hold out, or where the unchanged model throws. */
+/** Each variant of `models` and the unchanged model scored by the folds of {@link scoreSource} on worker threads, and each variant kept or dropped by {@link reasonsOf}; aggregates only, naming no row, source or cartridge. A `Refusal` without a source to hold out; the error of the unchanged model where it fails. */
 export async function harness({ rows, records, models, threads = availableParallelism() }: HarnessOptions) {
   // fails fast on a module that is no file or cannot be loaded, before any worker starts
   for (const spec of models) await loadModel(spec)
@@ -314,12 +307,12 @@ export async function harness({ rows, records, models, threads = availableParall
   const [unchanged, ...variants] = specs.map((_, m) =>
     assemble(results.slice(m * sources.length, (m + 1) * sources.length)),
   )
-  if (!unchanged) throw new Refusal(`the unchanged model ${builtInName} threw in a fold`)
+  if (!unchanged) throw new Refusal(`the unchanged model ${builtInName} failed in a fold`)
   return {
     notice: 'simulation, not load data',
     protocol,
     sources: sources.length,
-    unchanged: { model: builtInName, foldsRefused: unchanged.foldsRefused, checks: unchanged.checks },
+    unchanged: { model: builtInName, checks: unchanged.checks },
     variants: models.map((model, m) => variantOf(model, unchanged, variants[m] ?? null)),
   }
 }
@@ -352,7 +345,8 @@ if (import.meta.main) {
   }
   const result = await harness({ rows: values.rows, records: values.records ?? [], models: positionals, threads })
   const text = `${JSON.stringify(result, null, 2)}\n`
+  // printed first, so a log path that cannot be written loses no result
+  process.stdout.write(text)
   // flag wx: an earlier search log is the record of what was tried, never overwritten
   writeFileSync(values.log, text, { flag: 'wx' })
-  process.stdout.write(text)
 }

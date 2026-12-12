@@ -856,9 +856,12 @@ export function withFit(
   return { ...records, powders }
 }
 
-/** `records` with the burn coefficients `model` fits to the training rows of `rows` at a velocity sigma of 0.03, as `fit` by default; a powder `held` names that the fit has no value for counts as not fitted, so record values never stand in. */
+/** The velocity sigma of {@link fittedOn}, a fraction of the velocity. */
+export const fittedOnVelocitySigma = 0.03
+
+/** `records` with the burn coefficients `model` fits to the training rows of `rows` at {@link fittedOnVelocitySigma}, as `fit` by default; a powder `held` names that the fit has no value for counts as not fitted, so record values never stand in. */
 export function fittedOn(rows: readonly Row[], records: Records, model: InteriorModel, held: readonly Row[] = []) {
-  const fit = fitPowders(rows, withoutEstimates(records), model, { velocitySigma: 0.03 })
+  const fit = fitPowders(rows, withoutEstimates(records), model, { velocitySigma: fittedOnVelocitySigma })
   const unnamed = held.flatMap((r) => (Object.hasOwn(fit.powders, r.powder) ? [] : [r.powder]))
   const notFitted = {
     ...Object.fromEntries(unnamed.map((id) => [id, 'noUsableRow' as const])),
