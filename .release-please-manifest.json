@@ -1,15 +1,15 @@
 {
-  "packages/schema": "0.1.1",
-  "packages/svg-drawings": "0.1.1",
-  "packages/importers": "0.1.1",
-  "packages/catalog": "0.1.1",
-  "apps/api": "0.1.1",
-  "apps/cli": "0.1.1",
-  "apps/web": "0.2.0",
-  "apps/docs": "0.2.0",
+  "packages/schema": "0.1.2",
+  "packages/svg-drawings": "0.1.2",
+  "packages/importers": "0.1.2",
+  "packages/catalog": "0.1.2",
+  "apps/api": "0.1.2",
+  "apps/cli": "0.1.2",
+  "apps/web": "0.2.1",
+  "apps/docs": "0.2.1",
   "packages/ballistics": "0.1.1",
-  "packages/catalog-files": "0.1.1",
+  "packages/catalog-files": "0.1.2",
   "packages/statistics": "0.1.1",
   "packages/units": "0.1.0",
-  "packages/use-cases": "0.1.1"
+  "packages/use-cases": "0.1.2"
 }

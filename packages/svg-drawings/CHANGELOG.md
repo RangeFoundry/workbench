@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.2](https://github.com/RangeFoundry/workbench/compare/svg-drawings-v0.1.1...svg-drawings-v0.1.2) (2026-12-12)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @rangefoundry/catalog bumped to 0.1.2
+
 ## [0.1.1](https://github.com/RangeFoundry/workbench/compare/svg-drawings-v0.1.0...svg-drawings-v0.1.1) (2026-12-10)
 
 
