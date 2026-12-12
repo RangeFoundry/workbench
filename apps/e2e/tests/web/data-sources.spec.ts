@@ -47,7 +47,7 @@ const setName = 'Demo project database'
 async function dataSources(page: Page) {
   await settingsEntry(page).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
-  await dialog.getByRole('tab', { name: 'Data sources' }).click()
+  await dialog.getByRole('tab', { name: 'Data' }).click()
   return dialog.getByRole('switch', { name: setName })
 }
 

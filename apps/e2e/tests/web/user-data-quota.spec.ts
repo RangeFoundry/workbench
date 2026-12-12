@@ -66,7 +66,7 @@ test('a photo over the storage quota names the full store, keeps the stored reco
   expect((await storedContent(page)).records).toContainEqual(maker)
 
   await gotoHydrated(page, '/bullets/designer')
-  await (await barButton(page, 'Save options')).click()
+  await (await barButton(page, 'File')).click()
   const [file] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('menuitem', { name: 'Export all…' }).click(),

@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs'
 import path from 'node:path'
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { AxeBuilder, height, problems, schemes, tall, widths } from './a11y.ts'
-import { barButton } from './bar.ts'
+import { barButton, saveFile } from './bar.ts'
 import { pickFiles, withoutOpenPicker } from './import.ts'
 import { openLadderGroups } from './ladder-groups.ts'
 import { gotoHydrated } from './nav.ts'
@@ -68,7 +68,7 @@ async function openSettings(page: Page, tab: string) {
 
 /** The phone layout shows the inputs or the results: the results of a run are on their own tab. */
 async function showResults(page: Page) {
-  const tab = page.getByRole('tab', { name: 'Chart and ladder', exact: true })
+  const tab = page.locator('.workspace-tablist').getByRole('tab', { name: 'Results', exact: true })
   await expect(tab.or(page.getByRole('region', { name: 'Results' })).first()).toBeVisible()
   if (await tab.isVisible()) await tab.click()
 }
@@ -79,7 +79,7 @@ const inCards = cards.map((card) => `section[data-panel="${card}"]`).join(', ')
 
 /** The phone layout shows the inputs or the results: back to the input cards. */
 async function showLoad(page: Page) {
-  const tab = page.getByRole('tab', { name: 'Setup', exact: true })
+  const tab = page.locator('.workspace-tablist').getByRole('tab', { name: 'Load', exact: true })
   if (await tab.isVisible()) await tab.click()
 }
 
@@ -91,8 +91,8 @@ async function openSavedLoads(page: Page) {
       (await navigator.storage.getDirectory()).getFileHandle('export.json', { create: true })
   })
   await runSavedLoad(page)
-  await (await barButton(page, 'Save')).click()
-  await (await barButton(page, 'Open')).click()
+  await saveFile(page)
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   const drawer = await dialogOf('Saved loads')(page)
   // the saved load is listed once the store has it
@@ -141,6 +141,8 @@ const states: State[] = [
   })),
   {
     name: 'workbench after the fixture load run',
+    // the phone bottom bar covers scrolled Ladder content in a 900 px window
+    scrolls: true,
     open: async (page, check) => {
       await runSavedLoad(page)
       await showResults(page)
@@ -183,7 +185,7 @@ const states: State[] = [
       await check('impact', '.ladder-groups')
     },
   },
-  ...['General', 'Units', 'Workbench'].map((tab) => ({
+  ...['General', 'Units', 'Workbench', 'Data'].map((tab) => ({
     name: `Settings, ${tab}`,
     open: async (page: Page, check: (view: string, include?: string) => Promise<void>) => {
       await openSettings(page, tab)
@@ -297,7 +299,7 @@ const states: State[] = [
         })
       })
       await runSavedLoad(page)
-      await (await barButton(page, 'Save options')).click()
+      await (await barButton(page, 'File')).click()
       await page.getByRole('menuitem', { name: 'Copy JSON for the API' }).click()
       const dialog = await dialogOf('Load file for the API: copy it by hand')(page)
       await expect(dialog.getByRole('textbox')).not.toBeEmpty()
@@ -375,6 +377,7 @@ const states: State[] = [
       await gotoHydrated(page, '/disciplines')
       await page.locator('.directory-filters').getByRole('button', { name: 'Distance', exact: true }).click()
       await expect(page.getByRole('checkbox', { name: /^25 yd/ })).toBeVisible()
+      await settled(page.getByRole('dialog', { name: 'Distance' }))
       await check('popover', '.mantine-Popover-dropdown')
     },
   },

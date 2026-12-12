@@ -30,7 +30,7 @@ test("on a phone the Cartridge card's More opens its primer, brass and lots in v
   await page.setViewportSize({ width: 390, height: 844 })
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)
-  await page.getByRole('tab', { name: 'Setup' }).click()
+  await page.getByRole('tab', { name: 'Load', exact: true }).click()
   const card = loadForm(page).locator('section[data-panel="cartridge"]')
   await card.locator('.more-toggle').evaluate((e) => e.scrollIntoView({ block: 'start' }))
   await card.locator('.more-toggle').click()
@@ -69,14 +69,13 @@ test.describe('on a 360 px touch screen', () => {
   test('the workbench tabs scrolled to their ends keep the page bar and the playback in view', async ({ page }) => {
     test.setTimeout(60_000)
     await runSavedLoad(page)
-    await page.getByRole('tab', { name: 'Setup', exact: true }).click()
+    await page.getByRole('tab', { name: 'Load', exact: true }).click()
     await fitsTheScreen(page)
-    await page.getByRole('tab', { name: 'Chart and ladder', exact: true }).click()
+    await page.getByRole('tab', { name: 'Results', exact: true }).click()
     await fitsTheScreen(page)
-    // Play and the speed under the chart, which round their last half pixel away
-    const playback = page.locator('.interior-chart').getByRole('button', { name: /^(Play|Playback speed)/ })
-    await expect(playback).toHaveCount(2)
-    for (const control of await playback.all()) await expect(control).toBeInViewport({ ratio: 0.9 })
+    // Animate shot sits under the chart and stays in view on a 360 px screen
+    const animate = page.locator('.interior-chart').getByRole('button', { name: 'Animate shot', exact: true })
+    await expect(animate).toBeInViewport({ ratio: 0.9 })
     await page.getByRole('tab', { name: 'Range', exact: true }).click()
     await fitsTheScreen(page)
   })

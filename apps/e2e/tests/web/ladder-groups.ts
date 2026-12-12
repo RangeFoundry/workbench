@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { barButton } from './bar.ts'
+import { saveFile } from './bar.ts'
 import { gotoHydrated } from './nav.ts'
 import { putRecords } from './user-store.ts'
 import { openResultTab, openSavedLoad } from './workbench.ts'
@@ -49,7 +49,7 @@ export async function openLadderGroups(page: Page) {
     .locator('input[type="file"]#measurements-file')
     .setInputFiles({ name: 'day1.csv', mimeType: 'text/csv', buffer: Buffer.from(file) })
   await expect(page.getByRole('status').filter({ hasText: 'Read day1.csv' })).toBeVisible()
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)
   await expect.poll(async () => (await stored(page, 'load')).length).toBe(1)
   await expect.poll(async () => (await stored(page, 'session')).length).toBe(1)

@@ -29,7 +29,9 @@ function HomePage() {
     <>
       <Home
         counts={Object.fromEntries(
-          Object.entries(counts).map(([route, count]) => [route, <RecordCount key={route} count={count} />]),
+          Object.entries(counts)
+            .filter(([, count]) => count > 0)
+            .map(([route, count]) => [route, <RecordCount key={route} count={count} />]),
         )}
       />
       <HomeNews items={news} />

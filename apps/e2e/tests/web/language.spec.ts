@@ -277,7 +277,7 @@ test('a note of the import report follows a language switch', async ({ page }) =
     }
   }, file)
   await gotoHydrated(page, '/bullets/designer')
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: 'Import…' }).click()
   const report = page.getByRole('dialog', { name: 'Import' })
   await expect(report.getByText(/^Skipped records of a kind/)).toBeVisible()
@@ -327,18 +327,27 @@ test('a load tab behind the shown one follows a language switch', async ({ page 
 
 test('the playback status and a chart readout follow a language switch', async ({ page }) => {
   await runSavedLoad(page)
-  await expect(page.locator('.strip-bullet')).toBeAttached()
-  await page.getByRole('slider', { name: /^(Bullet position|Time from ignition)$/ }).press('PageDown')
-  const status = page.locator('.playback p[role="status"]')
-  await expect(status).toHaveText(/^Shot start at /)
   const readout = page.getByRole('slider', { name: /^Simulated breech pressure.*, readout$/ })
   await readout.focus()
   await readout.press('End')
   await expect(readout).toHaveAttribute('aria-valuetext', /^\d+\.\d+ g: Time \d+\.\d+ ms, /)
+  await page.getByRole('button', { name: 'Animate shot', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Animate shot' })
+  await expect(dialog.locator('.strip-bullet')).toBeAttached()
+  await dialog.getByRole('slider', { name: /^(Bullet position|Time from ignition)$/ }).press('PageDown')
+  const status = dialog.locator('.playback p[role="status"]')
+  await expect(status).toHaveText(/^Shot start at /)
+  await page.keyboard.press('Escape')
   await showGerman(page)
-  await expect(status).toHaveText(/^Schussbeginn bei /)
+  const deReadout = page.locator('.workspace-results .echart-keys').first()
+  await deReadout.focus()
+  await deReadout.press('End')
   // the slider is named in German now
-  await expect(page.locator('.echart-keys:focus')).toHaveAttribute('aria-valuetext', /^\d+,\d+ g: Zeit \d+,\d+ ms, /)
+  await expect(deReadout).toHaveAttribute('aria-valuetext', /^\d+,\d+ g: Zeit \d+,\d+ ms, /)
+  await page.getByRole('button', { name: 'Schuss animieren', exact: true }).click()
+  const deDialog = page.getByRole('dialog', { name: 'Schuss animieren' })
+  await deDialog.getByRole('slider').press('PageDown')
+  await expect(deDialog.locator('.playback p[role="status"]')).toHaveText(/^Schussbeginn bei /)
 })
 
 test('an open tour step follows a language switch', async ({ page }) => {
@@ -371,7 +380,7 @@ test('a box label being printed follows a language switch', async ({ page }) => 
     },
   ])
   await gotoHydrated(page, '/workbench')
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   await page
     .getByRole('dialog', { name: 'Saved loads' })

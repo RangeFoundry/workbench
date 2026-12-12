@@ -17,7 +17,7 @@ import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } f
 import Link from '@/platform/link.tsx'
 import { type UsedKind, useAddress, usePageHost } from '@/platform/page-host.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
-import { intoParam, readShownLoad } from '../lib/open-loads.ts'
+import { intoParam, readShownCartridge, readShownLoad, shownLoadEvent } from '../lib/open-loads.ts'
 import { workbenchHref } from '../lib/query.ts'
 import { controlSize, tipEvents } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/record-actions.json' with { type: 'json' }
@@ -71,11 +71,36 @@ export function LinkButton({
   )
 }
 
-/** The name of the load shown in the workbench, read after mounting: the prerendered page knows no open load. */
+/** The name of the load shown in the workbench, updated across load switches and tabs. */
 export function useShownLoad() {
   const [shown, setShown] = useState<string>()
-  useEffect(() => setShown(readShownLoad()), [])
+  useEffect(() => {
+    const read = () => setShown(readShownLoad())
+    read()
+    window.addEventListener(shownLoadEvent, read)
+    window.addEventListener('storage', read)
+    return () => {
+      window.removeEventListener(shownLoadEvent, read)
+      window.removeEventListener('storage', read)
+    }
+  }, [])
   return shown
+}
+
+/** The catalogue cartridge id of the load shown in the workbench, updated across load switches and tabs. */
+export function useShownCartridge() {
+  const [cartridge, setCartridge] = useState<string>()
+  useEffect(() => {
+    const read = () => setCartridge(readShownCartridge())
+    read()
+    window.addEventListener(shownLoadEvent, read)
+    window.addEventListener('storage', read)
+    return () => {
+      window.removeEventListener(shownLoadEvent, read)
+      window.removeEventListener('storage', read)
+    }
+  }, [])
+  return cartridge
 }
 
 /** "Use in this load" over the open load's name, so a long name never squeezes the title. */

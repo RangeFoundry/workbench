@@ -47,7 +47,7 @@ describe('workbench page bar in the language shown', () => {
       },
       locator: () => found,
     }
-    await bar(page as unknown as Page, 'Open', german)
-    expect(names).toEqual([{ name: 'Seitenaktionen' }, { name: 'Open', exact: true }])
+    await bar(page as unknown as Page, 'File', german)
+    expect(names).toEqual([{ name: 'Seitenaktionen' }, { name: 'File', exact: true }])
   })
 })

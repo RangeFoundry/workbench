@@ -1,11 +1,11 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { Button, Popover, UnstyledButton } from '@mantine/core'
+import { ActionIcon, Button, Popover, UnstyledButton } from '@mantine/core'
 import { type FreeRecoil, freeRecoil } from '@rangefoundry/ballistics'
 import { fromSi } from '@rangefoundry/schema'
 import { ipscPowerFactor, minimumImpulse } from '@rangefoundry/statistics'
-import { TriangleExclamationPoint } from 'lucide-react'
-import { memo, useEffect, useRef } from 'react'
+import { ChevronLeft, ChevronRight, TriangleExclamationPoint } from 'lucide-react'
+import { memo, useEffect, useRef, useSyncExternalStore } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { formatNumber, plainNumber } from '../i18n/number.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
@@ -16,6 +16,7 @@ import { limitShare, limitWithValue } from '../lib/limit-text.ts'
 import { burnRateLabel, type Lot } from '../lib/lot-rows.ts'
 import { momentumParts, momentumText, momentumUnit } from '../lib/momentum.ts'
 import { type RunnableLadderKind, seatingLengthName } from '../lib/seating-ladder.ts'
+import { storedChoice } from '../lib/stored-choice.ts'
 import { niceTicks } from '../lib/ticks.ts'
 import {
   formatQuantity,
@@ -31,7 +32,7 @@ import {
 } from '../lib/units.ts'
 import { type CapacityRule, capacityRuleText } from '../lib/volume-tolerance.ts'
 import type { WarningField } from '../lib/warning-field.ts'
-import { bandNotice, maxVolumeFraction, pressureLimit, resultBand } from '../lib/workbench.ts'
+import { maxVolumeFraction, pressureLimit } from '../lib/workbench.ts'
 import { AppPopover, popoverWidth } from './app-popover.tsx'
 import { LazyVivacityChart } from './lazy-vivacity-chart.tsx'
 import { NavIcon } from './nav-icons.tsx'
@@ -39,6 +40,7 @@ import { baselineStep, keyDelta, keyQuantities } from './run-delta.ts'
 import { PanelTable } from './scroll-region.tsx'
 import { RecordSourcesLink } from './sources.tsx'
 import { StandardBadge } from './standard-badge.tsx'
+import { useExpertMode } from './use-more-fields.ts'
 import { useResult } from './workbench-context.ts'
 import { derived, loadRatioText, needsNetwork, notReached, type Outcome, type ShownStep } from './workbench-outcome.ts'
 
@@ -146,32 +148,11 @@ function volumeText(fraction: number, rule: CapacityRule | undefined, t: Transla
     : t('volume {value}', { value })
 }
 
-/** The facts of the peak pressure readout: its time and travel and what the range covers. */
+/** The facts of the peak pressure readout: its time and travel and what the tolerance range covers (#209). */
 export function peakFacts(ok: Extract<Outcome, { kind: 'ok' }>, system: UnitSystem, t: Translator['t']) {
-  const { result: r, pressureRange: range, sampled } = ok.body
+  const { result: r, pressureRange: range } = ok.body
   const tol = range.tolerances
   const failed = range.cases.filter((c) => c.maxPressure === null).length
-  const band = {
-    low: formatQuantity('pressure', system, range.lowPressure),
-    high: formatQuantity('pressure', system, range.highPressure),
-    unit: system.pressure.symbol,
-  }
-  const draws = sampled?.status === 'sampled' ? sampled : undefined
-  const sample = draws
-    ? draws.failed
-      ? t(
-          'The band is the 5th to 95th percentile of {samples} input draws (seed {seed}, {failed} left the model), normal around nominal with the tolerance as the 90 % half width. The limit check uses the corner-case range {low} to {high} {unit}.',
-          { samples: draws.samples, seed: draws.seed, failed: draws.failed, ...band },
-        )
-      : t(
-          'The band is the 5th to 95th percentile of {samples} input draws (seed {seed}), normal around nominal with the tolerance as the 90 % half width. The limit check uses the corner-case range {low} to {high} {unit}.',
-          { samples: draws.samples, seed: draws.seed, ...band },
-        )
-    : sampled
-      ? t('The sampled bands are {notice}: the corner-case range is shown.', {
-          notice: bandNotice(sampled, t) ?? '',
-        })
-      : undefined
   const temperature =
     system.temperature === unitsOf.temperature.degF
       ? `${formatNumber((tol.temperatureKelvin * 9) / 5, 1)} °F`
@@ -189,12 +170,9 @@ export function peakFacts(ok: Extract<Outcome, { kind: 'ok' }>, system: UnitSyst
       time: msText(r.maxPressureTime),
       travel: shownLength('travel', system, r.maxPressureTravel),
     }),
-    sample,
-    draws
-      ? t('The band covers the input tolerances only, no model error: {list}.', { list: covered })
-      : t('The range covers the input tolerances only, no model error: {list}.', {
-          list: covered,
-        }),
+    t('The range covers the input tolerances only, no model error: {list}.', {
+      list: covered,
+    }),
     range.complete
       ? undefined
       : t('{failed} of {total} range cases could not be computed; the true range can be wider.', {
@@ -380,8 +358,34 @@ function PeakLimits({
 /** The meter's colour step: from 85 % of the limit near, from 100 % over. */
 const meterLevel = (percent: number) => (percent >= 100 ? 'over' : percent >= 85 ? 'near' : undefined)
 
+/** Whether secondary readouts under the 3 key cards are shown; open by default, one click folds them for maximum chart space (#210). */
+const secondaryReadouts = storedChoice(
+  'workbenchSecondaryReadouts',
+  (text) => text !== 'off',
+  (on) => (on ? null : 'off'),
+)
+
+const useSecondaryReadouts = () => useSyncExternalStore(secondaryReadouts.subscribe, secondaryReadouts.read, () => true)
+
+/** Extra readouts are shown whenever Expert mode is on, or when the user has not folded them. */
+function useReadoutVisibility() {
+  const [expert] = useExpertMode()
+  const secondary = useSecondaryReadouts()
+  return { expert, allOpen: expert || secondary }
+}
+
 /** The key readouts' changes against the same step of the baseline run, and the control that keeps the shown run as the baseline; one line, so nothing below moves. */
-function RunChange({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; system: UnitSystem }) {
+function RunChange({
+  ok,
+  system,
+  allOpen,
+  expert,
+}: {
+  ok: Extract<Outcome, { kind: 'ok' }>
+  system: UnitSystem
+  allOpen: boolean
+  expert: boolean
+}) {
   const { t } = useTranslation()
   const { baseline, keepBaseline } = useResult()
   const kept = baseline?.id === ok.id
@@ -403,16 +407,28 @@ function RunChange({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; syste
       <dt className="visually-hidden">{t('Baseline')}</dt>
       <dd key={ok.id} className="readout-delta" title={text || undefined}>
         <span>{text}</span>
-        {/* shown on every run, so the line keeps its height and a kept button keeps the focus */}
-        <Button
-          variant="subtle"
-          size="compact-xs"
-          data-disabled={kept}
-          aria-disabled={kept}
-          onClick={() => !kept && keepBaseline()}
-        >
-          {t('Keep as baseline')}
-        </Button>
+        <div className="readout-delta-actions">
+          {/* shown on every run, so the line keeps its height and a kept button keeps the focus */}
+          <Button
+            variant="subtle"
+            size="compact-xs"
+            data-disabled={kept}
+            aria-disabled={kept}
+            onClick={() => !kept && keepBaseline()}
+          >
+            {t('Keep as baseline')}
+          </Button>
+          {!expert && (
+            <Button
+              variant="subtle"
+              size="compact-xs"
+              aria-expanded={allOpen}
+              onClick={() => secondaryReadouts.set(!allOpen)}
+            >
+              {allOpen ? t('Hide extra values') : t('All values')}
+            </Button>
+          )}
+        </div>
       </dd>
     </div>
   )
@@ -432,8 +448,10 @@ export function Readouts({
   printed?: boolean
 }) {
   const { t } = useTranslation()
+  const { expert, allOpen } = useReadoutVisibility()
   const { result: r, pressureRange: range } = ok.body
-  const band = resultBand(ok.body, printed)
+  // one pressure range on screen and in print: the tolerance range the CIP limit warnings check (#209)
+  const toleranceRange = { low: range.lowPressure, high: range.highPressure }
   const { ofMax, lead, ratio } = derived(ok, t)
   const p = (pa: number) => unit(formatQuantity('pressure', system, pa), system.pressure.symbol)
   const msUnit = (s: number) => unit(formatNumber(s * 1e3, 3), 'ms')
@@ -467,19 +485,14 @@ export function Readouts({
             {big(formatQuantity('pressure', system, range.nominalPressure), system.pressure.symbol)}
           </dd>
           <dd className="readout-note">
-            {printed ? (
-              // the print has room for what the range is and its unit
-              printedRange(band.pressure, system, t)
-            ) : (
-              <>
-                {band.sampled && <span className="visually-hidden">{t('5th to 95th percentile')} </span>}
-                {t('range {low} to {high} {unit}', {
-                  low: formatQuantity('pressure', system, band.pressure.low),
-                  high: formatQuantity('pressure', system, band.pressure.high),
+            {printed
+              ? // the print has room for what the range is and its unit
+                printedRange(toleranceRange, system, t)
+              : t('range {low} to {high} {unit}', {
+                  low: formatQuantity('pressure', system, toleranceRange.low),
+                  high: formatQuantity('pressure', system, toleranceRange.high),
                   unit: system.pressure.symbol,
                 })}
-              </>
-            )}
           </dd>
           <dd className="readout-share">
             {ofMax ? limits : <span className="readout-phrase">{t('no comparable limit')}</span>}
@@ -508,53 +521,55 @@ export function Readouts({
           </dt>
           <dd className="readout-big">{big(formatQuantity('energy', system, r.muzzleEnergy), system.energy.symbol)}</dd>
         </div>
-        {!printed && <RunChange ok={ok} system={system} />}
+        {!printed && <RunChange ok={ok} system={system} allOpen={allOpen} expert={expert} />}
       </dl>
-      <dl className="readouts readout-list" data-stale={stale || undefined}>
-        <div>
-          <dt>{t('Muzzle pressure')}</dt>
-          <dd>{p(r.muzzleBreechPressure)}</dd>
-        </div>
-        <div title={t('From shot start to muzzle exit.')}>
-          <dt>{t('Barrel time')}</dt>
-          <dd>{msUnit(r.barrelTime)}</dd>
-          {readoutFact(t('From shot start to muzzle exit.'))}
-        </div>
-        <div title={leadTitle}>
-          <dt>{t('Bullet lead time')}</dt>
-          <dd className={lead === undefined ? readoutPhrase : undefined}>
-            {lead === undefined ? t('not available') : msUnit(lead)}
-          </dd>
-          {readoutFact(leadTitle)}
-        </div>
-        <BurnoutItem ok={ok} system={system} />
-        <div title={fillTitle}>
-          <dt>{t('Case fill')}</dt>
-          {/* without a value the reason in print; on screen it is a result note */}
-          <dd className={ratio === undefined ? readoutPhrase : undefined}>
-            {ratio === undefined && !printed
-              ? t('not available')
-              : loadRatioText(ok, ratio, t).padStart(ratio === undefined ? 0 : 5, figureSpace)}
-          </dd>
-          {ratio !== undefined && ratio > 1 && <dd className="readout-note readout-beside">{t('compressed')}</dd>}
-          {readoutFact(fillTitle)}
-        </div>
-        <div>
-          <dt>{t('Efficiency')}</dt>
-          <dd>{unit(formatNumber(r.efficiency * 100, 1), '%')}</dd>
-        </div>
-        <RecoilItem ok={ok} system={system} />
-        <SpinItem ok={ok} />
-        <div>
-          <dt>{t('Power factor (IPSC)')}</dt>
-          <dd>{formatNumber(ipscPowerFactor(ok.load.bullet.mass, r.muzzleVelocity), 0)}</dd>
-        </div>
-        <div title={mipTitle}>
-          <dt>{t('MIP factor')}</dt>
-          <dd>{formatNumber(minimumImpulse(ok.load.bullet.mass, r.muzzleVelocity), 1)}</dd>
-          {readoutFact(mipTitle)}
-        </div>
-      </dl>
+      {(printed || allOpen) && (
+        <dl className="readouts readout-list" data-stale={stale || undefined}>
+          <div>
+            <dt>{t('Muzzle pressure')}</dt>
+            <dd>{p(r.muzzleBreechPressure)}</dd>
+          </div>
+          <div title={t('From shot start to muzzle exit.')}>
+            <dt>{t('Barrel time')}</dt>
+            <dd>{msUnit(r.barrelTime)}</dd>
+            {readoutFact(t('From shot start to muzzle exit.'))}
+          </div>
+          <div title={leadTitle}>
+            <dt>{t('Bullet lead time')}</dt>
+            <dd className={lead === undefined ? readoutPhrase : undefined}>
+              {lead === undefined ? t('not available') : msUnit(lead)}
+            </dd>
+            {readoutFact(leadTitle)}
+          </div>
+          <BurnoutItem ok={ok} system={system} />
+          <div title={fillTitle}>
+            <dt>{t('Case fill')}</dt>
+            {/* without a value the reason in print; on screen it is a result note */}
+            <dd className={ratio === undefined ? readoutPhrase : undefined}>
+              {ratio === undefined && !printed
+                ? t('not available')
+                : loadRatioText(ok, ratio, t).padStart(ratio === undefined ? 0 : 5, figureSpace)}
+            </dd>
+            {ratio !== undefined && ratio > 1 && <dd className="readout-note readout-beside">{t('compressed')}</dd>}
+            {readoutFact(fillTitle)}
+          </div>
+          <div>
+            <dt>{t('Efficiency')}</dt>
+            <dd>{unit(formatNumber(r.efficiency * 100, 1), '%')}</dd>
+          </div>
+          <RecoilItem ok={ok} system={system} />
+          <SpinItem ok={ok} />
+          <div>
+            <dt>{t('Power factor (IPSC)')}</dt>
+            <dd>{formatNumber(ipscPowerFactor(ok.load.bullet.mass, r.muzzleVelocity), 0)}</dd>
+          </div>
+          <div title={mipTitle}>
+            <dt>{t('MIP factor')}</dt>
+            <dd>{formatNumber(minimumImpulse(ok.load.bullet.mass, r.muzzleVelocity), 1)}</dd>
+            {readoutFact(mipTitle)}
+          </div>
+        </dl>
+      )}
     </>
   )
 }
@@ -744,6 +759,7 @@ export function LadderStrip({
   ok,
   steps,
   stale,
+  system,
   chargeText,
   value,
   select,
@@ -751,6 +767,7 @@ export function LadderStrip({
   ok: Extract<Outcome, { kind: 'ok' }> | undefined
   steps: ShownStep[]
   stale: boolean
+  system: UnitSystem
   /** The charge of the shown result, else of the field. */
   chargeText: string
   /** What a step varies: its charge, or its seating length. */
@@ -772,6 +789,10 @@ export function LadderStrip({
     const [c, r] = [cell.getBoundingClientRect(), strip.getBoundingClientRect()]
     strip.scrollLeft += c.left - r.left - (r.width - c.width) / 2
   }, [selectedStep, runId])
+  const validIndexes = steps.flatMap((s) => (s.body ? [s.n - 1] : []))
+  const currentPos = ok ? validIndexes.indexOf(ok.selected) : -1
+  const prevIndex = validIndexes[currentPos - 1]
+  const nextIndex = currentPos >= 0 ? validIndexes[currentPos + 1] : undefined
   return (
     <fieldset className="ladder-strip" data-stale={stale || undefined}>
       {/* one step is no ladder: its legend names the charge alone, for screen readers */}
@@ -779,51 +800,80 @@ export function LadderStrip({
         {steps.length > 1 ? ladderName(ok, t) : t('Charge')}
       </legend>
       {ok && steps.length > 1 ? (
-        // native radios: arrow keys move and select; Home and End are added
-        <div
-          ref={cells}
-          role="radiogroup"
-          aria-label={t('Ladder steps')}
-          tabIndex={-1}
-          className="ladder-cells"
-          onKeyDown={(e) => {
-            if (e.key !== 'Home' && e.key !== 'End') return
-            e.preventDefault()
-            const valid = steps.filter((s) => s.body)
-            const target = e.key === 'Home' ? valid[0] : valid[valid.length - 1]
-            if (!target) return
-            const to = target.n - 1
-            select(to)
-            e.currentTarget.querySelectorAll('input')[to]?.focus()
-          }}
-        >
-          {steps.map((s) => (
-            <label key={s.n} className="ladder-cell" data-selected={s.n - 1 === ok.selected || undefined}>
-              <input
-                type="radio"
-                name="ladder-step"
-                className="visually-hidden"
-                checked={s.n - 1 === ok.selected}
-                disabled={!s.body}
-                onChange={() => select(s.n - 1)}
-              />
-              {/* a selector: the readouts and the Ladder table give each step's values; the cell shows what the step varies, its step number is for screen readers and the main charge's tooltip */}
-              <span className="visually-hidden">
-                {s.main
-                  ? t('Step {label}, as entered:', { label: s.label })
-                  : t('Step {label}:', { label: s.label })}{' '}
-              </span>
-              <strong title={s.main ? t('As entered') : undefined}>{value(s)}</strong>{' '}
-              {s.d?.ofMax && <span className="cell-percent">{formatNumber(s.d.ofMax.percent, 0)} %</span>}{' '}
-              {s.flag && flagView(s.flag)}
-              {s.error &&
-                flagView(
-                  t('model: {reason}', {
-                    reason: s.error.reason ? translateMessage(s.error.reason, i18n) : t('invalid'),
-                  }),
-                )}
-            </label>
-          ))}
+        <div className="ladder-strip-row">
+          <ActionIcon
+            variant="default"
+            size="sm"
+            className="ladder-step-nav"
+            aria-label={t('Previous step')}
+            disabled={prevIndex === undefined}
+            onClick={() => prevIndex !== undefined && select(prevIndex)}
+          >
+            <ChevronLeft size={16} aria-hidden="true" />
+          </ActionIcon>
+          {/* native radios: arrow keys move and select; Home and End are added */}
+          <div
+            ref={cells}
+            role="radiogroup"
+            aria-label={t('Ladder steps')}
+            tabIndex={-1}
+            className="ladder-cells"
+            onKeyDown={(e) => {
+              if (e.key !== 'Home' && e.key !== 'End') return
+              e.preventDefault()
+              const valid = steps.filter((s) => s.body)
+              const target = e.key === 'Home' ? valid[0] : valid[valid.length - 1]
+              if (!target) return
+              const to = target.n - 1
+              select(to)
+              e.currentTarget.querySelectorAll('input')[to]?.focus()
+            }}
+          >
+            {steps.map((s) => (
+              <label key={s.n} className="ladder-cell" data-selected={s.n - 1 === ok.selected || undefined}>
+                <input
+                  type="radio"
+                  name="ladder-step"
+                  className="visually-hidden"
+                  checked={s.n - 1 === ok.selected}
+                  disabled={!s.body}
+                  onChange={() => select(s.n - 1)}
+                />
+                {/* a selector: the readouts and the Ladder table give each step's values; the cell shows what the step varies, its step number is for screen readers and the main charge's tooltip */}
+                <span className="visually-hidden">
+                  {s.main
+                    ? t('Step {label}, as entered:', { label: s.label })
+                    : t('Step {label}:', { label: s.label })}{' '}
+                </span>
+                <strong title={s.main ? t('As entered') : undefined}>{value(s)}</strong>{' '}
+                {s.body && (
+                  <span className="cell-meta">
+                    {withUnit('pressure', system, s.body.pressureRange.nominalPressure)}
+                    {s.d?.ofMax ? ` (${formatNumber(s.d.ofMax.percent, 0)} %)` : ''}
+                    {' · '}
+                    {withUnit('velocity', system, s.body.result.muzzleVelocity)}
+                  </span>
+                )}{' '}
+                {s.flag && flagView(s.flag)}
+                {s.error &&
+                  flagView(
+                    t('model: {reason}', {
+                      reason: s.error.reason ? translateMessage(s.error.reason, i18n) : t('invalid'),
+                    }),
+                  )}
+              </label>
+            ))}
+          </div>
+          <ActionIcon
+            variant="default"
+            size="sm"
+            className="ladder-step-nav"
+            aria-label={t('Next step')}
+            disabled={nextIndex === undefined}
+            onClick={() => nextIndex !== undefined && select(nextIndex)}
+          >
+            <ChevronRight size={16} aria-hidden="true" />
+          </ActionIcon>
         </div>
       ) : (
         // one step as text: its values are the readouts above, its warnings the notes line

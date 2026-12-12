@@ -93,7 +93,7 @@ test('saving, deleting and Settings leave the storage of a next: build and of an
   await field.blur()
   await settingsEntry(page).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
-  await dialog.getByRole('tab', { name: 'General' }).click()
+  await dialog.getByRole('tab', { name: 'Data' }).click()
   const panel = dialog.getByRole('region', { name: 'Manufacturers in this browser' })
   await expect(panel).toContainText('Gone unused')
   await panel.getByRole('button', { name: 'Delete Gone' }).click()

@@ -606,6 +606,11 @@ export function FirearmLibrary() {
     <EmptyNote
       icon={<Plus size={24} aria-hidden="true" />}
       title={i18n._({ id: 'firearms.noneSaved', message: 'No firearm saved in this browser yet' })}
+      action={
+        <Button leftSection={<Plus aria-hidden="true" />} size={controlSize.row.button} onClick={newFirearm}>
+          {i18n._({ id: 'firearms.newFirearm', message: 'New firearm' })}
+        </Button>
+      }
     />
   )
   const duplicate = (r: FirearmRecord) => start({ ...r.data, name: copyName(r.data.name) })

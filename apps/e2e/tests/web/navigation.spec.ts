@@ -90,6 +90,7 @@ test('at 390 px the drawer lists the rail, and two pages are two clicks away', a
     'Search',
     'More',
     'Settings',
+    'Dark',
     ...(repository ? ['Report an issue'] : []),
   ])
   await page.keyboard.press('Escape')
@@ -208,8 +209,8 @@ test('the drawer marks the current page and its rows are at least 44 px high', a
   const nav = page.getByRole('dialog').getByRole('navigation', { name: 'Main' })
   await expect(nav.locator('[aria-current="page"]')).toHaveText(['Database'])
   const rows = nav.locator('a, button')
-  // the rail's pages, then Search, More, Settings and Report an issue
-  await expect(rows).toHaveCount(rail.length + (repository ? 4 : 3))
+  // the rail's pages, then Search, More, Settings, Dark theme, GitHub and Report an issue
+  await expect(rows).toHaveCount(rail.length + (repository ? 6 : 5))
   for (const box of await rows.evaluateAll((r) => r.map((e) => e.getBoundingClientRect().height)))
     expect(box).toBeGreaterThanOrEqual(44)
 })
@@ -260,7 +261,7 @@ test('from 75em the top bar buttons follow the page actions in the keyboard orde
   await page.setViewportSize({ width: 1280, height: 650 })
   await gotoHydrated(page, '/cartridges/308-win')
   const safety = page.locator('.page-bar').getByRole('button', { name: 'Safety', exact: true })
-  const after = [...(repository ? ['Report an issue'] : []), 'Dark theme']
+  const after = [...(repository ? ['Report an issue'] : []), 'GitHub']
   await safety.focus()
   let left = (await safety.boundingBox())?.x ?? 0
   for (const name of after) {
@@ -279,7 +280,11 @@ test('from 75em the top bar buttons follow the page actions in the keyboard orde
   const next = page.locator('.page-bar .top-end').locator('button:visible, a:visible').first()
   const [a, b] = [await notice.boundingBox(), await next.boundingBox()]
   expect((b?.x ?? 0) - ((a?.x ?? 0) + (a?.width ?? 0))).toBeLessThanOrEqual(9)
-  // below 75em they stay in the top bar, before the page bar's row
+  // below 75em Safety stays in the top bar while Dark theme lives in the navigation drawer (#208)
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(page.locator('header .top-end').getByRole('button', { name: 'Dark theme' })).toBeVisible()
+  await expect(page.locator('header .top-end').getByRole('button', { name: 'Safety' })).toBeVisible()
+  await page.getByRole('button', { name: 'Navigation', exact: true }).click()
+  await expect(
+    page.getByRole('dialog', { name: 'Navigation' }).getByRole('button', { name: 'Dark theme' }),
+  ).toBeVisible()
 })

@@ -889,8 +889,8 @@ msgstr "aperture"
 msgid "preRelease.updatedTitle"
 msgstr "App updated"
 
-msgid "settingsSections.appearance"
-msgstr "Appearance"
+msgid "settingsSections.appearanceAndLanguage"
+msgstr "Appearance and language"
 
 msgid "chargeTarget.apply"
 msgstr "Apply"
@@ -2161,6 +2161,9 @@ msgstr "Cylinder gap"
 msgid "settingsSections.dark"
 msgstr "Dark"
 
+msgid "themeSwitch.short"
+msgstr "Dark"
+
 msgid "themeSwitch.dark"
 msgstr "Dark theme"
 
@@ -2176,11 +2179,17 @@ msgstr "Dashed in the flag color: parts the record does not give, drawn from an 
 msgid "bulletDesigner.dashedDrawnAssumedShape"
 msgstr "Dashed: drawn from an assumed shape. Derived and assumed values are not dimensioned."
 
+msgid "settingsSections.data"
+msgstr "Data"
+
 msgid "cartridgeRecord.conflict"
 msgstr "data conflict between published cartridge maximum and chamber minimum (check source)"
 
 msgid "preRelease.title"
 msgstr "Data of a pre-release version"
+
+msgid "shellActions.dataSettings"
+msgstr "Data settings"
 
 msgid "settingsSections.dataSources"
 msgstr "Data sources"
@@ -2789,6 +2798,15 @@ msgstr "Expand"
 msgid "holeDetection.holeSizeHelp"
 msgstr "Expected hole diameter; an example hole sets it to its measured size. Empty: the one size of the target's caliber classes, else the median of 3 or more measured single holes, else the bullet diameter, else the marker, else the size last chosen in this browser, else a guess."
 
+msgid "settingsSections.expertMode"
+msgstr "Expert mode"
+
+msgid "shellActions.expertModeOff"
+msgstr "Expert mode: off"
+
+msgid "shellActions.expertModeOn"
+msgstr "Expert mode: on"
+
 msgid "burnRate.exponentDetail"
 msgstr "exponent {exponent, decimal}"
 
@@ -2977,6 +2995,9 @@ msgstr "Fit unresolved: the interval of the fitted vivacity (plus and minus {fac
 
 msgid "bullets.fits"
 msgstr "Fits {name}"
+
+msgid "bullets.fitsThisLoad"
+msgstr "Fits this load"
 
 msgid "recordSources.kind.fitted"
 msgstr "fitted"
@@ -3220,6 +3241,9 @@ msgstr "General"
 
 msgid "values.gildingMetal"
 msgstr "gilding metal"
+
+msgid "shell.github"
+msgstr "GitHub"
 
 msgid "log.loadOrAmmunition"
 msgstr "Give a load or factory ammunition, not both."
@@ -3602,6 +3626,9 @@ msgstr "Jacket thickness"
 msgid "disciplines.rule.jacketed"
 msgstr "jacketed"
 
+msgid "shortcuts.action.keepBaseline"
+msgstr "Keep as baseline"
+
 msgid "targetEditor.keyStatistics"
 msgstr "Key statistics"
 
@@ -3817,6 +3844,9 @@ msgstr "Load"
 
 msgid "log.load"
 msgstr "Load"
+
+msgid "settingsSections.loadDefaults"
+msgstr "Load defaults"
 
 msgid "sessionSummary.loadExample"
 msgstr "Load example"
@@ -4262,6 +4292,9 @@ msgstr "Misses"
 msgid "holeDetection.scaleRuler"
 msgstr "mm ruler"
 
+msgid "settingsSections.modeAndBehavior"
+msgstr "Mode and behavior"
+
 msgid "powderRecord.modelFit"
 msgstr "Model fit"
 
@@ -4543,6 +4576,9 @@ msgstr "New version"
 
 msgid "settingsSections.workbenchNote"
 msgstr "New workbench loads start from these values; an open load keeps its own."
+
+msgid "shortcuts.action.nextStep"
+msgstr "Next ladder step"
 
 msgid "values.nickelPlatedBrass"
 msgstr "Nickel plated brass"
@@ -4973,8 +5009,8 @@ msgstr "Of the propellant grains."
 msgid "page.offline"
 msgstr "Offline"
 
-msgid "settingsSections.offline"
-msgstr "Offline"
+msgid "settingsSections.offlineAndApp"
+msgstr "Offline and app"
 
 msgid "settingsSections.offlineNote"
 msgstr "Offline, every page works except record pages you have not opened before. Workbench runs work for loads opened online in this browser and for your own records."
@@ -5492,6 +5528,9 @@ msgstr "Pressure range: {label}, plus and minus {percent} % from the inputs"
 msgid "interiorInput.referencePressureHelp"
 msgstr "Pressure the vivacity burn law refers to, in the pressure unit shown."
 
+msgid "shortcuts.action.prevStep"
+msgstr "Previous ladder step"
+
 msgid "workbench.replacedPrimer"
 msgstr "primer {id}"
 
@@ -5740,6 +5779,9 @@ msgstr "rebated-boat-tail"
 
 msgid "recordFields.recommendedTwist"
 msgstr "Recommended twist"
+
+msgid "settingsSections.autoRunHelp"
+msgstr "Recomputes the simulation shortly after an input changes."
 
 msgid "powderDesigner.record"
 msgstr "Record"
@@ -6143,6 +6185,9 @@ msgstr "Rule books table"
 msgid "disciplines.rules"
 msgstr "Rules"
 
+msgid "settingsSections.autoRun"
+msgstr "Run automatically"
+
 msgid "shortcuts.action.run"
 msgstr "Run simulation"
 
@@ -6503,14 +6548,11 @@ msgstr "shoulder diameter at L1"
 msgid "bulletRecord.showAll"
 msgstr "Show all {count}"
 
-msgid "settingsSections.showAllFields"
-msgstr "Show all fields"
-
 msgid "targetEditor.showPanels"
 msgstr "Show panels"
 
-msgid "settingsSections.showAllFieldsHelp"
-msgstr "Shows every input of the load cards; More then has nothing to open."
+msgid "settingsSections.expertModeHelp"
+msgstr "Shows all advanced load inputs and extra simulation readouts without opening More."
 
 msgid "firearmFields.sightHeight"
 msgstr "Sight height above the bore"
@@ -7699,8 +7741,20 @@ msgstr "Usable in the workbench as {name} (your design)."
 msgid "powderDesigner.usableWorkbenchNoBurnLaw"
 msgstr "Usable in the workbench as {name} (your design). Without burn-law parameters it fills no model values."
 
+msgid "listSources.column.use"
+msgstr "Use"
+
+msgid "listSources.use"
+msgstr "Use"
+
+msgid "listSources.useInThisLoad"
+msgstr "Use {name} in this load"
+
 msgid "bulletCompare.useInThisLoadFor"
 msgstr "Use {name} in this load ‘{load}’"
+
+msgid "listSources.useInWorkbench"
+msgstr "Use {name} in workbench"
 
 msgid "recordActions.useInThisLoad"
 msgstr "Use in this load"

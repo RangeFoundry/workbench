@@ -348,6 +348,7 @@ input[type="range"] {
 
 .home-lead .lead {
   flex: 1 1 20rem;
+  max-width: 75ch;
   margin: 0;
   font-size: var(--mantine-font-size-xl);
   font-weight: 600;
@@ -536,6 +537,9 @@ main .home-cards h3 {
 /* the tab bar of the Database, between the page bar and the list */
 .library-tabs {
   flex: none;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
   margin-bottom: var(--space-xs);
 }
 
@@ -888,9 +892,14 @@ td.nowrap {
 .readout-limits {
   color: inherit;
   font: inherit;
-  text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, var(--page));
+  text-decoration: none;
   text-underline-offset: 0.2em;
   white-space: nowrap;
+}
+
+.readout-limits:is(:hover, :focus-visible) {
+  color: var(--link);
+  text-decoration: underline;
 }
 
 .readout-limits > svg {
@@ -1331,13 +1340,13 @@ td.nowrap {
   }
 
   /* both panels at once; Mantine hides the inactive one with an inline display: none */
-  .workspace-tabs > [role="tabpanel"] {
+  .workspace-tabs > :is(.workspace-inputs, .workspace-results) {
     /* only !important beats the inline style */
     display: block !important;
   }
 
   /* the phone range view has no place beside the others */
-  .workspace-tabs > .workspace-range[role="tabpanel"] {
+  .workspace-tabs > .workspace-range {
     /* beats the rule above */
     display: none !important;
   }
@@ -1580,6 +1589,7 @@ td.nowrap {
   .designer .workspace-tabs {
     flex: 1 1 0;
     grid-template-columns: 22rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
     min-height: 0;
   }
@@ -2599,7 +2609,7 @@ td.nowrap {
 
   /* every accordion panel and tab panel prints, whatever is open on screen; only !important beats
      the inline styles of Mantine */
-  .workspace [role="tabpanel"] {
+  .workspace :is([role="tabpanel"], .workspace-inputs, .workspace-results) {
     display: block !important;
     height: auto !important;
     overflow: visible !important;
@@ -4042,6 +4052,13 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
+/* tablet: the results sit in the same view with RunLine's notice, so the sticky bar avoids repeating it */
+@media screen and (width >= 48em) and (width < 62em) {
+  .workbench > .workspace-bar .simulation-notice {
+    display: none;
+  }
+}
+
 @media (width >= 62em) {
   .workbench > .workspace-bar {
     display: none;
@@ -4055,12 +4072,26 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* one row that scrolls sideways when the steps do not fit, so the results keep their height; the
-   padding keeps a chip's focus ring (3 px, 2 px off) inside the scroll box, which clips the rest */
+/* previous/next step arrows flank the horizontally scrollable step chips */
+.ladder-strip-row {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.ladder-step-nav {
+  flex: none;
+}
+
+/* one row that scrolls sideways when the steps do not fit, so the results keep their height; the padding keeps a chip's focus ring (3 px, 2 px off) inside the scroll box, which clips the rest */
 .ladder-cells {
   display: flex;
+  flex: 1 1 0;
   flex-wrap: nowrap;
   gap: var(--space-2xs);
+  min-width: 0;
   overflow-x: auto;
   padding: var(--space-2xs);
 }
@@ -4212,51 +4243,53 @@ main .library-head.page-panel-head > .page-panel-title {
   margin-bottom: var(--space-2xs);
 }
 
-/* from 48em the table is nine dense columns in the width of the results; below it the limits table's cards */
-@media screen and (width >= 48em) {
-  .workbench table.limits.powder-table {
-    font-size: var(--mantine-font-size-xs);
-  }
+/* from 48em of the page container the table is nine dense columns; below it the limits table's cards */
+@media screen {
+  @container page (width >= 48em) {
+    .workbench table.limits.powder-table {
+      font-size: var(--mantine-font-size-xs);
+    }
 
-  .powder-table td {
-    white-space: nowrap;
-  }
+    .powder-table td {
+      white-space: nowrap;
+    }
 
-  .powder-table th[data-col="flags"] {
-    min-width: 4.75rem;
-  }
+    .powder-table th[data-col="flags"] {
+      min-width: 4.75rem;
+    }
 
-  /* a flag takes the room of its words, over two lines where the column is narrow */
-  .powder-table td .flag {
-    display: inline-block;
-  }
+    /* a flag takes the room of its words, over two lines where the column is narrow */
+    .powder-table td .flag {
+      display: inline-block;
+    }
 
-  .powder-table td .flag-word {
-    white-space: normal;
-  }
+    .powder-table td .flag-word {
+      white-space: normal;
+    }
 
-  /* a long name wraps and is cut after two lines, so the numbers keep their room in the column;
-     this outranks the one-line first cell of `.workbench table.limits` */
-  .workbench table.limits.powder-table td:first-child {
-    white-space: normal;
-  }
+    /* a long name wraps and is cut after two lines, so the numbers keep their room in the column;
+       this outranks the one-line first cell of `.workbench table.limits` */
+    .workbench table.limits.powder-table td:first-child {
+      white-space: normal;
+    }
 
-  .powder-table .powder-open {
-    display: -webkit-box;
-    max-width: 6rem;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-  }
+    .powder-table .powder-open {
+      display: -webkit-box;
+      max-width: 6rem;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
 
-  .powder-table th {
-    line-height: 1.2;
-  }
+    .powder-table th {
+      line-height: 1.2;
+    }
 
-  .workbench table.limits.powder-table :is(th, td) {
-    padding-inline: 0.0625rem;
+    .workbench table.limits.powder-table :is(th, td) {
+      padding-inline: 0.0625rem;
+    }
   }
 }
 
@@ -4395,6 +4428,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
 /* unbuilt features and not-run results: quiet, outlined, never a control */
 .empty-state {
+  max-width: 75ch;
   margin: var(--space-xs) 0;
   padding: var(--space-xs) var(--space-sm);
   border: 1px dashed var(--line);
@@ -4411,9 +4445,11 @@ main .library-head.page-panel-head > .page-panel-title {
   font-size: var(--mantine-font-size-sm);
 }
 
-@media screen and (width >= 48em) {
-  .workbench table.limits td:is(:first-child, .num) {
-    white-space: nowrap;
+@media screen {
+  @container page (width >= 48em) {
+    .workbench table.limits td:is(:first-child, .num) {
+      white-space: nowrap;
+    }
   }
 }
 
@@ -4449,14 +4485,16 @@ main .library-head.page-panel-head > .page-panel-title {
   padding: var(--space-xs);
 }
 
-/* below 48em the limits tables are cards with their own cell padding */
-@media screen and (width >= 48em) {
-  .workbench table.limits th {
-    vertical-align: bottom;
-  }
+/* below 48em of the page container the limits tables are cards with their own cell padding */
+@media screen {
+  @container page (width >= 48em) {
+    .workbench table.limits th {
+      vertical-align: bottom;
+    }
 
-  .workbench table.limits :is(th, td) {
-    padding: var(--space-2xs) var(--space-2xs);
+    .workbench table.limits :is(th, td) {
+      padding: var(--space-2xs) var(--space-2xs);
+    }
   }
 }
 
@@ -5492,25 +5530,19 @@ main .library-head.page-panel-head > .page-panel-title {
    thumb is under the marker too and the strip spans the plot on its own scale. The bullet flies
    on to the strip's right edge, before the controls. Playback writes the bullet, gas, powder,
    values and marker */
-.playback {
-  --play-w: 76px;
-  position: relative;
-  height: var(--size-control);
+/* barrel animation inside the Animate shot modal: full-width stage with muzzle flight margin */
+.playback-modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  height: auto;
   min-width: 0;
-  margin: 4px 0 0;
+  margin: 0;
   padding: 0;
   border: 0;
 }
 
-.play-controls {
-  position: absolute;
-  top: 0;
-  /* clear of the scroll edge, where an overlay scrollbar paints */
-  right: var(--space-xs);
-  display: flex;
-}
-
-.play-controls .play-button {
+.playback-modal .play-button {
   flex: none;
   width: var(--size-control);
   height: var(--size-control);
@@ -5530,22 +5562,82 @@ main .library-head.page-panel-head > .page-panel-title {
   fill: currentColor;
 }
 
-/* the strip: its drawing is placed by the chart's scales (--strip-x, --strip-w from the chart),
-   on a phone too: the thumb is under the marker, so the bullet is under the thumb; without them
-   it spans the plot */
-.rail-strip {
+.playback-modal .rail-strip {
   position: relative;
-  height: var(--size-field);
-  margin-right: var(--play-w);
+  height: 5rem;
+  margin-right: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
   overflow: hidden;
 }
 
-.strip-room {
+.playback-modal .strip-room {
   position: absolute;
-  top: 1px;
-  bottom: 1px;
-  left: var(--strip-x, var(--plot-left));
-  width: var(--strip-w, calc(100% + var(--play-w) - var(--plot-left) - var(--plot-right)));
+  top: var(--space-xs);
+  bottom: var(--space-md);
+  left: var(--space-xs);
+  width: 82%;
+}
+
+.playback-modal .play-time {
+  position: absolute;
+  inset: 0;
+  left: var(--space-xs);
+  width: 82%;
+}
+
+.playback-curve {
+  display: block;
+  width: 100%;
+  height: 6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.playback-curve-path {
+  fill: none;
+  stroke: var(--series-2);
+  stroke-width: 2px;
+}
+
+.playback-curve-line {
+  stroke: var(--muted);
+  stroke-width: 1px;
+  stroke-dasharray: 3 3;
+}
+
+.playback-curve-dot {
+  fill: var(--series-2);
+  stroke: var(--page);
+  stroke-width: 2px;
+}
+
+.playback-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.playback-metrics > div {
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.playback-metrics dt {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.playback-metrics dd {
+  margin: var(--space-2xs) 0 0;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .barrel-strip {
@@ -7625,11 +7717,16 @@ main .field-table tr.field-group > th {
 
 .field-note {
   cursor: help;
-  text-decoration: underline dotted var(--muted);
+  text-decoration: none;
   text-underline-offset: 0.2em;
 }
 
+.field-note:is(:hover, :focus-visible) {
+  text-decoration: underline var(--muted);
+}
+
 .drawing-notes p {
+  max-width: 75ch;
   margin: 0 0 var(--space-xs);
   font-size: var(--mantine-font-size-sm);
 }
@@ -7829,7 +7926,7 @@ main .field-table tr.field-group > th {
 }
 
 .cartridge-values tbody th [tabindex]:is(:hover, :focus-visible) {
-  text-decoration: underline dotted var(--muted);
+  text-decoration: underline var(--muted);
   text-underline-offset: 0.2em;
 }
 
@@ -8128,9 +8225,9 @@ main .field-table tr.field-group > th {
   font-weight: 400;
 }
 
-/* a cartridge fact label with its meaning on hover (Pmax, M, EE): dotted, as a value with notes */
-.cartridge-record .fact dt .field-note {
-  text-decoration: underline dotted var(--muted);
+/* a cartridge fact label with its meaning on hover (Pmax, M, EE): underlined on hover/focus (#207 S30) */
+.cartridge-record .fact dt .field-note:is(:hover, :focus-visible) {
+  text-decoration: underline var(--muted);
   text-underline-offset: 0.2em;
 }
 
@@ -10705,12 +10802,6 @@ main .page-bar h1 {
   display: none;
 }
 
-/* Save's chevron: a square of the bar's control height */
-.save-more {
-  width: var(--button-height, 2.25rem);
-  padding: 0;
-}
-
 .page-bar-toggle {
   display: none;
 }
@@ -10859,10 +10950,6 @@ main .page-bar h1 {
       display: inline;
     }
 
-    .page-bar-actions .save-group > :first-child {
-      flex: 1;
-    }
-
     /* one action shows as itself, in the toggle's place */
     .page-bar[data-single] .page-bar-actions {
       grid-area: toggle;
@@ -10916,10 +11003,6 @@ main .page-bar h1 {
     .page-bar[data-fold][data-open] .page-bar-fold {
       display: flex;
     }
-
-    .page-bar[data-fold] .page-bar-actions .save-group > :first-child {
-      flex: none;
-    }
   }
 }
 
@@ -10941,15 +11024,20 @@ main .page-bar h1 {
     .page-bar {
       position: fixed;
       top: 0.5rem;
-      right: calc(var(--mantine-spacing-md) + var(--size-control) + var(--space-xs));
+      right: var(--mantine-spacing-md);
       left: calc(var(--app-shell-navbar-offset, 0rem) + var(--mantine-spacing-md));
       z-index: calc(var(--app-shell-header-z-index, 100) + 1);
       margin: 0;
       border: 0;
     }
 
-    /* Report an issue takes a button and a gap left of the theme switch: the bar ends before it */
+    /* GitHub and Report an issue buttons sit in the top bar before hydration: the bar ends before them */
+    :root:has(.github-link) .page-bar,
     :root:has(.report-issue) .page-bar {
+      right: calc(var(--mantine-spacing-md) + var(--size-control) + var(--space-xs));
+    }
+
+    :root:has(.report-issue):has(.github-link) .page-bar {
       right: calc(var(--mantine-spacing-md) + 2 * (var(--size-control) + var(--space-xs)));
     }
 
@@ -11321,9 +11409,9 @@ main .page-bar h1 {
   }
 }
 
-/* a head with help: its label dotted, the unit line not */
-.directory-table th[data-help] .th-text {
-  text-decoration: underline dotted color-mix(in srgb, currentColor 55%, transparent);
+/* a head with help: underlined only on hover or focus, never resting dotted noise (#207 S30) */
+.directory-table th[data-help]:is(:hover, :focus-within) .th-text {
+  text-decoration: underline color-mix(in srgb, currentColor 55%, transparent);
   text-underline-offset: 3px;
 }
 
@@ -11382,7 +11470,7 @@ main .page-bar h1 {
 }
 
 .directory-table .field-note:is(:hover, :focus-visible) {
-  text-decoration: underline dotted var(--muted);
+  text-decoration: underline var(--muted);
 }
 
 /* a row menu held at the box's right edge while the table scrolls sideways (the firearm table),
@@ -11464,8 +11552,22 @@ main .page-bar h1 {
    stay together at the table's end and no empty band is left beside them */
 .directory-scroll {
   container-type: inline-size;
+  max-width: 100%;
   /* a row focused from below does not stop under the sticky head (2.5rem) */
   scroll-padding-top: 2.5rem;
+}
+
+/* tablets scroll wide tables inside their own box so the page stays free of horizontal overflow */
+@media screen {
+  @container page (width >= 48em) and (width < 75em) {
+    .directory-scroll {
+      overflow-x: auto;
+    }
+
+    .directory-scroll .directory-table thead :is(th, td) {
+      top: 0;
+    }
+  }
 }
 
 .directory-table col.filler {
@@ -11479,6 +11581,8 @@ main .page-bar h1 {
 /* the list's width, which the filter row's Sort and the table's columns both follow */
 .directory {
   container: directory / inline-size;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* the bullet list's maker in the name cell, only where its own column is hidden on a tablet */
@@ -11492,7 +11596,7 @@ main .page-bar h1 {
    keeps every column */
 
 @media screen {
-  @container directory (width < 64rem) {
+  @container directory (width < 70rem) {
     .directory-table .wide-only {
       display: none;
     }
@@ -11523,10 +11627,13 @@ main .page-bar h1 {
   }
 }
 
-/* nothing matches: the note sits in the upper third of the frame, not in its corner */
+/* nothing matches: the note sits centered in the visible scroll frame, not across overflowed columns */
 .directory-empty {
+  position: sticky;
+  left: 0;
   display: flex;
   justify-content: center;
+  width: 100cqi;
   padding-top: 12vh; /* off-scale: a third of the frame, not a gap */
 }
 
@@ -11623,6 +11730,16 @@ main .page-bar h1 {
 .directory-table td .row-action {
   position: relative;
   z-index: 1;
+}
+
+/* desktop row Use button stays 24 px tall so the 32 px row keeps its height */
+.directory-table td[data-col="use"] {
+  padding-block: 0;
+}
+
+.directory-table td[data-col="use"] .row-action {
+  height: 1.5rem;
+  min-height: 1.5rem;
 }
 
 /* an unchecked row box has the field border (3:1): the native one is nearly invisible in dark */
@@ -12545,16 +12662,38 @@ main .cartridge-values td.dim-slot-cell {
   }
 }
 
-/* the record chooser dialog: search box, filters, result list and preview of the highlighted record */
-.bd {
+/* the record chooser dialog: bounded to the viewport with one scrolling result list */
+.bd-modal .mantine-Modal-content {
   display: flex;
   flex-direction: column;
+  max-height: calc(100dvh - 2 * var(--modal-y-offset, 3rem));
+  overflow: clip;
+}
+
+.bd-modal .mantine-Modal-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bd-modal [data-full-screen] .mantine-Modal-content {
+  height: 100dvh;
+  max-height: 100dvh;
+}
+
+.bd {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   gap: var(--space-xs);
-  height: min(40rem, calc(100dvh - 9rem));
+  min-height: 0;
+  height: min(40rem, calc(100dvh - 10rem));
 }
 
 .bd-modal [data-full-screen] .bd {
-  height: calc(100dvh - 5rem);
+  height: auto;
 }
 
 .bd-filter-bar {
@@ -12566,6 +12705,9 @@ main .cartridge-values td.dim-slot-cell {
   flex-wrap: wrap;
   gap: var(--space-xs);
   align-items: end;
+  min-height: 0;
+  max-height: 45%;
+  overflow-y: auto;
 }
 
 /* room for "Beste Übereinstimmung" */
@@ -12634,6 +12776,7 @@ main .cartridge-values td.dim-slot-cell {
 
 .bd-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -13088,34 +13231,48 @@ main .cartridge-values td.dim-slot-cell {
   }
 }
 
-/* the Results tab's ladder: one row per step, the selected one the chart and readouts show */
+.workbench .ladder-cells > .ladder-cell .cell-meta {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.workbench .ladder-cells > .ladder-cell[data-selected] .cell-meta {
+  color: inherit;
+}
+
+/* wide screens: cap readout width and give the input column breathing room (#210) */
+@media screen and (width >= 80em) {
+  .workbench .workspace-tabs {
+    grid-template-columns: 22rem minmax(0, 1fr);
+  }
+
+  .workbench .results-head {
+    max-width: 72rem;
+  }
+}
+
+/* the Ladder tab's interactive step grid, with sticky Step column and horizontal scroll on narrow screens */
 .ladder-grid-scroll {
   overflow: auto;
-  margin-block-start: var(--space-xs);
+  min-width: 0;
+  max-width: 100%;
+  margin-block-end: var(--space-sm);
 }
 
-/* on the Results tab the grid stands for the step strip */
-.workbench .result[data-tab="results"]:has(.ladder-grid) .workbench-centre > .ladder-strip {
-  display: none;
+.workbench .result,
+.workbench .result-tabs,
+.workbench .results-panel {
+  min-width: 0;
+  max-width: 100%;
 }
 
-/* the chart keeps the free height: the grid takes what the window has left, its rows scroll */
-@media screen and (width >= 62em) {
-  .workbench .results-panel > .ladder-grid-scroll {
-    flex: none;
-    max-height: clamp(5.5rem, 100dvh - 42rem, 16rem);
-  }
-}
-
-/* a window under 50em high, or one without the inspector, leaves the chart no room for the grid's rows: the strip comes back, the Ladder table tab has the rows */
-@media screen and (width >= 62em) and (height < 50em), screen and (width >= 62em) and (width < 75em) {
-  .workbench .results-panel > .ladder-grid-scroll {
-    display: none;
-  }
-
-  .workbench .result[data-tab="results"]:has(.ladder-grid) .workbench-centre > .ladder-strip {
-    display: block;
-  }
+.ladder-tab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-block-end: var(--space-xs);
 }
 
 .ladder-grid {
@@ -13152,9 +13309,24 @@ main .cartridge-values td.dim-slot-cell {
   cursor: pointer;
 }
 
+.ladder-grid :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--page);
+}
+
+.ladder-grid th:first-child {
+  z-index: 2;
+}
+
 .ladder-grid tbody tr[aria-selected="true"] {
   background: var(--info-fill);
   font-weight: 600;
+}
+
+.ladder-grid tbody tr[aria-selected="true"] td:first-child {
+  background: var(--info-fill);
 }
 
 .ladder-grid tbody tr[aria-disabled] {
@@ -13276,4 +13448,146 @@ main .cartridge-values td.dim-slot-cell {
 /* the page's "..." toggle at the top of its two rows, level with the load picker */
 .page-bar:has(.load-strip) .page-bar-toggle {
   align-self: start;
+}
+
+/* phone Results: hide the duplicate footer when Run is not needed; when Run is shown (manual mode, stale, or error), keep it reachable */
+@media screen and (width < 48em) {
+  .workbench[data-phone-tab="results"]:has(.result:not([data-empty])) > .workspace-bar:not(:has(.bar-run-phone)) {
+    display: none;
+  }
+}
+
+/* desktop Results: the chart takes the free height directly under readouts/notes, and the 1-row step strip sits below the chart */
+@media screen and (width >= 62em) {
+  .workbench .result[data-tab="results"] .results-panel {
+    order: 1;
+  }
+
+  .workbench .result[data-tab="results"] .workbench-centre > .ladder-strip {
+    order: 2;
+  }
+}
+
+/* wide desktop screens: 384 px (24rem) compact single input column */
+@media screen and (width >= 90em) {
+  .workbench .workspace-tabs {
+    grid-template-columns: 24rem minmax(0, 1fr);
+  }
+}
+
+.readout-delta-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+/* Ladder tab: simulated vs. measured velocity comparison chart */
+.ladder-compare {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--surface);
+}
+
+.ladder-compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+
+.ladder-compare-head h3 {
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.ladder-compare-key {
+  display: flex;
+  gap: var(--space-sm);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--muted);
+}
+
+.ladder-key-sim::before,
+.ladder-key-meas::before {
+  content: "";
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.1875rem;
+  margin-inline-end: var(--space-2xs);
+  vertical-align: middle;
+}
+
+.ladder-key-sim::before {
+  background: var(--accent);
+}
+
+.ladder-key-meas::before {
+  background: var(--ink);
+}
+
+.ladder-compare-svg {
+  display: block;
+  width: 100%;
+  max-width: 42rem;
+  height: auto;
+}
+
+.compare-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.compare-tick {
+  fill: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.compare-sim-line {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.compare-sim-dot {
+  fill: var(--page);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.compare-sd-bar {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.compare-meas-dot {
+  fill: var(--ink);
+}
+
+/* Home quick starter cartridge chips inside the Load workbench card */
+.home-quick-cartridges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-top: var(--space-xs);
+}
+
+.home-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--ink);
+  font-size: var(--mantine-font-size-xs);
+  text-decoration: none;
+}
+
+.home-quick-chip:hover {
+  background: var(--surface);
 }

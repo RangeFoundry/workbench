@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { barButton } from './bar.ts'
+import { barButton, saveFile } from './bar.ts'
 import { showGerman } from './german.ts'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
@@ -42,9 +42,9 @@ for (const language of languages)
         .first()
         .fill(text)
     }
-    await (await barButton(page, 'Save')).click()
+    await saveFile(page)
     await expect(page.locator('.file-state')).toContainText('Saved')
-    await (await barButton(page, 'Open')).click()
+    await (await barButton(page, 'File')).click()
     await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
     const drawer = page.getByRole('dialog', { name: 'Saved loads' })
     await expect(drawer).toBeVisible()
@@ -73,7 +73,7 @@ test.describe('a printed box label opens its load', () => {
   /** The label as the printer gets it: its image and the text under its QR code. */
   let printed: { image: Buffer; text: string }
   const openSaved = async (page: Page) => {
-    await (await barButton(page, 'Open')).click()
+    await (await barButton(page, 'File')).click()
     await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
     await expect(page.getByRole('dialog', { name: 'Saved loads' })).toBeVisible()
   }
@@ -120,7 +120,7 @@ test.describe('a printed box label opens its load', () => {
     await page.setViewportSize({ width: 1280, height: 900 })
     await gotoHydrated(page, '/workbench')
     await openSavedLoad(page)
-    await (await barButton(page, 'Save')).click()
+    await saveFile(page)
     await expect(page.locator('.file-state')).toContainText('Saved')
     await openSaved(page)
     await page.getByRole('button', { name: /^Box label of / }).click()

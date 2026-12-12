@@ -90,7 +90,7 @@ import { untypedLines } from './untyped-values.tsx'
 import { useCompleteOnly } from './use-complete-only.ts'
 import { type DragModel, useDragModel } from './use-drag-model.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
-import { setMoreOpen, useMoreOpen, useShowAllFields } from './use-more-fields.ts'
+import { setMoreOpen, useExpertMode, useMoreOpen } from './use-more-fields.ts'
 import { ChargeTargetOpen, useLoad, useResult } from './workbench-context.ts'
 import { CartridgeFigure } from './workbench-figure.tsx'
 import { isPreviewKey, notReached, type Outcome } from './workbench-outcome.ts'
@@ -591,6 +591,7 @@ function DefaultsLine() {
   const { t, tn } = useTranslation()
   const { i18n } = useLingui()
   const openSettings = useContext(SettingsDialog)
+  const [expert] = useExpertMode()
   // shortcut: the names stay unseen until the cartridge's record and capacity bring theirs, so none moves; show them on a failed fetch once one is seen
   const arriving =
     cartridge !== undefined && (groove?.id !== cartridge.id || (seated.caseVolume === undefined && !seated.noCapacity))
@@ -665,9 +666,9 @@ function DefaultsLine() {
         )}
       </p>
       <p className="defaults-settings wide">
-        {t('Defaults for every load:')}{' '}
+        {expert ? t('Expert mode on:') : t('Defaults and expert mode:')}{' '}
         <button type="button" onClick={() => openSettings('workbench')}>
-          {t('Settings')}
+          {t('Workbench settings')}
         </button>
       </p>
     </>
@@ -862,8 +863,9 @@ function MoreSection({ panel, children }: { panel: InputPanel; children: ReactNo
   const { printing, printMedia } = useLoad()
   const { t } = useTranslation()
   const id = useId()
-  const open = useMoreOpen(panel)
-  const [all] = useShowAllFields()
+  const tallDesktop = useMediaQuery('(width >= 75em) and (height >= 87.5em)', false, { getInitialValueInEffect: true })
+  const open = useMoreOpen(panel, tallDesktop && panel !== 'powder')
+  const [all] = useExpertMode()
   const rows = useRef<HTMLDivElement>(null)
   const [count, setCount] = useState(0)
   // the figure fills slots of the section through portals, so the count reads the page

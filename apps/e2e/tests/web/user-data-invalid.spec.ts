@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
 
 test('an invalid stored record is listed, downloadable and in Export all', async ({ page }) => {
   await gotoHydrated(page, '/bullets/designer')
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: 'Invalid records (1)…' }).click()
   const dialog = page.getByRole('dialog', { name: 'Invalid records in this browser' })
   await expect(dialog.getByText('Old design')).toBeVisible()
@@ -42,7 +42,7 @@ test('an invalid stored record is listed, downloadable and in Export all', async
   expect(JSON.parse(await readFile(await file.path(), 'utf8'))).toEqual(old)
   await page.keyboard.press('Escape')
 
-  await (await barButton(page, 'Save options')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: 'Export all…' }).click()
   await expect(page.getByText('1 invalid record is in it as stored.')).toBeVisible()
   const text = await page.evaluate(async () => {
@@ -54,11 +54,11 @@ test('an invalid stored record is listed, downloadable and in Export all', async
 
 test('an invalid record is deleted after a confirmation and Import restores it', async ({ page }) => {
   await gotoHydrated(page, '/bullets/designer')
-  await (await barButton(page, 'Save options')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: 'Export all…' }).click()
   await expect(page.getByText('1 invalid record is in it as stored.')).toBeVisible()
 
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: 'Invalid records (1)…' }).click()
   const dialog = page.getByRole('dialog', { name: 'Invalid records in this browser' })
   await dialog.getByRole('button', { name: 'Delete' }).click()
@@ -72,15 +72,15 @@ test('an invalid record is deleted after a confirmation and Import restores it',
   await ask.getByRole('button', { name: 'Delete' }).click()
   await expect(dialog.getByText('Old design')).toBeHidden()
   await page.keyboard.press('Escape')
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await expect(page.getByRole('menuitem', { name: /Invalid records/ })).toBeHidden()
   await page.keyboard.press('Escape')
 
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: 'Import…' }).click()
   const report = page.getByRole('dialog', { name: 'Import' })
   await expect(report.getByText('1 invalid record restored.')).toBeVisible()
   await report.getByRole('button', { name: 'Close' }).last().click()
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await expect(page.getByRole('menuitem', { name: 'Invalid records (1)…' })).toBeVisible()
 })

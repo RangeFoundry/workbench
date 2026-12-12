@@ -12,6 +12,7 @@ import { controlSize } from '../lib/theme.ts'
 import type { MeasuredTrace } from '../lib/trace-sensors.ts'
 import { percentText, type UnitSystem } from '../lib/units.ts'
 import { BarrelLength } from './barrel-length.tsx'
+import { LadderCompareChart } from './ladder-compare-chart.tsx'
 import { LadderGrid } from './ladder-grid.tsx'
 import { LadderTarget } from './ladder-target.tsx'
 import { LazyInteriorChart } from './lazy-chart.tsx'
@@ -111,11 +112,21 @@ export const measuredSteps = (steps: ShownStep[], ok: Extract<Outcome, { kind: '
 
 /** The ladder bar; before a run it shows the charge field's value. */
 function ShownStrip() {
-  const { ok, steps, stale, stepValue, select } = useResult()
+  const { ok, steps, stale, system, stepValue, select } = useResult()
   const { chargeText } = useInputEcho()
   return useMemo(
-    () => <LadderStrip ok={ok} steps={steps} stale={stale} chargeText={chargeText} value={stepValue} select={select} />,
-    [ok, steps, stale, chargeText, stepValue, select],
+    () => (
+      <LadderStrip
+        ok={ok}
+        steps={steps}
+        stale={stale}
+        system={system}
+        chargeText={chargeText}
+        value={stepValue}
+        select={select}
+      />
+    ),
+    [ok, steps, stale, system, chargeText, stepValue, select],
   )
 }
 
@@ -201,7 +212,7 @@ const ResultChart = memo(function ResultChart({
 
 /** The Groups tab: the sheets of the saved load, with its ladder and simulated velocities. */
 function GroupsPanel() {
-  const { ok, identity, steps, velocity, fileId, storedTick, bulletDiameter, optic, chronoSessions } = useResult()
+  const { ok, identity, steps, velocity, groupLoadId, storedTick, bulletDiameter, optic, chronoSessions } = useResult()
   const { groupsLadder, trajectoryLoad } = useInputEcho()
   // a seating ladder has one charge: the sheets see the shown step alone, as a run without a ladder
   const single = singleCharge(ok)
@@ -210,8 +221,8 @@ function GroupsPanel() {
   return useMemo(
     () => (
       <GroupsTab
-        // the File menu's id: set by Save and Open, which re-render the page
-        load={fileId}
+        // saved id or stable draft id so target sheets attach without requiring a manual Save
+        load={groupLoadId}
         stored={storedTick}
         ladder={groupsLadder}
         trajectoryLoad={trajectoryLoad}
@@ -229,7 +240,7 @@ function GroupsPanel() {
       />
     ),
     [
-      fileId,
+      groupLoadId,
       storedTick,
       groupsLadder,
       trajectoryLoad,
@@ -291,7 +302,10 @@ function CopyCsvButton() {
       variant="default"
       className="copy-csv"
       onClick={(e) => {
-        const table = e.currentTarget.parentElement?.querySelector('table')
+        const scope = e.currentTarget.closest('[role="tabpanel"]') ?? e.currentTarget.parentElement
+        const table =
+          scope?.querySelector<HTMLTableElement>('table.ladder-table') ??
+          scope?.querySelector<HTMLTableElement>('table')
         if (!table) return
         // a file or a spreadsheet gets the point, whatever the language shown
         clipboard.copy(
@@ -402,9 +416,14 @@ function LadderBody() {
         notRun(msg('Run the simulation to see the ladder table.'), t)
       ) : steps.length > 1 ? (
         <>
-          <CopyCsvButton />
-          {lot.applies && <LotPanel lot={lot} system={system} />}
+          <div className="ladder-tab-actions screen-only">
+            <StepRecordControls />
+            <CopyCsvButton />
+          </div>
+          <LadderGrid />
+          <LadderCompareChart />
           <LadderTarget labels={steps.map(stepValue)} system={system} />
+          {lot.applies && <LotPanel lot={lot} system={system} />}
           <LadderTable ok={ok} steps={steps} system={system} value={stepValue} velocity={velocity} lot={lot.rows} />
         </>
       ) : (
@@ -430,13 +449,10 @@ function ResultPanels({ figureTab }: { figureTab: boolean }) {
       <Tabs.Panel value="results" className="results-panel" data-stale={stale || undefined}>
         {heading('results', t)}
         {ok ? (
-          // from 62em the chart's height is the room the column leaves (globals.css)
-          <>
-            <div className="plain-chart">
-              <ResultChart trace={trace} setTrace={setTrace} />
-            </div>
-            {steps.length > 1 && <LadderGrid />}
-          </>
+          // from 62em the chart takes the full free height; the step strip below drives step selection (#209)
+          <div className="plain-chart">
+            <ResultChart trace={trace} setTrace={setTrace} />
+          </div>
         ) : (
           notRun(msg('Run the simulation to see the breech pressure curve.'), t)
         )}

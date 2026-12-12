@@ -103,7 +103,7 @@ test('Export all writes the stored records and photo as the golden file, which I
   await putPhoto(page, photo)
 
   await gotoHydrated(page, '/bullets/designer')
-  await (await barButton(page, 'Save options')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: 'Export all…' }).click()
   await expect(page.getByText(/^Exported 4 records to export\.json/)).toBeVisible()
   const text = await page.evaluate(async () => {
@@ -128,7 +128,7 @@ test('Export all writes the stored records and photo as the golden file, which I
     await writable.write(text)
     await writable.close()
   }, text)
-  await (await barButton(fresh, 'Open')).click()
+  await (await barButton(fresh, 'File')).click()
   await fresh.getByRole('menuitem', { name: 'Import…' }).click()
   await expect(fresh.getByRole('dialog', { name: 'Import' })).toBeVisible()
   expect(await storedContent(fresh)).toEqual({

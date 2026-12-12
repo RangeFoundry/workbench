@@ -899,6 +899,11 @@
   .settings-dialog .mantine-Tabs-root {
     min-height: min(31rem, 100dvh - 10rem);
   }
+
+  .settings-dialog .mantine-Tabs-list[data-orientation="vertical"] {
+    min-width: 10.5rem;
+    gap: var(--space-2xs);
+  }
 }
 
 /* the open section in weight 600 on the accent tint, not only Mantine's 2 px bar */
@@ -909,6 +914,27 @@
 
 .settings-dialog .mantine-Tabs-tab {
   min-height: var(--size-target);
+}
+
+/* card-grouped settings blocks keep categories scannable in light and dark schemes */
+.settings-card {
+  padding: var(--space-md);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.settings-card h3 {
+  margin: 0;
+  font-size: var(--mantine-font-size-md);
+}
+
+/* theme and language sit side by side on wider screens without overflowing narrow phones */
+.settings-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md) var(--space-lg);
+  align-items: flex-start;
 }
 
 /* the header and the footer stay in view, only the tab area scrolls (as the safety dialog) */
@@ -924,7 +950,7 @@
 }
 
 /* help text at the app's 12 px minimum */
-.settings-dialog :is(.mantine-Checkbox-description, .mantine-InputWrapper-description) {
+.settings-dialog :is(.mantine-Checkbox-description, .mantine-Switch-description, .mantine-InputWrapper-description) {
   font-size: 0.75rem;
 }
 /* workbench defaults: the label and its note left, the field right */
@@ -1246,14 +1272,9 @@
       display: none;
     }
 
-    /* the panel's actions are rows with their text: an icon button shows its name, Save takes the
-       row beside its chevron */
+    /* the panel's actions are rows with their text */
     .page-bar:not([data-single]) .page-bar-actions .mantine-Button-inner {
       justify-content: flex-start;
-    }
-
-    .page-bar:not([data-single]) .page-bar-actions .save-more .mantine-Button-inner {
-      justify-content: center;
     }
 
     .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-root {
@@ -1328,7 +1349,7 @@
 /* the Units button as an icon, named by its whole name, until its preset leaves a record's title
    its room (German, three page actions) */
 @media screen {
-  @container page (width >= 75em) and (width < 108em) {
+  @container page (width >= 75em) and (width < 120em) {
     /* beats the bar's left-section padding, so the icon sits in the middle */
     .page-bar .units-link.mantine-Button-root[data-with-left-section] {
       width: var(--button-height, 2.25rem);
@@ -1348,24 +1369,67 @@
       white-space: nowrap;
     }
 
-    /* a designer's Undo, Redo and Reset as icons named by their text until the German labels, the
-       Safety button and the title fit in one bar */
-    .page-bar .toolbar > .bar-icon.mantine-Button-root {
+    /* a designer's Undo, Redo, Reset and From a photo as icons named by their text until the German labels, the Safety button, Back to load and the title fit in one bar */
+    .page-bar:has(.toolbar) .bar-icon.mantine-Button-root {
       width: var(--button-height, 2.25rem);
       padding: 0;
     }
 
-    .page-bar .toolbar > .bar-icon .mantine-Button-section {
+    .page-bar:has(.toolbar) .bar-icon .mantine-Button-section {
       margin: 0;
     }
 
-    .page-bar .toolbar > .bar-icon .mantine-Button-label {
+    .page-bar:has(.toolbar) .bar-icon .mantine-Button-label {
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
+    }
+  }
+
+  @container page (width >= 75em) and (width < 108em) {
+    /* icon-only bar actions (Tour, Copy link, Print, etc.) below 108em so German labels fit at 1200 px */
+    .page-bar .bar-icon.mantine-Button-root {
+      width: var(--button-height, 2.25rem);
+      padding: 0;
+    }
+
+    .page-bar .bar-icon .mantine-Button-section {
+      margin: 0;
+    }
+
+    .page-bar .bar-icon .mantine-Button-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @container page (width >= 75em) and (width < 100em) {
+    .page-bar .back-to-load {
+      min-width: var(--size-control);
+      justify-content: center;
+    }
+
+    .page-bar .back-to-load span {
+      display: none;
+    }
+  }
+
+  @container page (width >= 75em) and (width < 90em) {
+    /* tighter button padding on narrow desktop bars so multi-button German locker and group bars fit 1200 px */
+    .page-bar-actions .mantine-Button-root:not(.bar-icon, .units-link) {
+      --button-padding-x: var(--space-xs);
+    }
+
+    .page-bar-actions:has(> :nth-child(5)) .mantine-Button-root:not(.bar-icon, .units-link) {
+      --button-padding-x: var(--space-2xs);
+      font-size: var(--mantine-font-size-xs);
     }
   }
 }
@@ -1506,9 +1570,9 @@ html:root {
   --app-shell-padding: 0rem;
 }
 
-/* the page container is the shell's main: window-high from 62em on a framed route, unpadded in print */
+/* the page container is the shell's main: window-high from 62em on a framed route, designer or groups view, unpadded in print */
 @media screen and (width >= 62em) {
-  .page-shell[data-frame] #main {
+  .page-shell:is([data-frame], :has(.designer, .groups-page)) #main {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -1560,6 +1624,10 @@ html:root {
 }
 
 @media print {
+  .mantine-AppShell-navbar {
+    display: none;
+  }
+
   #main {
     max-width: none;
     padding: 0;
@@ -1568,6 +1636,7 @@ html:root {
   /* as .page-main in globals.css: a window-high main printed an empty second page after a one-page record */
   .page-shell .mantine-AppShell-main {
     min-height: 0;
+    padding-inline-start: 0;
   }
 }
 
@@ -1580,6 +1649,11 @@ html:root {
 
 nav :is(.mantine-NavLink-root, .ui-nav-item) {
   min-height: 44px;
+}
+
+/* keep rail items and the theme switch reachable on short desktop viewports */
+.page-shell .mantine-AppShell-navbar {
+  overflow-y: auto;
 }
 
 /* Search and Settings open dialogs: buttons in the page links' look */

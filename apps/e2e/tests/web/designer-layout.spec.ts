@@ -56,25 +56,24 @@ test('fields are 44 px high on a phone', async ({ page }) => {
   expect(box?.height).toBeGreaterThanOrEqual(44)
 })
 
-test('from 48em to 75em Open, Save and Units stay in the bar, Undo, Redo and New fold', async ({ page }) => {
+test('from 48em to 75em File and Units stay in the bar, Undo, Redo and New fold', async ({ page }) => {
   await storeUnits(page)
   await page.setViewportSize({ width: 1024, height: 700 })
   await gotoHydrated(page, '/bullets/designer')
   const bar = page.locator('.page-bar')
-  await expect(bar.getByRole('button', { name: 'Open' })).toBeVisible()
-  await expect(bar.getByRole('button', { name: 'Save', exact: true })).toBeVisible()
+  await expect(bar.getByRole('button', { name: 'File' })).toBeVisible()
   await expect(bar.getByRole('button', { name: /^Units: / })).toBeVisible()
   const undo = bar.getByRole('button', { name: 'Undo' })
   await expect(undo).toBeHidden()
   const toggle = bar.getByRole('button', { name: 'Page actions' })
-  // the toggle names the folded box only: Open and Save, outside it, stay on screen (#906)
+  // the toggle names the folded box only: File, outside it, stays on screen (#906)
   await expect(toggle).toHaveAttribute('aria-controls', /-fold$/)
   const controlled = page.locator(`[id="${await toggle.getAttribute('aria-controls')}"]`)
   await expect(controlled).toHaveClass(/page-bar-fold/)
   await toggle.click()
   await expect(undo).toBeVisible()
   await expect(controlled.getByRole('button', { name: 'Undo' })).toBeVisible()
-  await expect(controlled.getByRole('button', { name: 'Open' })).toHaveCount(0)
+  await expect(controlled.getByRole('button', { name: 'File' })).toHaveCount(0)
   await expect(bar.getByRole('button', { name: 'New bullet' })).toBeVisible()
 })
 
@@ -86,7 +85,7 @@ test('on a phone the Page actions toggle names the whole actions box', async ({ 
   const controlled = page.locator(`[id="${await toggle.getAttribute('aria-controls')}"]`)
   await expect(controlled).toHaveClass(/page-bar-actions/)
   await toggle.click()
-  await expect(controlled.getByRole('button', { name: 'Open' })).toBeVisible()
+  await expect(controlled.getByRole('button', { name: 'File' })).toBeVisible()
 })
 
 test('a cartridge design takes a name, seats a bullet before the CIP groups and shows its derived values as a table (#792)', async ({

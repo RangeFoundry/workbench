@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { barButton } from './bar.ts'
+import { saveFile } from './bar.ts'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords, storedContent } from './user-store.ts'
@@ -35,6 +35,10 @@ async function openLadder(page: Page, steps: number, ladderRecords?: object[]) {
   await loadForm(page)
     .getByLabel(/^Charge mass/)
     .press('Control+Enter')
+  // the full ladder grid leads the Ladder tab (#209)
+  const ladderTab = page.getByRole('tab', { name: 'Ladder', exact: true })
+  await ladderTab.waitFor({ state: 'visible', timeout: 15_000 })
+  await ladderTab.click()
   const grid = page.getByRole('grid', { name: 'Charge ladder steps' })
   await expect(grid.locator('tbody > tr')).toHaveCount(steps, { timeout: 15_000 })
   await runSettled(page)
@@ -78,7 +82,7 @@ test('the range record of a step saves its shots, marks and signs with the load'
   await panel.getByRole('checkbox', { name: 'Ejector mark' }).check()
   await panel.getByRole('button', { name: 'Close the range record' }).click()
   await expect(grid.getByRole('columnheader', { name: 'Shots' })).toBeVisible()
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)
   await expect.poll(() => storedRecords(page)).toEqual([[fired]])
 })

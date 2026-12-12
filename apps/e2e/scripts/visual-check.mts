@@ -76,7 +76,7 @@ export const bar = (page: Page, name: string, texts = catalogue) =>
 
 /** Opens a stored load in the workbench; below 75em the bar's actions are behind "Page actions". */
 async function openFixtureLoad(page: Page, load: { name: string }) {
-  await (await bar(page, 'Open')).click()
+  await (await bar(page, 'File')).click()
   await page.getByRole('menuitem', { name: new RegExp(`^${inLanguage('Saved loads')}`) }).click()
   await page.getByRole('button', { name: load.name, exact: true }).click()
 }
@@ -129,7 +129,7 @@ async function workbenchReady(page: Page) {
   // at 390 px the readout bar's button, the last one, also opens the results
   await page.getByRole('button', { name: 'Run simulation' }).last().click()
   // at 390 px inputs and results are tabs: show the results
-  const results = page.getByRole('tab', { name: 'Chart and ladder' }).first()
+  const results = page.locator('.workspace-tablist').getByRole('tab', { name: 'Results' }).first()
   if (await results.isVisible()) await results.click()
   await page.getByRole('region', { name: 'Result', exact: true }).waitFor()
   // the chart code loads apart from the route; the interior chart is drawn with ECharts

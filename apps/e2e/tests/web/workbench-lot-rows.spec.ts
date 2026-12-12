@@ -51,7 +51,7 @@ test('the Ladder table adds a slower and a faster lot row to every charge, axe c
   await page.emulateMedia({ media: 'screen' })
 
   await page.setViewportSize({ width: 390, height: 800 })
-  await page.getByRole('tab', { name: 'Chart and ladder', exact: true }).click()
+  await page.getByRole('tab', { name: 'Results', exact: true }).click()
   const chart = page.locator('.lot-rows .lot-chart')
   await expect(chart.locator('svg path').first()).toBeAttached()
   expect((await chart.boundingBox())?.width).toBeLessThanOrEqual(390)

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { barButton } from './bar.ts'
+import { barButton, saveFile } from './bar.ts'
 import { storeUnits } from './units.ts'
 
 // The workspace folder of the Save options menu; headless Chromium 153 (Playwright's build) crashes the page reading an origin-private directory handle back from IndexedDB, so the folder offered on the next visit is not run here.
@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 const state = (page: Page) => page.locator('.file-state')
 
 async function folderItem(page: Page, item: string) {
-  await (await barButton(page, 'Save options')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: item, exact: true }).click()
 }
 
@@ -42,7 +42,7 @@ async function saveInFolder(page: Page, by: 'button' | 'shortcut' = 'button') {
   await page.getByRole('combobox', { name: 'Manufacturer' }).fill('Folder')
   // the File menu reads the design after a deferred render, which keeps it in the browser
   await expect(state(page)).toHaveText('Saved in this browser, folder workspace')
-  if (by === 'button') await (await barButton(page, 'Save')).click()
+  if (by === 'button') await saveFile(page)
   else await page.keyboard.press('Control+S')
   await expect(state(page)).toHaveText('Saved: folder.json, folder workspace')
 }
@@ -77,7 +77,7 @@ test('a folder whose reading crashed the last load is forgotten unread', async (
   )
   // a new design: nothing kept yet, no folder
   await expect(state(page)).toBeEmpty()
-  await (await barButton(page, 'Save options')).click()
+  await (await barButton(page, 'File')).click()
   await expect(page.getByRole('menuitem', { name: 'Choose workspace folder…' })).toBeVisible()
   expect(await page.evaluate((store) => localStorage.getItem(store), 'user-data-folder-restoring')).toBeNull()
 })

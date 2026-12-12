@@ -4,6 +4,7 @@ import { type ComponentProps, useEffect, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import type { LadderDirection } from '../lib/seating-ladder.ts'
 import { stepLabel } from '../lib/workbench.ts'
+import { Loading } from './states.tsx'
 import { TargetEditor } from './target-editor.tsx'
 import { useDropSlope } from './use-drop-slope.ts'
 
@@ -57,12 +58,8 @@ export function GroupsTab({
     seen.observe(box)
     return () => seen.disconnect()
   }, [framed, box, expanded])
-  if (props.load === undefined)
-    return (
-      <p className="prompt empty-state">
-        {t('Save the load (Save in the page bar) to attach target sheets and shot groups.')}
-      </p>
-    )
+  // wait for client mount to assign the active draft's load id rather than requiring a manual Save
+  if (props.load === undefined) return <Loading what="the shot groups" tab />
   return (
     <div
       ref={ref}

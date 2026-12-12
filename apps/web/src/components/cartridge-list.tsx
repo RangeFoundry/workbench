@@ -31,7 +31,8 @@ import { userCartridges } from '../lib/variants.ts'
 import englishMessages from '../locales/en/components/cartridge-list.json' with { type: 'json' }
 import { DirectoryPage } from './directory-page.tsx'
 import { type DirectoryColumn, DirectoryTable, useListState } from './directory-table.tsx'
-import { DeleteRow, sourceColumn, useResolved, useUserRecords } from './list-sources.tsx'
+import { DeleteRow, sourceColumn, useInLoadColumn, useResolved, useUserRecords } from './list-sources.tsx'
+import { useShownLoad } from './record-actions.tsx'
 import { GapBadge } from './standard-badge.tsx'
 import { EmptyList } from './states.tsx'
 import { UnitsIconButton, useUnits } from './units-settings.tsx'
@@ -54,6 +55,7 @@ export function CartridgeList({ packed }: { packed: PackedCartridge[] }) {
   const counts = useMemo(() => countOrigins(items), [items])
   const { system } = useUnits()
   const [state, set, clear] = useListState()
+  const shownLoad = useShownLoad()
   const filters = useDeferredValue(state)
   const texts = useMemo(() => items.map(cartridgeSearchText), [items])
   const shown = useMemo(() => {
@@ -165,6 +167,7 @@ export function CartridgeList({ packed }: { packed: PackedCartridge[] }) {
     },
     // on screen only: printed on A4 the name keeps its two lines
     { ...sourceColumn((c: CartridgeRow) => c.name, removeRow), screenOnly: true },
+    useInLoadColumn<CartridgeRow>('cartridge', (c) => c.name, shownLoad),
   ]
   const facts = (c: CartridgeRow) => {
     const v = cell(c)

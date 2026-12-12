@@ -81,11 +81,11 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Run simulation' }).click()
     await expect(result(page)).toBeAttached({ timeout: 15_000 })
     // on a phone Run shows the Results view: the inputs and their defaults line are behind the Setup tab
-    if (width < 600) await page.getByRole('tab', { name: 'Setup', exact: true }).click()
+    if (width < 600) await page.getByRole('tab', { name: 'Load', exact: true }).click()
     await listsDefaults(page)
     await typeTwist(page)
     await page.getByRole('button', { name: 'Run simulation' }).click()
-    if (width < 600) await page.getByRole('tab', { name: 'Setup', exact: true }).click()
+    if (width < 600) await page.getByRole('tab', { name: 'Load', exact: true }).click()
     await expect(row(page, 'twist')).toHaveCount(0, { timeout: 15_000 })
     await expect(row(page, 'volume')).toHaveCount(1)
   })
