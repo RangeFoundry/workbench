@@ -2,7 +2,7 @@ name: Training photo check
 
 on:
   issues:
-    types: [opened, edited, labeled]
+    types: [opened, edited, labeled, reopened]
 
 permissions: {}
 
@@ -39,7 +39,12 @@ jobs:
             --out /tmp/check-result.json
           status=$?
           set -e
-          comment=$(python3 -c 'import json; print(json.load(open("/tmp/check-result.json"))["comment"])')
+          if [ -f /tmp/check-result.json ]; then
+            comment=$(python3 -c 'import json; print(json.load(open("/tmp/check-result.json"))["comment"])')
+          else
+            status=1
+            comment="Training photo check could not complete because of an internal checker error. Please check the workflow log and retry."
+          fi
           gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "$comment"
           if [ "$status" -ne 0 ]; then
             gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --reason "not planned"

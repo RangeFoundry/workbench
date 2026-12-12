@@ -23,6 +23,7 @@ from hole_model.training_submission import (
     CHECK_MARKER_RE,
     SubmissionError,
     download_image,
+    is_trusted_comment,
     parse_submission_body,
     validate_image_bytes,
 )
@@ -36,6 +37,7 @@ class IssueAuthor(TypedDict):
 
 class IssueComment(TypedDict):
     body: str
+    author: IssueAuthor
 
 
 class SubmissionIssue(TypedDict):
@@ -51,6 +53,8 @@ class SubmissionIssue(TypedDict):
 def is_checked(issue: SubmissionIssue) -> bool:
     """True when the automated training-photo workflow left a passing check marker on `issue`."""
     for comment in issue.get("comments", []):
+        if not is_trusted_comment(cast("dict[str, object]", cast("object", comment))):
+            continue
         for match in CHECK_MARKER_RE.finditer(comment.get("body", "")):
             try:
                 meta = cast("dict[str, object]", json.loads(match.group(1)))
@@ -74,11 +78,18 @@ def cap_by_contributor[T](
     max_share: float = DEFAULT_MAX_CONTRIBUTOR_SHARE,
     existing_total: int = 0,
 ) -> list[T]:
-    """Limits each contributor to at most `max_share` of total photos (at least 1 when allowed)."""
-    if not items:
+    """Limits each contributor so retained items satisfy `count <= floor((existing + retained) * max_share)`."""
+    if not items or max_share <= 0:
         return []
-    total_pool = max(existing_total + len(items), 1)
-    cap = max(1, math.floor(total_pool * max_share))
+    author_totals = Counter(contributor.lower() for contributor, _ in items)
+    cap = max(author_totals.values())
+    while cap > 0:
+        retained = sum(min(n, cap) for n in author_totals.values())
+        if cap <= math.floor((existing_total + retained) * max_share):
+            break
+        cap -= 1
+    if cap == 0:
+        return []
     counts: Counter[str] = Counter()
     kept: list[T] = []
     for contributor, value in items:
@@ -134,7 +145,7 @@ def collect(issues: Sequence[SubmissionIssue], options: CollectOptions) -> list[
             {
                 "x_px": float(s["x_px"]),
                 "y_px": float(s["y_px"]),
-                "diameter_px": float(s.get("diameter_px", 12.0)),
+                "diameter_px": float(d) if (d := s.get("diameter_px")) is not None and float(d) > 0 else 0.0,
                 "source": "user_submission",
             }
             for s in parsed.payload.get("shots", [])
@@ -148,8 +159,8 @@ def collect(issues: Sequence[SubmissionIssue], options: CollectOptions) -> list[
             "width": checked.width,
             "height": checked.height,
             "split": "train",
-            "verdict": UNUSABLE if parsed.unusable else "correction",
-            "positions_status": "complete_visible",
+            "verdict": UNUSABLE if parsed.unusable else "unchecked",
+            "positions_status": "needs_review",
             "holes": holes,
             "masked_regions": [],
             "note": f"GitHub #{issue['number']} by @{author}",
@@ -169,8 +180,7 @@ def collect(issues: Sequence[SubmissionIssue], options: CollectOptions) -> list[
         "\n".join(json.dumps(r, ensure_ascii=False) for r in selected) + ("\n" if selected else ""),
         encoding="utf-8",
     )
-    if selected:
-        _ = build_review_folder(selected, corpus_dir, options.out / "review", notes)
+    _ = build_review_folder(selected, corpus_dir, options.out / "review", notes)
     return selected
 
 

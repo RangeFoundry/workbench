@@ -1,9 +1,11 @@
-import { parseShotView } from '@rangefoundry/importers'
+import { parseShotView, stringifyRangeFoundryJson } from '@rangefoundry/importers'
 import { describe, expect, it } from 'vitest'
 import { readSessions } from '../src/lib/chrono.ts'
 import {
   appendSessionWorkspace,
   buildSessionWorkspace,
+  maxSessionStrings,
+  rereadSessionWorkspace,
   setShotExclusion,
   setStringBulletMass,
   setStringNote,
@@ -85,8 +87,8 @@ describe('session-workspace mutations and export', () => {
     const w2Restored = setShotExclusion(w2Blank, 0, 1, undefined)
     expect(w2Restored.record.data.strings[0]?.shots[1]?.excluded).toBeUndefined()
 
-    const w3 = setStringNote(w2, 0, '  Light headwind  ')
-    expect(w3.record.data.strings[0]?.note).toBe('Light headwind')
+    const w3 = setStringNote(w2, 0, 'Light headwind ')
+    expect(w3.record.data.strings[0]?.note).toBe('Light headwind ')
     const w3Cleared = setStringNote(w3, 0, '  ')
     expect(w3Cleared.record.data.strings[0]?.note).toBeUndefined()
 
@@ -98,7 +100,38 @@ describe('session-workspace mutations and export', () => {
     const exported = workspaceToChronoImport(w4)
     expect(exported.session.strings).toHaveLength(2)
     expect(exported.session.strings[0]?.shots[1]?.excluded).toBe('flyer')
+    expect(exported.session.strings[0]?.note).toBe('Light headwind ')
+    expect(exported.session.strings[0]?.bulletMass?.value).toBeCloseTo(10.886, 3)
+    expect(exported.session.strings[0]?.sourceFile).toBe('a.csv')
     expect(exported.stringLabels[0]).toBe('Load A 42.0gr')
+    const jsonText = stringifyRangeFoundryJson(exported)
+    expect(jsonText).toContain('"bulletMass": 10.886')
+    expect(jsonText).toContain('"sourceFile": "a.csv"')
+    expect(jsonText).toContain('"note": "Light headwind "')
+  })
+
+  it('preserves edits on reread and rejects combined sessions over the schema string limit', () => {
+    const a = parseShotView(shotViewA, { fileName: 'a.csv' })
+    const b = parseShotView(shotViewB, { fileName: 'b.csv' })
+    const base = buildSessionWorkspace(
+      [
+        { fileName: 'a.csv', data: a },
+        { fileName: 'b.csv', data: b },
+      ],
+      [],
+      new Date('2026-03-03T12:00:00.000Z'),
+    )
+    const edited = setStringBulletMass(setStringNote(setShotExclusion(base, 0, 1, 'flyer'), 0, 'Windy'), 0, 10.886)
+    const reread = rereadSessionWorkspace(edited, [
+      { fileName: 'a.csv', data: a },
+      { fileName: 'b.csv', data: b },
+    ])
+    expect(reread.record.data.strings[0]?.shots[1]?.excluded).toBe('flyer')
+    expect(reread.record.data.strings[0]?.note).toBe('Windy')
+    expect(reread.record.data.strings[0]?.bulletMass?.value).toBeCloseTo(10.886, 3)
+
+    const huge = Array.from({ length: maxSessionStrings + 1 }, () => ({ fileName: 'a.csv', data: a }))
+    expect(() => buildSessionWorkspace(huge)).toThrow()
   })
 })
 

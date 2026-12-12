@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 
 from hole_model.collect_submissions import CollectOptions, SubmissionIssue, cap_by_contributor, collect
 from hole_model.dhash import dhash
-from hole_model.real_photos import Holdout
+from hole_model.real_photos import Holdout, convert
 from hole_model.training_submission import (
     SubmissionError,
     check_duplicate,
@@ -87,8 +87,21 @@ def test_valid_submission_and_duplicate_detection() -> None:
     raw = make_jpeg(1)
     checked = validate_image_bytes(raw, expected_size=(200, 160))
     comment = format_pass_comment(parsed, checked)
-    prior: list[dict[str, object]] = [{"number": 10, "comments": [{"body": comment}]}]
+    bad_forged = '<!-- training-photo-check: {"ok": true, "sha256": "deadbeef", "dhash": "zzzzzzzzzzzzzzzz"} -->'
+    bad_hex = '<!-- training-photo-check: {"ok": true, "sha256": "not-a-sha", "dhash": "zzzzzzzzzzzzzzzz"} -->'
+    prior: list[dict[str, object]] = [
+        {"number": 10, "comments": [{"author": {"login": "github-actions[bot]"}, "body": comment}]},
+        {
+            "number": 12,
+            "comments": [
+                {"author": {"login": "untrusted-user"}, "body": bad_forged},
+                {"author": {"login": "github-actions[bot]"}, "body": bad_hex},
+            ],
+        },
+    ]
     shas, dhashes = extract_prior_hashes(prior, current_issue=11)
+    assert "deadbeef" not in shas
+    assert "not-a-sha" not in shas
     with pytest.raises(SubmissionError, match="Duplicate"):
         check_duplicate(checked, shas, dhashes)
 
@@ -130,8 +143,8 @@ def test_collect_excludes_holdout_and_caps_single_contributor(tmp_path: Path) ->
         "https://github.com/user-attachments/assets/h": img_holdout,
     }
 
-    def issue(num: int, url: str, author: str) -> SubmissionIssue:
-        body = make_issue_body(image_md=f"![t]({url})")
+    def issue(num: int, url: str, author: str, shots_json: str | None = None) -> SubmissionIssue:
+        body = make_issue_body(image_md=f"![t]({url})", shots_json=shots_json)
         checked = validate_image_bytes(files[url], expected_size=(200, 160))
         comment = format_pass_comment(parse_submission_body(body), checked)
         return {
@@ -139,11 +152,14 @@ def test_collect_excludes_holdout_and_caps_single_contributor(tmp_path: Path) ->
             "title": f"Training photo #{num}",
             "body": body,
             "author": {"login": author},
-            "comments": [{"body": comment}],
+            "comments": [{"author": {"login": "github-actions[bot]"}, "body": comment}],
         }
 
+    no_dia_json = json.dumps(
+        {"version": 1, "image": {"width": 200, "height": 160}, "shots": [{"x_px": 50.0, "y_px": 40.0}]}
+    )
     issues = [
-        issue(1, "https://github.com/user-attachments/assets/a", "alice"),
+        issue(1, "https://github.com/user-attachments/assets/a", "alice", shots_json=no_dia_json),
         issue(2, "https://github.com/user-attachments/assets/b", "alice"),
         issue(3, "https://github.com/user-attachments/assets/h", "bob"),
     ]
@@ -157,14 +173,25 @@ def test_collect_excludes_holdout_and_caps_single_contributor(tmp_path: Path) ->
             existing_training_count=5,
         ),
     )
-    # holdout issue #3 is excluded, and alice is capped to 1 photo out of 7 (floor(7 * 0.2) = 1)
+    # holdout issue #3 is excluded; alice is capped to 1 photo out of 6 retained total (floor(6 * 0.2) = 1)
     assert [r["id"] for r in selected] == ["gh-1"]
+    assert selected[0]["holes"][0]["diameter_px"] == 0.0
+    assert selected[0]["verdict"] == "unchecked"
+    assert selected[0]["positions_status"] == "needs_review"
     assert (tmp_path / "out" / "review" / "index.html").is_file()
     assert (tmp_path / "out" / "review" / "photos" / "gh-1.jpg").is_file()
+    # unrated collected rows never enter training via convert
+    posts = {r["image_sha256"]: r["id"] for r in selected}
+    sets, dropped = convert(selected, posts, Holdout(frozenset(), frozenset(), frozenset()), 0.2, lambda _: 0)
+    assert sets == {"train": {}, "validation": {}}
+    assert dropped["unchecked and neither complete nor partial"] == 1
 
 
 def test_cap_by_contributor_limits_dominant_author() -> None:
-    items = [("alice", i) for i in range(10)] + [("bob", 100), ("carol", 101)]
+    items = [("alice", i) for i in range(100)] + [("bob", 100), ("carol", 101)]
     kept = cap_by_contributor(items, max_share=0.2, existing_total=8)
-    # total_pool = 20 -> cap = 4 per contributor -> 4 from alice + bob + carol = 6
-    assert len(kept) == 6
+    # retained total = 8 + 2 (alice) + 1 (bob) + 1 (carol) = 12; 2 / 12 = 16.7% <= 20%
+    assert len(kept) == 4
+    alice_kept = sum(1 for v in kept if v < 100)
+    assert alice_kept == 2
+    assert alice_kept / (8 + len(kept)) <= 0.2

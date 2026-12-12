@@ -40,6 +40,9 @@ HTML_IMG_RE = re.compile(r'<img\b[^>]*\bsrc="(https://[^"]+)"', re.IGNORECASE)
 CONSENT_TICKED_RE = re.compile(r"^\s*-\s*\[[xX]\]\s+This is my own photo", re.MULTILINE)
 UNUSABLE_TICKED_RE = re.compile(r"^\s*-\s*\[[xX]\]\s+Photo unusable", re.MULTILINE)
 CHECK_MARKER_RE = re.compile(r"<!--\s*training-photo-check:\s*(\{[^}]+\})\s*-->")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+DHASH_HEX_RE = re.compile(r"^[0-9a-f]{16}$")
+TRUSTED_CHECK_AUTHORS = frozenset({"github-actions", "github-actions[bot]"})
 
 
 class SubmissionError(ValueError):
@@ -228,6 +231,15 @@ def validate_image_bytes(
     )
 
 
+def is_trusted_comment(comment: dict[str, object]) -> bool:
+    """True when `comment` was authored by the repository's GitHub Actions bot."""
+    author = comment.get("author")
+    if not isinstance(author, dict):
+        return False
+    login = cast("dict[str, object]", author).get("login")
+    return isinstance(login, str) and login.lower() in TRUSTED_CHECK_AUTHORS
+
+
 def _marker_hashes(body: str, shas: set[str], dhashes: set[int]) -> None:
     for match in CHECK_MARKER_RE.finditer(body):
         try:
@@ -235,15 +247,15 @@ def _marker_hashes(body: str, shas: set[str], dhashes: set[int]) -> None:
         except json.JSONDecodeError:
             continue
         sha = meta.get("sha256")
-        if isinstance(sha, str):
+        if isinstance(sha, str) and SHA256_RE.fullmatch(sha):
             shas.add(sha)
         dh = meta.get("dhash")
-        if isinstance(dh, str) and len(dh) == 16:  # noqa: PLR2004
+        if isinstance(dh, str) and DHASH_HEX_RE.fullmatch(dh):
             dhashes.add(int(dh, 16))
 
 
 def extract_prior_hashes(prior_issues: Sequence[dict[str, object]], current_issue: int) -> tuple[set[str], set[int]]:
-    """Reads recorded `sha256` and `dhash` markers from earlier training-photo issues."""
+    """Reads recorded `sha256` and `dhash` markers written by GitHub Actions on earlier training-photo issues."""
     shas: set[str] = set()
     dhashes: set[int] = set()
     for issue in prior_issues:
@@ -251,7 +263,12 @@ def extract_prior_hashes(prior_issues: Sequence[dict[str, object]], current_issu
         if issue.get("number") == current_issue or not isinstance(comments, list):
             continue
         for comment in cast("list[object]", comments):
-            body = cast("dict[str, object]", comment).get("body") if isinstance(comment, dict) else None
+            if not isinstance(comment, dict):
+                continue
+            comment_dict = cast("dict[str, object]", comment)
+            if not is_trusted_comment(comment_dict):
+                continue
+            body = comment_dict.get("body")
             if isinstance(body, str):
                 _marker_hashes(body, shas, dhashes)
     return shas, dhashes

@@ -171,6 +171,9 @@ export function ExportMenu({
 
   async function sendForTraining() {
     if (!photo || !training?.group || !training.frame) return
+    // reserve the tab synchronously during the click gesture so async canvas encoding cannot trigger popup blockers
+    const reserved = window.open('', '_blank')
+    if (reserved) reserved.opener = null
     try {
       const clean = await reencodeCleanPhoto(photo.url, photo.width, photo.height)
       download(clean.blob, `${stem}-training.jpg`)
@@ -181,14 +184,28 @@ export function ExportMenu({
         group: training.group,
         proposals: training.proposals ?? [],
         targetName: training.targetName,
+        turn,
       })
-      window.open(trainingIssueUrl(trainingRepo, payload), '_blank', 'noopener')
+      const { url, shotsInUrl } = trainingIssueUrl(trainingRepo, payload)
+      if (!shotsInUrl) {
+        download(
+          new Blob([`${JSON.stringify(payload, null, 2)}\n`], { type: 'application/json' }),
+          `${stem}-training-shots.json`,
+        )
+      }
+      if (reserved) reserved.location.href = url
+      else window.open(url, '_blank', 'noopener')
       onMessage((t) =>
-        t(
-          'Downloaded clean photo without metadata and opened the GitHub form. Drag the downloaded photo into the issue.',
-        ),
+        shotsInUrl
+          ? t(
+              'Downloaded clean photo without metadata and opened the GitHub form. Drag the downloaded photo into the issue.',
+            )
+          : t(
+              'Downloaded clean photo and full shot JSON (too large for the URL) and opened the GitHub form. Attach the photo and paste the JSON into the issue.',
+            ),
       )
     } catch (e) {
+      reserved?.close()
       const reason = sayError(e)
       onMessage((t, i18n) => t('Not prepared: {reason}', { reason: reason(t, i18n) }), true)
     }

@@ -25,6 +25,7 @@ import {
   buildSessionWorkspace,
   clearSessionWorkspace,
   loadSessionWorkspace,
+  rereadSessionWorkspace,
   type SessionWorkspace,
   type SkippedFileNote,
   saveSessionWorkspace,
@@ -69,11 +70,15 @@ export function SessionSummary() {
   const unit = chosen ?? (system.velocity.symbol as VelocityUnit)
   const [workspace, setWorkspace] = useState<SessionWorkspace>()
   const [error, setError] = useState<unknown>()
+  const [saveFailed, setSaveFailed] = useState(false)
   // kept outside the input so a unit change re-reads the current files and choosing the same file reads it again
   const pickedFiles = useRef<File[]>([])
   const addInput = useRef<HTMLInputElement>(null)
-  // a later file or unit choice wins over a read still running
+  // latest tracks replace/clear generations; userActed prevents a delayed initial load from overwriting newer actions
   const latest = useRef(0)
+  const userActed = useRef(false)
+  const workspaceRef = useRef<SessionWorkspace | undefined>(undefined)
+  workspaceRef.current = workspace
   // counts batches chosen so a new batch resets the open tab while a unit change keeps it
   const [batchKey, setBatchKey] = useState(0)
 
@@ -81,7 +86,10 @@ export function SessionSummary() {
     preloadChart()
     let active = true
     void loadSessionWorkspace().then((saved) => {
-      if (active && saved) setWorkspace(saved)
+      if (active && !userActed.current && saved) {
+        workspaceRef.current = saved
+        setWorkspace(saved)
+      }
     })
     return () => {
       active = false
@@ -89,12 +97,18 @@ export function SessionSummary() {
   }, [])
 
   function commitWorkspace(next: SessionWorkspace) {
+    userActed.current = true
+    workspaceRef.current = next
     setWorkspace(next)
-    saveSessionWorkspace(next)
+    setSaveFailed(false)
+    void saveSessionWorkspace(next).then((ok) => {
+      if (!ok) setSaveFailed(true)
+    })
   }
 
   async function importFiles(files: File[], fallback: VelocityUnit, mode: 'replace' | 'append' | 'reread') {
-    const run = ++latest.current
+    userActed.current = true
+    const run = mode === 'append' ? latest.current : ++latest.current
     if (mode === 'replace') {
       pickedFiles.current = files
       setBatchKey((k) => k + 1)
@@ -114,12 +128,14 @@ export function SessionSummary() {
       reason: chronoErrorText(f.error, t, i18n),
     }))
 
+    const current = workspaceRef.current
     if (valid.length === 0) {
-      if (mode === 'append' && workspace) {
-        commitWorkspace({ ...workspace, skipped: [...workspace.skipped, ...skippedNotes] })
+      if (mode === 'append' && current) {
+        commitWorkspace({ ...current, skipped: [...current.skipped, ...skippedNotes] })
       } else {
+        workspaceRef.current = undefined
         setWorkspace(undefined)
-        clearSessionWorkspace(workspace?.record.id)
+        clearSessionWorkspace(current?.record.id)
         setError(
           failed.length === 1
             ? failed[0]?.error
@@ -129,11 +145,16 @@ export function SessionSummary() {
       return
     }
 
-    if (mode === 'append' && workspace) {
-      commitWorkspace(appendSessionWorkspace(workspace, valid, skippedNotes))
-    } else {
-      const next = buildSessionWorkspace(valid, skippedNotes, new Date(), workspace?.record.id)
-      commitWorkspace(next)
+    try {
+      if (mode === 'append' && current) {
+        commitWorkspace(appendSessionWorkspace(current, valid, skippedNotes))
+      } else if (mode === 'reread' && current) {
+        commitWorkspace(rereadSessionWorkspace(current, valid, skippedNotes))
+      } else {
+        commitWorkspace(buildSessionWorkspace(valid, skippedNotes, new Date(), current?.record.id))
+      }
+    } catch (err) {
+      setError(err)
     }
   }
 
@@ -262,10 +283,14 @@ export function SessionSummary() {
                 variant="subtle"
                 size={controlSize.bar.button}
                 onClick={() => {
+                  userActed.current = true
+                  latest.current++
                   pickedFiles.current = []
                   clearSessionWorkspace(workspace.record.id)
+                  workspaceRef.current = undefined
                   setWorkspace(undefined)
                   setError(undefined)
+                  setSaveFailed(false)
                 }}
               >
                 {i18n._({ id: 'sessionSummary.clear', message: 'Clear' })}
@@ -284,6 +309,11 @@ export function SessionSummary() {
           />
           <TemplateLinks />
         </Flex>
+        {saveFailed && (
+          <Message severity="warning" compact>
+            {t('Edits could not be saved in this browser and will be lost on reload.')}
+          </Message>
+        )}
         {error !== undefined && (
           <ErrorNote
             title={i18n._({ id: 'sessionSummary.notRead', message: 'The file was not read.' })}

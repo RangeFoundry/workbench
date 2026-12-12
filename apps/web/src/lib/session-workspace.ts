@@ -1,6 +1,11 @@
 import type { ChronoDiagnostic, ChronoFormatId, ChronoImport } from '@rangefoundry/importers'
 import { type SessionRecord, userRecord } from '@rangefoundry/schema'
 import { deleteRecords, putRecords, storedRecord } from '@/platform/user-store.ts'
+import { msg } from '../i18n/translate.ts'
+import { WordedError } from './worded-error.ts'
+
+const tooManyStringsMessage = msg('Too many strings: a session holds at most {max} strings.')
+const invalidCombinedSessionMessage = msg('The combined session could not be validated.')
 
 /** Metadata kept for each imported file shown on the Session page. */
 interface ImportedFileMeta {
@@ -31,17 +36,13 @@ export interface SessionWorkspace {
   skipped: SkippedFileNote[]
 }
 
-const storageKey = 'rangefoundry:session-workspace'
+/** Maximum strings permitted by `chronoSession` in `@rangefoundry/schema`. */
+export const maxSessionStrings = 500
 
-/** Generates a RFC 4122 v4 UUID for a stored session record. */
-function newSessionId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID()
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = Math.floor(Math.random() * 16)
-    const v = c === 'x' ? r : (r & 0x3) | 0x8
-    return v.toString(16)
-  })
-}
+/** Deterministic v4 UUID for the active Session page record so IndexedDB recovery works even if localStorage fails. */
+const sessionWorkspaceRecordId = '00000000-0000-4000-8000-000000005e55'
+
+const storageKey = 'rangefoundry:session-workspace'
 
 function fileMetaOf(fileName: string, data: ChronoImport): ImportedFileMeta {
   const { session } = data
@@ -62,15 +63,31 @@ function fileMetaOf(fileName: string, data: ChronoImport): ImportedFileMeta {
 }
 
 function stringsOf(fileName: string, data: ChronoImport): SessionRecord['data']['strings'] {
-  const sourceFile = fileName.slice(0, 260)
+  const fallbackSource = fileName.slice(0, 260)
   return data.session.strings.map((s, i) => {
     const label = data.stringLabels[i]?.slice(0, 200)
+    const sourceFile = (s.sourceFile ?? fallbackSource).slice(0, 260)
+    const note = s.note?.slice(0, 2000)
     return {
       ...(label && { label }),
       ...(sourceFile && { sourceFile }),
+      ...(s.bulletMass && { bulletMass: { value: s.bulletMass.value } }),
+      ...(note && { note }),
       shots: s.shots.map((shot) => ({ ...shot })),
     }
   })
+}
+
+/** Validates a combined session record against `@rangefoundry/schema` before committing or storing it. */
+function validatedRecord(record: SessionRecord): SessionRecord {
+  if (record.data.strings.length > maxSessionStrings) {
+    throw new WordedError((t) => t(tooManyStringsMessage, { max: maxSessionStrings }))
+  }
+  const checked = userRecord.safeParse(record)
+  if (!checked.success || checked.data.kind !== 'session') {
+    throw new WordedError((t) => t(invalidCombinedSessionMessage))
+  }
+  return checked.data
 }
 
 /** Builds one validated SessionWorkspace from one or more imported chronograph files and any skipped files. */
@@ -78,7 +95,7 @@ export function buildSessionWorkspace(
   imports: readonly { fileName: string; data: ChronoImport }[],
   skipped: readonly SkippedFileNote[] = [],
   now = new Date(),
-  id = newSessionId(),
+  id = sessionWorkspaceRecordId,
 ): SessionWorkspace {
   const first = imports[0]
   if (!first) throw new Error('buildSessionWorkspace requires at least one imported file')
@@ -89,7 +106,7 @@ export function buildSessionWorkspace(
   )
   const recordName =
     imports.length === 1 ? first.fileName.slice(0, 200) : `${first.fileName} (+${imports.length - 1})`.slice(0, 200)
-  const record: SessionRecord = {
+  const record = validatedRecord({
     kind: 'session',
     id,
     name: recordName,
@@ -109,7 +126,7 @@ export function buildSessionWorkspace(
         sources: sources.length > 0 ? sources : [{ title: first.fileName }],
       },
     },
-  }
+  })
   return { record, files, skipped: [...skipped] }
 }
 
@@ -129,7 +146,7 @@ export function appendSessionWorkspace(
     item.data.session.provenance.sources.map((src) => ({ ...src, title: src.title ?? item.fileName })),
   )
   const prevSources = current.record.data.provenance?.sources ?? []
-  const record: SessionRecord = {
+  const record = validatedRecord({
     ...current.record,
     saved: now.toISOString(),
     data: {
@@ -140,11 +157,44 @@ export function appendSessionWorkspace(
         sources: [...prevSources, ...extraSources],
       },
     },
-  }
+  })
   return {
     record,
     files: nextFiles,
     skipped: [...current.skipped, ...skipped],
+  }
+}
+
+/** Re-parses velocities after a fallback unit change while preserving every series's exclusions, notes and bullet mass. */
+export function rereadSessionWorkspace(
+  current: SessionWorkspace,
+  imports: readonly { fileName: string; data: ChronoImport }[],
+  skipped: readonly SkippedFileNote[] = [],
+  now = new Date(),
+): SessionWorkspace {
+  const rebuilt = buildSessionWorkspace(imports, skipped, now, current.record.id)
+  const prevStrings = current.record.data.strings
+  const mergedStrings = rebuilt.record.data.strings.map((nextStr, si) => {
+    const prev = prevStrings[si]
+    if (!prev || prev.shots.length !== nextStr.shots.length) return nextStr
+    return {
+      ...nextStr,
+      ...(prev.note !== undefined ? { note: prev.note } : {}),
+      ...(prev.bulletMass !== undefined ? { bulletMass: prev.bulletMass } : {}),
+      shots: nextStr.shots.map((shot, ni) => {
+        const prevShot = prev.shots[ni]
+        if (!prevShot) return shot
+        const { excluded: _parsedExcluded, ...rest } = shot
+        return prevShot.excluded !== undefined ? { ...rest, excluded: prevShot.excluded } : rest
+      }),
+    }
+  })
+  return {
+    ...rebuilt,
+    record: validatedRecord({
+      ...rebuilt.record,
+      data: { ...rebuilt.record.data, strings: mergedStrings },
+    }),
   }
 }
 
@@ -156,7 +206,7 @@ export function setShotExclusion(
   excluded: true | string | undefined,
   now = new Date(),
 ): SessionWorkspace {
-  const cleaned = typeof excluded === 'string' ? (excluded.trim() ? excluded.trim() : true) : excluded
+  const cleaned = typeof excluded === 'string' ? (excluded.trim() ? excluded : true) : excluded
   const strings = workspace.record.data.strings.map((s, si) => {
     if (si !== stringIndex) return s
     return {
@@ -178,18 +228,18 @@ export function setShotExclusion(
   }
 }
 
-/** Updates one series's note (empty text clears the note). */
+/** Updates one series's note; keeps typed spaces while non-empty and clears when blank. */
 export function setStringNote(
   workspace: SessionWorkspace,
   stringIndex: number,
   note: string,
   now = new Date(),
 ): SessionWorkspace {
-  const trimmed = note.trim()
+  const value = note.slice(0, 2000)
   const strings = workspace.record.data.strings.map((s, si) => {
     if (si !== stringIndex) return s
     const { note: _prev, ...rest } = s
-    return trimmed ? { ...rest, note: trimmed.slice(0, 2000) } : rest
+    return value.trim() ? { ...rest, note: value } : rest
   })
   return {
     ...workspace,
@@ -224,7 +274,7 @@ export function setStringBulletMass(
   }
 }
 
-/** Adapts the current workspace back to a ChronoImport snapshot for JSON and CSV export. */
+/** Adapts the current workspace back to a ChronoImport snapshot for JSON and CSV export, keeping edited series fields. */
 export function workspaceToChronoImport(workspace: SessionWorkspace): ChronoImport {
   const first = workspace.files[0]
   const warnings = workspace.files.flatMap((f) => f.warnings)
@@ -241,6 +291,9 @@ export function workspaceToChronoImport(workspace: SessionWorkspace): ChronoImpo
       ...(workspace.record.data.muzzleDistance && { muzzleDistance: workspace.record.data.muzzleDistance }),
       strings: workspace.record.data.strings.map((s) => ({
         shots: s.shots,
+        ...(s.note && { note: s.note }),
+        ...(s.bulletMass && { bulletMass: s.bulletMass }),
+        ...(s.sourceFile && { sourceFile: s.sourceFile }),
       })),
       ...(workspace.record.data.note && { note: workspace.record.data.note }),
       provenance: {
@@ -261,54 +314,95 @@ export function workspaceToChronoImport(workspace: SessionWorkspace): ChronoImpo
   }
 }
 
-/** Persists the workspace synchronously to localStorage and asynchronously into the IndexedDB user store. */
-export function saveSessionWorkspace(workspace: SessionWorkspace): void {
-  try {
-    globalThis.localStorage?.setItem(storageKey, JSON.stringify(workspace))
-  } catch {
-    // ignore private-mode or quota failures
-  }
-  void putRecords([workspace.record]).catch(() => undefined)
+/** Rebuilds lightweight file badges from a stored SessionRecord when localStorage metadata is absent. */
+function filesFromRecord(record: SessionRecord): ImportedFileMeta[] {
+  const names = [
+    ...new Set(
+      record.data.strings
+        .map((s) => s.sourceFile)
+        .filter((x): x is string => Boolean(x))
+        .concat((record.data.provenance?.sources ?? []).map((s) => s.title).filter((x): x is string => Boolean(x))),
+    ),
+  ]
+  const fileList = names.length > 0 ? names : [record.name]
+  return fileList.map((fileName) => ({
+    fileName,
+    format: 'rangefoundry-json',
+    ...(record.data.date && { date: record.data.date }),
+    device: {
+      kind: record.data.device.kind,
+      ...(record.data.device.model && { model: record.data.device.model }),
+    },
+    ...(record.data.muzzleDistance && { muzzleDistance: record.data.muzzleDistance }),
+    ...(record.data.note && { note: record.data.note }),
+    velocityUnits: [],
+    warnings: [],
+  }))
 }
 
-/** Loads the last saved SessionWorkspace, validating the SessionRecord against `@rangefoundry/schema`. */
-export async function loadSessionWorkspace(): Promise<SessionWorkspace | undefined> {
-  let raw: string | null = null
+/** Persists the workspace to localStorage and IndexedDB; resolves true if at least one store succeeded. */
+export async function saveSessionWorkspace(workspace: SessionWorkspace): Promise<boolean> {
+  let localOk = false
   try {
-    raw = globalThis.localStorage?.getItem(storageKey) ?? null
+    globalThis.localStorage?.setItem(storageKey, JSON.stringify(workspace))
+    localOk = true
+  } catch {
+    // localStorage may be full or disabled; fall back to IndexedDB
+  }
+  let dbOk = false
+  try {
+    await putRecords([workspace.record])
+    dbOk = true
+  } catch {
+    // IndexedDB unavailable
+  }
+  return localOk || dbOk
+}
+
+function readLocalEnvelope(): Partial<SessionWorkspace> | undefined {
+  try {
+    const raw = globalThis.localStorage?.getItem(storageKey)
+    return raw ? (JSON.parse(raw) as Partial<SessionWorkspace>) : undefined
   } catch {
     return undefined
   }
-  if (!raw) return undefined
+}
+
+function parseSessionRecord(raw: unknown): SessionRecord | undefined {
+  const checked = userRecord.safeParse(raw)
+  return checked.success && checked.data.kind === 'session' ? checked.data : undefined
+}
+
+async function readDbSessionRecord(id: string): Promise<SessionRecord | undefined> {
   try {
-    const parsed = JSON.parse(raw) as Partial<SessionWorkspace>
-    const localRecord = userRecord.safeParse(parsed.record)
-    if (!localRecord.success || localRecord.data.kind !== 'session') return undefined
-    let record: SessionRecord = localRecord.data
-    try {
-      const fromDb = await storedRecord(record.id)
-      const dbParsed = userRecord.safeParse(fromDb)
-      if (dbParsed.success && dbParsed.data.kind === 'session' && dbParsed.data.saved >= record.saved)
-        record = dbParsed.data
-    } catch {
-      // fall back to validated localStorage copy if IndexedDB is unavailable
-    }
+    return parseSessionRecord(await storedRecord(id))
+  } catch {
+    return undefined
+  }
+}
+
+/** Loads the last saved SessionWorkspace from localStorage or IndexedDB, validating against `@rangefoundry/schema`. */
+export async function loadSessionWorkspace(): Promise<SessionWorkspace | undefined> {
+  const parsed = readLocalEnvelope()
+  const localRecord = parseSessionRecord(parsed?.record)
+  const dbRecord = await readDbSessionRecord(localRecord?.id ?? sessionWorkspaceRecordId)
+  if (localRecord) {
+    const record = dbRecord && dbRecord.saved >= localRecord.saved ? dbRecord : localRecord
     return {
       record,
-      files: Array.isArray(parsed.files) ? parsed.files : [],
-      skipped: Array.isArray(parsed.skipped) ? parsed.skipped : [],
+      files: Array.isArray(parsed?.files) ? parsed.files : filesFromRecord(record),
+      skipped: Array.isArray(parsed?.skipped) ? parsed.skipped : [],
     }
-  } catch {
-    return undefined
   }
+  return dbRecord ? { record: dbRecord, files: filesFromRecord(dbRecord), skipped: [] } : undefined
 }
 
 /** Clears the active SessionWorkspace from localStorage and deletes its record from the IndexedDB user store. */
-export function clearSessionWorkspace(recordId?: string): void {
+export function clearSessionWorkspace(recordId = sessionWorkspaceRecordId): void {
   try {
     globalThis.localStorage?.removeItem(storageKey)
   } catch {
     // ignore storage failures
   }
-  if (recordId) void deleteRecords([recordId]).catch(() => undefined)
+  void deleteRecords([recordId]).catch(() => undefined)
 }

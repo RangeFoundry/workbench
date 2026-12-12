@@ -43,7 +43,22 @@ describe('training submission payload and URL', () => {
     expect(payload.proposals).toEqual([{ x_px: 501.2, y_px: 399.8, diameter_px: 15.6, confidence: 0.873 }])
   })
 
-  it('builds a prefilled GitHub issue URL within maxReportChars', () => {
+  it('maps rotated view coordinates back to unrotated photo pixels', () => {
+    const payload = buildTrainingPayload({
+      appVersion: '0.2.0',
+      photo: { width: 1000, height: 800 },
+      frame,
+      group,
+      proposals: [],
+      turn: Math.PI / 2,
+    })
+    // shot 1 is at image center (500, 400) -> stays (500, 400)
+    expect(payload.shots[0]).toMatchObject({ x_px: 500, y_px: 400 })
+    // shot 2 is at (520, 410) in turned view (+20, +10 from center); in y-down screen coords, -pi/2 maps it to (490, 420)
+    expect(payload.shots[1]).toMatchObject({ x_px: 490, y_px: 420 })
+  })
+
+  it('builds a prefilled GitHub issue URL within maxReportChars and omits JSON instead of truncating shots', () => {
     const payload = buildTrainingPayload({
       appVersion: '0.2.0',
       photo: { width: 1000, height: 800 },
@@ -51,7 +66,8 @@ describe('training submission payload and URL', () => {
       group,
       proposals: [],
     })
-    const url = trainingIssueUrl('https://github.com/RangeFoundry/workbench/', payload)
+    const { url, shotsInUrl } = trainingIssueUrl('https://github.com/RangeFoundry/workbench/', payload)
+    expect(shotsInUrl).toBe(true)
     expect(url.length).toBeLessThanOrEqual(maxReportChars)
     const parsed = new URL(url)
     expect(parsed.pathname).toBe('/RangeFoundry/workbench/issues/new')
@@ -59,5 +75,15 @@ describe('training submission payload and URL', () => {
     expect(parsed.searchParams.get('labels')).toBe('training photo')
     expect(parsed.searchParams.get('context')).toBe(trainingContextText(payload))
     expect(JSON.parse(parsed.searchParams.get('shots') ?? '{}')).toEqual(payload)
+
+    // a huge shot list exceeds maxReportChars -> omits shots instead of truncating ground truth
+    const huge = {
+      ...payload,
+      shots: Array.from({ length: 200 }, (_, i) => ({ x_px: 100 + i, y_px: 200 + i, placement: 'placed' })),
+    }
+    const large = trainingIssueUrl('https://github.com/RangeFoundry/workbench/', huge)
+    expect(large.shotsInUrl).toBe(false)
+    expect(large.url.length).toBeLessThanOrEqual(maxReportChars)
+    expect(new URL(large.url).searchParams.get('shots')).toBeNull()
   })
 })

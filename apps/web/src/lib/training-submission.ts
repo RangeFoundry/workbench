@@ -3,6 +3,7 @@ import { fromSi, type ShotGroup } from '@rangefoundry/schema'
 import type { HoleProposal } from '@rangefoundry/target-recognition'
 import { maxReportChars } from './report-issue.ts'
 import { type Frame, targetToView } from './target-editor.ts'
+import { turnPoint } from './target-geometry.ts'
 import { WordedError } from './worded-error.ts'
 
 /** One corrected shot position in photo pixels. */
@@ -45,7 +46,7 @@ function localScale(frame: Frame, x: number, y: number): number {
   return (Math.hypot(ex.x - o.x, ex.y - o.y) + Math.hypot(ey.x - o.x, ey.y - o.y)) / 2 / step
 }
 
-/** Converts corrected shots and model proposals into a compact pixel-space JSON payload. */
+/** Converts corrected shots and model proposals into unrotated photo pixel coordinates. */
 export function buildTrainingPayload({
   appVersion,
   photo,
@@ -53,6 +54,7 @@ export function buildTrainingPayload({
   group,
   proposals,
   targetName,
+  turn = 0,
 }: {
   appVersion: string
   photo: { width: number; height: number }
@@ -60,11 +62,15 @@ export function buildTrainingPayload({
   group: ShotGroup
   proposals: readonly HoleProposal[]
   targetName?: string | undefined
+  /** Photo rotation on screen in rad counter-clockwise; un-rotated to match the exported photo. */
+  turn?: number | undefined
 }): TrainingPayload {
+  const center = { x: photo.width / 2, y: photo.height / 2 }
+  const toPhoto = (pt: { x: number; y: number }) => (Math.abs(turn) > 1e-12 ? turnPoint(pt, center, -turn) : pt)
   const fallbackDiaM = group.detection?.expectedHoleDiameter
   const bulletMm = fallbackDiaM !== undefined ? round3(fromSi('length', fallbackDiaM)) : undefined
   const shots: TrainingShot[] = group.shots.map((s) => {
-    const pt = targetToView(frame, s)
+    const pt = toPhoto(targetToView(frame, s))
     const diaM = s.holeDiameter ?? fallbackDiaM
     const dia = diaM !== undefined ? round1(diaM * localScale(frame, s.x, s.y)) : undefined
     return {
@@ -74,12 +80,15 @@ export function buildTrainingPayload({
       ...(s.placement && { placement: s.placement }),
     }
   })
-  const raw: TrainingProposal[] = proposals.map((p) => ({
-    x_px: round1(p.x),
-    y_px: round1(p.y),
-    diameter_px: round1(p.diameter),
-    confidence: round3(p.confidence),
-  }))
+  const raw: TrainingProposal[] = proposals.map((p) => {
+    const pt = toPhoto({ x: p.x, y: p.y })
+    return {
+      x_px: round1(pt.x),
+      y_px: round1(pt.y),
+      diameter_px: round1(p.diameter),
+      confidence: round3(p.confidence),
+    }
+  })
   return {
     version: 1,
     appVersion,
@@ -106,8 +115,8 @@ export function trainingContextText(p: TrainingPayload): string {
   return lines.join('\n')
 }
 
-/** Prefilled GitHub new-issue URL for `.github/ISSUE_TEMPLATE/training-photo.yml`, clamped to browser URL limits. */
-export function trainingIssueUrl(repository: string, payload: TrainingPayload): string {
+/** Prefilled GitHub new-issue URL for `.github/ISSUE_TEMPLATE/training-photo.yml`; omits shot JSON from the URL instead of truncating shots when over the browser URL limit. */
+export function trainingIssueUrl(repository: string, payload: TrainingPayload): { url: string; shotsInUrl: boolean } {
   let root = repository
   while (root.endsWith('/')) root = root.slice(0, -1)
   const base = `${root}/issues/new`
@@ -117,23 +126,23 @@ export function trainingIssueUrl(repository: string, payload: TrainingPayload): 
     ...(payload.caliberMm !== undefined ? [`${payload.caliberMm} mm`] : []),
     ...(payload.target ? [payload.target] : []),
   ]
-  const build = (shotsJson: string) => {
+  const build = (shotsJson?: string) => {
     const query = new URLSearchParams({
       template: 'training-photo.yml',
       labels: 'training photo',
       title: titleParts.join(' '),
       context: trainingContextText(payload),
-      shots: shotsJson,
+      ...(shotsJson !== undefined && { shots: shotsJson }),
     })
     return `${base}?${query.toString()}`
   }
   const full = build(JSON.stringify(payload))
-  if (full.length <= maxReportChars) return full
-  // if a very large proposal list exceeds URL length, drop proposals first to keep every corrected shot intact
+  if (full.length <= maxReportChars) return { url: full, shotsInUrl: true }
+  // drop proposals first to keep every corrected shot intact
   const trimmed = build(JSON.stringify({ ...payload, proposals: [] }))
-  return trimmed.length <= maxReportChars
-    ? trimmed
-    : build(JSON.stringify({ ...payload, proposals: [], shots: payload.shots.slice(0, 100) }))
+  if (trimmed.length <= maxReportChars) return { url: trimmed, shotsInUrl: true }
+  // never truncate corrected shots: leave the field blank and let the caller download the full JSON
+  return { url: build(), shotsInUrl: false }
 }
 
 /** Re-encodes `photoUrl` onto an offscreen canvas as JPEG, stripping all EXIF/GPS/camera metadata. */

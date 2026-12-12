@@ -351,6 +351,9 @@ export interface SessionCandidate {
     // (undocumented)
     strings: {
         shots: ChronoShot[];
+        note?: string | undefined;
+        bulletMass?: QuantityValue | undefined;
+        sourceFile?: string | undefined;
     }[];
 }
 
