@@ -8341,7 +8341,7 @@ td:has(> .confidence-mark) > .field-note {
     display: none;
   }
 
-  .fact dd[data-unit]::after {
+  .fact-print-unit::after {
     content: " " attr(data-unit);
   }
 

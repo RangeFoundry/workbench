@@ -101,9 +101,9 @@ export function FieldStrip({
                 label={stripLabel(i, system, i18n)}
                 notes={rowNotes(i.row, i18n)}
                 unit={{ now: now.unit, also: also.map((p) => p.unit) }}
+                mark={<ConfidenceMark confidence={i.row.confidence} />}
               >
                 <Sized now={<span className="fact-number">{now.number}</span>} also={also.map((p) => p.number)} />
-                <ConfidenceMark confidence={i.row.confidence} />
               </Fact>
             )
           })}
