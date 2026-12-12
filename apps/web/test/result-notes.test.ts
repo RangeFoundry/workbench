@@ -4,8 +4,10 @@ import {
   type Outcome,
   resultNotes,
   unlistedCartridge,
+  warningLines,
   warningsText,
 } from '../src/components/workbench-outcome.ts'
+import { linguiOf } from '../src/i18n/lingui.ts'
 import { english } from '../src/i18n/translate.ts'
 import type { InteriorResponse } from '../src/lib/api-types.ts'
 import { presetUnits } from '../src/lib/units.ts'
@@ -209,6 +211,21 @@ describe('resultNotes', () => {
     expect(unlistedCartridge({ listedCartridges: ['308-win'] }, cartridge)).toBeUndefined()
     expect(unlistedCartridge({}, cartridge)).toBeUndefined()
     expect(unlistedCartridge({ listedCartridges: ['308-win'] }, undefined)).toBeUndefined()
+  })
+})
+
+describe('a peak pressure that rests on a value of low confidence', () => {
+  const count = (c: 'low' | 'medium') =>
+    warningLines(
+      ok({ confidence: { input: 'capacity', confidence: { class: c, notes: [] } } }),
+      units,
+      english.t,
+      linguiOf('en'),
+    ).length
+
+  it('is a warning on screen and on the printed sheet, and a medium one is none', () => {
+    expect(count('low')).toBe(1)
+    expect(count('medium')).toBe(0)
   })
 })
 

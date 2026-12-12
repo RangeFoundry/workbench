@@ -27,6 +27,7 @@ export function Fact({
   notes = [],
   lead,
   unit,
+  mark,
   children,
 }: {
   label: string
@@ -35,6 +36,8 @@ export function Fact({
   lead?: boolean
   /** The unit after the label, as a table head has it (and printed after the value). */
   unit?: { now: string; also: string[] } | undefined
+  /** A mark after the value and its printed unit (a confidence class). */
+  mark?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -50,7 +53,11 @@ export function Fact({
           </>
         )}
       </dt>
-      <dd data-unit={unit?.now || undefined}>{children}</dd>
+      <dd>
+        {children}
+        {unit?.now && <span className="fact-print-unit" data-unit={unit.now} />}
+        {mark}
+      </dd>
     </div>
   )
 }

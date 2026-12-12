@@ -158,9 +158,11 @@ test('keyboard: arrow keys step the field, no slider, changes are announced', as
   await expect(status).toContainText(/Cartridge L1 39\.63\. Drawing updated\. .*Cartridge neck length 7\.70 mm/)
   // for screen readers only: not shown and not printed
   expect((await status.boundingBox())?.width).toBeLessThanOrEqual(1)
-  // no unit menu in the grid: Tab goes to the changed field's way back to the record value (#796), then on to the chamber's L1 in the same row
+  // no unit menu in the grid: Tab goes to the changed field's way back to the record value (#796), its confidence mark, then on to the chamber's L1 in the same row
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: /^Back to the record value\./ })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.locator('.confidence-mark[data-class="medium"] button:focus')).toHaveCount(1)
   await page.keyboard.press('Tab')
   await expect(field(page, 'Chamber L1')).toBeFocused()
 })

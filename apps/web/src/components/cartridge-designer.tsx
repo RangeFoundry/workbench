@@ -42,6 +42,7 @@ import { type CartridgeFieldSpec, type Design, fieldSpecs, fromUser, pmaxSpec } 
 import { groupLabel, meaningText, symbolText } from '../lib/cartridge-record.ts'
 import { type Group, groups } from '../lib/cartridge-symbols.ts'
 import { measuredWaterCapacitySpec } from '../lib/case-capacity.ts'
+import { typedConfidence } from '../lib/confidence.ts'
 import { fieldError } from '../lib/field-error.ts'
 import type { FieldValue } from '../lib/field-spec.ts'
 import type { FieldRow } from '../lib/record-fields.ts'
@@ -223,6 +224,7 @@ function PmaxField({
       help={i18n._(pmaxSpec.help)}
       changed={false}
       error={fieldError(pmaxSpec, value, system, i18n)}
+      confidence={value.si === undefined ? undefined : typedConfidence}
       dispatch={dispatch}
     />
   )
@@ -645,6 +647,9 @@ export function CartridgeDesigner() {
         // the column header names the length unit; an angle keeps its own
         unit={s.quantity === 'length' ? 'none' : 'text'}
         revert={revertOf(design, dispatch)}
+        confidence={
+          value.si === undefined ? undefined : design.origin && !changed ? design.origin.confidence : typedConfidence
+        }
         dispatch={dispatch}
       />
     )
