@@ -241,7 +241,7 @@ jobs:
       - run: pnpm run pack:check
 
   # npm trusted publishing (OIDC), no npm token. npm checks the file name of this calling workflow, so each package's
-  # trusted publisher names release.yml and no environment.
+  # trusted publisher names release.yml and the environment npm, which only main may deploy to.
   publish:
     needs: [release-please, pack-check]
     if: needs.release-please.outputs.libraries != '[]' && needs.release-please.outputs.libraries != ''
@@ -253,3 +253,4 @@ jobs:
       tag: ${{ needs.release-please.outputs.tag }}
       node-version: "26"
       build-command: pnpm run build
+      environment: npm
