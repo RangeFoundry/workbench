@@ -8,7 +8,7 @@ import { type LinguiSay, type Message, msg, type Translator } from '../i18n/tran
 import type { InteriorResponse } from './api-types.ts'
 import { translateMessage } from './core-messages.ts'
 import type { LadderDirection } from './seating-ladder.ts'
-import { formatQuantity, type UnitSystem } from './units.ts'
+import type { UnitSystem } from './units.ts'
 
 /** Input panels of the load workbench, in reading order. */
 const panelOrder = ['cartridge', 'bullet', 'powder', 'firearm'] as const

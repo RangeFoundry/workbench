@@ -11,7 +11,10 @@ test('the readouts and the open result notes of a run are axe clean in light and
   await runSavedLoad(page)
   // the list is open, so axe reads its entries too
   await page.locator('.result-notes').getByRole('button', { name: 'Show', exact: true }).click()
-  await expect(page.locator('.result-notes-list')).toBeVisible()
+  // the fixture powder has no temperature coefficient: its cold-side note arrives after the result
+  await expect(page.locator('.result-notes-list li', { hasText: /Cold side: peak pressure/ })).toBeVisible({
+    timeout: 10_000,
+  })
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme })
     const { violations } = await new AxeBuilder({ page })

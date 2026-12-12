@@ -7,6 +7,8 @@ test.beforeEach(({ page }) => storeUnits(page))
 
 const notes = (page: Page) => page.locator('.result-notes')
 const list = (page: Page) => page.locator('.result-notes-list')
+// the fixture powder has no temperature coefficient: its cold-side note arrives after the result
+const coldSide = (page: Page) => list(page).locator('li', { hasText: /Cold side: peak pressure/ })
 
 /** Where the content below the notes starts: the ladder strip and the result tabs, unrounded. */
 const below = (page: Page) =>
@@ -25,6 +27,7 @@ test('the line counts the notes, Show opens every one in the page with no box th
   await runSavedLoad(page)
   await page.getByRole('tab', { name: 'Results', exact: true }).click()
   const items = list(page).locator('li[data-kind]')
+  await expect(coldSide(page)).toHaveCount(1, { timeout: 10_000 })
   const count = await items.count()
   expect(count).toBeGreaterThan(0)
   // the count and the most important entry for screen readers
@@ -62,6 +65,7 @@ test('the line counts the notes, Show opens every one in the page with no box th
   const steps = page.locator('.ladder-cells .ladder-cell')
   await expect(steps).toHaveCount(5, { timeout: 15_000 })
   await runSettled(page)
+  await expect(coldSide(page)).toHaveCount(1, { timeout: 10_000 })
   const before = await below(page)
   expect(before.every((top) => typeof top === 'number')).toBe(true)
 
