@@ -104,7 +104,7 @@ function collect(run: Run, t: Thread) {
   let taken = false
   for (let m = receiveMessageOnPort(t.port); m; m = receiveMessageOnPort(t.port)) {
     const reply: Reply = m.message
-    // a reply to a run of a thread that stopped is stale
+    // a reply to an earlier run that threw before its tasks were back is stale
     if (reply.run !== run.id) continue
     run.done++
     taken = true
