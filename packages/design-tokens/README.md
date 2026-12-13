@@ -19,6 +19,6 @@ import '@rangefoundry/design-tokens/mantine-print.css'
 
 The UI font is Inter as `@fontsource-variable/inter` registers it (`"Inter Variable"`, every weight): a surface that uses `--font-family-ui` loads that package, or the stack falls back to the system font. Mantine's input edges and fills and its table borders read its gray and dark shades, which serve both control edges and separators; `ui` sets those per component.
 
-Change a token in `tokens/`, then run `pnpm run generate` and commit the source with the generated `css/tokens.css` and `src/index.ts`. The tests fail when the committed files differ from the source, when a pair of `scripts/generate.ts` falls below its WCAG 2.2 contrast in either scheme, or when Mantine, the CSS variables, Docusaurus and BuildGuide show a role differently.
+`tokens/` is a copy of `tokens/` in [RangeFoundry/brand](https://github.com/RangeFoundry/brand), at the commit that `tokens/BRAND_COMMIT` names. Change a token there; then copy brand's `tokens/` at the new commit into `tokens/`, write that commit's full SHA to `tokens/BRAND_COMMIT`, run `pnpm run generate` and commit the copy with the generated `css/tokens.css` and `src/index.ts`. The tests fail when `tokens/` differs from brand's at `BRAND_COMMIT` (they fetch it, so they need the network), when the committed files differ from the source, when a pair of `scripts/generate.ts` falls below its WCAG 2.2 contrast in either scheme, or when Mantine, the CSS variables, Docusaurus and BuildGuide show a role differently.
 
 License: MIT
