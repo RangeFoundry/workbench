@@ -1,7 +1,7 @@
 ---
 
 title: Free run to the lands
-description: Three variants of the bore resistance between shot start and the lands, their peak pressure and muzzle velocity on the 308 Win. and 9 mm Luger reference runs at jumps of 0 to 4 mm, and the measurement that chooses one by held-out error.
+description: Three variants of the bore resistance between shot start and the lands, their peak pressure and muzzle velocity on the 308 Win. and 9 mm Luger reference runs at jumps of 0 to 4 mm, and the held-out measurement of each in the variant harness.
 ---
 
 # Free run to the lands
@@ -23,16 +23,15 @@ Variants, each laid over the load the records give (`apps/cli/src/free-run.ts`):
 
 Reference runs: the 308 Win. and 9 mm Luger runs of [Defaults and their effect on the predicted pressure](../models/interior-m3.md#defaults-and-their-effect-on-the-predicted-pressure), with the start pressure the workbench takes for them (29.2 and 30.8 MPa), at jumps of 0, 0.5, 1, 2 and 4 mm with the COAL held, so only the free run changes. Burn coefficients of the records, not refitted: the refit needs the load rows. Neither bullet record has a nose length, so the seating gives no jump for them; the jump of each column is imposed.
 
-Held-out measurement: the [validation protocol](../models/validation.md), the test split not run. For today and each variant, the burn coefficient of each powder is fitted on its training rows as `fit` does by default (velocity sigma 0.03), then the training and validation rows are scored under the same variant. The run is held out for the burn coefficients only: the record energies, the friction constants and the start-pressure rule were fitted on the rows of the split rule without a salt ([Split](../models/validation.md#split)). (b) reads the start pressure and (c) the friction, both fitted under today's free run, so the comparison leans toward today. The jump of a row is the one its seating gives (`seat`): the nominal C.I.P. leade contact less the bullet's position at the row's COAL (else L6), with no lands contact of a rifle. It needs a nose length the bullet record gives or lets the outline derive, else no jump is given; a row without a jump runs at a jump of 0, where (a) and (b) equal today. (b) changes most in the first half millimeter, so the uncertainty of the nominal jump weighs most there.
+Held-out measurement: the modules `free-run-ramp-at-jump.mts`, `free-run-start-force.mts` and `free-run-neck-friction.mts` of `apps/cli/scripts/variants` lay each variant over every load of the [variant harness](../models/validation.md#variant-harness). The harness sets the protocol: a search on the training split with each source held out in turn, then one validation step on the validation split; the test split is not run. In each fold the burn coefficient of each powder is fitted under the variant (velocity sigma 0.03), then the held rows are scored under the same variant, beside `m3` with today's load as the baseline. The run is held out for the burn coefficients only: the record energies, the friction constants and the start-pressure rule were fitted on the rows of the split rule without a salt ([Split](../models/validation.md#split)). (b) reads the start pressure and (c) the friction, both fitted under today's free run, so the comparison leans toward today. The jump of a row is the one its seating gives (`seat`): the nominal C.I.P. leade contact less the bullet's position at the row's COAL (else L6), with no lands contact of a rifle. It needs a nose length the bullet record gives or lets the outline derive, else no jump is given; a row without a jump runs at a jump of 0, where (a) and (b) equal today. (b) changes most in the first half millimeter, so the uncertainty of the nominal jump weighs most there.
 
-Each variant is compared with today on the rows both use: a row either refuses counts as not used by both, and the rows each alone refuses are counted apart. Errors as on the validation page. The script prints today's fit, and per variant and split today's (`before`) and the variant's (`after`) errors on the shared rows, as the other before-and-after scripts print them (`apps/cli/src/before-after.ts`): used rows, velocity and pressure median and P90 and the velocity charge elasticity ratio ([Metrics](../models/validation.md#metrics)), on all rows, per source class and per barrel class. It adds the one-sided 90 % pressure bound by source of each side and the used rows with a jump above 0. A group statistic, the elasticity ratio included, stands on 5 used rows at least, the pressure bound on 9 sources; the script prints no row, powder, cartridge, source or table name.
+Accept rule, fixed before any result: the harness's, on the rows a variant and today both use. It is the adoption rule of the [validation page](../models/validation.md#decisions) with the pressure median and P90 of all rows not above today's, the physical checks, and in the validation step a held-out pressure P90 within the error of the confidence label ([Variant harness](../models/validation.md#variant-harness)). The harness accepts or rejects each variant on its own and chooses none among them. The log names no row, powder, cartridge, source or table.
 
-Accept rule, fixed before any result, on the validation rows a variant and today both use: the adoption rule of the [validation page](../models/validation.md) with the pressure added. The variant qualifies where its median velocity error is at least 0.1 percentage points below today's with a P90 not above today's, on all rows and on `maker-tested` and `independent` each; its pressure median and P90 and pressure bound are each not above today's; and its velocity charge elasticity ratio moves no more than 0.05 further from 1 (not applied where either side has no ratio, which the output shows as null). The choice is the qualifying variant of the largest drop; where none qualifies, today stays. Where any other of these values is not printed, for today or any variant, the rule decides nothing (`choice` null). The pressure errors are absolute, so the one-sided bound is the guard against a variant that fits velocities by predicting lower pressures than printed.
-
-Command, from the repository root after `pnpm run build`:
+Commands, from the repository root after `pnpm run build`:
 
 ```sh
-node apps/cli/scripts/free-run.mts --rows <rows.csv|folder> [--records <dir>]...
+node apps/cli/scripts/variant-harness.mts --rows <rows> --records <records> --log <search-log.json> apps/cli/scripts/variants/free-run-*.mts
+node apps/cli/scripts/variant-harness.mts --rows <rows> --records <records> --log <search-log.json> --validate <module>
 ```
 
 ## Formulas
@@ -64,7 +63,7 @@ Reference runs, record burn coefficients, peak breech pressure and muzzle veloci
 
 Today's runs give the workbench's figures of the model page (4,160 and 1,866 bar). On the record law (a) equals today at every jump. (b) raises the peak by 12 % (308 Win.) and 33 % (9 mm Luger) at 0.5 mm, most of its effect in the first half millimeter. (c) raises it by 3.1 % and 1.5 % at every jump, since the seating depth, not the jump, sets it. Each variant refits the burn coefficients in the measurement, which moves these numbers back toward the printed velocities.
 
-Held-out totals: pending; the owner runs the command on the load rows that are not in the repository. No seating-ladder rows of measured pressure are in the repository.
+Held-out totals: pending; the owner runs the commands on the load rows that are not in the repository. No seating-ladder rows of measured pressure are in the repository.
 
 ## Result
 
@@ -78,7 +77,8 @@ Analytic for the reference runs: catalogue records, no measurement. Measured for
 
 - `apps/cli/src/free-run.ts`, the variants.
 - `apps/cli/src/evaluate.ts`, `loadOf`, which lays a variant over the load of a row.
-- `apps/cli/scripts/free-run.mts`, the measurement.
+- `apps/cli/scripts/variants/free-run-*.mts`, the harness modules.
+- `apps/cli/scripts/variant-harness.mts`, the measurement.
 - `packages/ballistics/src/interior/bore-resistance.ts`, the record law; `apps/web/src/lib/interior-request.ts`, `rampAtJump`.
 
 ## Confidence

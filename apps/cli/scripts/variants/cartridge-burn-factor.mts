@@ -1,13 +1,9 @@
 // #27: the burn coefficient factor of apps/cli/src/burn-factor.ts per cartridge with at least 30 training rows, shrunk by n / (n + 30)
 import { type InteriorLoad, interior } from '@rangefoundry/ballistics'
-import { burnFactorOf } from '../../src/burn-factor.ts'
+import { burnFactorOf, fewestFactorRows, shrinkageRows } from '../../src/burn-factor.ts'
 import { factsOf, type Outcome } from '../../src/evaluate.ts'
 import { percentile } from '../../src/stats.ts'
 import type { Variant } from '../variant-harness.mts'
-
-/** Fewest used rows of a cartridge for a factor, and the rows of weight of the factor 1. */
-const fewestRows = 30
-const shrinkRows = 30
 
 /** `load` with its burn coefficient (or vivacity) times `k`. */
 function withFactor(load: InteriorLoad, k: number): InteriorLoad {
@@ -26,7 +22,7 @@ function withFactor(load: InteriorLoad, k: number): InteriorLoad {
 
 export const variant: Variant = {
   part: 'burn-coefficient',
-  parameters: { fewestRows, shrinkRows },
+  parameters: { fewestRows: fewestFactorRows, shrinkRows: shrinkageRows },
   perCartridge: true,
   interior,
   fit(kept, records) {
@@ -35,7 +31,7 @@ export const variant: Variant = {
     const factors = new Map<string, number>()
     let outOfRange = 0
     for (const [cartridge, used] of byCartridge) {
-      const fit = burnFactorOf(used, records, interior, { fewestRows, shrinkRows })
+      const fit = burnFactorOf(used, records, interior)
       if (fit.factor !== undefined) factors.set(cartridge, fit.factor)
       else if (fit.reason === 'outOfRange') outOfRange++
     }
