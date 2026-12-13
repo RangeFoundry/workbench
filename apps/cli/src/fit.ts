@@ -19,7 +19,7 @@ export const notFittedReasons = [
   'noUsableRow',
 ] as const satisfies readonly (PowderFitReason | 'noUsableRow')[]
 
-type NotFitted = (typeof notFittedReasons)[number]
+export type NotFitted = (typeof notFittedReasons)[number]
 
 /** The fitted burn coefficient of one powder in record units, with what it was fitted to. */
 interface PowderFitValue {
@@ -42,7 +42,7 @@ interface PowderFitValue {
 type PriorKind = 'own' | 'base' | 'family' | 'pooled'
 
 /** A fitted value with the chi square of its fit, data and prior rows. */
-type Fitted = PowderFitValue & { chiSquare: number }
+export type Fitted = PowderFitValue & { chiSquare: number }
 
 /** The exponents `--exponent family` chooses from, the grid of the study, exact from integers. */
 const exponentGrid = [7, 8, 9, 10, 11, 12, 13].map((k) => k / 10)
@@ -93,14 +93,29 @@ const maxIterations = 100
 /** A powder's prior on its log specific energy: the center over its record energy, the sigma, and where the center came from. */
 type EnergyPrior = { ratio: number; sigma: number; prior: PriorKind }
 
-/** The model a fit runs and the sigmas of its rows; with `energy`, each powder it holds fits its energy under that prior; with `exponentOf`, each powder fits at that exponent. */
-type FitRun = {
-  model: InteriorModel
+/** The sigmas of a fit's rows; with `energy`, each powder it holds fits its energy under that prior. */
+type FitSettings = {
   velocitySigma: number
   pressure?: PressureRun | undefined
   energy?: ReadonlyMap<string, EnergyPrior> | undefined
-  exponentOf?: ((id: string) => number) | undefined
 }
+
+/** The model a fit runs, its settings and, with `threads`, how it spreads its powders over worker threads. */
+type FitRun = FitSettings & { model: InteriorModel; threads?: FitThreads | undefined }
+
+/** One powder fit of a batch: the powder and, with `--exponent family`, the exponent it is fitted at. */
+export type FitTask = { id: string; exponent?: number | undefined }
+
+/** Powder fits and what they share: the used rows, the records and the settings, all of which a worker thread can receive. */
+export interface FitBatch {
+  used: readonly Used[]
+  records: Records
+  settings: FitSettings
+  tasks: readonly FitTask[]
+}
+
+/** The fits of the tasks of each batch in order, each as {@link fitTask} gives it; a pool of worker threads that run the model `fitPowders` runs. */
+export type FitThreads = (batches: readonly FitBatch[]) => (Fitted | NotFitted)[][]
 
 /** The sessions of one powder's used training rows, one per load without its charge; with `pressure`, a printed pressure over the factor of its key is a point's peak pressure. */
 function sessionsOf(
@@ -329,31 +344,75 @@ function familyEnergyPriors(ids: readonly string[], used: readonly Used[], recor
   return { priors, summary: { fullWeight, familyMinimum, families, pooled } }
 }
 
-/** Each powder of `ids` fitted to its rows of `used`, at its record exponent or, with `run.exponentOf`, at its exponent `n` from the start value that belongs to `n`, which its fitted value then carries. */
-function fitEach(ids: readonly string[], used: readonly Used[], records: Records, run: FitRun) {
-  const { exponentOf } = run
-  return new Map(
-    ids.map((id): [string, Fitted | NotFitted] => {
-      const own = used.filter((u) => u.row.powder === id)
-      const rows = own.map((u) => u.row)
-      const interior = interiorOf(records, id)
-      const record = interior.vivacity.value
-      if (exponentOf === undefined || rows.length === 0)
-        return [id, fitOne({ id, record, start: record }, rows, records, run)]
-      const n = exponentOf(id)
-      const pressures = own.map((u) => u.pressure)
-      const typical = medianOf(pressures) / 2
-      const reference = toSi('pressure', interior.referencePressure.value)
-      // the rate is B (p / p_ref)^n, so a coefficient fitted at one exponent is off by a large factor at another and the solver would start in runs it cannot use
-      const start = record * (typical / reference) ** (interior.pressureExponent - n)
-      const at = withFit(records, {
-        powders: { [id]: { vivacity: { value: start }, pressureExponent: n } },
-        notFitted: {},
-      })
-      const fit = fitOne({ id, record, start }, rows, at, run)
-      return [id, typeof fit === 'string' ? fit : { ...fit, pressureExponent: n }]
-    }),
+/** The powder of `task` fitted under `model` to its rows of `batch`, at its record exponent or at the task's exponent `n` from the start value that belongs to `n`, which its fitted value then carries. */
+export function fitTask({ id, exponent: n }: FitTask, { used, records, settings }: FitBatch, model: InteriorModel) {
+  const run = { ...settings, model }
+  const own = used.filter((u) => u.row.powder === id)
+  const rows = own.map((u) => u.row)
+  const interior = interiorOf(records, id)
+  const record = interior.vivacity.value
+  if (n === undefined || rows.length === 0) return fitOne({ id, record, start: record }, rows, records, run)
+  const pressures = own.map((u) => u.pressure)
+  const typical = medianOf(pressures) / 2
+  const reference = toSi('pressure', interior.referencePressure.value)
+  // the rate is B (p / p_ref)^n, so a coefficient fitted at one exponent is off by a large factor at another and the solver would start in runs it cannot use
+  const start = record * (typical / reference) ** (interior.pressureExponent - n)
+  const at = withFit(records, {
+    powders: { [id]: { vivacity: { value: start }, pressureExponent: n } },
+    notFitted: {},
+  })
+  const fit = fitOne({ id, record, start }, rows, at, run)
+  return typeof fit === 'string' ? fit : { ...fit, pressureExponent: n }
+}
+
+/** The exponents a run fits each powder at: one per function, the record's for `undefined`. */
+type ExponentsOf = readonly (((id: string) => number) | undefined)[]
+
+/** Each powder at its record exponent. */
+const recordExponent: ExponentsOf = [undefined]
+
+/** Each powder at each exponent of the grid. */
+const gridExponents: ExponentsOf = exponentGrid.map((n) => () => n)
+
+/** The batch of `fitEach`: per function of `exponentsOf`, each powder of `ids` on its rows of `used`. */
+function batchOf(
+  ids: readonly string[],
+  used: readonly Used[],
+  records: Records,
+  { exponentsOf, ...settings }: FitSettings & { exponentsOf: ExponentsOf },
+): FitBatch {
+  return {
+    used: used.filter((u) => ids.includes(u.row.powder)),
+    records,
+    settings,
+    tasks: exponentsOf.flatMap((exponentOf) => ids.map((id) => ({ id, exponent: exponentOf?.(id) }))),
+  }
+}
+
+/** Per function of `exponentsOf`, the fit of each powder of `ids` from `fits`, the fits of the tasks of {@link batchOf}. */
+const mapsOf = (ids: readonly string[], exponentsOf: ExponentsOf, fits: readonly (Fitted | NotFitted)[]) =>
+  exponentsOf.map(
+    (_, k) => new Map(ids.map((id, i): [string, Fitted | NotFitted] => [id, nth(fits, k * ids.length + i)])),
   )
+
+/** The fits of each of `batches` by {@link fitTask}, on `threads` where they hold two tasks or more and no free run, a function no thread can receive. */
+function fitBatches(batches: readonly FitBatch[], model: InteriorModel, threads: FitThreads | undefined) {
+  const tasks = batches.reduce((n, b) => n + b.tasks.length, 0)
+  return threads && tasks > 1 && !batches.some((b) => b.records.freeRun)
+    ? threads(batches)
+    : batches.map((b) => b.tasks.map((task) => fitTask(task, b, model)))
+}
+
+/** Per function of `run.exponentsOf` (default one at the record exponent), each powder of `ids` fitted to its rows of `used` by {@link fitTask}, all one batch. */
+function fitEach(
+  ids: readonly string[],
+  used: readonly Used[],
+  records: Records,
+  run: FitRun & { exponentsOf?: ExponentsOf | undefined },
+) {
+  const { model, threads, exponentsOf = recordExponent, ...settings } = run
+  const batch = batchOf(ids, used, records, { ...settings, exponentsOf })
+  return mapsOf(ids, exponentsOf, nth(fitBatches([batch], model, threads), 0))
 }
 
 /** The grid index of least `objective`; a tie goes to the index nearer `pooled` (by default to the smaller exponent), then to the smaller exponent. */
@@ -379,13 +438,8 @@ function chiSquareOf(fit: ReadonlyMap<string, Fitted | NotFitted>, id: string) {
   return value.chiSquare
 }
 
-/** Each powder fitted at the grid exponent its family chooses, the choice (per family the least sum of its powders' chi squares plus `shrinkage` times the mean over all powders, over the powders fitted at every grid value) and the chosen exponent of a powder of `ids`. */
-function familyExponents(
-  ids: readonly string[],
-  records: Records,
-  fitAt: (n: number) => Map<string, Fitted | NotFitted>,
-) {
-  const fits = exponentGrid.map(fitAt)
+/** Each powder fitted at the grid exponent its family chooses from `fits`, its fits at {@link gridExponents}, the choice (per family the least sum of its powders' chi squares plus `shrinkage` times the mean over all powders, over the powders fitted at every grid value) and the chosen exponent of a powder of `ids`. */
+function familyExponents(ids: readonly string[], records: Records, fits: readonly Map<string, Fitted | NotFitted>[]) {
   const entered = ids.filter((id) => fits.every((f) => typeof f.get(id) === 'object'))
   if (entered.length === 0)
     throw new Refusal(
@@ -445,7 +499,7 @@ function givenFamilies(
 }
 
 /** The fitted values and the reasons of the powders not fitted, from the fits of `fitEach`. */
-function fittedAndNot(fits: ReturnType<typeof fitEach>) {
+function fittedAndNot(fits: ReadonlyMap<string, Fitted | NotFitted>) {
   const powders: Record<string, PowderFitValue> = {}
   const notFitted: Record<string, NotFitted> = {}
   for (const [id, fit] of fits) {
@@ -531,6 +585,8 @@ interface PowdersFitOptions {
   splits?: readonly Split[] | undefined
   /** Without `energy` `prior`: the powders fitted, of those the rows name; default all. The energy priors still come from all. */
   powders?: readonly string[] | undefined
+  /** Worker threads that run `model`, over which the fits spread their powders with the same result; one thread without. */
+  threads?: FitThreads | undefined
 }
 
 /** The burn coefficient of each powder with interior parameters the rows name, fitted under `model` to its training rows that model can run, velocities corrected to the muzzle; `velocitySigma` is a fraction of the velocity; `exponent` `family` fits each at the pressure exponent its family chooses; with `pressureSigma`, a fraction of the pressure, the printed pressures over the factor of their key of `pressureFactor` (default the basis) join a second fit; `energy` `prior` takes each powder's energy from its prior impetus, `family` fits it under the prior of {@link familyEnergyPriors}. */
@@ -550,10 +606,10 @@ function exponentChoice(
   ids: readonly string[],
   records: Records,
   family: FamilyChoice | undefined,
-  fitAt: (exponentOf: (id: string) => number) => Map<string, Fitted | NotFitted>,
+  fitAt: (exponentsOf: ExponentsOf) => Map<string, Fitted | NotFitted>[],
 ) {
-  if (family) return givenFamilies(ids, records, family, fitAt)
-  return familyExponents(ids, records, (n) => fitAt(() => n))
+  if (family) return givenFamilies(ids, records, family, (exponentOf) => nth(fitAt([exponentOf]), 0))
+  return familyExponents(ids, records, fitAt(gridExponents))
 }
 
 /** The fit with the printed pressures: per key of `settings.factor` (default the basis) the factor of the `used` rows against the fit to the velocities, and the fit of `fitAt` with the pressures over those factors. */
@@ -590,6 +646,19 @@ function usedAndIds(rows: readonly Row[], records: Records, model: InteriorModel
 const only = (ids: readonly string[], powders: readonly string[] | undefined) =>
   powders ? ids.filter((id) => powders.includes(id)) : ids
 
+/** What a fit at the energies of `records` fits: the used rows, the powders, the energy priors with `energy` `family`, and the run. */
+function preparedFit(rows: readonly Row[], records: Records, model: InteriorModel, options: PowdersFitOptions) {
+  const { used, ids } = usedAndIds(rows, records, model, options.splits ?? ['training'])
+  const energy = options.energy === 'family' ? familyEnergyPriors(ids, used, records) : undefined
+  const run = { model, velocitySigma: options.velocitySigma, energy: energy?.priors, threads: options.threads }
+  return { records, used, fitted: only(ids, options.powders), energy, run }
+}
+
+type Prepared = ReturnType<typeof preparedFit>
+
+/** The fits of the powders of a prepared fit per function of `exponentsOf` (default the record's), with `pressure` its pressure rows. */
+type FitAt = (exponentsOf?: ExponentsOf, pressure?: PressureRun) => Map<string, Fitted | NotFitted>[]
+
 /** As {@link fitPowders}, at the energies of `records`, or from them under the family prior with `energy` `family`. */
 function fitAtRecordEnergy(
   rows: readonly Row[],
@@ -597,18 +666,20 @@ function fitAtRecordEnergy(
   model: InteriorModel,
   options: PowdersFitOptions,
 ): PowdersFit {
-  const { used, ids } = usedAndIds(rows, records, model, options.splits ?? ['training'])
-  const energy = options.energy === 'family' ? familyEnergyPriors(ids, used, records) : undefined
-  const run = { model, velocitySigma: options.velocitySigma, energy: energy?.priors }
-  const fitted = only(ids, options.powders)
-  const fitAt = (more: Pick<FitRun, 'exponentOf' | 'pressure'> = {}) =>
-    fitEach(fitted, used, records, { ...run, ...more })
+  const prep = preparedFit(rows, records, model, options)
+  return fittedFrom(prep, options, (exponentsOf, pressure) =>
+    fitEach(prep.fitted, prep.used, prep.records, { ...prep.run, pressure, exponentsOf }),
+  )
+}
+
+/** {@link fitAtRecordEnergy} of the prepared `prep`, its powders fitted by `fitAt`. */
+function fittedFrom(prep: Prepared, options: PowdersFitOptions, fitAt: FitAt): PowdersFit {
+  const { records, used, fitted, energy, run } = prep
+  const { model } = run
   // the family choice reads velocities only, so pressure rows move burn coefficients, not exponents
   const family =
-    options.exponent === 'family'
-      ? exponentChoice(fitted, records, options.family, (exponentOf) => fitAt({ exponentOf }))
-      : undefined
-  const velocities = fittedAndNot(family?.fits ?? fitAt())
+    options.exponent === 'family' ? exponentChoice(fitted, records, options.family, (of) => fitAt(of)) : undefined
+  const velocities = fittedAndNot(family?.fits ?? nth(fitAt(), 0))
   const choices = {
     ...(family && { exponent: family.summary }),
     ...(energy && { energyFamily: energy.summary }),
@@ -619,7 +690,7 @@ function fitAtRecordEnergy(
     used,
     { records, fit: velocities },
     { model, sigma: pressureSigma, factor: options.pressureFactor },
-    (p) => fitAt({ pressure: p, exponentOf: family?.exponentOf }),
+    (p) => nth(fitAt([family?.exponentOf], p), 0),
   )
   return { ...fit, ...choices, pressure }
 }
@@ -697,12 +768,11 @@ interface PriorRun {
   pressured: readonly Row[]
 }
 
-/** The fit at energy-level factor `level` and per row of `at.pressured` the absolute log ratio of its fitted over its printed peak pressure, undefined without one. */
-function runAt(level: number, at: PriorRun) {
-  const start = atLevel(at.records, at.named, level)
+/** The fit at energy-level factor `level`, prepared as `prep` and fitted by `fitAt`, and per row of `at.pressured` the absolute log ratio of its fitted over its printed peak pressure, undefined without one. */
+function runAt(level: number, at: PriorRun, prep: Prepared, fitAt: FitAt) {
   let fit: PowdersFit
   try {
-    fit = fitAtRecordEnergy(at.rows, start, at.model, at.options)
+    fit = fittedFrom(prep, at.options, fitAt)
   } catch (error) {
     // a factor at which no powder was fitted at every exponent cannot choose one, so it does not take part
     if (!(error instanceof Refusal)) throw error
@@ -712,7 +782,7 @@ function runAt(level: number, at: PriorRun) {
       logRatios: at.pressured.map(() => undefined),
     }
   }
-  const fitted = withFit(start, fit)
+  const fitted = withFit(prep.records, fit)
   // by position in `pressured`; a powder not fitted loses its interior parameters in withFit, so its rows give no peak
   const logRatios = at.pressured.map((row) => {
     const p = predict(row, fitted, at.model)
@@ -724,6 +794,27 @@ function runAt(level: number, at: PriorRun) {
 }
 
 type LevelRun = ReturnType<typeof runAt>
+
+/** The run of each factor of `levels`, the fits of all factors one set of batches, so that a fit of few powders still spreads over the threads. */
+function levelRuns(at: PriorRun) {
+  const { velocitySigma, exponent, threads } = at.options
+  const prepared = levels.map((level) =>
+    preparedFit(at.rows, atLevel(at.records, at.named, level), at.model, at.options),
+  )
+  const planned = exponent === 'family' ? gridExponents : recordExponent
+  const batches = prepared.map((prep) =>
+    batchOf(prep.fitted, prep.used, prep.records, { velocitySigma, exponentsOf: planned }),
+  )
+  const fits = fitBatches(batches, at.model, threads)
+  return levels.map((level, k) => {
+    const prep = nth(prepared, k)
+    const maps = mapsOf(prep.fitted, planned, nth(fits, k))
+    return runAt(level, at, prep, (exponentsOf = recordExponent) => {
+      if (exponentsOf !== planned) throw new Error('a fit asked for exponents its factor did not fit')
+      return maps
+    })
+  })
+}
 
 /** Per run the median log ratio over the rows of `pressured` every run that takes part has a ratio of, null for a run that does not take part, and the number of those rows; a `Refusal` without a run that takes part or without such a row. */
 function objectiveOf(runs: readonly LevelRun[], pressured: readonly Row[]) {
@@ -783,16 +874,16 @@ function fitWithPrior(
   const pressured = rows.filter((r) => r.pressure !== undefined && splits.includes(splitOf(r.cartridge)))
   if (pressured.length === 0) throw new DataError('--energy prior needs training rows that print a pressure in bar')
   const named = namedPriors(rows, records)
-  const { velocitySigma, exponent } = options
+  const { velocitySigma, exponent, threads } = options
   const at = {
     rows,
     records,
     model,
-    options: { velocitySigma, exponent, splits },
+    options: { velocitySigma, exponent, splits, threads },
     named,
     pressured,
   }
-  const runs = levels.map((level) => runAt(level, at))
+  const runs = levelRuns(at)
   const { objective, rows: pressureRows } = objectiveOf(runs, pressured)
   const index = leastIndex(objective)
   const chosen = index === undefined ? undefined : runs[index]
