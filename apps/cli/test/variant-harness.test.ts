@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url'
 import { interior } from '@rangefoundry/ballistics'
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
+  chargeProbes,
   compared,
+  failedChecks,
   fallingSteps,
   grouped,
   type LogEntry,
@@ -18,6 +20,7 @@ import {
 import { variant as factor } from '../scripts/variants/cartridge-burn-factor.mts'
 import { type InteriorModel, type Outcome, outcomes, predict } from '../src/evaluate.ts'
 import { freeRuns } from '../src/free-run.ts'
+import { isUsed } from '../src/metrics.ts'
 import type { Records } from '../src/records.ts'
 import type { Row, SourceClass } from '../src/rows.ts'
 import { powderHalfOf } from '../src/split.ts'
@@ -351,6 +354,32 @@ const at = (charge: number, velocity: number, table = 'a'): Outcome => ({
   prediction: { velocity, pressure: 3e8 },
 })
 
+/** Core, its velocity changed by `off` on a charge off the 0.01 g grid of the printed rows, as a charge probe's is. */
+const offGrid =
+  (off: (velocity: number) => number): InteriorModel =>
+  (load, options) => {
+    const r = interior(load, options)
+    const grams = load.charge * 1e3
+    return Math.abs(grams * 100 - Math.round(grams * 100)) < 1e-6 ? r : { ...r, muzzleVelocity: off(r.muzzleVelocity) }
+  }
+
+describe('the charge probe', () => {
+  const rows = printed([['308-win', 68.12]], interior, planted, { charges })
+  const run = (model: InteriorModel) => {
+    const scored = outcomes(rows, planted, model, ['training'])
+    const tally = { runs: 0, energyBalance: 0, negativePressure: 0, velocityFallsWithCharge: 0 }
+    return { tally, falls: fallingSteps(scored), probes: chargeProbes(scored, planted, model) }
+  }
+
+  it('fails velocityFallsWithCharge where a probe at 1.02 times the charge falls, or refuses one the unchanged model runs', () => {
+    const base = run(interior)
+    expect(base.probes).toHaveLength(8)
+    expect(failedChecks(base)).toEqual([])
+    expect(failedChecks(run(offGrid((v) => v * 0.9)), base)).toEqual(['velocityFallsWithCharge'])
+    expect(failedChecks(run(offGrid(() => Number.NaN)), base)).toEqual(['velocityFallsWithCharge'])
+  })
+})
+
 describe('fallingSteps', () => {
   it('lists each step to a larger charge of one ladder whose model velocity falls', () => {
     expect(fallingSteps([at(2.2, 790), at(2.0, 800), at(2.4, 810), at(2.6, 805)])).toHaveLength(2)
@@ -392,5 +421,18 @@ describe('compared', () => {
     const r = compared(base, refusing, true)
     expect(r.change.all.refusedByOneOnly).toEqual({ before: 0, after: 1 })
     expect(r.reasons).toContain('refusesRows')
+  })
+
+  it("drops a variant whose pressure median or P90 of all rows is above the baseline's: the pressure clause", () => {
+    // the rows print 3000 bar; the model's used rows give `bar`
+    const atBar = (rows: readonly Outcome[], bar: number) =>
+      rows.map((o) => ({
+        ...o,
+        row: { ...o.row, pressure: 3000 },
+        prediction: isUsed(o) ? { ...o.prediction, pressure: bar * 1e5 } : o.prediction,
+      }))
+    const better = [...classRows('maker-tested', 0.0185, 0), ...classRows('independent', 0.0185, 5)]
+    expect(compared(atBar(base, 3030), atBar(better, 3030), true).reasons).toEqual([])
+    expect(compared(atBar(base, 3030), atBar(better, 3060), true).reasons).toEqual(['pressure'])
   })
 })

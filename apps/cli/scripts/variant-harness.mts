@@ -12,7 +12,7 @@ import { nth } from '@rangefoundry/statistics'
 import { fewestRows, groupsOf, keepsElasticity, lowersVelocity, pairOutcomes } from '../src/before-after.ts'
 import { estimatedNotUsed } from '../src/commands.ts'
 import { DataError, ExpectedError, NoInputError, Refusal } from '../src/errors.ts'
-import { type InteriorModel, type Outcome, outcomes } from '../src/evaluate.ts'
+import { type InteriorModel, type Outcome, outcomes, predict } from '../src/evaluate.ts'
 import { fittedOn } from '../src/fit.ts'
 import type { FreeRun } from '../src/free-run.ts'
 import { elasticityVelocityRows, groupBySourceClass, halfWidthOf, isUsed, metricsOf } from '../src/metrics.ts'
@@ -52,6 +52,9 @@ const tolerance = 1e-6
 
 /** The classes a gain has to hold on (`validation.md`, Decisions). */
 const gainClasses: readonly SourceClass[] = ['maker-tested', 'independent']
+
+/** The charge of the probe of each scored row over the row's own: a step of a load ladder. */
+const chargeStep = 1.02
 
 /** The physical checks, each counted over the valid runs of the scored rows. */
 const checks = ['energyBalance', 'negativePressure', 'velocityFallsWithCharge'] as const
@@ -112,11 +115,30 @@ export function fallingSteps(scored: readonly Outcome[]) {
   return falls
 }
 
-/** What a run of one variant gives: its scored rows, the check counts, the falling steps, the folds and the numbers of its own fits. */
+/** The charge probe of a used row by the row's index: its velocity not below the row's own, below it, or refused. */
+type Probe = readonly [index: number, outcome: 'ran' | 'falls' | 'refused']
+
+/** The probe of each used row of `scored` at {@link chargeStep} times its charge under `model` and `records`. */
+export function chargeProbes(scored: readonly Outcome[], records: Records, model: InteriorModel): Probe[] {
+  return scored.filter(isUsed).map((o) => {
+    const p = predict({ ...o.row, charge: o.row.charge * chargeStep }, records, model)
+    if (!('velocity' in p)) return [o.index, 'refused']
+    return [o.index, p.velocity < o.prediction.velocity * (1 - tolerance) ? 'falls' : 'ran']
+  })
+}
+
+/** Whether a probe of `run` falls, or `run` refuses the probe of a row whose probe `base` runs. */
+function probesFail(run: readonly Probe[], base: readonly Probe[] = []) {
+  const ran = new Set(base.flatMap(([i, r]) => (r === 'refused' ? [] : [i])))
+  return run.some(([i, r]) => r === 'falls' || (r === 'refused' && ran.has(i)))
+}
+
+/** What a run of one variant gives: its scored rows, the check counts, the falling steps, the charge probes, the folds and the numbers of its own fits. */
 export interface Scored {
   scored: Outcome[]
   tally: Tally
   falls: string[]
+  probes: Probe[]
   sources: number
   omitted: { sources: number; rows: number } | null
   fits: Record<string, number | null>[]
@@ -132,7 +154,7 @@ function fitFold(variant: Variant, records: Records, kept: readonly Row[], unfit
   }
 }
 
-/** `records` fitted under `variant` to `kept`, the variant's own terms to `own` (default `kept`), and the held rows scored under the model of the fold with the checks, each with its index among all rows. */
+/** `records` fitted under `variant` to `kept`, the variant's own terms to `own` (default `kept`), and the held rows scored under the model of the fold with the checks and charge probes, each with its index among all rows. */
 function scoreFold(
   variant: Variant,
   records: Records,
@@ -143,7 +165,7 @@ function scoreFold(
     heldIndex: readonly number[]
     split: Split
   },
-  run: Pick<Scored, 'tally' | 'fits'>,
+  run: Pick<Scored, 'tally' | 'fits' | 'probes'>,
 ) {
   const fitted = fitFold(variant, records, part.kept, [...part.held, ...(part.own ?? [])])
   if (!fitted) return null
@@ -157,13 +179,16 @@ function scoreFold(
     ...o,
     index: nth(part.heldIndex, o.index),
   }))
+  const probes = chargeProbes(heldOut, fitted, fold?.interior ?? variant.interior)
+  run.probes.push(...probes)
+  run.tally.velocityFallsWithCharge += probes.filter(([, r]) => r === 'falls').length
   return { keptOut, heldOut }
 }
 
 /** The training `rows` scored under `variant` by leave-one-source-out: each source (`table` label; the rows without one form one source, as for the pressure bound) held out in turn and scored with the burn coefficients and the variant's own terms fitted to the training rows of the other sources. */
 export function searchRun(variant: Variant, rows: readonly Row[], records: Records): Scored {
   const training = rows.flatMap((r) => (splitOf(r.cartridge) === 'training' ? [{ ...r, table: r.table ?? '' }] : []))
-  const run = { tally: newTally(), fits: [] as Scored['fits'] }
+  const run = { tally: newTally(), fits: [] as Scored['fits'], probes: [] as Probe[] }
   const scored: Outcome[] = []
   const skeleton = estimatedNotUsed(outcomes(training, records, variant.interior, ['training']))
   const scorer: SubsetScorer = (kept, held) => {
@@ -185,7 +210,7 @@ export function searchRun(variant: Variant, rows: readonly Row[], records: Recor
   }
   const folds = leaveOneSourceOut(skeleton, skeleton, scorer)
   const falls = fallingSteps(scored)
-  run.tally.velocityFallsWithCharge = falls.length
+  run.tally.velocityFallsWithCharge += falls.length
   return { scored, ...run, falls, sources: folds?.sources ?? 0, omitted: folds?.omitted ?? null }
 }
 
@@ -196,7 +221,7 @@ export function validationRun(variant: Variant, rows: readonly Row[], records: R
   const indexed = validation.map((row, index) => ({ row, index }))
   const held = powderSplit ? indexed.filter(({ row }) => powderHalfOf(row.powder) === 'held') : indexed
   const own = powderSplit ? validation.filter((r) => powderHalfOf(r.powder) === 'fit') : undefined
-  const run = { tally: newTally(), fits: [] as Scored['fits'] }
+  const run = { tally: newTally(), fits: [] as Scored['fits'], probes: [] as Probe[] }
   const part = {
     kept,
     ...(own && { own }),
@@ -206,7 +231,7 @@ export function validationRun(variant: Variant, rows: readonly Row[], records: R
   }
   const scored = scoreFold(variant, records, part, run)?.heldOut ?? []
   const falls = fallingSteps(scored)
-  run.tally.velocityFallsWithCharge = falls.length
+  run.tally.velocityFallsWithCharge += falls.length
   return { scored, ...run, falls, sources: 0, omitted: null }
 }
 
@@ -264,7 +289,7 @@ function paired(base: readonly Outcome[], candidate: readonly Outcome[]) {
   )
 }
 
-/** The change of `candidate` against `base` (`groupsOf` of the validation page's before and after, on the rows both used) and the reasons it is no gain: the adoption rule on each of {@link gainClasses} with numbers, the elasticity rule on all rows, and a row the candidate alone refuses. `strict` (validation) needs both classes; the search notes a class without numbers as not judged and needs one. */
+/** The change of `candidate` against `base` (`groupsOf` of the validation page's before and after, on the rows both used) and the reasons it is no gain: the adoption rule on each of {@link gainClasses} with numbers, the elasticity rule on all rows, a pressure median or P90 of all rows above the baseline's, and a row the candidate alone refuses. `strict` (validation) needs both classes; the search notes a class without numbers as not judged and needs one. */
 export function compared(base: readonly Outcome[], candidate: readonly Outcome[], strict: boolean) {
   const change = groupsOf(paired(base, candidate))
   const decided = gainClasses.map((cls) => {
@@ -277,16 +302,25 @@ export function compared(base: readonly Outcome[], candidate: readonly Outcome[]
     ...decided.flatMap((d) => (d.gain === false ? [`noGain:${d.cls}`] : [])),
     ...(strict || unjudged.length === gainClasses.length ? unjudged.map((cls) => `tooFewRows:${cls}`) : []),
     ...(keepsElasticity(before.elasticity, after.elasticity) ? [] : ['elasticity']),
+    ...(before.pressure &&
+    after.pressure &&
+    (after.pressure.median > before.pressure.median || after.pressure.p90 > before.pressure.p90)
+      ? ['pressure']
+      : []),
     ...(change.all.refusedByOneOnly.after > 0 ? ['refusesRows'] : []),
   ]
   return { change, reasons, notes: strict ? [] : unjudged.map((cls) => `notJudged:${cls}`) }
 }
 
-/** The checks `run` fails where `base` does not: more energy or pressure failures, or a falling step the unchanged model does not have on the same rows. */
-function failedChecks(run: Pick<Scored, 'tally' | 'falls'>, base?: Pick<Scored, 'tally' | 'falls'>) {
+type Checked = Pick<Scored, 'tally' | 'falls' | 'probes'>
+
+/** The checks `run` fails where `base` does not: more energy or pressure failures, a falling step the unchanged model does not have on the same rows, or a failing charge probe ({@link probesFail}). */
+export function failedChecks(run: Checked, base?: Checked) {
   const baseFalls = new Set(base?.falls)
   return checks.filter((c) =>
-    c === 'velocityFallsWithCharge' ? run.falls.some((f) => !baseFalls.has(f)) : run.tally[c] > (base?.tally[c] ?? 0),
+    c === 'velocityFallsWithCharge'
+      ? run.falls.some((f) => !baseFalls.has(f)) || probesFail(run.probes, base?.probes)
+      : run.tally[c] > (base?.tally[c] ?? 0),
   )
 }
 
