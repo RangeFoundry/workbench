@@ -22,34 +22,37 @@ export type Reply = Address &
 export type Request = { run: number; batch: number; context: Uint8Array } | Address
 
 /** The slots of the signal the threads share with the main thread: replies posted, and threads stopped. */
-export const posted = 0
+const posted = 0
 export const stopped = 1
+
+/** Wakes the main thread, which blocks until a reply or a stop. */
+export function wake(signal: Int32Array) {
+  Atomics.add(signal, posted, 1)
+  Atomics.notify(signal, posted)
+}
 
 const expectedKinds = { usage: UsageError, data: DataError, 'no-input': NoInputError, refused: Refusal }
 
-type Thread = { worker: Worker; port: MessagePort }
-
-/** The fit threads of one model, started as batches need them, and the signal they post to. */
-type Pool = { threads: Thread[]; signal: Int32Array }
+/** The fit threads of one model, started as batches need them by their watcher, the ports they reply on, and the signal they post to. */
+type Pool = { watcher: Worker; threads: MessagePort[]; signal: Int32Array }
 
 const pools = new Map<string, Pool>()
 let runs = 0
 
-/** This module's sibling `fit-worker`, `.ts` under the tests and `.js` once built. */
-const workerFile = new URL(`./fit-worker${extname(fileURLToPath(import.meta.url))}`, import.meta.url)
+/** This module's sibling `name`, `.ts` under the tests and `.js` once built. */
+const sibling = (name: string) => new URL(`./${name}${extname(fileURLToPath(import.meta.url))}`, import.meta.url)
 
-function start(spec: string, signal: Int32Array): Thread {
+/** A new fit thread of `pool`, started by its watcher, and the port it replies on. */
+function start(pool: Pool) {
   const { port1, port2 } = new MessageChannel()
-  const worker = new Worker(workerFile, { workerData: { spec, port: port2, signal }, transferList: [port2] })
-  // idle threads do not keep a finished run alive
-  worker.unref()
-  return { worker, port: port1 }
+  pool.watcher.postMessage(port2, [port2])
+  return port1
 }
 
-/** Ends the threads of `spec` after one of them stopped, so the next batch starts new ones. */
+/** Ends the threads of `spec` after one of them stopped, so the next batch starts new ones; they end with their watcher. */
 function drop(spec: string, pool: Pool) {
   pools.delete(spec)
-  for (const t of pool.threads) void t.worker.terminate()
+  void pool.watcher.terminate()
 }
 
 /** The error `reply` carries as the main thread throws it. */
@@ -63,9 +66,16 @@ function errorOf(reply: Reply) {
 
 /** The threads of `spec` (`m3` or a module path), at least `wanted` of them. */
 function poolOf(spec: string, wanted: number) {
-  const pool = pools.get(spec) ?? { threads: [], signal: new Int32Array(new SharedArrayBuffer(8)) }
-  pools.set(spec, pool)
-  while (pool.threads.length < wanted) pool.threads.push(start(spec, pool.signal))
+  let pool = pools.get(spec)
+  if (!pool) {
+    const signal = new Int32Array(new SharedArrayBuffer(8))
+    const workerData = { spec, signal, worker: sibling('fit-worker').href }
+    pool = { watcher: new Worker(sibling('fit-watch'), { workerData }), threads: [], signal }
+    // idle threads do not keep a finished run alive
+    pool.watcher.unref()
+    pools.set(spec, pool)
+  }
+  while (pool.threads.length < wanted) pool.threads.push(start(pool))
   return pool
 }
 
@@ -82,27 +92,27 @@ type Run = {
   done: number
   fits: (Fitted | NotFitted)[][]
   context?: { batch: number; bytes: Uint8Array }
-  sent: Map<Thread, number>
+  sent: Map<MessagePort, number>
   failed?: { at: number; error: unknown }
 }
 
 /** Gives `t` the next task, before it the context of its batch where `t` has another; the tasks go out in batch order, so a thread never needs an earlier batch again. */
-function give(run: Run, t: Thread) {
+function give(run: Run, t: MessagePort) {
   const [batch, index] = run.order[run.next] ?? []
   if (run.failed || batch === undefined || index === undefined) return
   run.next++
   if (run.sent.get(t) !== batch) {
     if (run.context?.batch !== batch) run.context = { batch, bytes: serialize(nth(run.batches, batch)) }
-    send(t.port, { run: run.id, batch, context: run.context.bytes })
+    send(t, { run: run.id, batch, context: run.context.bytes })
     run.sent.set(t, batch)
   }
-  send(t.port, { run: run.id, batch, index })
+  send(t, { run: run.id, batch, index })
 }
 
 /** Takes the replies `t` has posted, gives it the next task for each, and whether one was of `run`; a failure stops the giving and is kept where it comes first in task order. */
-function collect(run: Run, t: Thread) {
+function collect(run: Run, t: MessagePort) {
   let taken = false
-  for (let m = receiveMessageOnPort(t.port); m; m = receiveMessageOnPort(t.port)) {
+  for (let m = receiveMessageOnPort(t); m; m = receiveMessageOnPort(t)) {
     const reply: Reply = m.message
     // a reply to an earlier run that threw before its tasks were back is stale
     if (reply.run !== run.id) continue

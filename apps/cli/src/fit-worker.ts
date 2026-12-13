@@ -2,27 +2,15 @@ import { deserialize } from 'node:v8'
 import { type MessagePort, workerData } from 'node:worker_threads'
 import { ExpectedError } from './errors.ts'
 import { type FitBatch, fitTask } from './fit.ts'
-import { posted, type Reply, type Request, stopped } from './fit-threads.ts'
+import { type Reply, type Request, wake } from './fit-threads.ts'
 import { loadModel } from './model.ts'
 
 const { spec, port, signal }: { spec: string; port: MessagePort; signal: Int32Array } = workerData
 
-/** Wakes the main thread, which blocks until a reply or a stop. */
-function wake() {
-  Atomics.add(signal, posted, 1)
-  Atomics.notify(signal, posted)
-}
-
 function reply(message: Reply) {
   port.postMessage(message)
-  wake()
+  wake(signal)
 }
-
-// on an uncaught throw too, so the main thread does not wait for a thread that is gone; a heap exhaustion ends the thread without it
-process.on('exit', () => {
-  Atomics.store(signal, stopped, 1)
-  wake()
-})
 
 const model = loadModel(spec)
 // a model that does not load is the reply to each task

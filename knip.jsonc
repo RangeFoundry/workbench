@@ -67,8 +67,15 @@
       ]
     },
     "apps/cli": {
-      // the tests load the model fixtures by path, as `--model` does; the fit's threads load their worker by URL
-      "entry": ["src/bin.ts", "src/fit-worker.ts", "scripts/*.mts", "scripts/variants/*.mts", "test/fixtures/*.mjs"]
+      // the tests load the model fixtures by path, as `--model` does; the fit's threads load their worker and its watcher by URL
+      "entry": [
+        "src/bin.ts",
+        "src/fit-worker.ts",
+        "src/fit-watch.ts",
+        "scripts/*.mts",
+        "scripts/variants/*.mts",
+        "test/fixtures/*.mjs"
+      ]
     },
     "apps/api": {
       "entry": ["src/openapi.ts", "src/static.ts", "src/compute/worker.ts", "src/catalogue/write.ts"]
