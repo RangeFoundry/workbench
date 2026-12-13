@@ -1,9 +1,9 @@
 name: Release
 
 # release-please keeps one release pull request open from the Conventional Commits on main; the maintainer merges
-# it by hand. No step here merges a pull request or enables auto-merge. Merging it tags each changed component <component>-vX.Y.Z and
-# writes its CHANGELOG.md and GitHub Release; the images job publishes the api image when the api component
-# is released (with an SBOM attestation), the sbom-release job attaches that SBOM to the GitHub Release,
+# it by hand. No step here merges a pull request or enables auto-merge. Merging it tags the repository vX.Y.Z, one version
+# for every released package, and writes CHANGELOG.md and the GitHub Release; the images job publishes the api image
+# (with an SBOM attestation), the sbom-release job attaches that SBOM to the GitHub Release,
 # and the publish job pushes the libraries to npm (trusted publishing, no token). A push to main that merges no
 # release pull request releases and publishes nothing.
 # Steps and versioning: apps/docs/docs/release.md.
@@ -30,10 +30,9 @@ jobs:
       issues: write
       pull-requests: write
     outputs:
-      released: ${{ steps.release.outputs.releases_created }}
+      released: ${{ steps.release.outputs.release_created }}
       images: ${{ steps.images.outputs.matrix }}
-      libraries: ${{ steps.libraries.outputs.names }}
-      tag: ${{ steps.tag.outputs.name }}
+      tag: ${{ steps.release.outputs.tag_name }}
     steps:
       # The release pull request is opened as the organization's release GitHub App, so its required checks run
       # without anyone approving them (a pull request opened with GITHUB_TOKEN waits for that approval). GitHub signs
@@ -59,52 +58,16 @@ jobs:
           target-branch: main
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-      # per-path outputs exist only for the components released in this run
       - id: images
+        if: ${{ steps.release.outputs.release_created == 'true' }}
         env:
-          API_VERSION: ${{ steps.release.outputs['apps/api--version'] }}
-          API_TAG: ${{ steps.release.outputs['apps/api--tag_name'] }}
+          VERSION: ${{ steps.release.outputs.version }}
+          TAG: ${{ steps.release.outputs.tag_name }}
         run: |
-          matrix=$(jq -nc \
-            --arg av "$API_VERSION" --arg at "$API_TAG" \
-            '[{name: "api", dockerfile: "apps/api/Dockerfile", version: $av, tag: $at,
-               licenses: "AGPL-3.0-or-later AND MIT AND CC-BY-SA-4.0 AND Apache-2.0"}]
-             | map(select(.version != ""))')
+          matrix=$(jq -nc --arg v "$VERSION" --arg t "$TAG" \
+            '[{name: "api", dockerfile: "apps/api/Dockerfile", version: $v, tag: $t,
+               licenses: "AGPL-3.0-or-later AND MIT AND CC-BY-SA-4.0 AND Apache-2.0"}]')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
-      # the released npm packages in dependency order: each one after the workspace packages it depends on
-      - id: libraries
-        env:
-          UNITS: ${{ steps.release.outputs['packages/units--release_created'] }}
-          STATISTICS: ${{ steps.release.outputs['packages/statistics--release_created'] }}
-          SCHEMA: ${{ steps.release.outputs['packages/schema--release_created'] }}
-          DRAWING: ${{ steps.release.outputs['packages/svg-drawings--release_created'] }}
-          IMPORTERS: ${{ steps.release.outputs['packages/importers--release_created'] }}
-          CATALOG: ${{ steps.release.outputs['packages/catalog--release_created'] }}
-          BALLISTICS: ${{ steps.release.outputs['packages/ballistics--release_created'] }}
-          CATALOG_FILES: ${{ steps.release.outputs['packages/catalog-files--release_created'] }}
-          USE_CASES: ${{ steps.release.outputs['packages/use-cases--release_created'] }}
-          CLI: ${{ steps.release.outputs['apps/cli--release_created'] }}
-        run: |
-          names=$(jq -nc \
-            --arg units "$UNITS" --arg statistics "$STATISTICS" \
-            --arg schema "$SCHEMA" --arg drawing "$DRAWING" \
-            --arg importers "$IMPORTERS" --arg catalog "$CATALOG" \
-            --arg ballistics "$BALLISTICS" --arg catalogfiles "$CATALOG_FILES" \
-            --arg usecases "$USE_CASES" --arg cli "$CLI" \
-            '[["units", $units], ["statistics", $statistics], ["schema", $schema], ["svg-drawings", $drawing],
-              ["importers", $importers], ["catalog", $catalog], ["ballistics", $ballistics],
-              ["catalog-files", $catalogfiles], ["use-cases", $usecases], ["cli", $cli]]
-             | map(select(.[1] == "true") | .[0])')
-          echo "names=$names" >> "$GITHUB_OUTPUT"
-      # any released component's tag: all tags of one release name the same commit
-      - id: tag
-        if: ${{ steps.release.outputs.releases_created == 'true' }}
-        env:
-          OUTPUTS: ${{ toJSON(steps.release.outputs) }}
-        run: |
-          name=$(jq -r '[to_entries[] | select(.key | endswith("tag_name")) | .value][0] // empty' <<< "$OUTPUTS")
-          [ -n "$name" ] || { echo "::error::release-please reported a release but no tag"; exit 1; }
-          echo "name=$name" >> "$GITHUB_OUTPUT"
 
   # The images are built in the run that made the release; no workflow triggers on releases or tags.
   images:
@@ -227,7 +190,7 @@ jobs:
   # A job of its own: pack:check needs the pnpm of .github/actions/pnpm, which the shared publish workflow does not set up.
   pack-check:
     needs: release-please
-    if: needs.release-please.outputs.libraries != '[]' && needs.release-please.outputs.libraries != ''
+    if: needs.release-please.outputs.released == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -244,7 +207,7 @@ jobs:
   # trusted publisher names release.yml and the environment npm, which only main may deploy to.
   publish:
     needs: [release-please, pack-check]
-    if: needs.release-please.outputs.libraries != '[]' && needs.release-please.outputs.libraries != ''
+    if: needs.release-please.outputs.released == 'true'
     permissions:
       contents: read
       id-token: write

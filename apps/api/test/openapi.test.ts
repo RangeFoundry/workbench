@@ -52,7 +52,7 @@ describe('buildOpenApi', () => {
     expect(d.paths['/v1/interior']?.post?.requestBody).toBeDefined()
     expect(d.info.version).toBe(API_VERSION)
     expect(d.info.description).toContain(
-      `[Source code of this version](https://github.com/RangeFoundry/workbench/tree/api-v${API_VERSION})`,
+      `[Source code of this version](https://github.com/RangeFoundry/workbench/tree/v${API_VERSION})`,
     )
   })
 
