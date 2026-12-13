@@ -2946,6 +2946,7 @@ export function useWorkbenchState() {
 
   async function send() {
     clearTimeout(autoTimer.current)
+    runAfterRecords.current = false
     setLengthAsked(false)
     setCapacityAsked(false)
     running.current?.abort()
@@ -3046,7 +3047,11 @@ export function useWorkbenchState() {
       (gunWeight !== undefined && fieldError(firearmMassSpec, gunWeight, system, i18n) !== undefined) ||
       stepError() !== undefined ||
       inputsBlocked()
-    if ((!changed && !opened) || loading) return
+    if (!changed && !opened) return
+    if (loading) {
+      runAfterRecords.current = true
+      return
+    }
     if (cartridgeNeeded === 'cartridge') {
       setStatus({ say: (t) => t(cipRecordNeededMessage) })
       return
@@ -3071,9 +3076,12 @@ export function useWorkbenchState() {
   const autoRunNow = useRef(autoRun)
   autoRunNow.current = autoRun
   const autoTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  /** The wait ended while records of the load were loading: the run follows once they are in. */
+  const runAfterRecords = useRef(false)
   // each input change starts the wait again; Run clears it, the switch is read when it ends
   useEffect(() => {
     if (edits === 0 || !readAutoRun()) return
+    runAfterRecords.current = false
     autoTimer.current = setTimeout(() => {
       if (readAutoRun()) autoRunNow.current()
     }, 600)
@@ -3089,6 +3097,13 @@ export function useWorkbenchState() {
   const restoreResult = (outcome: Outcome | undefined, wasChanged: boolean, kept: typeof baseline) => {
     restoring.current = { outcome, changed: wasChanged, baseline: kept }
   }
+  const recordsLoading = Object.values(asked).some((a) => a && !a.failed)
+  // before the restore below: a tab's restored result is not run again
+  useEffect(() => {
+    if (recordsLoading || !runAfterRecords.current) return
+    runAfterRecords.current = false
+    if (!restoring.current && readAutoRun()) autoRunNow.current()
+  }, [recordsLoading])
   useEffect(() => {
     const r = restoring.current
     if (!r || Object.values(asked).some((a) => a && !a.failed)) return
@@ -3948,10 +3963,7 @@ export function useWorkbenchState() {
   })
   const next = todo.findIndex((s) => !s.done)
   const nextPanel = outcome ? undefined : nextPanelOf(next, has(['volume']))
-  useOpenedRun(
-    [outcome, changed, pending, next !== -1, restoring.current, Object.values(asked).some((a) => a && !a.failed)],
-    autoRunNow,
-  )
+  useOpenedRun([outcome, changed, pending, next !== -1, restoring.current, recordsLoading], autoRunNow)
 
   const recordBore = recordBoreOf({
     fields,
