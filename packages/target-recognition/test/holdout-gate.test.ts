@@ -4,7 +4,15 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { afterAll, describe, expect, it } from 'vitest'
-import { applied, freeze, type GatePaths, gate as gateWith, targetFaces } from '../scripts/holdout-gate.mts'
+import {
+  applied,
+  freeze,
+  type GatePaths,
+  gate as gateWith,
+  type HoleBarPart,
+  holeBar,
+  targetFaces,
+} from '../scripts/holdout-gate.mts'
 import type { InferencePort } from '../src/inference-port.ts'
 import { type LabeledPhoto, labelSet } from '../src/label-set.ts'
 import { photoScene } from './face-photos.ts'
@@ -124,18 +132,32 @@ const kinds = { grid: { photos: 1 }, printed: { photos: 1 } }
 const NEAR = {
   overall: { photos: 2, median: 1, max: 1 },
   kinds,
-  meetsBar: true,
   precision: 0.5,
   recall: 1 / 3,
   spacing: { touching: null, close: null, isolated: 1 / 3 },
+  holeBar: {
+    precision: { value: 0.5, met: false },
+    recall: { value: 1 / 3, met: false },
+    touching: { value: null, met: null },
+    median: { value: 1, met: true },
+    p90: { value: 1, met: true },
+    met: false,
+  },
 }
 const FAR = {
   overall: { photos: 2, median: 5, max: 5 },
   kinds,
-  meetsBar: false,
   precision: 0,
   recall: 0,
   spacing: { touching: null, close: null, isolated: 0 },
+  holeBar: {
+    precision: { value: 0, met: false },
+    recall: { value: 0, met: false },
+    touching: { value: null, met: null },
+    median: { value: 5, met: false },
+    p90: { value: 5, met: false },
+    met: false,
+  },
 }
 // with no face and no reference object the automatic path takes the paper as A4
 const FIRST_LOOK = {
@@ -143,7 +165,7 @@ const FIRST_LOOK = {
   photos: 3,
   unusable: 1,
   incomplete: 0,
-  bar: { median: 1, p90: 3 },
+  bar: expect.any(Object),
   sources: { detected: 0, guessed: 0, object: 0, 'object-guessed': 0, paper: 1, none: 0 },
   applied: 0,
   ringScore: 0,
@@ -152,7 +174,7 @@ const FIRST_LOOK = {
 }
 
 describe('holdout gate score', () => {
-  it('prints the aggregates of each detector against the default bar and counts each look', async () => {
+  it('prints the aggregates of each detector against the hole bar and counts each look', async () => {
     const folder = await frozenFolder()
     const first = await gate(folder, { near: near(), far: far() })
     expect(first).toEqual(FIRST_LOOK)
@@ -168,7 +190,7 @@ describe('holdout gate score', () => {
     expect(run['d']).toMatchObject({
       overall: { photos: 3, median: 1, max: 5 },
       kinds: { grid: { photos: 3 } },
-      meetsBar: false,
+      holeBar: { median: { value: 1, met: true }, p90: { value: 5, met: false }, met: false },
     })
   })
 
@@ -199,8 +221,41 @@ describe('holdout gate score', () => {
     expect(run['d']).toMatchObject({
       overall: { photos: 21, median: 0, p90: 0, max: 5 },
       kinds: { grid: { photos: 1 }, printed: { photos: 20, median: 0, p90: 0, max: 5 } },
-      meetsBar: true,
+      holeBar: { median: { value: 0, met: true }, p90: { value: 0, met: true } },
     })
+  })
+})
+
+const onBar = { precision: 0.95, recall: 0.9, touching: 0.75, median: 1, p90: 3 }
+/** The hole bar on the figures with every part met but `missed`. */
+const judged = (figures: Record<HoleBarPart, number | null>, missed?: HoleBarPart) => ({
+  precision: { value: figures.precision, met: missed !== 'precision' },
+  recall: { value: figures.recall, met: missed !== 'recall' },
+  touching: { value: figures.touching, met: missed !== 'touching' },
+  median: { value: figures.median, met: missed !== 'median' },
+  p90: { value: figures.p90, met: missed !== 'p90' },
+  met: missed === undefined,
+})
+
+describe('hole bar', () => {
+  it('meets every part on its bar', () => {
+    expect(holeBar(onBar)).toEqual(judged(onBar))
+  })
+
+  it.each([
+    ['precision', 0.96, 0.94],
+    ['recall', 0.91, 0.89],
+    ['touching', 0.76, 0.74],
+    ['median', 0.5, 1.5],
+    ['p90', 2, 4],
+  ] as const)('meets the %s part just inside its bar and misses it alone just outside', (part, inside, outside) => {
+    expect(holeBar({ ...onBar, [part]: inside })).toEqual(judged({ ...onBar, [part]: inside }))
+    expect(holeBar({ ...onBar, [part]: outside })).toEqual(judged({ ...onBar, [part]: outside }, part))
+  })
+
+  it('leaves a part without its figure and the whole bar open unless another part misses', () => {
+    expect(holeBar({ ...onBar, touching: null })).toMatchObject({ touching: { value: null, met: null }, met: null })
+    expect(holeBar({ ...onBar, touching: null, p90: 4 })).toMatchObject({ met: false })
   })
 })
 
