@@ -52,6 +52,29 @@ function screenLines(name: string, s: VerifyResult['screen']) {
   return [`${name}screen: the values of a saved fit, not fitted in this run; evaluated at version ${s.version}`]
 }
 
+/** The pooled exponent of `--exponent family` and the one each family chose. */
+const exponentLine = (name: string, pooled: number, families: [string, number][]) =>
+  `${name}exponent: pooled ${pooled}; ${families.map(([k, e]) => `${k} ${e}`).join(', ')}`
+
+/** The lines of the pressure rows of a fit, a head line and one per key, none without them. */
+function pressureLines(name: string, p: FitResult['pressure']) {
+  if (!p) return []
+  return [
+    `${name}pressure: sigma ${p.sigma}, one factor per ${p.by}`,
+    ...Object.entries(p.factors).map(([k, f]) => `  ${k} factor ${f.factor.toFixed(3)} (${f.rows} rows)`),
+  ]
+}
+
+/** The exponents, energy-level factor and pressure factors of the fit an evaluation ran with, none for what it did not set. */
+function fitLines(name: string, f: VerifyResult['fit']) {
+  if (!f) return []
+  return [
+    ...(f.exponent ? [exponentLine(name, f.exponent.pooled, Object.entries(f.exponent.families))] : []),
+    ...(f.energy ? [`${name}energy: factor ${f.energy.factor}`] : []),
+    ...pressureLines(name, f.pressure),
+  ]
+}
+
 /** A standard error in percent with two decimals. */
 const se = (x: number) => (100 * x).toFixed(2)
 
@@ -210,7 +233,7 @@ function boundLines(bound: VerifyResult['pressureBound']) {
   ]
 }
 
-/** `verify` as text: the version, the screen line, the interval and one line per group. */
+/** `verify` as text: the version, the screen line, the fit's options, the interval and one line per group. */
 export function verifyTable(r: VerifyResult): string {
   const groups = [
     rowsOf('all', r.overall),
@@ -241,6 +264,7 @@ export function verifyTable(r: VerifyResult): string {
   return [
     `model ${r.model}  version ${r.modelVersion}`,
     ...screenLines('', r.screen),
+    ...fitLines('', r.fit),
     ...publishedLines(r.published),
     `split ${r.split}  salt ${r.splitSalt}${r.powderSplitSalt ? `  held-out powder half, salt ${r.powderSplitSalt}` : ''}  interval half width ${r.folds ? 'of the class of each row in its fold' : `${widthsLine(r.interval)} of ${r.interval.trainingRows} training rows`}`,
     table(metricHead, groups),
@@ -276,7 +300,7 @@ function pairedLines(p: CompareResult['paired']) {
   })
 }
 
-/** `compare` as text: both versions with their screen lines, the change per group and the paired change, in percentage points. */
+/** `compare` as text: both versions with their screen lines and fit options, the change per group and the paired change, in percentage points. */
 export function compareTable(r: CompareResult): string {
   const groups = [
     changeRow('all', r.change.overall),
@@ -291,8 +315,10 @@ export function compareTable(r: CompareResult): string {
   return [
     `baseline ${r.baseline.model}  version ${r.baseline.modelVersion}`,
     ...screenLines('baseline ', r.baseline.screen),
+    ...fitLines('baseline ', r.baseline.fit),
     `candidate ${r.candidate.model}  version ${r.candidate.modelVersion}`,
     ...screenLines('candidate ', r.candidate.screen),
+    ...fitLines('candidate ', r.candidate.fit),
     ...publishedLines(r.published),
     `split ${r.split}  salt ${r.splitSalt}  change = candidate minus baseline, percentage points`,
     table(
@@ -301,15 +327,6 @@ export function compareTable(r: CompareResult): string {
     ),
     ...pairedLines(r.paired),
   ].join('\n')
-}
-
-/** The lines of the pressure rows of a fit, a head line and one per key, none without them. */
-function pressureLines(p: FitResult['pressure']) {
-  if (!p) return []
-  return [
-    `pressure: sigma ${p.sigma}, one factor per ${p.by}`,
-    ...Object.entries(p.factors).map(([k, f]) => `  ${k} factor ${f.factor.toFixed(3)} (${f.rows} rows)`),
-  ]
 }
 
 /** One center of `--energy family`. */
@@ -333,7 +350,6 @@ function energyFamilyLines(r: FitResult) {
 /** `fit` as text: the version, one line per fitted powder, the exponents of `--exponent family`, the pressure rows and the powders not fitted. */
 export function fitTable(r: FitResult): string {
   const notFitted = Object.entries(r.notFitted).map(([k, reason]) => `${k} ${reason}`)
-  const families = Object.entries(r.exponent?.families ?? {}).map(([k, f]) => `${k} ${f.exponent}`)
   const e = r.energy
   return [
     `model ${r.model}  version ${r.modelVersion}  split salt ${r.splitSalt}`,
@@ -354,9 +370,17 @@ export function fitTable(r: FitResult): string {
         ...(r.exponent ? [`${p.pressureExponent}`] : []),
       ]),
     ),
-    ...(r.exponent ? [`exponent: pooled ${r.exponent.pooled}; ${families.join(', ')}`] : []),
+    ...(r.exponent
+      ? [
+          exponentLine(
+            '',
+            r.exponent.pooled,
+            Object.entries(r.exponent.families).map(([k, f]) => [k, f.exponent]),
+          ),
+        ]
+      : []),
     ...energyFamilyLines(r),
-    ...pressureLines(r.pressure),
+    ...pressureLines('', r.pressure),
     ...(notFitted.length > 0 ? [`not fitted: ${notFitted.join(', ')}`] : []),
     ...foldLines(r.folds),
   ].join('\n')
