@@ -194,18 +194,25 @@ const loadFindings = (id: string | undefined) => {
   return nonMakerSources[id]?.load ? [] : [`cites listed source "${id}", which supplies no load field`]
 }
 
-/** The lower-cased names and aliases of the manufacturer records of `bundle`. */
-const makerNames = (bundle: Bundle) =>
-  new Set((bundle.manufacturers ?? []).flatMap((m) => [m.name, ...(m.aliases ?? [])].map((n) => n.toLowerCase())))
+/** `name` lower-cased in NFKC, its runs of white space one space and none at its ends, so a stray or non-breaking space still matches. */
+const nameKey = (name: string) => name.normalize('NFKC').replace(/\s+/gu, ' ').trim().toLowerCase()
 
-/** Why the source `s` of a record of another kind may hold maker data: a manufacturer origin, a fitted source that states no origin or claims a public one, or no origin and a publisher that is a maker's name or alias. */
-function otherKindFinding(record: Cited, s: CitedSource, makers: ReadonlySet<string>): string[] {
-  const name = `source "${s.title}"`
+/** The {@link nameKey}s of the names and aliases of the manufacturer records of `bundle`. */
+const makerNames = (bundle: Bundle) =>
+  new Set((bundle.manufacturers ?? []).flatMap((m) => [m.name, ...(m.aliases ?? [])].map(nameKey)))
+
+/** True when `s` states no origin and its publisher is a name or alias of `makers` by {@link nameKey}. */
+const isMakerPublisher = (s: CitedSource, makers: ReadonlySet<string>) =>
+  s.origin === undefined && s.publisher !== undefined && makers.has(nameKey(s.publisher))
+
+/** Why source `i`, `s`, of a record of another kind may hold maker data: a manufacturer origin, a fitted source that states no origin or claims a public one, or {@link isMakerPublisher}. */
+function otherKindFinding(record: Cited, s: CitedSource, i: number, makers: ReadonlySet<string>): string[] {
+  const name = `source ${i} ("${s.title}")`
   const fitted = (s.kind ?? record.provenance?.kind) === 'fitted'
   if (s.origin === 'manufacturer') return [`cites ${name}, of manufacturer origin`]
   if (fitted && s.origin === 'public') return [`cites ${name}, a fitted source that claims origin public`]
   if (fitted && s.origin === undefined) return [`cites ${name}, a fitted source that states no origin`]
-  if (s.origin === undefined && s.publisher !== undefined && makers.has(s.publisher.toLowerCase()))
+  if (isMakerPublisher(s, makers))
     return [`cites ${name}, which states no origin and whose publisher "${s.publisher}" is a manufacturer`]
   return []
 }
@@ -220,7 +227,7 @@ function findingsOf(kind: string, record: Cited, ids: Ids, makers: ReadonlySet<s
     ]
   }
   if (kind === 'loads') return (record.provenance?.sources ?? []).flatMap((_, i) => loadFindings(ids?.[i]))
-  return (record.provenance?.sources ?? []).flatMap((s) => otherKindFinding(record, s, makers))
+  return (record.provenance?.sources ?? []).flatMap((s, i) => otherKindFinding(record, s, i, makers))
 }
 
 /**

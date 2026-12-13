@@ -22,8 +22,8 @@ const values = { ...fixtureInterior, boreArea: undefined }
 const record = JSON.parse(
   readFileSync(new URL('../../../tooling/test-kit/records/powders/fixture-powder-fp40.json', import.meta.url), 'utf8'),
 )
-// the record names its source by id; the schema needs a title
-record.provenance.sources[0].title = 'Synthetic test data'
+// the record names its sources by id; the schema needs a title
+for (const source of record.provenance.sources) source.title = 'Synthetic test data'
 const demo = powder.parse(record)
 
 it('hands the tuning route the load the workbench runs, as its run parses it', () => {

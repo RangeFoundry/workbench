@@ -10,6 +10,12 @@ function isListedLoadTable(source: Source, loadTables: LoadTables) {
 
 const isInterior = (f: string) => f === 'interior' || f.startsWith('interior.')
 
+/** The finding of the source `s` when it is fitted and claims origin public. */
+const publicOriginFindings = (s: Source, kind: string, at: string) =>
+  kind === 'fitted' && s.origin === 'public'
+    ? [`${at} is fitted and claims origin public, which no fitted source may`]
+    : []
+
 /** The findings of one source that supports `interior` or is fitted, of `powder`. */
 function checkInteriorSource(
   s: Source,
@@ -18,8 +24,6 @@ function checkInteriorSource(
   { powder, loadTables }: { powder: Powder; loadTables: LoadTables | undefined },
 ): string[] {
   const errors: string[] = []
-  if (kind === 'fitted' && s.origin === 'public')
-    errors.push(`${at} is fitted and claims origin public, which no fitted source may`)
   if (kind !== 'fitted') errors.push(`${at} supports interior but is not fitted`)
   else if (!s.fields?.every(isInterior)) errors.push(`${at}: a fitted source supports only interior`)
   else if (!powder.interior) errors.push(`${at}: fitted source without interior`)
@@ -59,7 +63,8 @@ export function checkFittedSources(powder: Powder, loadTables: LoadTables | unde
     const covers = !s.fields || s.fields.some(isInterior)
     if (kind !== 'fitted' && !(covers && powder.interior)) return
     if (kind === 'fitted') fitted++
-    errors.push(...checkInteriorSource(s, `source ${i} ("${s.title}")`, kind, { powder, loadTables }))
+    const at = `source ${i} ("${s.title}")`
+    errors.push(...publicOriginFindings(s, kind, at), ...checkInteriorSource(s, at, kind, { powder, loadTables }))
   })
   if (powder.interior && fitted === 0) errors.push('interior without a fitted source')
   return errors
