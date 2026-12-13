@@ -1,5 +1,6 @@
 """Scores an exported net on labeled photos with the label set metric, at the app's working scale."""
 
+import math
 from collections.abc import Callable, Sequence
 
 import numpy as np
@@ -7,12 +8,13 @@ import numpy.typing as npt
 import onnxruntime as ort
 from PIL import Image
 
-from hole_model.metric import HoleMatch, Point, correction_stats, corrections, match_holes
+from hole_model.metric import HoleMatch, Point, correction_stats, corrections, paired_holes
 from hole_model.net import HOLE_PX, float32_rows, input_array, peaks
 from hole_model.splits import Photo, SplitError, read_photo
 
 THRESHOLDS = (0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6)
 BELIEVED = (0.5, 0.6, 0.75, 1.0, 1.3, 1.6, 2.0)
+SPACINGS = ("touching", "close", "isolated")
 
 Heat = Callable[[npt.NDArray[np.float32]], npt.NDArray[np.float32]]
 
@@ -44,6 +46,15 @@ def outside(points: Sequence[Point], masked: npt.NDArray[np.float32]) -> list[Po
     return [(x, y) for x, y in points if not any(bx <= x <= bx + bw and by <= y <= by + bh for bx, by, bw, bh in boxes)]
 
 
+def spacings(holes: Sequence[Point], diameter: float) -> list[str]:
+    """Each hole's spacing by its nearest other hole, as packages/target-recognition/scripts/holdout-gate.mts."""
+    out: list[str] = []
+    for i, (x, y) in enumerate(holes):
+        near = min((math.hypot(ox - x, oy - y) for j, (ox, oy) in enumerate(holes) if j != i), default=math.inf)
+        out.append(SPACINGS[0] if near < diameter else SPACINGS[1] if near < 2 * diameter else SPACINGS[2])
+    return out
+
+
 def score(
     heat: Heat, photos: Sequence[Photo], thresholds: Sequence[float], believed: float = 1.0
 ) -> list[dict[str, float]]:
@@ -55,16 +66,23 @@ def score(
     if not scored:
         raise SplitError("no photo to score: scoring needs at least one photo marked usable and complete")
     matches: list[list[HoleMatch]] = [[] for _ in thresholds]
+    hits: list[list[tuple[str, bool]]] = [[] for _ in thresholds]
     for p in scored:
         rgb = read_photo(p)
-        truth = outside([(float(x), float(y)) for x, y in float32_rows(p.holes)], p.masked)
+        holes = [(float(x), float(y)) for x, y in float32_rows(p.holes)]
+        # spacing by every labeled hole, as the gate takes it; a masked hole is then left out
+        known = [(h, s) for h, s in zip(holes, spacings(holes, p.diameter), strict=True) if outside([h], p.masked)]
+        truth = [h for h, _ in known]
         for k, threshold in enumerate(thresholds):
             marks = outside(find(heat, rgb, p.diameter * believed, threshold), p.masked)
-            matches[k].append(match_holes(marks, truth, p.diameter))
-    return [_result(threshold, m) for threshold, m in zip(thresholds, matches, strict=True)]
+            paired = paired_holes(marks, truth, p.diameter)
+            matches[k].append(HoleMatch(len(paired), len(marks) - len(paired), len(truth) - len(paired)))
+            hits[k] += [(s, i in paired) for i, (_, s) in enumerate(known)]
+    return [_result(threshold, m, h) for threshold, m, h in zip(thresholds, matches, hits, strict=True)]
 
 
-def _result(threshold: float, matches: Sequence[HoleMatch]) -> dict[str, float]:
+def _result(threshold: float, matches: Sequence[HoleMatch], hits: Sequence[tuple[str, bool]]) -> dict[str, float]:
+    """The scores of one threshold; the recall of a spacing is left out when no scored hole has it."""
     matched = sum(m.matched for m in matches)
     false = sum(m.false for m in matches)
     missed = sum(m.missed for m in matches)
@@ -74,6 +92,11 @@ def _result(threshold: float, matches: Sequence[HoleMatch]) -> dict[str, float]:
         "holes": matched + missed,
         "recall": round(matched / max(1, matched + missed), 4),
         "precision": round(matched / max(1, matched + false), 4),
+        **{
+            f"recall{s.capitalize()}": round(sum(paired for _, paired in of) / len(of), 4)
+            for s in SPACINGS
+            if (of := [h for h in hits if h[0] == s])
+        },
         **{f"corrections{k.capitalize()}": v for k, v in stats.items()},
     }
 
