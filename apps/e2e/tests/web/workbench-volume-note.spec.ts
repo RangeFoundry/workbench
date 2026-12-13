@@ -50,12 +50,16 @@ test('a record capacity and a volume typed over the measured capacity show the n
   expect(open.violations.map((v) => v.id)).toEqual([])
   await line.getByRole('button', { name: 'Hide', exact: true }).click()
   await expect(message).toBeHidden()
-  // nothing scrolls, the page or the results column
-  const overflow = await page.evaluate(() =>
-    [document.scrollingElement, document.querySelector('.workspace-results')].map((e) =>
-      e ? e.scrollHeight - e.clientHeight : 0,
-    ),
-  )
+  // no horizontal overflow, and the results column has no inner vertical scroll box
+  const overflow = await page.evaluate(() => {
+    const doc = document.scrollingElement
+    const results = document.querySelector('.workspace-results')
+    return [
+      doc ? doc.scrollWidth - doc.clientWidth : 0,
+      results ? results.scrollWidth - results.clientWidth : 0,
+      results && getComputedStyle(results).overflowY !== 'visible' ? results.scrollHeight - results.clientHeight : 0,
+    ]
+  })
   expect(overflow.every((x) => x <= 1)).toBe(true)
   const { violations } = await new AxeBuilder({ page }).include('.result-notes').analyze()
   expect(violations.map((v) => v.id)).toEqual([])

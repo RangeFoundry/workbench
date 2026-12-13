@@ -43,7 +43,7 @@ export function AppFrame({
     <AppShell
       layout="alt"
       header={{ height: { base: 44, sm: 0 } }}
-      navbar={{ width: '6.5rem', breakpoint: 'sm', collapsed: { mobile: true } }}
+      navbar={{ width: '5.5rem', breakpoint: 'sm', collapsed: { mobile: true } }}
       footer={{ height: { base: 54, sm: 0 }, collapsed: !footer }}
       padding="md"
     >

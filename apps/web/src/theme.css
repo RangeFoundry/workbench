@@ -1571,12 +1571,8 @@ html:root {
   --app-shell-padding: 0rem;
 }
 
-/* the page container is the shell's main: comfortable desktop gutter, window-high from 62em only on spatial canvas and designer routes */
+/* the page container is the shell's main: window-high from 62em only on spatial canvas and designer routes, unpadded in print */
 @media screen and (width >= 62em) {
-  .page-shell #main {
-    padding-inline: var(--space-lg);
-  }
-
   .page-shell:not([data-frame]):not(:has(.designer, .groups-page)) #main {
     padding-bottom: var(--space-xl);
   }
@@ -1586,7 +1582,7 @@ html:root {
     flex-direction: column;
     width: 100%;
     height: calc(100dvh - var(--app-shell-header-offset, 0rem));
-    padding-bottom: var(--space-sm);
+    padding-bottom: var(--space-xs);
   }
 }
 
