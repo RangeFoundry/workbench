@@ -9,8 +9,6 @@ import { loadEnglish } from '../i18n/lingui.ts'
 import { tipEvents } from '../lib/theme.ts'
 import { titleTemplate } from '../lib/title-template.ts'
 import englishMessages from '../locales/en/components/page-bar.json' with { type: 'json' }
-import { useBarEndSlot } from './bar-end.ts'
-import { SafetyBarButton } from './safety-dialog.tsx'
 
 loadEnglish(englishMessages)
 
@@ -171,7 +169,6 @@ export function PageBar({
   })
   const folds = Boolean(fold) && foldShown
   const mounted = useMounted()
-  const endSlot = useBarEndSlot()
   // the phone panel closes on a press outside the bar and the menus and dialogs it opened
   useEffect(() => {
     if (!open) return
@@ -245,10 +242,6 @@ export function PageBar({
         </>
       )}
       {reserve && <ActionIcon className="page-bar-toggle" variant="default" style={{ visibility: 'hidden' }} />}
-      {/* on every page from 75em; below it the top bar's icon button (site-header.tsx) */}
-      <SafetyBarButton className="page-bar-safety" />
-      {/* from 75em the top bar's Report, repository and theme buttons, after the actions as shown */}
-      <div ref={endSlot} className="page-bar-end" />
     </div>
   )
 }

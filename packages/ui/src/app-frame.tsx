@@ -41,8 +41,9 @@ export function AppFrame({
   const footer = bar !== undefined && !barHidden
   return (
     <AppShell
-      header={{ height: { base: 44, sm: 52, lg: 56 } }}
-      navbar={{ width: '5.5rem', breakpoint: 'sm', collapsed: { mobile: true } }}
+      layout="alt"
+      header={{ height: { base: 44, sm: 0 } }}
+      navbar={{ width: '6.5rem', breakpoint: 'sm', collapsed: { mobile: true } }}
       footer={{ height: { base: 54, sm: 0 }, collapsed: !footer }}
       padding="md"
     >
@@ -55,10 +56,8 @@ export function AppFrame({
         menuButton={menuButton}
         menu={labels.menu}
       />
-      {/* hidden below 48em, where the drawer holds the links: one main navigation in the tree at any width */}
-      <AppShell.Navbar component="nav" aria-label={labels.navigation} p={4} visibleFrom="sm">
-        {navigation}
-      </AppShell.Navbar>
+      {/* hidden below 48em, where the top bar and drawer hold the banner and links: one banner and one main navigation in the tree at any width */}
+      <DesktopRail brand={brand} navigation={navigation} label={labels.navigation} end={end} account={account} />
       {footer && <FrameBar label={labels.bar}>{bar}</FrameBar>}
       <NavDrawer
         brand={brand}
@@ -71,6 +70,30 @@ export function AppFrame({
       />
       <AppShell.Main>{children}</AppShell.Main>
     </AppShell>
+  )
+}
+
+/** The full-height rail from 48em: brand, main navigation and utility footer. */
+function DesktopRail({
+  brand,
+  navigation,
+  label,
+  end,
+  account,
+}: Pick<AppFrameProps, 'brand' | 'navigation' | 'end' | 'account'> & { label: string }): ReactElement {
+  return (
+    <AppShell.Navbar component="header" className="ui-rail" p={4} visibleFrom="sm">
+      <div className="ui-rail-brand">{brand}</div>
+      <nav aria-label={label} className="ui-rail-nav">
+        {navigation}
+      </nav>
+      {(end !== undefined || account !== undefined) && (
+        <div className="ui-rail-end">
+          {end}
+          {account}
+        </div>
+      )}
+    </AppShell.Navbar>
   )
 }
 
@@ -122,7 +145,7 @@ function TopBar({
   menu: string
 }): ReactElement {
   return (
-    <AppShell.Header px="md">
+    <AppShell.Header px="md" hiddenFrom="sm">
       <Group h="100%" wrap="nowrap" gap="sm">
         <Burger
           ref={menuButton}

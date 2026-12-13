@@ -33,7 +33,7 @@ test('from 75em a popover beside a target taller than the window starts below th
   await gotoHydrated(page, record)
   await page.locator('.record-values').waitFor()
   await page.locator('.page-bar').getByRole('button', { name: 'Tour' }).click()
-  const bar = await box(page.locator('.mantine-AppShell-header'))
+  const bar = await box(page.locator('.page-bar'))
   const actions = await box(page.locator('.page-bar-actions'))
   for (const [title, side] of [
     ['Figure', 'right'],

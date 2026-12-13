@@ -58,7 +58,7 @@ test('the yellow Safety button of the top bar opens the Safety notice; print hid
   const dialog = page.getByRole('dialog', { name: 'Safety notice' })
   // the page bar from 75em, the phone top bar below, both named by their text
   for (const [width, bar, name, label] of [
-    [1280, '.page-bar', 'Safety', 'Safety'],
+    [1280, 'header', 'Safety', 'Safety'],
     [390, 'header', 'Safety', 'Safety'],
   ] as const) {
     await page.setViewportSize({ width, height: 800 })

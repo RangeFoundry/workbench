@@ -198,6 +198,13 @@ export function rereadSessionWorkspace(
   }
 }
 
+/** Produces a strictly advancing ISO timestamp so rapid in-memory edits within one millisecond stay ordered across localStorage and IndexedDB. */
+function nextSavedIso(previous: string, now: Date): string {
+  const prevMs = Date.parse(previous)
+  const nextMs = Number.isFinite(prevMs) && now.getTime() <= prevMs ? prevMs + 1 : now.getTime()
+  return new Date(nextMs).toISOString()
+}
+
 /** Updates one shot's exclusion state (undefined restores it, true excludes without custom reason, string sets a reason). */
 export function setShotExclusion(
   workspace: SessionWorkspace,
@@ -222,7 +229,7 @@ export function setShotExclusion(
     ...workspace,
     record: {
       ...workspace.record,
-      saved: now.toISOString(),
+      saved: nextSavedIso(workspace.record.saved, now),
       data: { ...workspace.record.data, strings },
     },
   }
@@ -245,7 +252,7 @@ export function setStringNote(
     ...workspace,
     record: {
       ...workspace.record,
-      saved: now.toISOString(),
+      saved: nextSavedIso(workspace.record.saved, now),
       data: { ...workspace.record.data, strings },
     },
   }
@@ -268,7 +275,7 @@ export function setStringBulletMass(
     ...workspace,
     record: {
       ...workspace.record,
-      saved: now.toISOString(),
+      saved: nextSavedIso(workspace.record.saved, now),
       data: { ...workspace.record.data, strings },
     },
   }
