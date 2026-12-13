@@ -106,10 +106,10 @@ function paperTarget<F extends PrintedFace>(
   return { source: 'paper', ...paperRectangle(paper), longMm: sheetLong(sheet), sheet }
 }
 
-/** Image px per mm as the median diameter of the sure holes over the bullet diameter; undefined without a sure hole. */
+/** Image px per mm as the median diameter of the sure holes over the bullet diameter; undefined with fewer than two sure holes, since one mark may be print or a stain. */
 function holeScale({ proposals, bulletMm }: FoundHoles): number | undefined {
   const sure = proposals.filter((p) => p.confidence >= MAYBE_BELOW).map((p) => p.diameter)
-  const scale = sure.length > 0 && bulletMm > 0 ? median1(sure) / bulletMm : undefined
+  const scale = sure.length >= 2 && bulletMm > 0 ? median1(sure) / bulletMm : undefined
   return scale && Number.isFinite(scale) ? scale : undefined
 }
 
@@ -121,4 +121,28 @@ function sizedSheet<F extends PrintedFace>(search: FaceSearch<F>, record: F | un
   const ranks = !!first && first.matched >= MIN_RINGS && !(second && second.score >= first.score - TIE)
   const top = ranks ? faces.find((f) => f.id === first.id) : undefined
   return top?.paper ? top : undefined
+}
+
+/** Runs that size the holes at most: a run sees holes up to 1.4 times the size it looks for, so a scale far from the paper's guess takes a few. */
+const HOLE_SIZINGS = 3
+
+/** The holes target of a photo without a paper edge: `propose` runs at a scale (image px per mm), first `pxPerMm`, and `bestTarget` takes the next from its holes, until it moves less than 5 percent (own rule) or after `HOLE_SIZINGS` runs; undefined when the first run finds fewer than two sure holes. */
+export async function sizeByHoles<F extends PrintedFace>(
+  search: FaceSearch<F>,
+  paper: readonly Point[],
+  { pxPerMm, bulletMm }: { pxPerMm: number; bulletMm: number },
+  propose: (pxPerMm: number) => Promise<FoundHoles['proposals']>,
+): Promise<Extract<BestTarget<F>, { source: 'holes' }> | undefined> {
+  let sized: Extract<BestTarget<F>, { source: 'holes' }> | undefined
+  let scale = pxPerMm
+  for (let run = 0; run < HOLE_SIZINGS; run++) {
+    const holes = { proposals: await propose(scale), bulletMm }
+    const best = bestTarget(search, paper, undefined, { calibrated: false, paperEdge: false, holes })
+    if (best?.source !== 'holes') break
+    sized = best
+    const next = best.long / best.longMm
+    if (Math.abs(next / scale - 1) < 0.05) break
+    scale = next
+  }
+  return sized
 }

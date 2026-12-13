@@ -38,6 +38,8 @@ type Search = {
   minContrast: number
   /** The site root the served model loads under (`modelRoot`); absent: the classical detector. */
   model?: string | undefined
+  /** The run sizes the holes for the scale (`sizeByHoles`): the classical detector answers, since it measures each hole. */
+  measure?: boolean
 }
 
 export type WorkerRequest =

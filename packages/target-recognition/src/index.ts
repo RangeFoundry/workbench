@@ -74,6 +74,7 @@ export {
   PAPER_LONG,
   searchFaceAndObject,
   sheetLong,
+  sizeByHoles,
   type TargetSearchOptions,
   type TargetSource,
 } from './target-source.ts'

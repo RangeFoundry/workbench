@@ -525,6 +525,14 @@ export function shareInside(e: Ellipse, w: number, h: number): number;
 export const sheetLong: (face: PrintedFace | undefined) => number;
 
 // @public
+export function sizeByHoles<F extends PrintedFace>(search: FaceSearch<F>, paper: readonly Point[], input: {
+    pxPerMm: number;
+    bulletMm: number;
+}, propose: (pxPerMm: number) => Promise<FoundHoles['proposals']>): Promise<Extract<BestTarget<F>, {
+    source: 'holes';
+}> | undefined>;
+
+// @public
 export type TargetSearchOptions<F extends PrintedFace> = {
     faces: readonly F[];
     cartridges?: readonly ReferenceCartridge[] | undefined;

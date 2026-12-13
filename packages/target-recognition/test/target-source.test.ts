@@ -3,7 +3,7 @@ import type { RgbaImage } from '../src/image.ts'
 import { holeDetector } from '../src/inference-port.ts'
 import type { FaceSearch, PrintedFace } from '../src/target-face.ts'
 import { paperEdge, paperOutline } from '../src/target-paper.ts'
-import { bestTarget } from '../src/target-source.ts'
+import { bestTarget, sizeByHoles } from '../src/target-source.ts'
 
 const mm = (value: number) => ({ value, unit: 'mm' as const })
 const face = (id: string, paper?: [number, number]): PrintedFace => ({
@@ -91,32 +91,28 @@ function cardWithHoles(width: number, height: number, diameter: number, at: Arra
   return { width, height, data }
 }
 
-it('takes the scale from holes found on a photo without paper, as their median diameter over the caliber', async () => {
-  // 4 px/mm: 9 mm holes are 36 px across on a photo 250 mm long, where A4 would guess 3.37 px/mm
-  const image = cardWithHoles(1000, 750, 36, [
-    [400, 300],
-    [470, 340],
-    [430, 410],
-    [540, 380],
-    [380, 450],
-    [600, 300],
-  ])
+// 9 mm holes on a photo 1000 px long, where A4 guesses 3.37 px/mm: 4 px/mm is near that guess, 8 px/mm a close-up 2.4 times it
+it.each([4, 8])('takes the scale from holes found on a photo without paper, at %d px/mm', async (pxPerMm) => {
+  const at = [
+    [0, 0],
+    [18, 10],
+    [8, 27],
+    [35, 20],
+    [-5, 38],
+    [50, 0],
+  ].map(([x = 0, y = 0]): [number, number] => [300 + x * pxPerMm, 150 + y * pxPerMm])
+  const image = cardWithHoles(1000, 750, 9 * pxPerMm, at)
   const outline = paperOutline(image)
   expect(paperEdge(outline, image.width, image.height)).toBe(false)
   const guess = bestTarget(search(), outline, undefined, { calibrated: false, paperEdge: false })
   if (guess?.source !== 'paper') throw new Error('no paper guess to run at')
-  const found = await holeDetector.propose({
-    image,
-    pxPerM: (1000 * guess.long) / guess.longMm,
-    expectedHoleDiameter: 0.009,
-    auto: true,
-  })
-  const best = bestTarget(search(), outline, undefined, {
-    calibrated: true,
-    replacePaper: true,
-    paperEdge: false,
-    holes: { proposals: found.proposals, bulletMm: 9 },
-  })
-  if (best?.source !== 'holes') throw new Error(`source ${best?.source}, not holes`)
-  expect(Math.abs(best.long / best.longMm / 4 - 1)).toBeLessThan(0.05)
+  const best = await sizeByHoles(
+    search(),
+    outline,
+    { pxPerMm: guess.long / guess.longMm, bulletMm: 9 },
+    async (scale) =>
+      (await holeDetector.propose({ image, pxPerM: 1000 * scale, expectedHoleDiameter: 0.009, auto: true })).proposals,
+  )
+  if (!best) throw new Error('no scale from the holes')
+  expect(Math.abs(best.long / best.longMm / pxPerMm - 1)).toBeLessThan(0.05)
 })

@@ -162,7 +162,7 @@ async function handleDetect(r: Extract<WorkerRequest, { kind: 'detect' | 'exampl
   }
   const request = requestOf(r, input, toWork)
   const { detector, fellBack } = await servedDetector(
-    r.model,
+    r.measure ? undefined : r.model,
     {
       fetch: (url, signal) => fetch(url, { signal }),
       open: openOnnxModel,
