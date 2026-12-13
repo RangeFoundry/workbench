@@ -10,8 +10,8 @@ runs:
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version-file: .nvmrc
-        # no package cache: the Pages job builds what is deployed (zizmor cache-poisoning), and a cache keyed on the
-        # lockfile would need pnpm before this step
+        # no package cache: release.yml, a publishing workflow, runs it too (zizmor cache-poisoning), and a cache
+        # keyed on the lockfile would need pnpm before this step
         package-manager-cache: false
     # The repository's allowed-actions list has no pnpm action. The runner's native pnpm comes as an optional
     # dependency of the pinned package, so no install script runs; it is linked next to node, on the PATH and where

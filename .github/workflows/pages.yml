@@ -1,7 +1,6 @@
 name: Pages
 
-# The shared Pages workflow: the newest release, prereleases included, at the site root and main under /next/.
-# A pull request only builds; a run after Release and a manual run on main deploy (apps/docs/docs/release.md#pages-site).
+# Newest release at the site root, main under /next/; a pull request only builds: apps/docs/docs/release.md#pages-site
 # The repository's Pages source must be "GitHub Actions" and the `github-pages` environment must accept main.
 on:
   pull_request:
@@ -25,8 +24,7 @@ jobs:
     uses: LandinHaus/workflows/.github/workflows/pages.yml@db4b2647d511053449ccfcd35be74de9ea030713 # v0.6.0
     with:
       include-prereleases: true
-      # Runs on the release tag too, so it uses only files every release has. Node from .nvmrc and the pinned pnpm,
-      # linked next to it, where tools/src/executable.ts looks first; it runs twice in one job (root and /next/).
+      # Runs on the release tag too, so only files every release has; pnpm next to Node for tools/src/executable.ts
       build-command: |
         export PNPM_HOME="$RUNNER_TEMP/pnpm"
         export PATH="$PNPM_HOME/bin:$PATH"
