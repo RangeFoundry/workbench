@@ -32,6 +32,8 @@ export interface PrintedFace {
   readonly photoSearch?: boolean | undefined
   /** Scoring centers of a sheet with several faces, mm from the sheet center (x right, y up). */
   readonly bulls?: readonly { readonly x: FaceLength; readonly y: FaceLength }[] | undefined
+  /** Size of the sheet the face is printed on. */
+  readonly paper?: { readonly width: FaceLength; readonly height: FaceLength } | undefined
 }
 
 /** A ring line found on the photo. */

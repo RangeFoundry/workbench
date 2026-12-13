@@ -21,12 +21,16 @@ export type BestTarget<F extends PrintedFace> = {
     source: 'paper';
     centre: Point;
     long: number;
+    longMm: number;
+    sheet: F | undefined;
 };
 
 // @public
 export function bestTarget<F extends PrintedFace>(search: FaceSearch<F>, paper: readonly Point[], referenceObject: ReferenceObjectFit | undefined, input: {
     calibrated: boolean;
     replacePaper?: boolean | undefined;
+    record?: F | undefined;
+    faces?: readonly F[] | undefined;
 }): BestTarget<F> | undefined;
 
 // @public
@@ -380,6 +384,10 @@ export interface PrintedFace {
     } | undefined;
     // (undocumented)
     readonly name: string;
+    readonly paper?: {
+        readonly width: FaceLength;
+        readonly height: FaceLength;
+    } | undefined;
     // (undocumented)
     readonly photoSearch?: boolean | undefined;
     // (undocumented)
@@ -493,6 +501,9 @@ export function searchFaceAndObject<F extends PrintedFace>(image: RgbaImage, pap
 
 // @public
 export function shareInside(e: Ellipse, w: number, h: number): number;
+
+// @public
+export const sheetLong: (face: PrintedFace | undefined) => number;
 
 // @public
 export type TargetSearchOptions<F extends PrintedFace> = {

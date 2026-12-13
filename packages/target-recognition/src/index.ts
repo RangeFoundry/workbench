@@ -71,6 +71,7 @@ export {
   fallbackHole,
   PAPER_LONG,
   searchFaceAndObject,
+  sheetLong,
   type TargetSearchOptions,
   type TargetSource,
 } from './target-source.ts'

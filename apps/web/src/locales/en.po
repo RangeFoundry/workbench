@@ -4868,6 +4868,9 @@ msgstr "No target found: scale guessed from {object}. Open Scale to pick another
 msgid "holeDetection.noTargetPaperScale"
 msgstr "No target found: the scale is a guess from the paper, taken as A4. Choose a target or calibrate for a true scale."
 
+msgid "holeDetection.noTargetSheetScale"
+msgstr "No target found: the scale is a guess from the paper, taken as the sheet of {face}. Choose a target or calibrate for a true scale."
+
 msgid "holeDetection.noTargetKeepScale"
 msgstr "No target found: the scale stays as calibrated."
 
@@ -6373,6 +6376,9 @@ msgstr "Scale from the overall length entered, no ruler: widths assume a square 
 
 msgid "holeDetection.scaleFromPaper"
 msgstr "scale from the paper (A4)"
+
+msgid "holeDetection.scaleFromSheet"
+msgstr "scale from the sheet of {face}"
 
 msgid "holeDetection.scaleSetObject"
 msgstr "Scale set to {object}."
