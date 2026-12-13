@@ -371,7 +371,13 @@ export function fitTable(r: FitResult): string {
       ]),
     ),
     ...(r.exponent
-      ? [exponentLine('', r.exponent.pooled, Object.entries(r.exponent.families).map(([k, f]) => [k, f.exponent]))]
+      ? [
+          exponentLine(
+            '',
+            r.exponent.pooled,
+            Object.entries(r.exponent.families).map(([k, f]) => [k, f.exponent]),
+          ),
+        ]
       : []),
     ...energyFamilyLines(r),
     ...pressureLines('', r.pressure),

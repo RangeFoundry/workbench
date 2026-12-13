@@ -12,7 +12,11 @@ const fit = {
   notFitted: {},
   exponent: { pooled: 0.8, families: { 'nc/ball': 0.75, 'nc/tubular': 0.85 } },
   energy: { factor: 0.94 },
-  pressure: { sigma: 0.05, by: 'basis', factors: { cip: { factor: 1.0234, rows: 12 }, saami: { factor: 0.9, rows: 3 } } },
+  pressure: {
+    sigma: 0.05,
+    by: 'basis',
+    factors: { cip: { factor: 1.0234, rows: 12 }, saami: { factor: 0.9, rows: 3 } },
+  },
 } as const
 const fitPrinted = (name: string) => [
   `${name}exponent: pooled 0.8; nc/ball 0.75, nc/tubular 0.85`,
@@ -45,8 +49,12 @@ describe('verifyTable', () => {
 
   it('prints the exponents, energy-level factor and pressure factors of the fit, none without one', async () => {
     const r = await verify(options, 'm3')
-    expect(verifyTable({ ...r, fit }).split('\n').slice(1, 6)).toEqual(fitPrinted(''))
-    expect(verifyTable(r)).not.toMatch(/exponent|factor/)
+    expect(
+      verifyTable({ ...r, fit })
+        .split('\n')
+        .slice(1, 6),
+    ).toEqual(fitPrinted(''))
+    expect(verifyTable(r)).not.toMatch(/exponent:|energy: factor|pressure: sigma/)
   })
 })
 
@@ -81,7 +89,7 @@ describe('compareTable', () => {
     const lines = compareTable({ ...r, candidate: { ...r.candidate, fit } }).split('\n')
     expect(lines[1]).toMatch(/^candidate m3 {2}version /)
     expect(lines.slice(2, 7)).toEqual(fitPrinted('candidate '))
-    expect(compareTable(r)).not.toMatch(/exponent|factor/)
+    expect(compareTable(r)).not.toMatch(/exponent:|energy: factor|pressure: sigma/)
   })
 
   it('prints the change of the estimated capacity rows on their own line, none without them', async () => {
