@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.2.0](https://github.com/RangeFoundry/workbench/compare/use-cases-v0.1.2...use-cases-v0.2.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* one pressure range per step; the sampled band and the API's sampling option go ([#303](https://github.com/RangeFoundry/workbench/issues/303))
+
+### Features
+
+* one pressure range per step; the sampled band and the API's sampling option go ([#303](https://github.com/RangeFoundry/workbench/issues/303)) ([eecfe82](https://github.com/RangeFoundry/workbench/commit/eecfe82428878a5f791d456adabd3e2a8849ee1b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/ballistics bumped to 0.2.0
+    * @rangefoundry/catalog bumped to 0.1.3
+    * @rangefoundry/schema bumped to 0.1.3
+
 ## [0.1.2](https://github.com/RangeFoundry/workbench/compare/use-cases-v0.1.1...use-cases-v0.1.2) (2026-12-12)
 
 

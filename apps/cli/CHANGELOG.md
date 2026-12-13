@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.1.3](https://github.com/RangeFoundry/workbench/compare/cli-v0.1.2...cli-v0.1.3) (2026-12-13)
+
+
+### Features
+
+* a confidence class on every value, derived from provenance ([#258](https://github.com/RangeFoundry/workbench/issues/258)) ([5ee4c39](https://github.com/RangeFoundry/workbench/commit/5ee4c39fa87f03b391e1f0251b07aa5829af022c))
+* **cli:** a harness that scores interior model variants on held-out rows, and a noise floor ([#274](https://github.com/RangeFoundry/workbench/issues/274)) ([bf51a88](https://github.com/RangeFoundry/workbench/commit/bf51a883b0d5dc0bf271d93f97a322580a3dcfe8))
+* **cli:** the variant harness probes each row at 1.02 times its charge and adds a pressure clause ([#319](https://github.com/RangeFoundry/workbench/issues/319)) ([4044c7c](https://github.com/RangeFoundry/workbench/commit/4044c7ccc3618fcc91121328c905191a54bb80c0))
+* **cli:** verify and compare tables show the fit's exponent and factors ([#311](https://github.com/RangeFoundry/workbench/issues/311)) ([15ce11a](https://github.com/RangeFoundry/workbench/commit/15ce11a67df5dd251202b44572c79b83ec444360))
+
+
+### Performance
+
+* **cli:** fit powders on worker threads and cut the CLI test time ([#312](https://github.com/RangeFoundry/workbench/issues/312)) ([4d2de36](https://github.com/RangeFoundry/workbench/commit/4d2de3628c34585228f7b49f40201d30394fecde))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/ballistics bumped to 0.2.0
+    * @rangefoundry/catalog bumped to 0.1.3
+    * @rangefoundry/catalog-files bumped to 0.1.3
+    * @rangefoundry/svg-drawings bumped to 0.1.3
+    * @rangefoundry/schema bumped to 0.1.3
+    * @rangefoundry/use-cases bumped to 0.2.0
+  * devDependencies
+    * @rangefoundry/api bumped to 0.2.0
+
 ## [0.1.2](https://github.com/RangeFoundry/workbench/compare/cli-v0.1.1...cli-v0.1.2) (2026-12-12)
 
 
