@@ -79,6 +79,13 @@ describe('session-workspace mutations and export', () => {
     const w1 = appendSessionWorkspace(w0, [{ fileName: 'b.csv', data: b }], [], new Date('2026-03-03T12:01:00.000Z'))
     expect(w1.record.data.strings).toHaveLength(2)
     expect(w1.record.data.strings[1]?.sourceFile).toBe('b.csv')
+    const w1RolledBack = appendSessionWorkspace(
+      w1,
+      [{ fileName: 'b.csv', data: b }],
+      [],
+      new Date('2026-03-03T11:59:00.000Z'),
+    )
+    expect(w1RolledBack.record.saved).toBe('2026-03-03T12:01:00.001Z')
 
     const sameTick = new Date('2026-03-03T12:01:00.000Z')
     const w2 = setShotExclusion(w1, 0, 1, 'flyer', sameTick)

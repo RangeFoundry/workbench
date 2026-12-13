@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { gotoHydrated } from './nav.ts'
 
 const defaultOverrides: Record<string, string> = { lineOfSightOffset: 'cm' }
 
@@ -30,7 +31,7 @@ async function settingsDialog(page: Page) {
 /** The settings dialog in a second tab of the same browser context; the first page follows its changes. */
 async function openSettings(page: Page) {
   const settings = await page.context().newPage()
-  await settings.goto('./powders')
+  await gotoHydrated(settings, '/powders')
   await settingsDialog(settings)
   return settings
 }

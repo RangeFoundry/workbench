@@ -1571,6 +1571,11 @@ html:root {
   --app-shell-padding: 0rem;
 }
 
+/* a formatting context keeps the page bar's top margin inside main instead of collapsing onto body */
+.page-shell #main {
+  display: flow-root;
+}
+
 /* the page container is the shell's main: window-high from 62em only on spatial canvas and designer routes, unpadded in print */
 @media screen and (width >= 62em) {
   .page-shell:not([data-frame]):not(:has(.designer, .groups-page)) #main {

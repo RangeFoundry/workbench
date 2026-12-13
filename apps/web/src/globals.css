@@ -4852,7 +4852,7 @@ main .library-head.page-panel-head > .page-panel-title {
   --paper-radius: var(--radius-card);
   grid-template-columns: minmax(0, 1fr);
   margin-bottom: var(--space-xs);
-  padding: var(--space-xs) var(--space-sm);
+  padding: var(--space-xs);
   background: var(--surface);
 }
 
@@ -4961,6 +4961,10 @@ main .library-head.page-panel-head > .page-panel-title {
     inset-block-start: 0;
     inset-inline-end: calc(var(--value-col, 5.5rem) + 2 * var(--space-xs));
   }
+}
+
+.workbench .workspace-inputs .load-defaults > .defaults-line:not(:has(> button)) {
+  padding-inline-end: 0;
 }
 
 /* a card with no field behind its More shows no More button */

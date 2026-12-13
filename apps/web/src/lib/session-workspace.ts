@@ -148,7 +148,7 @@ export function appendSessionWorkspace(
   const prevSources = current.record.data.provenance?.sources ?? []
   const record = validatedRecord({
     ...current.record,
-    saved: now.toISOString(),
+    saved: nextSavedIso(current.record.saved, now),
     data: {
       ...current.record.data,
       strings: nextStrings,
@@ -193,6 +193,7 @@ export function rereadSessionWorkspace(
     ...rebuilt,
     record: validatedRecord({
       ...rebuilt.record,
+      saved: nextSavedIso(current.record.saved, now),
       data: { ...rebuilt.record.data, strings: mergedStrings },
     }),
   }
