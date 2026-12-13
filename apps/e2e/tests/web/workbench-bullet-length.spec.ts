@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { loadForm } from './workbench.ts'
+import { autoRunOff } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -54,6 +55,7 @@ async function lengthNeeded(page: Page) {
 }
 
 test('Run with a bullet without a length marks its Length field, and a typed length runs', async ({ page }) => {
+  await autoRunOff(page)
   await openLoad(page)
   await run(page).click()
   await lengthNeeded(page)

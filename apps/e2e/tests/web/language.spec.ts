@@ -6,7 +6,7 @@ import { gotoHydrated } from './nav.ts'
 import { settingsEntry, storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
 import { openResultTab } from './workbench.ts'
-import { runSavedLoad } from './workbench-run.ts'
+import { autoRunOff, runSavedLoad } from './workbench-run.ts'
 import { untilControlled } from './worker.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
@@ -149,6 +149,7 @@ test('the designers in German at 1280 px keep the title, every action, Safety an
 })
 
 test('the workbench in German at 1280 px keeps Run off the page bar status', async ({ page }) => {
+  await autoRunOff(page)
   await page.setViewportSize({ width: 1280, height })
   await page.addInitScript((store) => localStorage.setItem(store, 'de'), 'language')
   await gotoHydrated(page, '/workbench/')
@@ -282,6 +283,7 @@ test('a note of the import report follows a language switch', async ({ page }) =
 })
 
 test('a workbench status follows a language switch', async ({ page }) => {
+  await autoRunOff(page)
   await gotoHydrated(page, '/workbench')
   await page.getByRole('button', { name: 'Run simulation' }).click()
   const status = page.locator('.result p.status')

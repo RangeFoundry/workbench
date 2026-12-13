@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { loadForm, openMore } from './workbench.ts'
+import { autoRunOff } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -50,7 +51,7 @@ async function run(page: Page) {
 }
 
 test('a start pressure typed equal to the default is not listed as not typed', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('workbenchAutoRun', 'off'))
+  await autoRunOff(page)
   await freshLoad(page, 1280)
   // the model parameters are under the Powder card's More
   await openMore(page, 'powder')
@@ -61,7 +62,7 @@ test('a start pressure typed equal to the default is not listed as not typed', a
 })
 
 test('a barrel length typed equal to the default is not listed as not typed', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('workbenchAutoRun', 'off'))
+  await autoRunOff(page)
   await freshLoad(page, 1280)
   // the rifle class's assumption, 24 in
   await page.getByRole('textbox', { name: /^Barrel length/ }).fill('609.6')
@@ -75,7 +76,7 @@ for (const width of [390, 1280]) {
   test(`at ${width} px, Run lists the values the user did not type, and a typed twist leaves the list`, async ({
     page,
   }) => {
-    await page.addInitScript(() => localStorage.setItem('workbenchAutoRun', 'off'))
+    await autoRunOff(page)
     await freshLoad(page, width)
     await charge(page).fill('2.4')
     await page.getByRole('button', { name: 'Run simulation' }).click()

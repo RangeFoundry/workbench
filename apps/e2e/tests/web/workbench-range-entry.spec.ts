@@ -6,13 +6,14 @@ import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
 import { chooseSavedLoad, fixtureLoad, fixtureRifle, loadForm } from './workbench.ts'
-import { runSettled } from './workbench-run.ts'
+import { autoRunOff, runSettled } from './workbench-run.ts'
 import { untilControlled } from './worker.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
-/** Stores the fixture load with a 9-step ladder, opens it in the workbench and runs it. */
+/** Stores the fixture load with a 9-step ladder, opens it in the workbench and runs it with Run. */
 async function openNineSteps(page: Page) {
+  await autoRunOff(page)
   const { analysis } = fixtureLoad.data
   const data = {
     ...fixtureLoad.data,
@@ -22,11 +23,12 @@ async function openNineSteps(page: Page) {
   await page.reload()
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
   await chooseSavedLoad(page)
-  await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2, { timeout: 15_000 })
   await run(page)
 }
 
+/** Runs the load with Run once its records have arrived. */
 async function run(page: Page) {
+  await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2, { timeout: 15_000 })
   await page.locator('.workspace-bar').getByRole('button', { name: 'Run simulation' }).click()
   await expect(page.locator('.workspace-bar')).toContainText(/\d+ bar, \d+ % of CIP Pmax, \d+ m\/s/, {
     timeout: 15_000,

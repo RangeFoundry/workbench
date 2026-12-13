@@ -15,7 +15,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from 'react'
 import { flushSync } from 'react-dom'
 import { buildTag } from '@/platform/build-env.ts'
@@ -44,7 +43,6 @@ import { seatingLengthName } from '../lib/seating-ladder.ts'
 import { shortcutAriaKeys, shortcutLabel, shortcuts } from '../lib/shortcuts.ts'
 import { userBulletRows, userRecordId } from '../lib/sources.ts'
 import { mmLength, shownLength, type UnitSystem, withUnit } from '../lib/units.ts'
-import { readAutoRun, subscribeAutoRun } from '../lib/workbench-defaults.ts'
 import englishMessages from '../locales/en/components/workbench.json' with { type: 'json' }
 import { OpenRangeTarget, type UsedKind } from '../platform/page-host.tsx'
 import { BarrelTable } from './barrel-length.tsx'
@@ -67,6 +65,7 @@ import { SimulationNotice } from './simulation-notice.tsx'
 import { stepKeyAt } from './step-record.tsx'
 import { useTour } from './tour-button.tsx'
 import { untypedLines, untypedTitle } from './untyped-values.tsx'
+import { useRunShown } from './use-auto-run.ts'
 import { useBarrelStudy } from './use-barrel-study.ts'
 import { useLoadTabs } from './use-load-tabs.ts'
 import { useLotRows } from './use-lot-rows.ts'
@@ -764,26 +763,10 @@ function PrintMenu({ ok, printReport }: { ok: OkOutcome | undefined; printReport
   )
 }
 
-/** Whether Run automatically is currently switched on in Settings. */
-const useAutoRun = () => useSyncExternalStore(subscribeAutoRun, readAutoRun, () => true)
-
-/** Desktop page-bar Run button: hidden once a result exists while Run automatically is on, shown when off, before first run, or after an error. */
-function BarRunButton({
-  ok,
-  stale,
-  outcome,
-  pending,
-  run,
-}: {
-  ok: OkOutcome | undefined
-  stale: boolean
-  outcome: Outcome | undefined
-  pending: boolean
-  run: Load['run']
-}) {
+/** Desktop page-bar Run button. */
+function BarRunButton({ outcome, pending, run }: { outcome: Outcome | undefined; pending: boolean; run: Load['run'] }) {
   const { t } = useTranslation()
-  const autoRun = useAutoRun()
-  if (autoRun && ok && !stale && outcome?.kind !== 'error') return null
+  if (!useRunShown(outcome)) return null
   return (
     <Button
       className="bar-run"
@@ -800,25 +783,20 @@ function BarRunButton({
   )
 }
 
-/** Phone and tablet Run button, hidden once a live auto-run result is showing. */
+/** Phone and tablet Run button. */
 function PhoneBarRun({
   outcome,
-  ok,
-  stale,
   pending,
   run,
   show,
 }: {
   outcome: Outcome | undefined
-  ok: OkOutcome | undefined
-  stale: boolean
   pending: boolean
   run: Load['run']
   show: () => void
 }) {
   const { t } = useTranslation()
-  const autoRun = useAutoRun()
-  if (autoRun && ok && !stale && outcome?.kind !== 'error') return null
+  if (!useRunShown(outcome)) return null
   return (
     <Button
       className="bar-run-phone"
@@ -899,7 +877,7 @@ function PhoneBar({
       ) : (
         <span className="bar-state">{state}</span>
       )}
-      <PhoneBarRun outcome={outcome} ok={ok} stale={stale} pending={pending} run={run} show={show} />
+      <PhoneBarRun outcome={outcome} pending={pending} run={run} show={show} />
     </>
   )
 }
@@ -1579,8 +1557,8 @@ export function Workbench() {
                         generated={tabs.generated}
                         onRename={tabs.rename}
                       />
-                      {/* the page's main action beside the loads; hides once auto-run succeeds */}
-                      <BarRunButton ok={ok} stale={stale} outcome={outcome} pending={pending} run={run} />
+                      {/* the page's main action beside the loads */}
+                      <BarRunButton outcome={outcome} pending={pending} run={run} />
                     </>
                   }
                   actions={

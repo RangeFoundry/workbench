@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { loadForm } from './workbench.ts'
+import { autoRunOff } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -32,6 +33,7 @@ async function capacityNeeded(page: Page) {
 test('Run with a cartridge without a capacity marks its capacity entry, and a measured capacity runs', async ({
   page,
 }) => {
+  await autoRunOff(page)
   await openLoad(page)
   await run(page).click()
   await capacityNeeded(page)
@@ -44,6 +46,7 @@ test('Run with a cartridge without a capacity marks its capacity entry, and a me
 test("a switch to a cartridge without a capacity drops the earlier cartridge's seated volume and refuses the run", async ({
   page,
 }) => {
+  await autoRunOff(page)
   await page.setViewportSize({ width: 1280, height: 900 })
   await gotoHydrated(page, '/workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40')
   const volume = loadForm(page).getByRole('textbox', { name: /^Usable case volume/ })
@@ -60,6 +63,7 @@ test("a switch to a cartridge without a capacity drops the earlier cartridge's s
 test("a switch that drops the bullet empties the earlier cartridge's seated volume and refuses the run", async ({
   page,
 }) => {
+  await autoRunOff(page)
   await page.setViewportSize({ width: 1280, height: 900 })
   await gotoHydrated(
     page,

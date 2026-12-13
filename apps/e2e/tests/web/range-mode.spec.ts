@@ -4,7 +4,7 @@ import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
 import { chooseSavedLoad, fixtureLoad, fixtureRifle, loadForm } from './workbench.ts'
-import { runSettled } from './workbench-run.ts'
+import { autoRunOff, runSettled } from './workbench-run.ts'
 import { untilControlled } from './worker.ts'
 
 // the offline layer's worker answers the reloads of the offline test
@@ -69,8 +69,9 @@ async function shoot(page: Page, velocity: string) {
   await expect(field).toHaveValue('')
 }
 
-/** Opens the stored fixture load in the workbench on a phone, runs it and shows its Range tab. */
+/** Opens the stored fixture load in the workbench on a phone, runs it with Run and shows its Range tab. */
 async function workbenchRange(page: Page) {
+  await autoRunOff(page)
   await gotoHydrated(page, '/workbench')
   await chooseSavedLoad(page)
   await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2, { timeout: 15_000 })
@@ -141,6 +142,7 @@ test("Range mode opens the workbench's unsaved load, and a shot entered in eithe
   expect(await storedRecords(page, fixtureLoad.id)).toEqual([])
 
   await page.getByRole('link', { name: 'Open the load in the workbench' }).click()
+  await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2, { timeout: 15_000 })
   await page.locator('.workspace-bar').getByRole('button', { name: 'Run simulation' }).click()
   await expect(page.locator('.workspace-bar')).toContainText(/\d+ m\/s/, { timeout: 15_000 })
   await page.getByRole('tab', { name: 'Range', exact: true }).click()

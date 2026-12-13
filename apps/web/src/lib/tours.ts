@@ -19,7 +19,7 @@ export const tours = {
       ),
     },
     {
-      target: '.bar-run, .workspace-bar',
+      target: '.bar-run, .bar-run-phone',
       title: msg('Run'),
       text: msg('Runs the simulation in this browser.'),
     },

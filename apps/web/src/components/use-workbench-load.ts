@@ -181,6 +181,7 @@ import { resetToRecord } from './record-reset.ts'
 import type { Seated } from './seating-preview.tsx'
 import type { TrajectoryHandle } from './trajectory-form.tsx'
 import { useFieldUnits, useUnits } from './units-settings.tsx'
+import { useAutoRun } from './use-auto-run.ts'
 import { useBulletValues } from './use-bullet-values.ts'
 import { useCommit } from './use-commit.ts'
 import { type DragModel, useDragModel } from './use-drag-model.ts'
@@ -1633,6 +1634,14 @@ function useLateRun(pending: boolean) {
   return pending && late
 }
 
+/** With Run automatically on, Run hides: an opened load runs once nothing it `waits` for is left, so it never sits without a result or Run. */
+function useOpenedRun(waits: readonly unknown[], autoRun: { current: (opened: boolean) => void }) {
+  const ready = useAutoRun() && !waits.some(Boolean)
+  useEffect(() => {
+    if (ready) autoRun.current(true)
+  }, [ready, autoRun])
+}
+
 /** The load workbench's state and actions: inputs, records, seating, ladder, run and result. */
 export function useWorkbenchState() {
   const { choice, system } = useUnits()
@@ -2937,6 +2946,7 @@ export function useWorkbenchState() {
 
   async function send() {
     clearTimeout(autoTimer.current)
+    runAfterRecords.current = false
     setLengthAsked(false)
     setCapacityAsked(false)
     running.current?.abort()
@@ -3027,8 +3037,8 @@ export function useWorkbenchState() {
     return () => controller.abort()
   }, [cartridge?.id])
 
-  /** Runs a changed load once it is complete and valid; an invalid value shows its error only. */
-  function autoRun() {
+  /** Runs a changed or `opened` load once it is complete and valid; an invalid value shows its error only. */
+  function autoRun(opened = false) {
     const loading = Object.values(asked).some((a) => a && !a.failed)
     // a value is checked on blur: one still being typed has no shown error yet
     const invalid =
@@ -3037,7 +3047,11 @@ export function useWorkbenchState() {
       (gunWeight !== undefined && fieldError(firearmMassSpec, gunWeight, system, i18n) !== undefined) ||
       stepError() !== undefined ||
       inputsBlocked()
-    if (!changed || loading) return
+    if (!changed && !opened) return
+    if (loading) {
+      runAfterRecords.current = true
+      return
+    }
     if (cartridgeNeeded === 'cartridge') {
       setStatus({ say: (t) => t(cipRecordNeededMessage) })
       return
@@ -3062,9 +3076,12 @@ export function useWorkbenchState() {
   const autoRunNow = useRef(autoRun)
   autoRunNow.current = autoRun
   const autoTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  /** The wait ended while records of the load were loading: the run follows once they are in. */
+  const runAfterRecords = useRef(false)
   // each input change starts the wait again; Run clears it, the switch is read when it ends
   useEffect(() => {
     if (edits === 0 || !readAutoRun()) return
+    runAfterRecords.current = false
     autoTimer.current = setTimeout(() => {
       if (readAutoRun()) autoRunNow.current()
     }, 600)
@@ -3080,6 +3097,13 @@ export function useWorkbenchState() {
   const restoreResult = (outcome: Outcome | undefined, wasChanged: boolean, kept: typeof baseline) => {
     restoring.current = { outcome, changed: wasChanged, baseline: kept }
   }
+  const recordsLoading = Object.values(asked).some((a) => a && !a.failed)
+  // before the restore below: a tab's restored result is not run again
+  useEffect(() => {
+    if (recordsLoading || !runAfterRecords.current) return
+    runAfterRecords.current = false
+    if (!restoring.current && readAutoRun()) autoRunNow.current()
+  }, [recordsLoading])
   useEffect(() => {
     const r = restoring.current
     if (!r || Object.values(asked).some((a) => a && !a.failed)) return
@@ -3939,6 +3963,7 @@ export function useWorkbenchState() {
   })
   const next = todo.findIndex((s) => !s.done)
   const nextPanel = outcome ? undefined : nextPanelOf(next, has(['volume']))
+  useOpenedRun([outcome, changed, pending, next !== -1, restoring.current, recordsLoading], autoRunNow)
 
   const recordBore = recordBoreOf({
     fields,
