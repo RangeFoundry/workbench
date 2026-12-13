@@ -174,12 +174,13 @@ function scoreFold(
   const ownOut = part.own ? estimatedNotUsed(outcomes(part.own, fitted, variant.interior, [part.split])) : keptOut
   const fold = variant.fit?.(ownOut.filter(isUsed), fitted)
   if (fold) run.fits.push(fold.summary)
-  const model = checked(fold?.interior ?? variant.interior, run.tally)
+  const foldModel = fold?.interior ?? variant.interior
+  const model = checked(foldModel, run.tally)
   const heldOut = estimatedNotUsed(outcomes(part.held, fitted, model, [part.split])).map((o) => ({
     ...o,
     index: nth(part.heldIndex, o.index),
   }))
-  const probes = chargeProbes(heldOut, fitted, fold?.interior ?? variant.interior)
+  const probes = chargeProbes(heldOut, fitted, foldModel)
   run.probes.push(...probes)
   run.tally.velocityFallsWithCharge += probes.filter(([, r]) => r === 'falls').length
   return { keptOut, heldOut }
@@ -314,7 +315,7 @@ export function compared(base: readonly Outcome[], candidate: readonly Outcome[]
 
 type Checked = Pick<Scored, 'tally' | 'falls' | 'probes'>
 
-/** The checks `run` fails where `base` does not: more energy or pressure failures, a falling step the unchanged model does not have on the same rows, or a failing charge probe ({@link probesFail}). */
+/** The checks `run` fails: more energy or pressure failures than `base`, a falling step the unchanged model does not have on the same rows, or a charge probe that falls, even where the baseline's does, or is refused where the baseline's runs ({@link probesFail}). */
 export function failedChecks(run: Checked, base?: Checked) {
   const baseFalls = new Set(base?.falls)
   return checks.filter((c) =>
@@ -634,7 +635,7 @@ function searchEntry(spec: string, base: Scored, result: JobResult): LogEntry {
   }
 }
 
-/** The search on the training split: the baseline and each module of `specs` scored by leave-one-source-out, each kept where it fails no physical check more often than the baseline and the adoption rule holds on each of `maker-tested` and `independent` it can judge; the entries are appended to the log at `logPath`. */
+/** The search on the training split: the baseline and each module of `specs` scored by leave-one-source-out, each kept where it fails no physical check ({@link failedChecks}) and the adoption rule holds on each of `maker-tested` and `independent` it can judge; the entries are appended to the log at `logPath`. */
 export async function search(data: Data, specs: readonly string[], threads: number, logPath?: string) {
   if (logPath) checkedLog(logPath)
   const jobs = ['m3', ...specs].map((spec): Job => ({ spec, stage: 'search' }))

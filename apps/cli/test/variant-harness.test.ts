@@ -360,7 +360,8 @@ const offGrid =
   (load, options) => {
     const r = interior(load, options)
     const grams = load.charge * 1e3
-    return Math.abs(grams * 100 - Math.round(grams * 100)) < 1e-6 ? r : { ...r, muzzleVelocity: off(r.muzzleVelocity) }
+    const onGrid = Math.abs(grams * 100 - Math.round(grams * 100)) < 1e-6
+    return onGrid || !r.valid ? r : { ...r, muzzleVelocity: off(r.muzzleVelocity) }
   }
 
 describe('the charge probe', () => {
@@ -402,6 +403,14 @@ const classRows = (sourceClass: SourceClass, error: number, from: number, refuse
     }),
   )
 
+/** `rows` printing 3000 bar, the used ones at a model peak pressure of `bar`. */
+const atBar = (rows: readonly Outcome[], bar: number) =>
+  rows.map((o) => ({
+    ...o,
+    row: { ...o.row, pressure: 3000 },
+    prediction: isUsed(o) ? { ...o.prediction, pressure: bar * 1e5 } : o.prediction,
+  }))
+
 describe('compared', () => {
   const base = [...classRows('maker-tested', 0.02, 0), ...classRows('independent', 0.02, 5)]
 
@@ -424,13 +433,6 @@ describe('compared', () => {
   })
 
   it("drops a variant whose pressure median or P90 of all rows is above the baseline's: the pressure clause", () => {
-    // the rows print 3000 bar; the model's used rows give `bar`
-    const atBar = (rows: readonly Outcome[], bar: number) =>
-      rows.map((o) => ({
-        ...o,
-        row: { ...o.row, pressure: 3000 },
-        prediction: isUsed(o) ? { ...o.prediction, pressure: bar * 1e5 } : o.prediction,
-      }))
     const better = [...classRows('maker-tested', 0.0185, 0), ...classRows('independent', 0.0185, 5)]
     expect(compared(atBar(base, 3030), atBar(better, 3030), true).reasons).toEqual([])
     expect(compared(atBar(base, 3030), atBar(better, 3060), true).reasons).toEqual(['pressure'])
