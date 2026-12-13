@@ -123,7 +123,7 @@ function sizedSheet<F extends PrintedFace>(search: FaceSearch<F>, record: F | un
   return top?.paper ? top : undefined
 }
 
-/** Runs that size the holes at most: a run sees holes up to 1.4 times the size it looks for, so a scale far from the paper's guess takes a few. */
+/** Runs that size the holes at most: a run measures holes far off the size it looks for only roughly, so a scale far from the paper's guess takes a few. */
 const HOLE_SIZINGS = 3
 
 /** The holes target of a photo without a paper edge: `propose` runs at a scale (image px per mm), first `pxPerMm`, and `bestTarget` takes the next from its holes, until it moves less than 5 percent (own rule) or after `HOLE_SIZINGS` runs; undefined when the first run finds fewer than two sure holes. */

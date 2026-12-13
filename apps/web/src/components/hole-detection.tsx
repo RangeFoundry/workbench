@@ -634,7 +634,7 @@ export function useHoleDetection({
     setScaleObject(undefined)
     setTargetSource(best.source)
     if ('fit' in best) return applyFit(best.fit, thenDetect)
-    // bestTarget gives the holes only with the holes of a run, which `scaleFromHoles` passes
+    // bestTarget gives the holes only with the holes of a run, which `sizeByHoles` passes
     if (best.source === 'holes') return
     const { centre, long, longMm, sheet: sheetFace } = best
     setPaperSheet(sheetFace)
