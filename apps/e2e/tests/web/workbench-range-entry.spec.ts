@@ -23,11 +23,12 @@ async function openNineSteps(page: Page) {
   await page.reload()
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
   await chooseSavedLoad(page)
-  await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2, { timeout: 15_000 })
   await run(page)
 }
 
+/** Runs the load with Run once its records have arrived. */
 async function run(page: Page) {
+  await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2, { timeout: 15_000 })
   await page.locator('.workspace-bar').getByRole('button', { name: 'Run simulation' }).click()
   await expect(page.locator('.workspace-bar')).toContainText(/\d+ bar, \d+ % of CIP Pmax, \d+ m\/s/, {
     timeout: 15_000,
