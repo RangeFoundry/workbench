@@ -6,6 +6,25 @@ import { recordRoots } from './fixture.ts'
 
 const options = { rows: rowsPath, records: recordRoots, split: 'validation', final: false } as const
 const line = (text: string, start: string) => text.split('\n').find((l) => l.startsWith(start))
+const fit = {
+  velocitySigma: 0.03,
+  powders: 2,
+  notFitted: {},
+  exponent: { pooled: 0.8, families: { 'nc/ball': 0.75, 'nc/tubular': 0.85 } },
+  energy: { factor: 0.94 },
+  pressure: {
+    sigma: 0.05,
+    by: 'basis',
+    factors: { cip: { factor: 1.0234, rows: 12 }, saami: { factor: 0.9, rows: 3 } },
+  },
+} as const
+const fitPrinted = (name: string) => [
+  `${name}exponent: pooled 0.8; nc/ball 0.75, nc/tubular 0.85`,
+  `${name}energy: factor 0.94`,
+  `${name}pressure: sigma 0.05, one factor per basis`,
+  '  cip factor 1.023 (12 rows)',
+  '  saami factor 0.900 (3 rows)',
+]
 
 describe('verifyTable', () => {
   it('prints fractions as percent with one decimal and leaves out the not used line when every row is used', async () => {
@@ -26,6 +45,16 @@ describe('verifyTable', () => {
     const r = await verify(options, 'm3')
     expect(line(verifyTable(r), 'screen')).toBeUndefined()
     expect(line(verifyTable({ ...r, screen: { version: 'b0b0' } }), 'screen')).toContain('b0b0')
+  })
+
+  it('prints the exponents, energy-level factor and pressure factors of the fit, none without one', async () => {
+    const r = await verify(options, 'm3')
+    expect(
+      verifyTable({ ...r, fit })
+        .split('\n')
+        .slice(1, 6),
+    ).toEqual(fitPrinted(''))
+    expect(verifyTable(r)).not.toMatch(/exponent:|energy: factor|pressure: sigma/)
   })
 })
 
@@ -53,6 +82,14 @@ describe('compareTable', () => {
     expect(line(screened('baseline'), 'baseline screen')).toContain('b0b0')
     expect(line(screened('baseline'), 'candidate screen')).toBeUndefined()
     expect(line(screened('candidate'), 'candidate screen')).toContain('b0b0')
+  })
+
+  it("prints each side's fit under its version, none for a side without one", async () => {
+    const r = await compare(options, 'm3', 'm3')
+    const lines = compareTable({ ...r, candidate: { ...r.candidate, fit } }).split('\n')
+    expect(lines[1]).toMatch(/^candidate m3 {2}version /)
+    expect(lines.slice(2, 7)).toEqual(fitPrinted('candidate '))
+    expect(compareTable(r)).not.toMatch(/exponent:|energy: factor|pressure: sigma/)
   })
 
   it('prints the change of the estimated capacity rows on their own line, none without them', async () => {
