@@ -171,6 +171,13 @@ function plantedRoots() {
   return recordRoots.map((r) => (r === fixtureRoot ? root : r))
 }
 
+/** {@link searched} and {@link planted} in files in `dir`, which worker threads read. */
+function searchedFiles(dir: string) {
+  const rows = join(dir, 'rows.csv')
+  writeFileSync(rows, csv(searched))
+  return { paths: { rows, records: plantedRoots() } }
+}
+
 describe('the variant harness on rows printed by the free run with the ramp at the jump', () => {
   const dir = mkdtempSync(join(tmpdir(), 'cli-harness-'))
   const log = join(dir, 'search-log.json')
@@ -178,10 +185,7 @@ describe('the variant harness on rows printed by the free run with the ramp at t
 
   // the baseline and nine modules, each refitted per held-out source, on worker threads, which coverage does not slow
   beforeAll(async () => {
-    const rows = join(dir, 'rows.csv')
-    writeFileSync(rows, csv(searched))
-    const data = { paths: { rows, records: plantedRoots() } }
-    entries = (await search(data, Object.values(modules), availableParallelism(), log)).entries
+    entries = (await search(searchedFiles(dir), Object.values(modules), availableParallelism(), log)).entries
   }, 900_000)
 
   it('scores the training rows only, keeps the ramp at the jump against the baseline, and runs each variant', async () => {
@@ -237,7 +241,7 @@ describe('the variant harness on worker threads', () => {
   it('gives the entries of a run in this thread', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'cli-harness-'))
     const rows = join(dir, 'rows.csv')
-    writeFileSync(rows, csv(printed(training, interior, records)))
+    writeFileSync(rows, csv(printed(training, interior, records, { charges })))
     const data = { paths: { rows, records: recordRoots } }
     const [inThread, onWorkers] = [
       await search(data, [modules.rampAtJump], 0),
@@ -245,8 +249,8 @@ describe('the variant harness on worker threads', () => {
     ]
     for (const run of [inThread, onWorkers])
       expect(run.entries).toMatchObject([
-        { id: 'm3', outcome: 'baseline', reasons: [], sources: 4, scores: { overall: { rows: 48 } } },
-        { module: 'free-run-ramp-at-jump.mts', part: 'free-run', sources: 4, scores: { overall: { rows: 48 } } },
+        { id: 'm3', outcome: 'baseline', reasons: [], sources: 4, scores: { overall: { rows: 24 } } },
+        { module: 'free-run-ramp-at-jump.mts', part: 'free-run', sources: 4, scores: { overall: { rows: 24 } } },
       ])
   }, 300_000)
 })
