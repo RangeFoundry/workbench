@@ -59,16 +59,16 @@ const sources: [string, SourceClass][] = [
   ['source-delta', 'independent'],
 ]
 
-/** Each of `by` prints `powder` at four charges in each cartridge at the COAL given (undefined: the record's), with the velocity `model` gives on `truthRecords`. */
+/** Each of `by` prints `powder` at `charges` in each cartridge at the COAL given (undefined: the record's), with the velocity `model` gives on `truthRecords`. */
 function printed(
   cartridges: [string, number | undefined][],
   model: InteriorModel,
   truthRecords = planted,
-  { powder = fp40, by = sources } = {},
+  { powder = fp40, by = sources, charges = [2.0, 2.2, 2.4, 2.6] } = {},
 ): Row[] {
   return by.flatMap(([table, sourceClass]) =>
     cartridges.flatMap(([cartridge, coal]) =>
-      [2.0, 2.2, 2.4, 2.6].map((charge) => {
+      charges.map((charge) => {
         const row: Row = {
           line: 0,
           cartridge,
@@ -129,6 +129,9 @@ const csv = (rows: readonly Row[]) =>
     ),
   ].join('\n')
 
+// two charges keep the search, ten modules each refitted once per source, near half the time of four; the falling fixture falls from 2.4 to 2.6 g
+const charges = [2.4, 2.6]
+
 // validation (308-match) and test (307-win) rows whose velocities no model gives: the search must not score them
 const unreachable = printed(
   [
@@ -137,12 +140,13 @@ const unreachable = printed(
   ],
   interior,
   rampTruth,
+  { charges },
 ).map((r) => ({ ...r, velocity: r.velocity * 3 }))
 // a source alone prints fp30: held out, its powder has no fit, so none of its rows is scored
 const lone: [string, SourceClass][] = [['source-echo', 'maker-tested']]
 const searched = [
-  ...printed(training, interior, rampTruth),
-  ...printed(training, interior, rampTruth, { powder: fp30, by: lone }),
+  ...printed(training, interior, rampTruth, { charges }),
+  ...printed(training, interior, rampTruth, { powder: fp30, by: lone, charges }),
   ...unreachable,
 ]
 
@@ -166,12 +170,12 @@ describe('the variant harness on rows printed by the free run with the ramp at t
   }, 900_000)
 
   it('scores the training rows only, keeps the ramp at the jump against the baseline, and runs each variant', async () => {
-    // 3 cartridges, 4 charges, 4 sources of fp40: no validation or test row, no row of the lone fp30 source
+    // 3 cartridges, 2 charges, 4 sources of fp40: no validation or test row, no row of the lone fp30 source
     expect(entries[0]).toMatchObject({
       outcome: 'baseline',
       reasons: [],
       sources: 5,
-      scores: { overall: { rows: 48 } },
+      scores: { overall: { rows: 24 } },
     })
     const ramp = entryOf(entries, 'rampAtJump')
     expect(ramp).toMatchObject({ outcome: 'kept', reasons: [] })
@@ -201,8 +205,8 @@ describe('the variant harness on rows printed by the free run with the ramp at t
     await expect(validate(data, modules.energyBroken, 0, log)).rejects.toThrow('did not keep')
     const first = await validate(data, modules.rampAtJump, 0, log)
     expect(first.entry.outcome).toMatch(/^(accepted|rejected)$/)
-    // the 32 rows of 308-match; no row of the test cartridge 307-win
-    expect(first.entry.scores?.overall.rows).toBe(32)
+    // the 24 rows of 308-match, 8 searched and 16 added; no row of the test cartridge 307-win
+    expect(first.entry.scores?.overall.rows).toBe(24)
     await expect(validate(data, modules.rampAtJump, 0, log)).rejects.toThrow('at most once per finalist')
     const validated = readLog(log).entries.filter((e) => e.stage === 'validation')
     expect(validated.map((e) => e.outcome)).toEqual(['started', first.entry.outcome])
