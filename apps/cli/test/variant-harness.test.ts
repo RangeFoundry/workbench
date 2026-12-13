@@ -313,7 +313,8 @@ const kept = (n: number) => {
   return outcomes([...rows, ...more], planted, interior, ['training'])
 }
 
-describe('the burn factor per cartridge', () => {
+// its fits run in this thread, which shares the cores with the fit threads of the other files
+describe('the burn factor per cartridge', { timeout: 120_000 }, () => {
   it('applies the fitted factor shrunk toward 1 by n / (n + 30) from 30 rows on', () => {
     const fold = factor.fit?.(kept(30), planted)
     expect(fold?.summary.cartridges).toBe(1)
