@@ -9,6 +9,7 @@ import {
   onPhoto,
   type ProposalRequest,
   type Proposals,
+  paperEdge,
   paperOutline,
   referenceObjectOnPhoto,
   searchFaceAndObject,
@@ -115,6 +116,7 @@ async function handleFace(r: Extract<WorkerRequest, { kind: 'face' }>): Promise<
     ...(referenceObject && { referenceObject }),
     quality,
     paper,
+    paperEdge: paperEdge(paperShot, shot.width, shot.height),
   }
 }
 

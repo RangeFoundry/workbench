@@ -1,5 +1,8 @@
 import { expect, it } from 'vitest'
+import type { RgbaImage } from '../src/image.ts'
+import { holeDetector } from '../src/inference-port.ts'
 import type { FaceSearch, PrintedFace } from '../src/target-face.ts'
+import { paperEdge, paperOutline } from '../src/target-paper.ts'
 import { bestTarget } from '../src/target-source.ts'
 
 const mm = (value: number) => ({ value, unit: 'mm' as const })
@@ -75,4 +78,45 @@ it('takes A4, not the sheet size of a best-ranked face tied with another', () =>
     longMm: 297,
     sheet: undefined,
   })
+})
+
+/** A light card filling the photo, no edge in sight, with dark round holes `diameter` px across at `at`. */
+function cardWithHoles(width: number, height: number, diameter: number, at: Array<[number, number]>): RgbaImage {
+  const data = new Uint8ClampedArray(width * height * 4)
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const hole = at.some(([cx, cy]) => Math.hypot(x - cx, y - cy) <= diameter / 2)
+      data.set(hole ? [40, 38, 36, 255] : [226, 224, 216, 255], (y * width + x) * 4)
+    }
+  return { width, height, data }
+}
+
+it('takes the scale from holes found on a photo without paper, as their median diameter over the caliber', async () => {
+  // 4 px/mm: 9 mm holes are 36 px across on a photo 250 mm long, where A4 would guess 3.37 px/mm
+  const image = cardWithHoles(1000, 750, 36, [
+    [400, 300],
+    [470, 340],
+    [430, 410],
+    [540, 380],
+    [380, 450],
+    [600, 300],
+  ])
+  const outline = paperOutline(image)
+  expect(paperEdge(outline, image.width, image.height)).toBe(false)
+  const guess = bestTarget(search(), outline, undefined, { calibrated: false, paperEdge: false })
+  if (guess?.source !== 'paper') throw new Error('no paper guess to run at')
+  const found = await holeDetector.propose({
+    image,
+    pxPerM: (1000 * guess.long) / guess.longMm,
+    expectedHoleDiameter: 0.009,
+    auto: true,
+  })
+  const best = bestTarget(search(), outline, undefined, {
+    calibrated: true,
+    replacePaper: true,
+    paperEdge: false,
+    holes: { proposals: found.proposals, bulletMm: 9 },
+  })
+  if (best?.source !== 'holes') throw new Error(`source ${best?.source}, not holes`)
+  expect(Math.abs(best.long / best.longMm / 4 - 1)).toBeLessThan(0.05)
 })

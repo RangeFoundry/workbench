@@ -74,12 +74,13 @@ export type WorkerReply =
       /** What the picked hole showed; absent when no hole was found there. */
       example?: HoleExample
     }
-  /** The search on the photo's px (`fits` is empty when no face is proposed), an optional reference object on the target plane, the photo's quality problems and the paper's outline, photo px. */
+  /** The search on the photo's px (`fits` is empty when no face is proposed), an optional reference object on the target plane, the photo's quality problems, the paper's outline, photo px, and whether it has an edge (`paperEdge`). */
   | {
       kind: 'face'
       search: FaceSearch<TargetFace>
       referenceObject?: ReferenceObjectFit | undefined
       quality: QualityIssue[]
       paper: Point[]
+      paperEdge: boolean
     }
   | { kind: 'error'; message: string }

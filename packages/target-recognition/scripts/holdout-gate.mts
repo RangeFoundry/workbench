@@ -19,12 +19,14 @@ import sharp from 'sharp'
 import { z } from 'zod'
 import { paired } from '../src/hole-matching.ts'
 import {
+  type BestTarget,
   bestTarget,
   type CorrectionStats,
   correctionStats,
   corrections,
   FACE_LONG,
   type FaceLabel,
+  type FoundHoles,
   faceLabel,
   fallbackHole,
   type HoleProposal,
@@ -38,6 +40,7 @@ import {
   modelManifest,
   onPhoto,
   type PrintedFace,
+  paperEdge,
   paperOutline,
   type RgbaImage,
   type RunModel,
@@ -195,22 +198,28 @@ async function decode(bytes: Buffer, size?: [number, number]): Promise<RgbaImage
 }
 
 type AutoPath = { source: GateSource; pxPerM?: number; face?: FaceLabel }
+type Target = BestTarget<PrintedFace>
 
-/** The source, scale and face of the app's automatic path on a new sheet: no known scale, no catalogue cartridge, `fallbackHole` as the hole size. */
+/** The source, scale and face of the app's automatic path on a new sheet: no known scale, no catalogue cartridge, `fallbackHole` as the hole size; without a paper edge the classical detector's run at the paper's scale gives the holes. */
 async function autoPath(image: RgbaImage, bytes: Buffer, faces: readonly PrintedFace[]): Promise<AutoPath> {
   const fk = Math.min(1, FACE_LONG / Math.max(image.width, image.height))
   const shot = fk < 1 ? await decode(bytes, [Math.round(image.width * fk), Math.round(image.height * fk)]) : image
   const paper = paperOutline(shot)
   const holeMm = fallbackHole * 1000
   const { found, foundObject } = searchFaceAndObject(shot, paper, { faces, holeMm })
-  const best = bestTarget(
-    onPhoto(found, fk, 0, 0),
-    paper.map((q) => ({ x: q.x / fk, y: q.y / fk })),
-    foundObject && referenceObjectOnPhoto(foundObject, fk, 0, 0),
-    { calibrated: false, faces },
-  )
-  if (!best) return { source: 'none' }
-  if (best.source === 'paper') return { source: best.source, pxPerM: (1000 * best.long) / best.longMm }
+  const edge = paperEdge(paper, shot.width, shot.height)
+  const target = (holes?: FoundHoles) =>
+    bestTarget(
+      onPhoto(found, fk, 0, 0),
+      paper.map((q) => ({ x: q.x / fk, y: q.y / fk })),
+      foundObject && referenceObjectOnPhoto(foundObject, fk, 0, 0),
+      { calibrated: false, faces, paperEdge: edge, holes },
+    )
+  const first = target()
+  if (!first) return { source: 'none' }
+  const best = first.source === 'paper' && !edge ? await fromHoles(image, first, target) : first
+  if (best.source === 'paper' || best.source === 'holes')
+    return { source: best.source, pxPerM: (1000 * best.long) / best.longMm }
   if ('object' in best) return { source: best.source, pxPerM: 1000 * best.object.pxPerMm }
   const { fit } = best
   const geometry = {
@@ -220,6 +229,22 @@ async function autoPath(image: RgbaImage, bytes: Buffer, faces: readonly Printed
     rings: fit.face.rings.map((r) => r.diameter.value / 2),
   }
   return { source: best.source, pxPerM: 1000 * fit.pxPerMm, face: faceLabel(geometry, holeMm) }
+}
+
+/** The target the classical detector's holes give at the paper's scale, else the paper; a refused run keeps the paper, as the app's does. */
+async function fromHoles(
+  image: RgbaImage,
+  paper: Extract<Target, { source: 'paper' }>,
+  target: (holes: FoundHoles) => Target | undefined,
+): Promise<Target> {
+  try {
+    const pxPerM = (1000 * paper.long) / paper.longMm
+    const run = await holeDetector.propose({ image, pxPerM, expectedHoleDiameter: fallbackHole, auto: true })
+    return target({ proposals: run.proposals, bulletMm: fallbackHole * 1000 }) ?? paper
+  } catch (error) {
+    if (!refusal(error)) throw error
+    return paper
+  }
 }
 
 /** Each hole's spacing by its nearest other hole, `diameter` px across. */
@@ -329,6 +354,7 @@ export async function gate(
       object: of('object'),
       'object-guessed': of('object-guessed'),
       paper: of('paper'),
+      holes: of('holes'),
       none: of('none'),
     },
     applied: share(sources.filter(applied).length),

@@ -166,7 +166,7 @@ const FIRST_LOOK = {
   unusable: 1,
   incomplete: 0,
   bar: expect.any(Object),
-  sources: { detected: 0, guessed: 0, object: 0, 'object-guessed': 0, paper: 1, none: 0 },
+  sources: { detected: 0, guessed: 0, object: 0, 'object-guessed': 0, paper: 1, holes: 0, none: 0 },
   applied: 0,
   ringScore: 0,
   label: { near: NEAR, far: FAR },

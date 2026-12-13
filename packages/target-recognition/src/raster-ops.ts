@@ -34,6 +34,16 @@ export function insidePolygon(p: Point, poly: readonly Point[]): boolean {
   return inside
 }
 
+/** Area of a simple polygon, by the shoelace formula. */
+export function polygonArea(pts: readonly Point[]): number {
+  let sum = 0
+  for (let i = 0; i < pts.length; i++) {
+    const [a, b] = [nth(pts, i), nth(pts, (i + 1) % pts.length)]
+    sum += a.x * b.y - b.x * a.y
+  }
+  return Math.abs(sum) / 2
+}
+
 /** Median of `v`, 0 for none. */
 export function median1(v: readonly number[]): number {
   const s = v.toSorted((a, b) => a - b)

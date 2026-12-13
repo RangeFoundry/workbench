@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { useHoleDetection } from '../src/components/hole-detection.tsx'
 import { linguiOf, loadLingui } from '../src/i18n/lingui.ts'
 import { english, type LinguiSay } from '../src/i18n/translate.ts'
-import { calibrateSheetOnObject } from '../src/lib/face-sheet.ts'
+import { calibrateSheetOnFace, calibrateSheetOnObject } from '../src/lib/face-sheet.ts'
 import type { WorkerReply } from '../src/lib/hole-detection-protocol.ts'
 import { frameOf } from '../src/lib/target-editor.ts'
 import { presetUnits } from '../src/lib/units.ts'
@@ -317,6 +317,7 @@ it('uses a detected reference object before the paper fallback, marks guessed co
           { x: 1200, y: 1000 },
           { x: 0, y: 1000 },
         ],
+        paperEdge: false,
       },
     }),
   )
@@ -356,4 +357,69 @@ it('uses a detected reference object before the paper fallback, marks guessed co
   expect(manualChip?.props.label).toBe('Target')
   expect(manualChip?.props.value).toBe('none')
   expect(manualChip?.props.warn).toBe(false)
+})
+
+it('a photo without a paper edge takes its scale from the holes found and names it on the holes chip', async () => {
+  vi.stubGlobal('Worker', StubWorker)
+  let current: TargetSheet = { photo: 'p1', references: [], targetRotation: 0, groups: [group] }
+  const onFace = vi.fn((found: Parameters<typeof calibrateSheetOnFace>[2]) => {
+    current = calibrateSheetOnFace(current, group.id, found)
+  })
+  const shown: { photo?: { width: number; height: number } } = {}
+  const none = () => {}
+  const { result, rerender } = renderHook(() =>
+    useHoleDetection({
+      sheet: current,
+      sheetId: 's1',
+      frame: frameOf(current),
+      group,
+      photo: shown.photo,
+      bullet: 0.009,
+      onGroup: none,
+      onTurn: none,
+      openCalibrate: none,
+      onFace,
+      onObject: none,
+      say: none,
+      tool: 'select',
+      startTool: none,
+    }),
+  )
+  result.photoAdded('p1')
+  shown.photo = { width: 1200, height: 1000 }
+  rerender()
+  await vi.waitFor(() => expect(StubWorker.made).toHaveLength(1))
+  defined(StubWorker.made[0]).onmessage?.(
+    new MessageEvent<WorkerReply>('message', {
+      data: {
+        kind: 'face',
+        search: { fits: [], alike: [], ranked: [], sure: false, ellipses: [], rings: [], blacks: [] },
+        quality: [],
+        paper: [
+          { x: 0, y: 0 },
+          { x: 1200, y: 0 },
+          { x: 1200, y: 1000 },
+          { x: 0, y: 1000 },
+        ],
+        paperEdge: false,
+      },
+    }),
+  )
+  // the run at the paper's guess (A4 over 1200 px)
+  rerender()
+  await vi.waitFor(() => expect(StubWorker.made).toHaveLength(2))
+  // sure 9 mm holes of 45 px: 5 px/mm, so the photo's 1200 px are 240 mm
+  const hole = (x: number) => ({ x, y: 500, confidence: 1, clusterSize: 1, clusterId: x, diameter: 45 })
+  defined(StubWorker.made[1]).onmessage?.(
+    new MessageEvent<WorkerReply>('message', {
+      data: { kind: 'proposals', proposals: [hole(500), hole(600), hole(700)], flagged: [] },
+    }),
+  )
+  expect(onFace).toHaveBeenCalledTimes(2)
+  expect(onFace.mock.calls[1]?.[0].outer).toBeCloseTo(120, 9)
+  const chip = findElement(rerender().chips, (el) => el.props.id === 'target')
+  expect(chip?.props.note).toBe('scale from the holes')
+  expect(chip?.props.warn).toBe(true)
+  // the run repeats at the scale from the holes
+  await vi.waitFor(() => expect(StubWorker.made).toHaveLength(3))
 })
