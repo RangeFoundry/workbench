@@ -1,5 +1,6 @@
 // #27: the burn coefficient factor of apps/cli/src/burn-factor.ts per cartridge with at least 30 training rows, shrunk by n / (n + 30)
 import { type InteriorLoad, interior } from '@rangefoundry/ballistics'
+import { fewestRows } from '../../src/before-after.ts'
 import { burnFactorOf, fewestFactorRows, shrinkageRows } from '../../src/burn-factor.ts'
 import { factsOf, type Outcome } from '../../src/evaluate.ts'
 import { percentile } from '../../src/stats.ts'
@@ -44,9 +45,9 @@ export const variant: Variant = {
       summary: {
         cartridges: factors.size,
         outOfRange,
-        median: percentile(applied, 0.5) ?? null,
-        least: applied.length === 0 ? null : Math.min(...applied),
-        largest: applied.length === 0 ? null : Math.max(...applied),
+        ...(applied.length < fewestRows
+          ? { median: null, least: null, largest: null }
+          : { median: percentile(applied, 0.5) ?? null, least: Math.min(...applied), largest: Math.max(...applied) }),
       },
     }
   },

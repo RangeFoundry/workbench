@@ -15,7 +15,14 @@ import { DataError, ExpectedError, NoInputError, Refusal } from '../src/errors.t
 import { type InteriorModel, type Outcome, outcomes, predict } from '../src/evaluate.ts'
 import { fittedOn } from '../src/fit.ts'
 import type { FreeRun } from '../src/free-run.ts'
-import { elasticityVelocityRows, groupBySourceClass, halfWidthOf, isUsed, metricsOf } from '../src/metrics.ts'
+import {
+  elasticityVelocityRows,
+  groupBySourceClass,
+  halfWidthOf,
+  isUsed,
+  metricsOf,
+  pressureBoundsOf,
+} from '../src/metrics.ts'
 import { builtInName, loadModel, moduleFiles } from '../src/model.ts'
 import { loadRecords, type Records } from '../src/records.ts'
 import type { Metrics } from '../src/result.ts'
@@ -290,9 +297,12 @@ function paired(base: readonly Outcome[], candidate: readonly Outcome[]) {
   )
 }
 
-/** The change of `candidate` against `base` (`groupsOf` of the validation page's before and after, on the rows both used) and the reasons it is no gain: the adoption rule on each of {@link gainClasses} with numbers, the elasticity rule on all rows, a pressure median or P90 of all rows above the baseline's, and a row the candidate alone refuses. `strict` (validation) needs both classes; the search notes a class without numbers as not judged and needs one. */
+/** The change of `candidate` against `base` (`groupsOf` of the validation page's before and after, on the rows both used, with the one-sided 90 % pressure bound of all rows of each side) and the reasons it is no gain: the adoption rule on each of {@link gainClasses} with numbers, the elasticity rule on all rows, a pressure median or P90 of all rows above the baseline's, a pressure bound above the baseline's, and a row the candidate alone refuses. `strict` (validation) needs both classes; the search notes a class without numbers as not judged and needs one. */
 export function compared(base: readonly Outcome[], candidate: readonly Outcome[], strict: boolean) {
-  const change = groupsOf(paired(base, candidate))
+  const pairs = paired(base, candidate)
+  const bound = (side: 'before' | 'after') => pressureBoundsOf(pairs.map((p) => p[side])).overall?.upper ?? null
+  const pressureBound = { before: bound('before'), after: bound('after') }
+  const change = { ...groupsOf(pairs), pressureBound }
   const decided = gainClasses.map((cls) => {
     const g = change.bySourceClass[cls]
     return { cls, gain: lowersVelocity(g?.before.velocity, g?.after.velocity) }
@@ -307,6 +317,9 @@ export function compared(base: readonly Outcome[], candidate: readonly Outcome[]
     after.pressure &&
     (after.pressure.median > before.pressure.median || after.pressure.p90 > before.pressure.p90)
       ? ['pressure']
+      : []),
+    ...(pressureBound.before !== null && pressureBound.after !== null && pressureBound.after > pressureBound.before
+      ? ['pressureBound']
       : []),
     ...(change.all.refusedByOneOnly.after > 0 ? ['refusesRows'] : []),
   ]

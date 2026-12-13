@@ -318,11 +318,9 @@ const kept = (n: number) => {
 
 // its fits run in this thread, which shares the cores with the fit threads of the other files
 describe('the burn factor per cartridge', { timeout: 120_000 }, () => {
-  it('applies the fitted factor shrunk toward 1 by n / (n + 30) from 30 rows on', () => {
+  it('fits a factor from 30 rows on, and logs no median, least or largest factor of fewer than 5 cartridges', () => {
     const fold = factor.fit?.(kept(30), planted)
-    expect(fold?.summary.cartridges).toBe(1)
-    // exp(30 / 60 ln 1.1)
-    expect(fold?.summary.median).toBeCloseTo(1.0488, 3)
+    expect(fold?.summary).toMatchObject({ cartridges: 1, median: null, least: null, largest: null })
     expect(factor.fit?.(kept(29), planted).summary.cartridges).toBe(0)
   })
 
@@ -436,5 +434,16 @@ describe('compared', () => {
     const better = [...classRows('maker-tested', 0.0185, 0), ...classRows('independent', 0.0185, 5)]
     expect(compared(atBar(base, 3030), atBar(better, 3030), true).reasons).toEqual([])
     expect(compared(atBar(base, 3030), atBar(better, 3060), true).reasons).toEqual(['pressure'])
+  })
+
+  it("drops a variant whose one-sided pressure bound is above the baseline's, though its pressure errors are lower", () => {
+    const better = [...classRows('maker-tested', 0.0185, 0), ...classRows('independent', 0.0185, 5)]
+    // a source per row, so that the bound has its 9 sources
+    const sourced = (rows: readonly Outcome[]) => rows.map((o) => ({ ...o, row: { ...o.row, table: `t${o.index}` } }))
+    const r = compared(sourced(atBar(base, 3300)), sourced(atBar(better, 2730)), true)
+    expect(r.change.pressureBound.before).toBeCloseTo(3000 / 3300 - 1)
+    expect(r.change.pressureBound.after).toBeCloseTo(3000 / 2730 - 1)
+    expect(r.reasons).toEqual(['pressureBound'])
+    expect(compared(sourced(atBar(base, 3300)), sourced(atBar(better, 3300)), true).reasons).toEqual([])
   })
 })
