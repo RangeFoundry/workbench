@@ -507,7 +507,9 @@ export function useHoleDetection({
         setFound(m.search)
         setQuality(m.quality)
         try {
-          applyBest(m.search, m.paper, m.referenceObject, faces, { thenDetect, replacePaper })
+          // the group's record from the faces just read: the record state may not have loaded yet
+          const groupRecord = faces.find((f) => f.id === group?.face?.id) ?? record
+          applyBest(m.search, m.paper, m.referenceObject, { faces, record: groupRecord }, { thenDetect, replacePaper })
         } catch (e) {
           failed(e)
         }
@@ -562,13 +564,13 @@ export function useHoleDetection({
     search: FaceSearch<TargetFace>,
     paper: Point[],
     referenceObject: ReferenceObjectFit | undefined,
-    faces: readonly TargetFace[],
+    { faces, record: groupRecord }: { faces: readonly TargetFace[]; record: TargetFace | undefined },
     { thenDetect, replacePaper }: { thenDetect: boolean; replacePaper: boolean },
   ) {
     const best = bestTarget(search, paper, referenceObject, {
       calibrated: !!frame?.calibration,
       replacePaper,
-      record,
+      record: groupRecord,
       faces,
     })
     // a sheet calibrated already keeps its scale, rotation and origin

@@ -10,11 +10,12 @@ const face = (id: string, paper?: [number, number]): PrintedFace => ({
   blackDiameter: mm(10),
   ...(paper && { paper: { width: mm(paper[0]), height: mm(paper[1]) } }),
 })
-const search = (...ranked: string[]): FaceSearch => ({
+/** Faces ranked best first with the rings each matched, a ring score apart unless a score is given. */
+const search = (...ranked: Array<[string, number, number?]>): FaceSearch => ({
   ellipses: [],
   rings: [],
   blacks: [],
-  ranked: ranked.map((id) => ({ id, name: id, score: 1, matched: 1, confidence: undefined })),
+  ranked: ranked.map(([id, matched, score], i) => ({ id, name: id, score: score ?? -i, matched, confidence: undefined })),
   fits: [],
   alike: [],
   sure: false,
@@ -32,7 +33,7 @@ const paperScale = (s: FaceSearch, options: { record?: PrintedFace; faces?: Prin
 
 it("takes the sheet size of the group's face record before the best-ranked face", () => {
   const faces = [face('ranked', [420, 297])]
-  expect(paperScale(search('ranked'), { record: face('record', [210, 148]), faces })).toEqual({
+  expect(paperScale(search(['ranked', 4]), { record: face('record', [210, 148]), faces })).toEqual({
     long: 400,
     longMm: 210,
     sheet: 'record',
@@ -41,7 +42,7 @@ it("takes the sheet size of the group's face record before the best-ranked face"
 
 it('takes the sheet size of the best-ranked face without a record that has one', () => {
   const faces = [face('second', [210, 148]), face('first', [148, 420])]
-  expect(paperScale(search('first', 'second'), { record: face('record'), faces })).toEqual({
+  expect(paperScale(search(['first', 4], ['second', 4]), { record: face('record'), faces })).toEqual({
     long: 400,
     longMm: 420,
     sheet: 'first',
@@ -49,9 +50,19 @@ it('takes the sheet size of the best-ranked face without a record that has one',
 })
 
 it('takes A4 without a sheet size', () => {
-  expect(paperScale(search('ranked'), { record: face('record'), faces: [face('ranked')] })).toEqual({
+  expect(paperScale(search(['ranked', 4]), { record: face('record'), faces: [face('ranked')] })).toEqual({
     long: 400,
     longMm: 297,
     sheet: undefined,
   })
+})
+
+it('takes A4, not the sheet size of a best-ranked face that matched too few rings', () => {
+  const faces = [face('ranked', [420, 297])]
+  expect(paperScale(search(['ranked', 2]), { faces })).toEqual({ long: 400, longMm: 297, sheet: undefined })
+})
+
+it('takes A4, not the sheet size of a best-ranked face tied with another', () => {
+  const faces = [face('ranked', [420, 297])]
+  expect(paperScale(search(['ranked', 4, 0], ['twin', 4, 0]), { faces })).toEqual({ long: 400, longMm: 297, sheet: undefined })
 })

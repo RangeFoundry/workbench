@@ -56,11 +56,11 @@ const REACH = 2.8
 /** A ring matches a face ring within this share of its radius (3 %; the true matches on the local photos are within 1.7 %). */
 const TOLERANCE = 0.03
 /** Faces within this score of the best (half a ring) are ratio twins: a ring the photo misses or a false one can make another face fit as well. */
-const TIE = 0.5
+export const TIE = 0.5
 /** A known scale and the scale a face needs for the black area found differ by at most this share. */
 export const SCALE_TOLERANCE = 0.2
 /** A face needs the black edge and at least this many matched rings. */
-const MIN_RINGS = 3
+export const MIN_RINGS = 3
 /** The search stops at a fit this good (score), else it tries every black area candidate. */
 const SURE = 3
 /** A fit is applied without a question with this many rings matched and this score. */

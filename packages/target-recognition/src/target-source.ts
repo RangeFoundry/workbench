@@ -4,7 +4,7 @@ import { findFace } from './face-search.ts'
 import type { RgbaImage } from './image.ts'
 import { findReferenceObject } from './reference-objects.ts'
 import type { ReferenceCartridge, ReferenceObjectFit } from './reference-types.ts'
-import type { FaceFit, FaceSearch, PrintedFace } from './target-face.ts'
+import { type FaceFit, type FaceSearch, MIN_RINGS, type PrintedFace, TIE } from './target-face.ts'
 import { paperRectangle } from './target-paper.ts'
 
 /** A .30 hole at 0.7 of its size, m: a size guessed too small loses fewer holes than one too large. */
@@ -85,9 +85,12 @@ export function bestTarget<F extends PrintedFace>(
   return { source: 'paper', ...paperRectangle(paper), longMm: sheetLong(sheet), sheet }
 }
 
-/** The face whose sheet size the paper takes: `record` when it has one, else the best-ranked face when it has one. */
+/** The face whose sheet size the paper takes: `record` when it has one, else the best-ranked face when it has one, matched `MIN_RINGS` rings and has no tie. */
 function sizedSheet<F extends PrintedFace>(search: FaceSearch<F>, record: F | undefined, faces: readonly F[]) {
   if (record?.paper) return record
-  const top = faces.find((f) => f.id === search.ranked[0]?.id)
+  const [first, second] = search.ranked
+  // with few rings or a tie the ranking is file order, no evidence of the face
+  if (!first || first.matched < MIN_RINGS || (second && second.score >= first.score - TIE)) return undefined
+  const top = faces.find((f) => f.id === first.id)
   return top?.paper ? top : undefined
 }
