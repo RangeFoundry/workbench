@@ -33,33 +33,38 @@ test('from 75em a popover beside a target taller than the window starts below th
   await gotoHydrated(page, record)
   await page.locator('.record-values').waitFor()
   await page.locator('.page-bar').getByRole('button', { name: 'Tour' }).click()
-  const bar = await box(page.locator('.page-bar'))
-  const actions = await box(page.locator('.page-bar-actions'))
   for (const [title, side] of [
     ['Figure', 'right'],
     ['Values', 'left'],
   ] as const) {
     const p = await popover(page, title)
+    const bar = await box(page.locator('.page-bar'))
+    const actions = await box(page.locator('.page-bar-actions'))
+    const barBottom = Math.max(0, bar.y + bar.height)
+    const actionsBottom = Math.max(0, actions.y + actions.height)
     const target = await box(page.locator('.driver-active-element'))
     expect(target.height).toBeGreaterThan(650)
-    // the target's top below the bar, so the popover beside it is too and leaves the actions free
-    expect(target.y).toBeGreaterThanOrEqual(bar.y + bar.height)
+    // the target's top below the visible bar, so the popover beside it is too and leaves the actions free
+    expect(target.y).toBeGreaterThanOrEqual(barBottom)
     const at = await box(p)
-    expect(at.y).toBeGreaterThanOrEqual(bar.y + bar.height)
-    expect(at.y).toBeGreaterThan(actions.y + actions.height)
+    expect(at.y).toBeGreaterThanOrEqual(barBottom)
+    expect(at.y).toBeGreaterThan(actionsBottom)
     // beside its target: the Values column is the right one, its popover left of it
     if (side === 'left') expect(at.x + at.width).toBeLessThanOrEqual(target.x)
     else expect(at.x).toBeGreaterThanOrEqual(target.x + target.width)
     if (title === 'Figure') {
-      // a scroll during the tour places it again, still below the bar
+      // a scroll during the tour places it again, still within the viewport and below any visible bar
       const scrolled = await page.evaluate(() => window.scrollY)
       await page.mouse.wheel(0, 300)
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrolled)
-      // the target starts under the bar now, and driver.js places the popover again on the scroll
+      // the target scrolls up past where the bar was, and driver.js places the popover again inside the window
+      await expect.poll(async () => (await box(page.locator('.driver-active-element'))).y).toBeLessThan(barBottom)
       await expect
-        .poll(async () => (await box(page.locator('.driver-active-element'))).y)
-        .toBeLessThan(bar.y + bar.height)
-      await expect.poll(async () => (await box(p)).y).toBeGreaterThanOrEqual(bar.y + bar.height)
+        .poll(async () => {
+          const b = await box(page.locator('.page-bar'))
+          return (await box(p)).y - Math.max(0, b.y + b.height)
+        })
+        .toBeGreaterThanOrEqual(0)
       // back to where the tour placed it, whatever room the page has below
       await page.evaluate((y) => window.scrollTo(0, y), scrolled)
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrolled)
