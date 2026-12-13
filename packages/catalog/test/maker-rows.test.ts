@@ -455,6 +455,28 @@ describe('makerRows of loads and other kinds', () => {
   })
 })
 
+describe('makerRows of a capacity', () => {
+  it('admits a capacity citing a source of manufacturer origin, not a powder or a load', () => {
+    const maker = { ...page, origin: 'manufacturer' }
+    const found = rows(
+      {
+        capacities: [cited('c', 'published', maker)],
+        powders: [{ ...cited('p', 'computed', { ...maker, fields: ['thermochemistry'] }), thermochemistry }],
+        loads: [cited('l', 'published', maker)],
+      },
+      [
+        ['capacities/c.json', ['maker-article']],
+        ['powders/p.json', ['maker-article']],
+        ['loads/l.json', ['maker-article']],
+      ],
+    )
+    expect(found).toEqual({
+      powders: [{ id: 'p', findings: [coversFinding('thermochemistry')] }],
+      loads: [{ id: 'l', findings: ['cites source "maker-article", which counts as a maker\'s'] }],
+    })
+  })
+})
+
 const bySheet = (publisher: string, origin?: string) => ({ title: 'Data sheet', publisher, origin })
 const makerPublisher = (publisher: string) =>
   `cites source 0 ("Data sheet"), which states no origin and whose publisher "${publisher}" is a manufacturer`

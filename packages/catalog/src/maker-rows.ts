@@ -227,7 +227,10 @@ function findingsOf(kind: string, record: Cited, ids: Ids, makers: ReadonlySet<s
     ]
   }
   if (kind === 'loads') return (record.provenance?.sources ?? []).flatMap((_, i) => loadFindings(ids?.[i]))
-  return (record.provenance?.sources ?? []).flatMap((s, i) => otherKindFinding(record, s, i, makers))
+  // a case capacity is a measurement the maker may publish, unlike the data of a load
+  return (record.provenance?.sources ?? []).flatMap((s, i) =>
+    kind === 'capacities' && s.origin === 'manufacturer' ? [] : otherKindFinding(record, s, i, makers),
+  )
 }
 
 /**
@@ -237,7 +240,7 @@ function findingsOf(kind: string, record: Cited, ids: Ids, makers: ReadonlySet<s
  * only, a powder a fitted maker source for `interior` only, and a listed source for the fields of its {@link nonMakerSources} entry only, named unless
  * it is `synthetic-test-data`; a catalogue load or a published-load file (`publishedLoads`, by
  * `<cartridge>/<id>`) no maker source and only a listed source that may stand in a load, and a
- * record of another kind no source of manufacturer origin, no fitted source that states no origin or
+ * record of another kind no source of manufacturer origin (a capacity may cite one), no fitted source that states no origin or
  * claims origin public, and no source that states no origin and names a manufacturer record's name
  * or alias, in any case, as publisher.
  * Manufacturer records are identity records and may cite their maker.
