@@ -25,6 +25,10 @@ When a source names a publisher and links its terms, under no SPDX `license` and
 
 The catalog check (`makerRows` of `@rangefoundry/catalog`) refuses a maker source without a field list, and one without a terms link unless it is a community list of the bullet `length` only. A maker source may supply only the fields of `makerSourceFields` (`@rangefoundry/schema`); a fitted powder source whose field list names only `interior` or fields below it may supply those.
 
+## Confidence of the values
+
+Each value of a bullet, powder, cartridge, case or case capacity shows a confidence class derived from its sources: `high` where the maker of the component or a standards body (`origin` `standard`, the C.I.P. tables) published it, `medium` for any other publisher and for values the project works out, `low` where a source lowers it with a reason. The rules and the mapping: [record model](record-model.md#confidence).
+
 ## Values the project works out
 
 A citation's `kind`, or the record's provenance kind where the citation states none, says how its values came about: `published`, `measured`, `derived`, `computed` or `fitted`. Values of kind `derived`, `computed` or `fitted` are the project's own work from the cited source, not figures the publisher printed. The record page then shows a Kind column and says so above the sources.

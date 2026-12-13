@@ -13,8 +13,8 @@ const row = [
   ['combobox', 'Brass record'],
   // the fixture load chooses no brass: it uses the generic brass case of its cartridge
   ['button', 'Browse brass'],
-  ['combobox', 'Case capacity record'],
   ['button', 'Add lot for the case'],
+  ['combobox', 'Case capacity record'],
 ] as const
 const names = row.map(([, name]) => name)
 
@@ -40,7 +40,7 @@ for (const [width, height] of [
   [1366, 657],
   [390, 844],
 ] as const)
-  test(`at ${width} x ${height} the cartridge search leads the Cartridge card, which holds primer and its lot, then brass, capacity and the case lot in its last row, in keyboard, visual and reading order`, async ({
+  test(`at ${width} x ${height} the cartridge search leads the Cartridge card, which holds primer and brass, each with its lot at the row's end, then capacity, in keyboard, visual and reading order`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height })

@@ -1,14 +1,14 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { ActionIcon, NativeSelect, Tooltip } from '@mantine/core'
+import { NativeSelect } from '@mantine/core'
 import { baseTypes } from '@rangefoundry/schema'
-import { RotateCcw } from 'lucide-react'
 import { useTranslation } from '../i18n/language.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import { type BaseType, baseDimensionKeys, baseTypeKey, boatTailed, hollowBased } from '../lib/bullet.ts'
 import { rawWording } from '../lib/record-values.ts'
 import { controlSize } from '../lib/theme.ts'
 import { sayLingui } from '../lib/wording.ts'
+import { fieldStartProps } from './number-field.tsx'
 import { useLoad } from './workbench-context.ts'
 
 /** The hollow bases get shorter names: the select is too narrow for the full type name. */
@@ -57,22 +57,10 @@ export function BaseFormField() {
         ...(recorded ? [] : [{ value: '', label: t('Not given') }]),
         ...baseTypes.options.map((o) => ({ value: o, label: label(o, t, i18n) })),
       ]}
-      rightSection={
-        baseChanged ? (
-          <Tooltip label={restore}>
-            <ActionIcon
-              variant="subtle"
-              size={24}
-              className="field-action"
-              aria-label={restore}
-              onClick={() => resetKeys([baseTypeKey])}
-            >
-              <RotateCcw size={16} aria-hidden="true" />
-            </ActionIcon>
-          </Tooltip>
-        ) : undefined
-      }
-      rightSectionPointerEvents={baseChanged ? 'all' : 'none'}
+      {...fieldStartProps({
+        action: baseChanged ? { onClick: () => resetKeys([baseTypeKey]) } : undefined,
+        actionText: restore,
+      })}
       onChange={(e) => {
         const type = baseTypes.safeParse(e.currentTarget.value).data
         const foreign = foreignKeys(type)

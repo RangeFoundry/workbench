@@ -10,7 +10,7 @@ import { classesGain, fewestRows, groupsOf, keepsElasticity, pairOutcomes } from
 import { estimatedNotUsed } from '../src/commands.ts'
 import { Refusal } from '../src/errors.ts'
 import { type InteriorModel, loadOf, type Outcome, outcomes } from '../src/evaluate.ts'
-import { fittedOn, fittedOnVelocitySigma } from '../src/fit.ts'
+import { fittedOn } from '../src/fit.ts'
 import { isUsed } from '../src/metrics.ts'
 import { builtInName, loadModel } from '../src/model.ts'
 import type { Records } from '../src/records.ts'
@@ -20,6 +20,9 @@ import { splitOf, splitSalt } from '../src/split.ts'
 /** The charge of the probe of {@link checkNames} `velocityFallsWithCharge`, over the row's charge: a step of a load ladder. */
 const chargeStep = 1.02
 
+/** The velocity sigma of `fit` by default, a fraction of the velocity. */
+const velocitySigma = 0.03
+
 /** Relative tolerance of the energy balance: the terms of core add up to 1e-12, so a gap above this is the variant's, not rounding. */
 const energyTolerance = 1e-6
 
@@ -28,7 +31,7 @@ export const protocol = {
   split: 'training',
   splitSalt,
   folds: 'leave-one-source-out',
-  fit: { velocitySigma: fittedOnVelocitySigma },
+  fit: { velocitySigma },
   chargeStep,
   energyTolerance,
   fewestRows,
@@ -137,12 +140,7 @@ export function scoreSource(rows: readonly Row[], records: Records, model: Inter
   const held = all.filter(({ row }) => row.table === source)
   const kept = all.filter(({ row }) => row.table !== source).map(({ row }) => row)
   const checks = noChecks()
-  const fitted = fittedOn(
-    kept,
-    records,
-    model,
-    held.map(({ row }) => row),
-  )
+  const fitted = fittedOn(kept, records, model, { velocitySigma, held: held.map(({ row }) => row) })
   const scored = estimatedNotUsed(
     outcomes(
       held.map(({ row }) => row),

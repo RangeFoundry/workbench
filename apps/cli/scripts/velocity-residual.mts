@@ -20,6 +20,9 @@ export const boostSettings = { rounds: 200, depth: 3, learningRate: 0.05, minLea
 /** A group with fewer used rows is not printed; the owner checks the rest before publishing. */
 const minPrinted = 5
 
+/** The velocity sigma of `verify --params fit-on-training` by default. */
+const velocitySigma = 0.03
+
 type Used = Outcome & { prediction: { velocity: number; pressure: number } }
 
 /** Charge ratio, loading density (kg/m3), expansion ratio, barrel length (mm), sectional density (kg/m2) of each used outcome. */
@@ -254,10 +257,10 @@ export function physicsRun(rows: readonly Row[], records: Records) {
   const training = Array.from({ length: foldCount }, (_, fold) => {
     const kept = trainingRows.filter((r) => foldOf.get(r.cartridge) !== fold)
     const held = trainingRows.filter((r) => foldOf.get(r.cartridge) === fold)
-    const fitted = fittedOn(kept, records, interior, held)
+    const fitted = fittedOn(kept, records, interior, { velocitySigma, held })
     return withCovariates(outcomes(held, fitted, interior, ['training']), fitted)
   })
-  const fitted = fittedOn(rows, records, interior)
+  const fitted = fittedOn(rows, records, interior, { velocitySigma })
   const validation = withCovariates(outcomes(rows, fitted, interior, ['validation']), fitted)
   return {
     training: training.flatMap((t) => t.scored),

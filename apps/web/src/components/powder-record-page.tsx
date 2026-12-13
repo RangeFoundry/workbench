@@ -18,7 +18,7 @@ import {
 } from '../lib/manufacturers.ts'
 import { fittedEnergyRatio } from '../lib/powder-record.ts'
 import { workbenchHref } from '../lib/query.ts'
-import { powderParameterGroups, powderRowGroups, powderStrip } from '../lib/record-fields.ts'
+import { classed, powderParameterGroups, powderRowGroups, powderStrip, withConfidence } from '../lib/record-fields.ts'
 import { tunePowderHref } from '../lib/tune-href.ts'
 import englishMessages from '../locales/en/components/powder-record-page.json' with { type: 'json' }
 import { type BurnRatePlace, BurnRateSummary, type Neighbour } from './burn-rate-section.tsx'
@@ -77,8 +77,16 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
   const manufacturerName = names.get(p.manufacturer)
   const curve = classifyPowder(p, names)
   const ratio = fittedEnergyRatio(p)
-  const parameters = powderParameterGroups(p, uncertaintyFactor, ratio === undefined ? undefined : { value: ratio })
-  const data = powderRowGroups(p, cartridgeNames).filter((g) => g.rows.length > 0)
+  const parameters = withConfidence(
+    powderParameterGroups(p, uncertaintyFactor, ratio === undefined ? undefined : { value: ratio }),
+    p,
+    manufacturerName,
+  )
+  const data = withConfidence(
+    powderRowGroups(p, cartridgeNames).filter((g) => g.rows.length > 0),
+    p,
+    manufacturerName,
+  )
   const properties = /*i18n*/ { id: 'powderRecord.data', message: 'Properties' }
   const { origin, set, listed } = useRecordSource('powders', p.id)
   return (
@@ -117,7 +125,10 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
       kind="powders"
       strip={
         <FieldStrip
-          items={powderStrip(p, placed, manufacturerName)}
+          items={powderStrip(p, placed, manufacturerName).map((i) => ({
+            ...i,
+            row: classed(i.row, p, manufacturerName),
+          }))}
           country={p.country ? countryOf(p.country) : undefined}
         />
       }

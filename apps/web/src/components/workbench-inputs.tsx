@@ -430,13 +430,13 @@ function LadderPreview() {
   )
 }
 
-/** Charge for a target beside the charge: the charge for a wanted velocity or pressure. */
+/** Charge for a target in the Charge block's head: the charge for a wanted velocity or pressure. */
 function FindCharge() {
   const open = useContext(ChargeTargetOpen)
   const { t } = useTranslation()
   if (!open) return null
   return (
-    <Button className="find-charge wide" size="compact-xs" variant="subtle" onClick={open}>
+    <Button className="find-charge" size={controlSize.row.button} variant="subtle" onClick={open}>
       {t('Find charge…')}
     </Button>
   )
@@ -790,11 +790,14 @@ function OwnBlock({
   id,
   title,
   next,
+  action,
   children,
 }: {
   id: 'length' | 'charge'
   title: string
   next?: boolean
+  /** A button at the head's end, as Find charge. */
+  action?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -810,6 +813,7 @@ function OwnBlock({
         <h2 id={`block-${id}`} className="panel-title">
           {title}
         </h2>
+        {action}
       </div>
       <div className="panel-fields">{children}</div>
     </Paper>
@@ -832,9 +836,8 @@ function BulletLengthBlock() {
 function ChargeBlock({ next }: { next: boolean }) {
   const { t } = useTranslation()
   return (
-    <OwnBlock id="charge" title={t('Charge')} next={next}>
+    <OwnBlock id="charge" title={t('Charge')} next={next} action={<FindCharge />}>
       <LoadField name="charge" />
-      <FindCharge />
       <LadderKindChoice />
       <LadderInputs />
       <DirectionChoice />

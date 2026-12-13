@@ -346,10 +346,16 @@ describe('the measured case capacity of a load', () => {
 
   it('is read from a stored record of the load cartridge only', () => {
     const r = capacityRecord(cartridge, m3, new Date('2026-10-25T10:00:00Z'))
-    expect(capacityOfRecord(r, cartridge)).toBe(3.6)
+    expect(capacityOfRecord(r, cartridge)?.grams).toBe(3.6)
     expect(capacityOfRecord(r, 'catalogue:223-rem')).toBeUndefined()
     expect(capacityOfRecord({ kind: 'powder' }, cartridge)).toBeUndefined()
     expect(capacityOfRecord(undefined, cartridge)).toBeUndefined()
+    // a capacity from a link or a shared record stays someone else's once saved
+    expect(capacityOfRecord(capacityRecord(cartridge, m3, new Date(), 'shared'), cartridge)?.shared).toBe(true)
+    // the same grams from a link never replace the user's own record
+    expect(capacityRecord(cartridge, m3, new Date(), 'shared').id).not.toBe(
+      capacityRecord(cartridge, m3, new Date()).id,
+    )
   })
 
   it('is saved as the measured record, else the request not answered, else the choice', () => {
