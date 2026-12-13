@@ -181,6 +181,7 @@ import { resetToRecord } from './record-reset.ts'
 import type { Seated } from './seating-preview.tsx'
 import type { TrajectoryHandle } from './trajectory-form.tsx'
 import { useFieldUnits, useUnits } from './units-settings.tsx'
+import { useAutoRun } from './use-auto-run.ts'
 import { useBulletValues } from './use-bullet-values.ts'
 import { useCommit } from './use-commit.ts'
 import { type DragModel, useDragModel } from './use-drag-model.ts'
@@ -1633,6 +1634,14 @@ function useLateRun(pending: boolean) {
   return pending && late
 }
 
+/** With Run automatically on, Run hides: an opened load runs once nothing it `waits` for is left, so it never sits without a result or Run. */
+function useOpenedRun(waits: readonly unknown[], autoRun: { current: (opened: boolean) => void }) {
+  const ready = useAutoRun() && !waits.some(Boolean)
+  useEffect(() => {
+    if (ready) autoRun.current(true)
+  }, [ready, autoRun])
+}
+
 /** The load workbench's state and actions: inputs, records, seating, ladder, run and result. */
 export function useWorkbenchState() {
   const { choice, system } = useUnits()
@@ -3027,8 +3036,8 @@ export function useWorkbenchState() {
     return () => controller.abort()
   }, [cartridge?.id])
 
-  /** Runs a changed load once it is complete and valid; an invalid value shows its error only. */
-  function autoRun() {
+  /** Runs a changed or `opened` load once it is complete and valid; an invalid value shows its error only. */
+  function autoRun(opened = false) {
     const loading = Object.values(asked).some((a) => a && !a.failed)
     // a value is checked on blur: one still being typed has no shown error yet
     const invalid =
@@ -3037,7 +3046,7 @@ export function useWorkbenchState() {
       (gunWeight !== undefined && fieldError(firearmMassSpec, gunWeight, system, i18n) !== undefined) ||
       stepError() !== undefined ||
       inputsBlocked()
-    if (!changed || loading) return
+    if ((!changed && !opened) || loading) return
     if (cartridgeNeeded === 'cartridge') {
       setStatus({ say: (t) => t(cipRecordNeededMessage) })
       return
@@ -3939,6 +3948,10 @@ export function useWorkbenchState() {
   })
   const next = todo.findIndex((s) => !s.done)
   const nextPanel = outcome ? undefined : nextPanelOf(next, has(['volume']))
+  useOpenedRun(
+    [outcome, changed, pending, next !== -1, restoring.current, Object.values(asked).some((a) => a && !a.failed)],
+    autoRunNow,
+  )
 
   const recordBore = recordBoreOf({
     fields,
