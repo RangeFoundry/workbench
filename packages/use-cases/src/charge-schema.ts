@@ -4,7 +4,7 @@ import type { Exact } from './exact.ts'
 import {
   bulkDensityBound,
   type InteriorBaseShape,
-  interiorBase,
+  interiorBody,
   interiorExample,
   type M3LoadShape,
 } from './interior-schema.ts'
@@ -45,9 +45,9 @@ const target = z
   })
   .describe('The quantity the run reaches at the solved charge and its value.')
 
-const m3Load = interiorBase.shape.load
+const m3Load = interiorBody.shape.load
 
-const chargeBodyParser = interiorBase
+const chargeBodyParser = interiorBody
   .omit({ model: true, ladder: true, maximumPressure: true })
   .extend({
     load: m3Load
@@ -68,7 +68,7 @@ const chargeBodyParser = interiorBase
     secondTarget: target
       .optional()
       .describe('A second target: the answer takes the smaller of the two charges and names the limiting target.'),
-    powder: interiorBase.shape.cartridge.describe(
+    powder: interiorBody.shape.cartridge.describe(
       'Powder record id. Its bulk density applies when load.propellant.bulkDensity is absent.',
     ),
   })

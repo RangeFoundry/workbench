@@ -6,7 +6,7 @@ description: The known sources of variation of a load, each with its size and so
 
 # How close a result is
 
-A result is a simulation, not load data, and nothing on this page is a statement about a particular load. Two things lie between a result and what a firearm does with a load: the variation of the real load, and the error of the model. Neither is in the [peak-pressure range](models/interior-pressure-range.md) or the [sampled band](models/interior-sampled-band.md) of a result. They move six inputs within [default tolerances](models/interior-pressure-range.md#default-tolerances) that are assumptions without a source, and they leave the model error out.
+A result is a simulation, not load data, and nothing on this page is a statement about a particular load. Two things lie between a result and what a firearm does with a load: the variation of the real load, and the error of the model. Neither is in the [peak-pressure range](models/interior-pressure-range.md) of a result. It moves six inputs within [default tolerances](models/interior-pressure-range.md#default-tolerances) that are assumptions without a source, and it leaves the model error out.
 
 ## Error of the model on held-out data
 

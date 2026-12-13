@@ -5,11 +5,9 @@ import {
   type PressureRange,
   type PressureTolerances,
   pressureToleranceDefaults,
-  type SampledBand,
-  type SamplingOptions,
 } from '@rangefoundry/ballistics'
 import { assertFinite, notice, unprocessable } from './answer.ts'
-import { type InteriorBody, m3Options, maxPoints, samplingDefaults } from './interior-schema.ts'
+import { type InteriorBody, m3Options, maxPoints } from './interior-schema.ts'
 import { type CartridgeWithSpecs, limitCheck, maximumCheck } from './limits.ts'
 import { caps } from './schemas.ts'
 import { type ComputeRunner, ComputeTimeout, taskTimeoutMs } from './tasks.ts'
@@ -36,7 +34,6 @@ type Run =
   | {
       result: unknown
       pressureRange: PressureRange
-      sampled?: SampledBand | undefined
       limits?: unknown
       warnings: unknown
       maximumCheck?: unknown
@@ -76,15 +73,13 @@ type RunSetup = {
 /** The runs of an M3 body by charge. */
 function m3Runner(body: InteriorBody, { compute, cartridge, tolerances, resolved }: RunSetup) {
   const options = m3Options(caps.interiorSteps, body.options)
-  const sampling = body.sampling && overlay<Omit<SamplingOptions, 'now'>>(samplingDefaults, body.sampling)
   return async (charge: number): Promise<Run> => {
     const load = { ...body.load, charge }
-    const { result, range, sampled } = await compute.run({
+    const { result, range } = await compute.run({
       kind: 'interiorM3',
       load,
       options,
       tolerances,
-      sampling,
     })
     if (!result.valid)
       return {
@@ -102,7 +97,6 @@ function m3Runner(body: InteriorBody, { compute, cartridge, tolerances, resolved
       ...(body.maximumPressure !== undefined && {
         maximumCheck: maximumCheck(checked.pressureRange, body.maximumPressure),
       }),
-      sampled,
     }
   }
 }

@@ -349,7 +349,7 @@ One target with at least 4 rings matched and a score of 2.5 calibrates the sheet
 
 The active group takes the target for ring scoring, with the bull found (step 6) where there is one, and with the event the user chose, else the event of its discipline on this target, else the target's event at the group's distance: of the federation chosen for the Discipline list, else of the federation that publishes the target, else of the one federation that shoots the target there. Otherwise the group has no event and the Discipline list stays empty: no federation is guessed (`apps/web/src/lib/face-sheet.ts`, `calibrateSheetOnFace`).
 
-Code: `packages/target-recognition/src/face-search.ts`, `findFace`, `holeSize`. `packages/target-recognition/src/target-face.ts`, `searchFaces`, `confidenceOf`, `ringLines`, `ringPlane`, `matchFaces`, `scoreMatch`, `shareInFrame`, `fitFace`, `placedOnSheet`, `TIE`, `SCALE_TOLERANCE`, `BLACK_PX`. `packages/target-recognition/src/face-image.ts`, `blackAreas`, `blobOf`, `shareInside`, `paperAround`. `packages/shot-groups/src/ellipse.ts`, `ransacEllipse`, `concentricPlane`.
+Code: `packages/target-recognition/src/face-search.ts`, `findFace`, `holeSize`. `packages/target-recognition/src/target-face.ts`, `searchFaces`, `confidenceOf`, `ringLines`, `ringPlane`, `matchFaces`, `scoreMatch`, `shareInFrame`, `fitFace`, `placedOnSheet`, `TIE`, `SCALE_TOLERANCE`, `BLACK_PX`. `packages/target-recognition/src/face-image.ts`, `blackAreas`, `blobOf`, `shareInside`, `paperAround`. `packages/shot-groups/src/ellipse.ts`, `ransacEllipse`, `concentricPlane`. `packages/statistics/src/random.ts`, `seededUniforms`.
 
 ### Reference-object scale
 

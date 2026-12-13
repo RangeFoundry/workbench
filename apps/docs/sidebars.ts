@@ -19,7 +19,6 @@ const sidebars: SidebarsConfig = {
       'interior-curve-fit',
       'interior-charge-solver',
       'interior-pressure-range',
-      'interior-sampled-band',
       'interior-velocity-ladder',
       'interior-ladder-impact',
     ]),

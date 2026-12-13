@@ -21,8 +21,6 @@ const slow = {
     absoluteTolerance: 1e-15,
   },
 }
-/** Runs until its 3000 ms sampling budget ends on any machine (2000 draws of 36 ms); the timeout test's deadline at half of that leaves the replacement worker its start (module load, 0.2 s and more on a busy host) and a fast request. */
-const endless = { ...slow, sampling: { samples: 2000, budgetMs: 3000 } }
 const fast = {
   shot: flatShot,
   ranges: [100],
@@ -83,31 +81,6 @@ describe('compute pool through the API', () => {
       const res = await running
       expect(res.statusCode).toBe(200)
       expect(res.json().pressureRange.complete).toBe(true)
-    })
-  })
-
-  it('answers 503 timeout for a slow request and replaces the worker', async () => {
-    await withApp({ workerCount: 1, maxQueue: 0, timeoutMs: 1500 }, async (app) => {
-      const res = await app.inject({
-        method: 'POST',
-        url: `${API_PREFIX}/interior`,
-        payload: endless,
-      })
-      expect(res.statusCode).toBe(503)
-      expect(res.headers['retry-after']).toBeUndefined()
-      expect(res.json()).toEqual({
-        statusCode: 503,
-        error: 'Service Unavailable',
-        message: 'computation did not finish within 1500 ms',
-        reason: 'timeout',
-        notice: 'simulation, not load data',
-      })
-      const next = await app.inject({
-        method: 'POST',
-        url: `${API_PREFIX}/exterior/trajectory`,
-        payload: fast,
-      })
-      expect(next.statusCode).toBe(200)
     })
   })
 

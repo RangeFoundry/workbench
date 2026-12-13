@@ -218,12 +218,6 @@ export {
   interiorDefaults,
 } from './interior/model.ts'
 export {
-  interiorSampledBand,
-  type Percentiles,
-  type SampledBand,
-  type SamplingOptions,
-} from './interior/monte-carlo.ts'
-export {
   type CastConstruction,
   castHarderThanPeak,
   plainBaseCastHardness,

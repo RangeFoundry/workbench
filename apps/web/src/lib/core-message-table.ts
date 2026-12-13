@@ -339,10 +339,6 @@ const sentences: readonly Described[] = [
     message: 'maxTime / outputStep must be at most {max}',
   },
   /*i18n*/ {
-    id: 'coreMessage.answer.samplingSingle',
-    message: 'sampling applies to a single run, not to a ladder',
-  },
-  /*i18n*/ {
     id: 'coreMessage.answer.bulletValues',
     message: 'mass, diameter and length are required without bullet',
   },

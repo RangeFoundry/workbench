@@ -32,8 +32,8 @@ export const pressureToleranceDefaults: Readonly<PressureTolerances> = Object.fr
   startPressureFraction: 0.2,
 })
 
-/** Every input with a tolerance, in the order the range and the sampled band apply them. */
-export const pressureInputs: readonly PressureInput[] = [
+/** Every input with a tolerance, in the order the range applies them. */
+const pressureInputs: readonly PressureInput[] = [
   'chargeFraction',
   'volumeFraction',
   'massFraction',
@@ -74,7 +74,7 @@ export interface PressureRange {
   cases: PressureCase[]
 }
 
-/** Moves one input of a load by `side` times its tolerance, or returns a reason when that leaves the model; the range passes 1 or -1 (the ends of the tolerance), the sampling any number. */
+/** Moves one input of a load by `side` times its tolerance, or returns a reason when that leaves the model (1 or -1: the ends of the tolerance). */
 export type ApplyTolerance<L> = (load: L, side: number, tolerance: number) => L | string
 
 /** The peak of one moved load, or the reason it has none. */
@@ -216,7 +216,7 @@ export function placeMaximum(range: PressureRange, maximum: number): MaximumPlac
 }
 
 const relative = (value: number, side: number, t: number) => value * (1 + side * t)
-/** How each input of an `InteriorLoad` moves, shared by the range and the sampled band. */
+/** How each input of an `InteriorLoad` moves, as the range applies it. */
 export const interiorApply: Record<PressureInput, ApplyTolerance<InteriorLoad>> = {
   chargeFraction: (l, s, t) => ({ ...l, charge: relative(l.charge, s, t) }),
   volumeFraction: (l, s, t) => ({
