@@ -79,7 +79,12 @@ it('runs no e2e for unit tests, tools and other workflows, and nothing for prose
 })
 
 it('runs the e2e job for the scripts that build and serve the export', () => {
-  for (const f of ['tools/src/pages.ts', 'tools/src/pages-serve.ts', 'tools/src/executable.ts'])
+  for (const f of [
+    'tools/src/pages.ts',
+    'tools/src/pages-base.ts',
+    'tools/src/pages-serve.ts',
+    'tools/src/executable.ts',
+  ])
     expect(plan([f], closure), f).toMatchObject({ check: true, e2e: true })
 })
 

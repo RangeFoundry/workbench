@@ -117,7 +117,7 @@ it('deletes only the outdated precaches of its own scope', () => {
   ])
 })
 
-it('takes the root caches of the earlier edition as legacy, not its own or the next edition', () => {
+it("takes the earlier edition's root caches as legacy at every scope, and its next: caches only at next/", () => {
   const names = [
     'rangefoundry-shell-abc',
     'rangefoundry-records',
@@ -125,7 +125,15 @@ it('takes the root caches of the earlier edition as legacy, not its own or the n
     'next:rangefoundry-shell-def',
     'other-site-cache',
   ]
-  expect(names.filter(isLegacyCache)).toEqual(['rangefoundry-shell-abc', 'rangefoundry-records'])
+  expect(names.filter(isLegacyCache('https://rangefoundry.github.io/workbench/'))).toEqual([
+    'rangefoundry-shell-abc',
+    'rangefoundry-records',
+  ])
+  expect(names.filter(isLegacyCache('https://rangefoundry.github.io/workbench/next/'))).toEqual([
+    'rangefoundry-shell-abc',
+    'rangefoundry-records',
+    'next:rangefoundry-shell-def',
+  ])
 })
 
 it('keeps the newest entries of a runtime cache up to its limit', async () => {

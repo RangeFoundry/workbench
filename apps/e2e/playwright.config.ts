@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 import { safetyAck } from './tests/web/nav.ts'
 
 // a trailing slash, so the specs' `./path` stays below the base path
-const webUrl = (process.env.WEB_URL ?? 'http://localhost:3003').replace(/\/?$/, '/')
+const webUrl = (process.env.WEB_URL ?? 'http://localhost:3003/workbench').replace(/\/?$/, '/')
 /** The Pages site (`pnpm run pages:serve`), with its base path and a trailing slash. Unset: no project `pages`. */
 const pagesUrl = process.env.PAGES_URL?.replace(/\/?$/, '/')
 /** Set: projects `firefox` and `webkit` run the smoke spec against `WEB_URL`. */

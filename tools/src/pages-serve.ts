@@ -1,10 +1,10 @@
-/** Serves `pages/` (written by `pages.ts`) as a static host does, under `PAGES_BASE_PATH` on `PORT` (default 3003): a directory answers its `index.html`, a missing file the site's `404.html` with status 404; for local review and the e2e project `pages`. */
+/** Serves `pages/` (written by `pages.ts`) as a static host does, under the base path of `pages-base.ts` on `PORT` (default 3003): a directory answers its `index.html`, a missing file the site's `404.html` with status 404; for local review and the e2e project `pages`. */
 import { createReadStream, statSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { pagesBase } from './pages-base.ts'
 
-const base = process.env.PAGES_BASE_PATH ?? ''
 const port = Number(process.env.PORT ?? 3003)
 const root = fileURLToPath(new URL('../../pages/', import.meta.url))
 const types: Record<string, string> = {
@@ -80,5 +80,7 @@ export const serve = (root: string, base: string) => (req: IncomingMessage, res:
   })
 }
 
-if (import.meta.main)
+if (import.meta.main) {
+  const base = pagesBase(process.env)
   createServer(serve(root, base)).listen(port, () => console.log(`pages/ on http://localhost:${port}${base}/`))
+}

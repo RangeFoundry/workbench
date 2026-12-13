@@ -3,10 +3,9 @@ import { spawn } from 'node:child_process'
 import { cpSync, globSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { executable } from './executable.ts'
+import { pagesBase } from './pages-base.ts'
 
-const base = process.env.PAGES_BASE_PATH ?? ''
-// Vite's base without its trailing slash: empty, or a path that starts with a slash and does not end in one
-if (!/^(\/[^/]+)*$/.test(base)) throw new Error('PAGES_BASE_PATH must be "" or a path such as /workbench')
+const base = pagesBase(process.env)
 
 const sample = process.argv.includes('--sample')
 const docs = !sample && !process.argv.includes('--no-docs')
@@ -40,8 +39,6 @@ renameSync(at('apps/web/dist/client'), site)
 cpSync(`${site}/_shell.html`, `${site}/404.html`)
 // the offline layer's worker, built outside dist/client by the web build's scripts/service-worker.mts
 cpSync(at('apps/web/dist/sw/sw.js'), `${site}/sw.js`)
-// the next edition registered its worker below next/: the cleanup worker replaces it
-cpSync(at('apps/web/scripts/cleanup-sw.js'), `${site}/next/sw.js`)
 const bytes = globSync('assets/**', { cwd: site })
   .map((file) => statSync(`${site}/${file}`))
   .filter((stat) => stat.isFile())

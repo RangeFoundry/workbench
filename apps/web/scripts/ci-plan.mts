@@ -39,7 +39,7 @@ const e2eInputs = [
   // the test fixture records, which the e2e build adds to the bundle
   /^tooling\/test-kit\/records\//,
   /^(compose\.yaml|\.dockerignore)$/,
-  /^tools\/src\/(pages|pages-serve|executable)\.ts$/,
+  /^tools\/src\/(pages|pages-base|pages-serve|executable)\.ts$/,
 ]
 
 /** Files whose change needs the docs image built, which runs the docs site build: the site, the libraries of its reference (every package, each with a `typedoc.json` on the shared base) with the palette it imports, the API whose document it prints, and the compose service. */
