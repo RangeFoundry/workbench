@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.3.0](https://github.com/RangeFoundry/workbench/compare/web-v0.2.1...web-v0.3.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* one pressure range per step; the sampled band and the API's sampling option go ([#303](https://github.com/RangeFoundry/workbench/issues/303))
+
+### Features
+
+* a confidence class on every value, derived from provenance ([#258](https://github.com/RangeFoundry/workbench/issues/258)) ([5ee4c39](https://github.com/RangeFoundry/workbench/commit/5ee4c39fa87f03b391e1f0251b07aa5829af022c))
+* one pressure range per step; the sampled band and the API's sampling option go ([#303](https://github.com/RangeFoundry/workbench/issues/303)) ([eecfe82](https://github.com/RangeFoundry/workbench/commit/eecfe82428878a5f791d456adabd3e2a8849ee1b))
+* **pages:** leave next/ to the build of main, with no next/ folder in the root build ([#309](https://github.com/RangeFoundry/workbench/issues/309)) ([0823016](https://github.com/RangeFoundry/workbench/commit/0823016b91e7894d582ff12eda1414f88015258f))
+* **target-recognition:** a photo without paper takes its scale from the holes found and the caliber ([#325](https://github.com/RangeFoundry/workbench/issues/325)) ([e3402a3](https://github.com/RangeFoundry/workbench/commit/e3402a359be34acf194111be58d147e8cffb71b3))
+* **target-recognition:** the paper scale takes the face record's sheet size before A4 ([#323](https://github.com/RangeFoundry/workbench/issues/323)) ([7493853](https://github.com/RangeFoundry/workbench/commit/7493853ebe295a9d47a4ba08854b73aa3a2b7f41))
+* **web:** hide Run while Run automatically is on ([#308](https://github.com/RangeFoundry/workbench/issues/308)) ([9730876](https://github.com/RangeFoundry/workbench/commit/97308766fe161d0f4ecfdf17a5e49fbc99ee1611))
+* **web:** the reset between label and value, and inputs that fit the wide screens ([#306](https://github.com/RangeFoundry/workbench/issues/306)) ([1fb15b1](https://github.com/RangeFoundry/workbench/commit/1fb15b1701e55278ab180cea021cc34bc6f9b5b1))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/api bumped to 0.2.0
+    * @rangefoundry/ballistics bumped to 0.2.0
+    * @rangefoundry/catalog bumped to 0.1.3
+    * @rangefoundry/importers bumped to 0.1.3
+    * @rangefoundry/schema bumped to 0.1.3
+    * @rangefoundry/svg-drawings bumped to 0.1.3
+    * @rangefoundry/use-cases bumped to 0.2.0
+  * devDependencies
+    * @rangefoundry/catalog-files bumped to 0.1.3
+
 ## [0.2.1](https://github.com/RangeFoundry/workbench/compare/web-v0.2.0...web-v0.2.1) (2026-12-12)
 
 

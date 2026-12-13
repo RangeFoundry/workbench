@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.0](https://github.com/RangeFoundry/workbench/compare/ballistics-v0.1.1...ballistics-v0.2.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* one pressure range per step; the sampled band and the API's sampling option go ([#303](https://github.com/RangeFoundry/workbench/issues/303))
+
+### Features
+
+* **cli:** a harness that scores interior model variants on held-out rows, and a noise floor ([#274](https://github.com/RangeFoundry/workbench/issues/274)) ([bf51a88](https://github.com/RangeFoundry/workbench/commit/bf51a883b0d5dc0bf271d93f97a322580a3dcfe8))
+* one pressure range per step; the sampled band and the API's sampling option go ([#303](https://github.com/RangeFoundry/workbench/issues/303)) ([eecfe82](https://github.com/RangeFoundry/workbench/commit/eecfe82428878a5f791d456adabd3e2a8849ee1b))
+
+
+### Bug fixes
+
+* **ballistics:** scale the chamber area with the bore area in a prediction ([#310](https://github.com/RangeFoundry/workbench/issues/310)) ([3a0cca5](https://github.com/RangeFoundry/workbench/commit/3a0cca5edb05093cb348130012a3daa1784a2562))
+
 ## [0.1.1](https://github.com/RangeFoundry/workbench/compare/ballistics-v0.1.0...ballistics-v0.1.1) (2026-12-10)
 
 

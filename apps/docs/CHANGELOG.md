@@ -1,5 +1,49 @@
 # Changelog
 
+## [0.3.0](https://github.com/RangeFoundry/workbench/compare/docs-v0.2.1...docs-v0.3.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* one pressure range per step; the sampled band and the API's sampling option go ([#303](https://github.com/RangeFoundry/workbench/issues/303))
+
+### Features
+
+* a confidence class on every value, derived from provenance ([#258](https://github.com/RangeFoundry/workbench/issues/258)) ([5ee4c39](https://github.com/RangeFoundry/workbench/commit/5ee4c39fa87f03b391e1f0251b07aa5829af022c))
+* **cli:** a harness that scores interior model variants on held-out rows, and a noise floor ([#274](https://github.com/RangeFoundry/workbench/issues/274)) ([bf51a88](https://github.com/RangeFoundry/workbench/commit/bf51a883b0d5dc0bf271d93f97a322580a3dcfe8))
+* **cli:** the variant harness probes each row at 1.02 times its charge and adds a pressure clause ([#319](https://github.com/RangeFoundry/workbench/issues/319)) ([4044c7c](https://github.com/RangeFoundry/workbench/commit/4044c7ccc3618fcc91121328c905191a54bb80c0))
+* **cli:** verify and compare tables show the fit's exponent and factors ([#311](https://github.com/RangeFoundry/workbench/issues/311)) ([15ce11a](https://github.com/RangeFoundry/workbench/commit/15ce11a67df5dd251202b44572c79b83ec444360))
+* one pressure range per step; the sampled band and the API's sampling option go ([#303](https://github.com/RangeFoundry/workbench/issues/303)) ([eecfe82](https://github.com/RangeFoundry/workbench/commit/eecfe82428878a5f791d456adabd3e2a8849ee1b))
+* **pages:** leave next/ to the build of main, with no next/ folder in the root build ([#309](https://github.com/RangeFoundry/workbench/issues/309)) ([0823016](https://github.com/RangeFoundry/workbench/commit/0823016b91e7894d582ff12eda1414f88015258f))
+* **target-recognition:** a photo without paper takes its scale from the holes found and the caliber ([#325](https://github.com/RangeFoundry/workbench/issues/325)) ([e3402a3](https://github.com/RangeFoundry/workbench/commit/e3402a359be34acf194111be58d147e8cffb71b3))
+* **target-recognition:** the holdout gate prints whether each detector meets the hole bar ([#321](https://github.com/RangeFoundry/workbench/issues/321)) ([74bb2c1](https://github.com/RangeFoundry/workbench/commit/74bb2c12b9f0890d8a2be6d3af19817894bcb64a))
+* **target-recognition:** the paper scale takes the face record's sheet size before A4 ([#323](https://github.com/RangeFoundry/workbench/issues/323)) ([7493853](https://github.com/RangeFoundry/workbench/commit/7493853ebe295a9d47a4ba08854b73aa3a2b7f41))
+
+
+### Bug fixes
+
+* **ballistics:** scale the chamber area with the bore area in a prediction ([#310](https://github.com/RangeFoundry/workbench/issues/310)) ([3a0cca5](https://github.com/RangeFoundry/workbench/commit/3a0cca5edb05093cb348130012a3daa1784a2562))
+
+
+### Performance
+
+* **cli:** fit powders on worker threads and cut the CLI test time ([#312](https://github.com/RangeFoundry/workbench/issues/312)) ([4d2de36](https://github.com/RangeFoundry/workbench/commit/4d2de3628c34585228f7b49f40201d30394fecde))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/api bumped to 0.2.0
+  * devDependencies
+    * @rangefoundry/ballistics bumped to 0.2.0
+    * @rangefoundry/cli bumped to 0.1.3
+    * @rangefoundry/catalog bumped to 0.1.3
+    * @rangefoundry/svg-drawings bumped to 0.1.3
+    * @rangefoundry/importers bumped to 0.1.3
+    * @rangefoundry/schema bumped to 0.1.3
+    * @rangefoundry/web bumped to 0.3.0
+
 ## [0.2.1](https://github.com/RangeFoundry/workbench/compare/docs-v0.2.0...docs-v0.2.1) (2026-12-12)
 
 

@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.2.0](https://github.com/RangeFoundry/workbench/compare/api-v0.1.2...api-v0.2.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* one pressure range per step; the sampled band and the API's sampling option go ([#303](https://github.com/RangeFoundry/workbench/issues/303))
+
+### Features
+
+* a confidence class on every value, derived from provenance ([#258](https://github.com/RangeFoundry/workbench/issues/258)) ([5ee4c39](https://github.com/RangeFoundry/workbench/commit/5ee4c39fa87f03b391e1f0251b07aa5829af022c))
+* one pressure range per step; the sampled band and the API's sampling option go ([#303](https://github.com/RangeFoundry/workbench/issues/303)) ([eecfe82](https://github.com/RangeFoundry/workbench/commit/eecfe82428878a5f791d456adabd3e2a8849ee1b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/ballistics bumped to 0.2.0
+    * @rangefoundry/catalog bumped to 0.1.3
+    * @rangefoundry/schema bumped to 0.1.3
+    * @rangefoundry/use-cases bumped to 0.2.0
+
 ## [0.1.2](https://github.com/RangeFoundry/workbench/compare/api-v0.1.1...api-v0.1.2) (2026-12-12)
 
 

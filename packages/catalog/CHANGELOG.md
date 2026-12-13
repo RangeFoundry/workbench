@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.3](https://github.com/RangeFoundry/workbench/compare/catalog-v0.1.2...catalog-v0.1.3) (2026-12-13)
+
+
+### Features
+
+* a confidence class on every value, derived from provenance ([#258](https://github.com/RangeFoundry/workbench/issues/258)) ([5ee4c39](https://github.com/RangeFoundry/workbench/commit/5ee4c39fa87f03b391e1f0251b07aa5829af022c))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/schema bumped to 0.1.3
+
 ## [0.1.2](https://github.com/RangeFoundry/workbench/compare/catalog-v0.1.1...catalog-v0.1.2) (2026-12-12)
 
 
