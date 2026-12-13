@@ -3,6 +3,7 @@ import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
 import { loadForm, openDrawingValues, openMore } from './workbench.ts'
+import { autoRunOff } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -113,6 +114,7 @@ async function withBurnlessPowder(page: Page) {
 test('the powder choosers hide powders without burn values until the filter is off, and such a powder cannot run', async ({
   page,
 }) => {
+  await autoRunOff(page)
   await withBurnlessPowder(page)
   await gotoHydrated(page, '/workbench?cartridge=308-win')
   const search = loadForm(page).getByRole('combobox', { name: /^Search powders/ })

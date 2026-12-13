@@ -2,8 +2,12 @@ import { expect, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { loadForm, openSavedLoad } from './workbench.ts'
+import { autoRunOff } from './workbench-run.ts'
 
-test.beforeEach(({ page }) => storeUnits(page))
+test.beforeEach(async ({ page }) => {
+  await storeUnits(page)
+  await autoRunOff(page)
+})
 
 const run = (page: Page) => page.getByRole('button', { name: 'Run simulation' })
 

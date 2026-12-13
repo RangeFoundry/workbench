@@ -6,13 +6,14 @@ import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
 import { chooseSavedLoad, fixtureLoad, fixtureRifle, loadForm } from './workbench.ts'
-import { runSettled } from './workbench-run.ts'
+import { autoRunOff, runSettled } from './workbench-run.ts'
 import { untilControlled } from './worker.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
-/** Stores the fixture load with a 9-step ladder, opens it in the workbench and runs it. */
+/** Stores the fixture load with a 9-step ladder, opens it in the workbench and runs it with Run. */
 async function openNineSteps(page: Page) {
+  await autoRunOff(page)
   const { analysis } = fixtureLoad.data
   const data = {
     ...fixtureLoad.data,

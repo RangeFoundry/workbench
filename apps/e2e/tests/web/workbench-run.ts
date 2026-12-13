@@ -2,6 +2,9 @@ import { expect, type Page } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { loadForm, openSavedLoad } from './workbench.ts'
 
+/** Before every page load, Run automatically off: the Workbench shows Run only then. */
+export const autoRunOff = (page: Page) => page.addInitScript(() => localStorage.setItem('workbenchAutoRun', 'off'))
+
 /** Runs the shown load and gives the result line: step, charge, peak pressure and muzzle velocity. */
 export async function runLine(page: Page) {
   await loadForm(page)

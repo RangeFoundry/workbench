@@ -13,12 +13,12 @@ import {
 } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { Database, FlaskConical, Ruler, SlidersHorizontal } from 'lucide-react'
-import { type ReactNode, useRef, useSyncExternalStore } from 'react'
+import { type ReactNode, useRef } from 'react'
 import { buildLine, sourceAddress } from '@/platform/build-env.ts'
 import { chooseLanguage, type Language, languages, useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { useDataSets } from '../lib/data-sets.ts'
-import { readAutoRun, storeAutoRun, subscribeAutoRun } from '../lib/workbench-defaults.ts'
+import { storeAutoRun } from '../lib/workbench-defaults.ts'
 import englishMessages from '../locales/en/components/settings-sections.json' with { type: 'json' }
 import { DataSourcesForm } from './data-sources-settings.tsx'
 import { useInstall } from './install-button.tsx'
@@ -27,6 +27,7 @@ import { RepositoryLink } from './repository-link.tsx'
 import type { SettingsTab } from './settings-dialog.ts'
 import { setSingleKeys, useSingleKeys } from './shortcuts.tsx'
 import { UnitsForm } from './units-settings.tsx'
+import { useAutoRun } from './use-auto-run.ts'
 import { useExpertMode } from './use-more-fields.ts'
 import { useTabInView } from './use-tab-in-view.ts'
 import { WorkbenchDefaultsForm } from './workbench-defaults.tsx'
@@ -97,7 +98,7 @@ function Keyboard() {
 /** Expert mode and auto-run behavior switches for the Load workbench. */
 function WorkbenchBehavior() {
   const [expert, setExpert] = useExpertMode()
-  const autoRun = useSyncExternalStore(subscribeAutoRun, readAutoRun, () => true)
+  const autoRun = useAutoRun()
   const { i18n } = useLingui()
   return (
     <Stack gap="md">

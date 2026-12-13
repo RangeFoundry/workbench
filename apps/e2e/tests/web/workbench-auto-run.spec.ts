@@ -46,6 +46,20 @@ for (const [what, text] of [
     await expect(resultLine(page)).toHaveText(before ?? '')
   })
 
+test('with Run automatically on, Run shows only after a failed run', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await gotoHydrated(page, '/workbench')
+  await openSavedLoad(page)
+  const run = page.getByRole('button', { name: 'Run simulation' })
+  await expect(run).toHaveCount(0)
+  // 60 g does not fit the chamber: the model refuses the load
+  await charge(page).fill('60')
+  await expect(run).toHaveCount(1, { timeout: 15_000 })
+  await charge(page).fill('2.4')
+  await expect(resultLine(page)).toBeAttached({ timeout: 15_000 })
+  await expect(run).toHaveCount(0)
+})
+
 test('with Run automatically off, only Run runs', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await gotoHydrated(page, '/powders')

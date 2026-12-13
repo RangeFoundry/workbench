@@ -2,11 +2,12 @@ import { expect, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { loadForm, openSavedLoad } from './workbench.ts'
-import { runSavedLoad } from './workbench-run.ts'
+import { autoRunOff, runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
 test('on a phone Run is one shown button and the form keeps no hidden focus stop for it', async ({ page }) => {
+  await autoRunOff(page)
   await page.setViewportSize({ width: 390, height: 800 })
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)

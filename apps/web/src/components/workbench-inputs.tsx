@@ -87,6 +87,7 @@ import { SegmentedRow } from './segmented-row.tsx'
 import { SettingsDialog } from './settings-dialog.ts'
 import { RecordSourceMark } from './source-mark.tsx'
 import { untypedLines } from './untyped-values.tsx'
+import { useRunShown } from './use-auto-run.ts'
 import { useCompleteOnly } from './use-complete-only.ts'
 import { type DragModel, useDragModel } from './use-drag-model.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
@@ -698,7 +699,8 @@ function useChosen(): Record<InputPanel, boolean> {
 
 /** The defaults line, then the input cards Cartridge, Gun, Bullet and Powder, each with its picker in its head, the blocks Bullet length and Charge, the figure, and the Run bar. */
 export function InputCards() {
-  const { inputs, nextPanel, todo } = useLoad()
+  const { inputs, nextPanel, todo, outcome } = useLoad()
+  const runShown = useRunShown(outcome)
   // the server and the first render lay out a phone; the desktop moves the figure to its tab once mounted
   const { t } = useTranslation()
   const inspector = useMediaQuery(inspectorFrame, false) ?? false
@@ -777,10 +779,12 @@ export function InputCards() {
         {!inspector && <div ref={setFigureCard} className="figure-host" />}
       </div>
       <LoadFigure host={inspector ? figureTab : figureCard} />
-      <div className="run-bar">
-        <RunButton />
-        <span className="run-hint">{t('or {shortcut}', { shortcut: shortcutLabel('run') })}</span>
-      </div>
+      {runShown && (
+        <div className="run-bar">
+          <RunButton />
+          <span className="run-hint">{t('or {shortcut}', { shortcut: shortcutLabel('run') })}</span>
+        </div>
+      )}
     </form>
   )
 }

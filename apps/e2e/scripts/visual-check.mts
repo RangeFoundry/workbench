@@ -8,7 +8,7 @@ import { chromium, type Page } from '@playwright/test'
 import { barButton } from '../tests/web/bar.ts'
 import { safetyAck } from '../tests/web/nav.ts'
 import { putRecords } from '../tests/web/user-store.ts'
-import { fixtureLoad, fixtureRifle } from '../tests/web/workbench.ts'
+import { fixtureLoad, fixtureRifle, loadForm } from '../tests/web/workbench.ts'
 
 export const presets = {
   // 308 Win., 8 x 51 R Lebel, a belted magnum (table III), a rimfire (V), a long case, a shotshell (VII)
@@ -126,8 +126,9 @@ async function workbenchReady(page: Page) {
     await page.getByLabel(/^Ladder steps/).fill(steps)
     await page.getByLabel(/^Step size/).fill('0.5')
   }
-  // at 390 px the readout bar's button, the last one, also opens the results
-  await page.getByRole('button', { name: 'Run simulation' }).last().click()
+  await loadForm(page)
+    .getByLabel(/^Charge mass/)
+    .press('Control+Enter')
   // at 390 px inputs and results are tabs: show the results
   const results = page.locator('.workspace-tablist').getByRole('tab', { name: 'Results' }).first()
   if (await results.isVisible()) await results.click()
