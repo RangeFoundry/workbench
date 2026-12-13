@@ -94,6 +94,8 @@ test('a cartridge design fills the fields it covers, draws the figure and is nam
   // the run and the print name the design
   await form.getByRole('combobox', { name: /^Search bullets/ }).fill('fixture 168')
   await page.getByRole('option', { name: /^Fixture Bullets 30 Cal 168 gr/ }).click()
+  // the bullet record's length block lands above the powder search: typed before it, the field moves out of view and hides its list
+  await expect(form.getByRole('region', { name: 'Bullet length' })).toBeVisible()
   await form.getByRole('combobox', { name: /^Search powders/ }).fill('FP40')
   await page.getByRole('option', { name: /FP40/ }).click()
   await field(/^Charge mass/).fill('2.4')

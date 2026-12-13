@@ -14,20 +14,21 @@ description: Whether one factor on the burn coefficient per cartridge, fitted on
 
 The [powder split](../models/validation.md#powder-split) of the validation protocol, crossed with its cartridge split. Another project reports such factors for autoloader and revolver cartridges with one burn coefficient per powder, fitted on half of the powders and tested on the other half ([ChamberSim Reloaded accuracy notes](https://github.com/Schildkroet/ChamberSim-Reloaded/blob/main/docs/ACCURACY.md), unverified). The cartridge split alone cannot score such a term, as a cartridge of the validation split has no row the fit read.
 
-- Burn coefficients: each powder fitted on its training-split rows as `verify --params fit-on-training` fits them (velocity sigma 0.03). The energies are those of the records, with the caveat of [Split](../models/validation.md#split).
-- Factor: for each cartridge of the validation split, from its rows of the powders of the `fit` half, at the burn coefficients above.
-- Scored: the rows of the validation split of the powders of the `held` half, at the burn coefficients above, without the factor (before) and with the factor of their cartridge (after). No scored row is read by either fit.
+The factor is the module `apps/cli/scripts/variants/cartridge-burn-factor.mts` of the [variant harness](../models/validation.md#variant-harness), a term per cartridge. The harness sets the protocol: a search on the training split with each source held out in turn, then one validation step on the powder split.
 
-A row counts only where both sides give a result; rows one side alone refuses are counted apart. Errors as on the validation page, overall, per source class and per barrel class (handgun under 300 mm, rifle). An estimated case capacity is not used, as in `verify`.
+- Burn coefficients: each powder fitted on the training rows of the fold as `verify --params fit-on-training` fits them (velocity sigma 0.03). The energies are those of the records, with the caveat of [Split](../models/validation.md#split).
+- Factor: for each cartridge, from its used rows at the burn coefficients above, an estimated case capacity not used, as in `verify`. In the search these are its training rows of the other sources; in the validation step, its validation rows of the powders of the `fit` half.
+- Scored: in the validation step, the validation rows of the powders of the `held` half, by `m3` without the factor (the baseline) and with the factor of their cartridge. No scored row is read by either fit.
 
-Accept rule, fixed before any result, the adoption rule of the [validation page](../models/validation.md#decisions): for both `maker-tested` and `independent`, the after median velocity error is at least 0.1 percentage points below the before one and the after P90 is not above it, and the velocity charge elasticity ratio of all rows moves not more than 0.05 further from 1 (not applied where either side has none). A class without numbers leaves the rule undecided. Pressure is reported and does not decide.
+Accept rule, fixed before any result: the harness's, the adoption rule of the [validation page](../models/validation.md#decisions) with its physical checks and pressure clauses ([Variant harness](../models/validation.md#variant-harness)).
 
-A group statistic stands on 5 rows at least; a smaller group prints its row counts only. The spread of the factors stands on 5 cartridges at least. The script prints no row, powder, cartridge, source, table name or factor of a cartridge.
+Each fold's fit gives the cartridges with a factor, those whose factor lies out of range, and the median, least and largest factor; the log holds the median, least and largest of each over the folds. Each factor stands on at least 30 rows of its cartridge. A fold's median, least and largest factor are null below 5 cartridges with a factor; from 5 on, the least and the largest factor are each one cartridge's factor, unnamed. The log names no row, powder, cartridge, source or table.
 
 Command, from the repository root after `pnpm run build`:
 
 ```sh
-node apps/cli/scripts/burn-factor.mts --rows <rows.csv|folder> [--records <dir>]...
+node apps/cli/scripts/variant-harness.mts --rows <rows> --records <records> --log <search-log.json> apps/cli/scripts/variants/cartridge-burn-factor.mts
+node apps/cli/scripts/variant-harness.mts --rows <rows> --records <records> --log <search-log.json> --validate apps/cli/scripts/variants/cartridge-burn-factor.mts
 ```
 
 ## Formulas
@@ -36,11 +37,11 @@ For a cartridge with $n$ used rows $i$ of the `fit` half at factor 1, the fitted
 
 $$\frac{1}{n} \sum_i \ln \frac{v_\text{model}(f\, B_i)}{v_i} = 0,$$
 
-with $B_i$ the fitted burn coefficient of the row's powder and $v_i$ its printed velocity, found by bisection on $\ln f$ between $\ln 0.5$ and $\ln 2$ (a faster burn gives a higher velocity). The sum runs over the rows used at factor 1 that the model also runs at $f$. The factor applied is $f = \exp\left(\frac{n}{n + k} \ln \hat f\right)$ with $k = 20$ rows, so a factor on few rows is pulled toward 1. A cartridge under 20 such rows, or whose $\hat f$ lies outside 0.5 to 2, keeps 1. Row minimum and $k$ were fixed before any result on measured rows.
+with $B_i$ the fitted burn coefficient of the row's powder and $v_i$ its printed velocity, found by bisection on $\ln f$ between $\ln 0.5$ and $\ln 2$ (a faster burn gives a higher velocity). The sum runs over the rows used at factor 1 that the model also runs at $f$. The factor applied is $f = \exp\left(\frac{n}{n + k} \ln \hat f\right)$ with $k = 30$ rows, so a factor on few rows is pulled toward 1. A cartridge under 30 such rows, or whose $\hat f$ lies outside 0.5 to 2, keeps 1. Row minimum and $k$ were fixed before any result on measured rows.
 
 ## Numbers
 
-Pending: the owner runs the command on the load rows that are not in the repository. The held-out median velocity error of 5.70 % for handguns and 2.76 % for rifles ([how close a result is](../how-close.md)) was not measured on held-out powders, so the before line of this command need not reproduce it.
+Pending: the owner runs the commands on the load rows that are not in the repository. The held-out median velocity error of 5.70 % for handguns and 2.76 % for rifles ([how close a result is](../how-close.md)) was not measured on held-out powders, so the baseline of the harness need not reproduce it.
 
 ## Result
 
@@ -53,9 +54,9 @@ Measured: load rows that are not in the repository, aggregates only, once the ow
 ## Where in the app
 
 - `apps/cli/src/split.ts`, `powderHalfOf`, the powder split.
-- `apps/cli/src/burn-factor.ts`, `cartridgeBurnFactor` and `withBurnFactor`.
-- `apps/cli/scripts/burn-factor.mts`, the measurement.
-- `apps/cli/src/before-after.ts`, the paired groups it shares with the [family priors](interior-family-priors-unseen-powder.md) check.
+- `apps/cli/src/burn-factor.ts`, `burnFactorOf` and its row rule `fewestFactorRows` and `shrinkageRows`.
+- `apps/cli/scripts/variants/cartridge-burn-factor.mts`, the harness module.
+- `apps/cli/scripts/variant-harness.mts`, the measurement, with the paired groups of `apps/cli/src/before-after.ts`.
 
 ## Confidence
 
