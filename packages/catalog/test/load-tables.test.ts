@@ -25,6 +25,7 @@ const product: Source = { title: 'Product page', fields: ['name', 'form'] }
 const powder = (...sources: Source[]) =>
   ({ id: 'test', interior: {}, provenance: { kind: 'published', sources } }) as unknown as Powder
 
+const publicFit: Source = { ...fitted, run: { version: 'a'.repeat(16) } }
 const fails = (s: Source) => checkFittedSources(powder(product, s), loadTables).length > 0
 
 describe('checkFittedSources', () => {
@@ -53,13 +54,22 @@ describe('checkFittedSources', () => {
     expect(checkFittedSources(powder(product), loadTables)).toEqual(['interior without a fitted source'])
   })
 
+  it('names a fitted source that claims origin public, under an open license too', () => {
+    const open: Source = { ...fitted, origin: 'public', license: 'CC0-1.0' }
+    expect(checkFittedSources(powder(product, open), loadTables)).toEqual([
+      `source 1 ("${table.title}") is fitted and claims origin public, which no fitted source may`,
+    ])
+    expect(checkFittedSources(powder(product, { ...publicFit, origin: 'public' }), undefined)).toEqual([
+      `source 1 ("${table.title}") is fitted and claims origin public, which no fitted source may`,
+    ])
+  })
+
   it('fails a fitted source on a record without interior', () => {
     const p = { ...powder(fitted), interior: undefined } as Powder
     expect(checkFittedSources(p, loadTables)).toEqual([`source 0 ("${table.title}"): fitted source without interior`])
   })
 })
 
-const publicFit: Source = { ...fitted, run: { version: 'a'.repeat(16) } }
 const publicFindings = (s: Source) => checkFittedSources(powder(product, s), undefined)
 
 describe('checkFittedSources in a records root without load tables', () => {

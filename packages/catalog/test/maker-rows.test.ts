@@ -432,24 +432,74 @@ describe('makerRows of loads and other kinds', () => {
     })
   })
 
-  it('refuses a record of another kind citing a manufacturer or a fitted source without an origin', () => {
+  it('refuses a record of another kind citing a manufacturer, or a fitted source without an origin or of origin public', () => {
     const maker = { title: 'Maker page', origin: 'manufacturer' }
     const book = { title: 'Rule book' }
+    const open = { title: 'Open fit', origin: 'public', license: 'CC0-1.0' }
     const found = rows({
-      primers: [cited('p1', 'published', book, maker), cited('p2', 'fitted', book)],
-      cartridges: [cited('c1', 'published', book)],
+      primers: [cited('p1', 'published', book, maker), cited('p2', 'fitted', book), cited('p3', 'fitted', open)],
+      cartridges: [cited('c1', 'published', book), cited('c2', 'published', open)],
     })
-    const finding = ['cites a manufacturer-origin source or a fitted source without an origin']
     expect(found).toEqual({
       primers: [
-        { id: 'p1', findings: finding },
-        { id: 'p2', findings: finding },
+        { id: 'p1', findings: ['cites source 1 ("Maker page"), of manufacturer origin'] },
+        { id: 'p2', findings: ['cites source 0 ("Rule book"), a fitted source that states no origin'] },
+        { id: 'p3', findings: ['cites source 0 ("Open fit"), a fitted source that claims origin public'] },
       ],
     })
   })
 
   it('keeps manufacturer records as identity records', () => {
     const maker = { title: 'Maker page', origin: 'manufacturer' }
-    expect(rows({ manufacturers: [cited('m1', 'published', maker)] })).toEqual({})
+    expect(rows({ manufacturers: [{ ...cited('m1', 'published', maker), name: 'Maker' }] })).toEqual({})
+  })
+})
+
+describe('makerRows of a capacity', () => {
+  it('admits a capacity citing a source of manufacturer origin, not a powder or a load', () => {
+    const maker = { ...page, origin: 'manufacturer' }
+    const found = rows(
+      {
+        capacities: [cited('c', 'published', maker)],
+        powders: [{ ...cited('p', 'computed', { ...maker, fields: ['thermochemistry'] }), thermochemistry }],
+        loads: [cited('l', 'published', maker)],
+      },
+      [
+        ['capacities/c.json', ['maker-article']],
+        ['powders/p.json', ['maker-article']],
+        ['loads/l.json', ['maker-article']],
+      ],
+    )
+    expect(found).toEqual({
+      powders: [{ id: 'p', findings: [coversFinding('thermochemistry')] }],
+      loads: [{ id: 'l', findings: ['cites source "maker-article", which counts as a maker\'s'] }],
+    })
+  })
+})
+
+const bySheet = (publisher: string, origin?: string) => ({ title: 'Data sheet', publisher, origin })
+const makerPublisher = (publisher: string) =>
+  `cites source 0 ("Data sheet"), which states no origin and whose publisher "${publisher}" is a manufacturer`
+
+describe('makerRows of a publisher of another kind', () => {
+  it("refuses a source that states no origin and names a maker's name or alias, in any case and spacing", () => {
+    const manufacturers = [{ id: 'acme', name: 'Acme Arms', aliases: ['Acme Powder Works'] }]
+    const found = rows({
+      manufacturers,
+      primers: [
+        cited('name', 'published', bySheet('ACME ARMS')),
+        cited('alias', 'measured', bySheet('acme powder works')),
+        cited('spaced', 'published', bySheet(' Acme\u00a0Arms ')),
+        cited('other', 'published', bySheet('Acme')),
+        cited('stated', 'published', bySheet('Acme Arms', 'standard')),
+      ],
+    })
+    expect(found).toEqual({
+      primers: [
+        { id: 'name', findings: [makerPublisher('ACME ARMS')] },
+        { id: 'alias', findings: [makerPublisher('acme powder works')] },
+        { id: 'spaced', findings: [makerPublisher(' Acme\u00a0Arms ')] },
+      ],
+    })
   })
 })

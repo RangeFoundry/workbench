@@ -7,7 +7,7 @@ exit 0
   "command": "fit",
   "inputs": {
     "rows": "19235896f2108afc8ee9a2e1a39ec10af2734584eb29cf61c066613183c98995",
-    "records": "776f967f2802a4ebaca880880897f974bc1bd3a681e750a72cf230eced43f455"
+    "records": "b8f510fa57b7a7bc72a65e362c32e3713aff8a11e91cc27837b246a5aaa33eb8"
   },
   "model": "m3",
   "modelVersion": "<sha256>",

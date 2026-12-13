@@ -10,6 +10,12 @@ function isListedLoadTable(source: Source, loadTables: LoadTables) {
 
 const isInterior = (f: string) => f === 'interior' || f.startsWith('interior.')
 
+/** The finding of the source `s` when it is fitted and claims origin public. */
+const publicOriginFindings = (s: Source, kind: string, at: string) =>
+  kind === 'fitted' && s.origin === 'public'
+    ? [`${at} is fitted and claims origin public, which no fitted source may`]
+    : []
+
 /** The findings of one source that supports `interior` or is fitted, of `powder`. */
 function checkInteriorSource(
   s: Source,
@@ -44,8 +50,8 @@ function publicFitFindings(s: Source, at: string): string[] {
  * with `interior`. With `loadTables` (a records root read has a `load-tables.json`) it must name a
  * listed load table (title, URL, retrieval date) and the fit run (model version, report); without
  * them (the public catalog) a title, a retrieval date and the model version of the fit run, and no
- * report. A source under an open license (`origin: public` with a `license`) is exempt. A powder
- * with `interior` needs at least one fitted source. Returns one message per broken rule.
+ * report. A fitted source never claims `origin: public`: its values are fitted to a maker's load
+ * table. A powder with `interior` needs at least one fitted source. Returns one message per broken rule.
  */
 export function checkFittedSources(powder: Powder, loadTables: LoadTables | undefined): string[] {
   const { provenance } = powder
@@ -55,14 +61,10 @@ export function checkFittedSources(powder: Powder, loadTables: LoadTables | unde
   provenance.sources.forEach((s, i) => {
     const kind = s.kind ?? provenance.kind
     const covers = !s.fields || s.fields.some(isInterior)
-    // a source under an open license needs no listed manufacturer load table (a test fixture powder)
-    if (s.origin === 'public' && s.license) {
-      if (kind === 'fitted') fitted++
-      return
-    }
     if (kind !== 'fitted' && !(covers && powder.interior)) return
     if (kind === 'fitted') fitted++
-    errors.push(...checkInteriorSource(s, `source ${i} ("${s.title}")`, kind, { powder, loadTables }))
+    const at = `source ${i} ("${s.title}")`
+    errors.push(...publicOriginFindings(s, kind, at), ...checkInteriorSource(s, at, kind, { powder, loadTables }))
   })
   if (powder.interior && fitted === 0) errors.push('interior without a fitted source')
   return errors

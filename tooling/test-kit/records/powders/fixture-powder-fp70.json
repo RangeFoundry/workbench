@@ -55,8 +55,17 @@
     "sources": [
       {
         "source": "synthetic-test-data",
+        "kind": "published",
+        "fields": ["name", "grainForm", "propellantBase", "listedCartridges"],
+        "note": "Invented values for tests and the example; not a real product."
+      },
+      {
+        "source": "synthetic-test-data",
         "kind": "fitted",
-        "fields": ["name", "grainForm", "propellantBase", "listedCartridges", "interior"],
+        "fields": ["interior"],
+        "run": {
+          "version": "0000000000000000"
+        },
         "note": "Invented values for tests and the example; not a real product."
       }
     ]

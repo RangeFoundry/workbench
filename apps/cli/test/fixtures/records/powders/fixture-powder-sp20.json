@@ -54,8 +54,17 @@
     "sources": [
       {
         "source": "synthetic-test-data",
+        "kind": "published",
+        "fields": ["name", "grainForm", "propellantBase"],
+        "note": "Invented values for tests; not a real product."
+      },
+      {
+        "source": "synthetic-test-data",
         "kind": "fitted",
-        "fields": ["name", "grainForm", "propellantBase", "interior"],
+        "fields": ["interior"],
+        "run": {
+          "version": "0000000000000000"
+        },
         "note": "Invented values for tests; not a real product."
       }
     ]

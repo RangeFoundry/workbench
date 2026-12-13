@@ -16,11 +16,9 @@ test('links the listed cartridges and names the fields a source covers', async (
   await gotoHydrated(page, path)
   const properties = page.getByRole('region', { name: 'Properties' })
   await expect(properties.getByRole('link', { name: '308 Win.' })).toHaveAttribute('href', /\/cartridges\/308-win\/?$/)
-  const covers = page.getByRole('region', { name: /^Sources/ }).getByRole('button', { name: '5 fields' })
+  const covers = page.getByRole('region', { name: /^Sources/ }).getByRole('button', { name: '4 fields' })
   await covers.focus()
-  await expect(page.getByRole('tooltip')).toHaveText(
-    'Name, Form, Base, Listed by the manufacturer for, Model parameters',
-  )
+  await expect(page.getByRole('tooltip')).toHaveText('Name, Form, Base, Listed by the manufacturer for')
 })
 
 test('shows the burn-rate order once, in the strip', async ({ page }) => {

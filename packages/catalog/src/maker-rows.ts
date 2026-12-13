@@ -194,14 +194,31 @@ const loadFindings = (id: string | undefined) => {
   return nonMakerSources[id]?.load ? [] : [`cites listed source "${id}", which supplies no load field`]
 }
 
-/** True when `record` cites a manufacturer-origin source, or a fitted source that does not say whose data it was fitted to. */
-const mayHoldMakerData = (record: Cited) =>
-  (record.provenance?.sources ?? []).some(
-    (s) => s.origin === 'manufacturer' || (s.origin === undefined && (s.kind ?? record.provenance?.kind) === 'fitted'),
-  )
+/** `name` lower-cased in NFKC, its runs of white space one space and none at its ends, so a stray or non-breaking space still matches. */
+const nameKey = (name: string) => name.normalize('NFKC').replace(/\s+/gu, ' ').trim().toLowerCase()
+
+/** The {@link nameKey}s of the names and aliases of the manufacturer records of `bundle`. */
+const makerNames = (bundle: Bundle) =>
+  new Set((bundle.manufacturers ?? []).flatMap((m) => [m.name, ...(m.aliases ?? [])].map(nameKey)))
+
+/** True when `s` states no origin and its publisher is a name or alias of `makers` by {@link nameKey}. */
+const isMakerPublisher = (s: CitedSource, makers: ReadonlySet<string>) =>
+  s.origin === undefined && s.publisher !== undefined && makers.has(nameKey(s.publisher))
+
+/** Why source `i`, `s`, of a record of another kind may hold maker data: a manufacturer origin, a fitted source that states no origin or claims a public one, or {@link isMakerPublisher}. */
+function otherKindFinding(record: Cited, s: CitedSource, i: number, makers: ReadonlySet<string>): string[] {
+  const name = `source ${i} ("${s.title}")`
+  const fitted = (s.kind ?? record.provenance?.kind) === 'fitted'
+  if (s.origin === 'manufacturer') return [`cites ${name}, of manufacturer origin`]
+  if (fitted && s.origin === 'public') return [`cites ${name}, a fitted source that claims origin public`]
+  if (fitted && s.origin === undefined) return [`cites ${name}, a fitted source that states no origin`]
+  if (isMakerPublisher(s, makers))
+    return [`cites ${name}, which states no origin and whose publisher "${s.publisher}" is a manufacturer`]
+  return []
+}
 
 /** The findings of one record of `kind`, its file's source ids `ids`. */
-function findingsOf(kind: string, record: Cited, ids: Ids): string[] {
+function findingsOf(kind: string, record: Cited, ids: Ids, makers: ReadonlySet<string>): string[] {
   if (kind === 'bullets' || kind === 'powders') {
     const fieldKind = kind === 'bullets' ? 'bullet' : 'powder'
     return [
@@ -210,7 +227,10 @@ function findingsOf(kind: string, record: Cited, ids: Ids): string[] {
     ]
   }
   if (kind === 'loads') return (record.provenance?.sources ?? []).flatMap((_, i) => loadFindings(ids?.[i]))
-  return mayHoldMakerData(record) ? ['cites a manufacturer-origin source or a fitted source without an origin'] : []
+  // a case capacity is a measurement the maker may publish, unlike the data of a load
+  return (record.provenance?.sources ?? []).flatMap((s, i) =>
+    kind === 'capacities' && s.origin === 'manufacturer' ? [] : otherKindFinding(record, s, i, makers),
+  )
 }
 
 /**
@@ -220,18 +240,21 @@ function findingsOf(kind: string, record: Cited, ids: Ids): string[] {
  * only, a powder a fitted maker source for `interior` only, and a listed source for the fields of its {@link nonMakerSources} entry only, named unless
  * it is `synthetic-test-data`; a catalogue load or a published-load file (`publishedLoads`, by
  * `<cartridge>/<id>`) no maker source and only a listed source that may stand in a load, and a
- * record of another kind no manufacturer-origin source or fitted source without an origin.
+ * record of another kind no source of manufacturer origin (a capacity may cite one), no fitted source that states no origin or
+ * claims origin public, and no source that states no origin and names a manufacturer record's name
+ * or alias, in any case, as publisher.
  * Manufacturer records are identity records and may cite their maker.
  */
 export function makerRows(bundle: Bundle, citations: SourceIndex['citations']): Record<string, MakerRow[]> {
   const out: Record<string, MakerRow[]> = {}
+  const makers = makerNames(bundle)
   const add = (kind: string, id: string, findings: string[]) => {
     if (findings.length > 0) (out[kind] ??= []).push({ id, findings })
   }
   for (const [kind, records] of Object.entries(bundle)) {
     if (kind === 'manufacturers' || !Array.isArray(records)) continue
     for (const record of records as Cited[])
-      add(kind, record.id, findingsOf(kind, record, citations.get(`${kind}/${record.id}.json`)))
+      add(kind, record.id, findingsOf(kind, record, citations.get(`${kind}/${record.id}.json`), makers))
   }
   for (const [file, ids] of citations) {
     const published = /^loads\/([^/]+\/[^/]+)\.json$/.exec(file)?.[1]
