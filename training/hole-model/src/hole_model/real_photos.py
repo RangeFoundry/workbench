@@ -179,8 +179,31 @@ def in_validation(post: str, share: float) -> bool:
     return int(hashlib.sha256(post.encode()).hexdigest()[:8], 16) < share * 2**32
 
 
+def cut(box: list[float], square: tuple[float, float, float, float]) -> list[list[float]]:
+    """The parts of an x, y, width, height box outside a left, top, right, bottom square, as up to four boxes."""
+    x, y, w, h = box
+    left, top, right, bottom = square
+    if left >= x + w or right <= x or top >= y + h or bottom <= y:
+        return [box]
+    y0, y1 = max(y, top), min(y + h, bottom)
+    parts = [[x, y, w, top - y], [x, bottom, w, y + h - bottom], [x, y0, left - x, y1 - y0]]
+    parts.append([right, y0, x + w - right, y1 - y0])
+    return [p for p in parts if p[2] > 0 and p[3] > 0]
+
+
 def entry(row: MarkRow, post: str, data: str) -> LabelEntry:
-    """The label set entry of a merged row: holes in px, its masked regions as px boxes, the median hole diameter."""
+    """The label set entry of a merged row: holes in px, its masked regions as px boxes, the median hole diameter.
+
+    On a confirmed photo the boxes leave out the square of each mark, so a checked hole of a touching cluster
+    trains and scores as a hole.
+    """
+    diameter = statistics.median(h["diameter_px"] for h in row["holes"] if h.get("diameter_px"))
+    masked = [r["box_px"] for r in row["masked_regions"]]
+    if data in (REAL_CONFIRMED, REAL_OWNER_CONFIRMED):
+        for h in row["holes"]:
+            r = (h.get("diameter_px") or diameter) / 2
+            square = (h["x_px"] - r, h["y_px"] - r, h["x_px"] + r, h["y_px"] + r)
+            masked = [part for box in masked for part in cut(box, square)]
     return {
         "sha256": row["image_sha256"],
         "session": post,
@@ -188,9 +211,9 @@ def entry(row: MarkRow, post: str, data: str) -> LabelEntry:
         # every hole outside the masked boxes is marked
         "complete": True,
         "size": [row["width"], row["height"]],
-        "visibleDiameterPx": statistics.median(h["diameter_px"] for h in row["holes"] if h.get("diameter_px")),
+        "visibleDiameterPx": diameter,
         "holes": [{"x": h["x_px"], "y": h["y_px"], "uncertain": False} for h in row["holes"]],
-        "masked": [r["box_px"] for r in row["masked_regions"]],
+        "masked": masked,
         "data": data,
     }
 

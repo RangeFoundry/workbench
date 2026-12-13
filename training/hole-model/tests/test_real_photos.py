@@ -98,6 +98,30 @@ def test_owner_verdicts_drop_an_unusable_photo_and_mark_a_correct_one_owner_conf
     assert dropped == {"owner unusable": 1}
 
 
+def test_a_confirmed_touching_pair_inside_a_region_trains_as_two_holes_with_the_region_cut_around_them() -> None:
+    rows = [row("a1", "correct"), row("b2")]
+    for r in rows:
+        r["holes"] = [
+            {"x_px": 100.0, "y_px": 50.0, "diameter_px": 20, "source": "model"},
+            {"x_px": 112.0, "y_px": 50.0, "diameter_px": 20, "source": "model"},
+        ]
+        r["masked_regions"] = [{"box_px": [80.0, 30.0, 60.0, 40.0]}, {"box_px": [10.0, 20.0, 30.0, 40.0]}]
+    photos = train_set(rows, {"1" * 64: "p", "2" * 64: "q"})
+    confirmed, unchecked = photos["/photos/a1.jpg"], photos["/photos/b2.jpg"]
+    assert confirmed["holes"] == [
+        {"x": 100.0, "y": 50.0, "uncertain": False},
+        {"x": 112.0, "y": 50.0, "uncertain": False},
+    ]
+    assert confirmed["masked"] == [
+        [80.0, 30.0, 60.0, 10.0],
+        [80.0, 60.0, 60.0, 10.0],
+        [80.0, 40.0, 10.0, 20.0],
+        [122.0, 40.0, 18.0, 20.0],
+        [10.0, 20.0, 30.0, 40.0],
+    ]
+    assert unchecked["masked"] == [[80.0, 30.0, 60.0, 40.0], [10.0, 20.0, 30.0, 40.0]]
+
+
 def test_photos_matching_a_holdout_photo_by_sha256_or_source_post_are_dropped(tmp_path: Path) -> None:
     images = {"v1": {"sha256": "6" * 64}, "v2": {"original_sha256": "h" * 64}}
     for name, sha, post in (("v1", "a" * 64, "post 1"), ("v2", "f" * 64, "post 2")):
