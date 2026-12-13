@@ -118,7 +118,7 @@ body {
   line-height: 1.5;
 }
 
-/* the top bar's right end: Install slot, Safety, theme switch */
+/* utility controls: inline in the mobile top bar below 48em, stacked in the rail footer from 48em */
 .top-end {
   display: flex;
   align-items: center;
@@ -126,7 +126,22 @@ body {
   margin-inline-start: auto;
 }
 
-/* Back to load: a bordered link as high as the bar's buttons; on a narrow phone its arrow only */
+.ui-rail-end .top-end {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2xs);
+  margin: 0;
+}
+
+.rail-meta-icons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+}
+
+/* Back to load: bordered pill in the mobile bar and active-load resume pill in the desktop rail */
 .back-to-load {
   display: inline-flex;
   align-items: center;
@@ -134,6 +149,7 @@ body {
   min-height: var(--size-control);
   padding-inline: var(--space-xs);
   border: 1px solid var(--line);
+  border-radius: var(--radius-default);
   color: var(--ink);
   font-size: var(--mantine-font-size-sm);
   text-decoration: none;
@@ -141,7 +157,20 @@ body {
 }
 
 .back-to-load:hover {
-  background: var(--surface);
+  background: var(--surface-alt);
+}
+
+.ui-rail-end .back-to-load {
+  justify-content: center;
+  padding: var(--space-2xs);
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
 }
 
 @media (width < 30em) {
@@ -407,21 +436,27 @@ input[type="range"] {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
+  gap: var(--space-md);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.home-cards li {
+.home-cards > li {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-2xs);
-  padding: var(--space-sm);
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-default);
+  background: var(--surface-alt);
 }
 
-.home-cards li + li {
-  border-left: 1px solid var(--line);
+#home-library .home-cards > li {
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 main .home-cards h3 {
@@ -429,12 +464,22 @@ main .home-cards h3 {
   align-items: center;
   gap: var(--space-xs);
   margin: 0;
-  font-size: var(--mantine-font-size-md);
+  font-size: var(--mantine-font-size-lg);
+}
+
+.home-cards h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.home-cards h3 a:hover {
+  color: var(--link);
+  text-decoration: underline;
 }
 
 .home-cards h3 svg {
   flex: none;
-  color: var(--muted);
+  color: var(--accent);
 }
 
 .home-cards p {
@@ -446,27 +491,36 @@ main .home-cards h3 {
 
 .home-cards .home-count {
   flex: none;
+  font-size: var(--mantine-font-size-xs);
 }
 
-/* the tabs of a Library card: each a link with its record count */
+/* the tabs of a Library card: multi-column count tiles across the card */
 .home-cards .home-tabs {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-xs);
+  width: 100%;
+  margin: var(--space-xs) 0 0;
+  padding: 0;
   color: var(--muted);
   font-size: var(--mantine-font-size-sm);
-  gap: var(--space-2xs);
-  width: 100%;
-  max-width: 30rem;
-  margin: 0;
-  padding: 0;
   list-style: none;
 }
 
 .home-cards .home-tabs li {
+  display: flex;
   flex-direction: row;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  padding: var(--space-2xs) 0;
-  border: 0;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-default);
+  background: var(--surface-alt);
+}
+
+.home-cards .home-tabs li:hover {
+  border-color: var(--control-line);
 }
 
 /* a 24 px target: links of similar length one above the other are too close otherwise */
@@ -554,15 +608,11 @@ main .home-cards h3 {
 @media (width < 48em) {
   .home-cards {
     grid-auto-flow: row;
+    gap: var(--space-sm);
   }
 
-  .home-cards li {
-    padding: var(--space-sm) 0;
-  }
-
-  .home-cards li + li {
-    border-top: 1px solid var(--line);
-    border-left: 0;
+  .home-cards > li {
+    padding: var(--space-sm);
   }
 
   .home-news li {
@@ -775,6 +825,7 @@ td.nowrap {
 .chart-key {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  grid-auto-rows: minmax(3em, auto);
   align-items: center;
   gap: var(--space-2xs) var(--space-sm);
   margin: var(--space-2xs) 0 0;
@@ -4449,10 +4500,10 @@ main .library-head.page-panel-head > .page-panel-title {
   margin: var(--space-xs) 0 0;
 }
 
-/* the input groups as fixed cards: a heading row with icon and title, then the fields */
+/* the input groups as fixed cards: a tinted heading row with icon and title, then the fields */
 .workbench .panel {
   --paper-radius: var(--radius-card);
-  margin-bottom: var(--space-xs);
+  margin-bottom: var(--space-sm);
   background: var(--surface);
 }
 
@@ -4461,13 +4512,17 @@ main .library-head.page-panel-head > .page-panel-title {
   align-items: center;
   gap: var(--space-xs);
   margin: 0;
-  padding: var(--space-2xs) var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: 1px solid var(--hair);
+  border-start-start-radius: var(--radius-card);
+  border-start-end-radius: var(--radius-card);
+  background: var(--surface-alt);
   font-size: var(--mantine-font-size-sm);
   font-weight: 600;
 }
 
 .workbench .panel > :not(.panel-head) {
-  padding: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
 }
 
 /* below 48em of the page container the limits tables are cards with their own cell padding */
@@ -4498,44 +4553,37 @@ main .library-head.page-panel-head > .page-panel-title {
 @media screen and (width >= 62em) {
   .workbench {
     display: flex;
-    flex: 1 1 0;
     flex-direction: column;
-    min-height: 0;
   }
 
   .workbench .workspace-tabs {
-    flex: 1 1 0;
-    grid-template-columns: 20rem minmax(0, 1fr);
+    grid-template-columns: 21rem minmax(0, 1fr);
     gap: var(--space-md);
-    align-items: stretch;
-    min-height: 0;
+    align-items: start;
   }
 
-  /* the containing block of its visually hidden absolute children: they scroll with the column
-     instead of growing the page */
+  /* sticky recipe column beside the naturally scrolling results column */
   .workbench .workspace-inputs {
-    position: relative;
+    position: sticky;
+    top: var(--space-sm);
     min-height: 0;
-    overflow-y: auto;
-    padding-right: var(--space-2xs);
   }
 
   .workbench .workspace-results {
-    position: static;
+    position: relative;
+    display: flow-root;
     min-height: 0;
   }
 
-  /* the containing block of the visually hidden texts in it, so they cannot extend the page;
-     a flex column, so the chart takes the room the parts above it leave */
   .workbench .workspace-scroll {
     position: relative;
     display: flex;
     flex-direction: column;
-    height: 100%;
     max-height: none;
+    padding-right: 0;
+    overflow: visible;
   }
 
-  /* each grows to the column's height and never below its content: a taller tab scrolls the column */
   .workbench .workspace-scroll > .result,
   .workbench .result > .result-tabs,
   .workbench .results-panel,
@@ -4548,21 +4596,11 @@ main .library-head.page-panel-head > .page-panel-title {
     flex-direction: column;
   }
 
-  /* at least 160 px: the chart grows into the free height, and with a 21-step ladder it fits
-     1366 x 650 with that; the drawn chart does not size its box, so the box can shrink when a
-     line appears above it */
   .workbench .plain-chart .echart > [role="img"] {
     flex: 1 0 auto;
     height: auto;
-    min-height: 160px;
+    min-height: 20rem;
     contain: size;
-  }
-
-  /* shortcut: a low window folds the chart key into a second control row, so the chart gives it 40 px; back to 160 px when the ladder grid leaves the results column */
-  @media (height < 56em) {
-    .workbench .plain-chart .echart > [role="img"] {
-      min-height: 120px;
-    }
   }
 }
 
@@ -4811,8 +4849,11 @@ main .library-head.page-panel-head > .page-panel-title {
 
 /* the defaults in use above the cards */
 .workbench .load-defaults {
+  --paper-radius: var(--radius-card);
   grid-template-columns: minmax(0, 1fr);
-  margin-bottom: var(--space-2xs);
+  margin-bottom: var(--space-xs);
+  padding: var(--space-xs);
+  background: var(--surface);
 }
 
 /* the defaults in use keep a box of two lines with the buttons in a column at its end, so a changed count moves no row */
@@ -4920,6 +4961,10 @@ main .library-head.page-panel-head > .page-panel-title {
     inset-block-start: 0;
     inset-inline-end: calc(var(--value-col, 5.5rem) + 2 * var(--space-xs));
   }
+}
+
+.workbench .workspace-inputs .load-defaults > .defaults-line:not(:has(> button)) {
+  padding-inline-end: 0;
 }
 
 /* a card with no field behind its More shows no More button */
@@ -6301,8 +6346,8 @@ main .library-head.page-panel-head > .page-panel-title {
    then 12 px, then the results; the cartridge figure is a result tab */
 @media screen and (width >= 75em) {
   .workbench .workspace-tabs {
-    grid-template-columns: 23rem minmax(0, 1fr);
-    gap: var(--space-sm);
+    grid-template-columns: 23.5rem minmax(0, 1fr);
+    gap: var(--space-md);
   }
 
   .workbench .workspace-inputs {
@@ -6317,7 +6362,7 @@ main .library-head.page-panel-head > .page-panel-title {
   .workbench .panels {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2xs);
+    gap: var(--space-xs);
   }
 
   .workbench .panel {
@@ -6406,6 +6451,10 @@ main .library-head.page-panel-head > .page-panel-title {
   min-height: 0;
 }
 
+.figure-tab:not(:has(.figure-more > details[open])) .figure-panel {
+  min-height: 24rem;
+}
+
 .figure-tab .figure-panel > .seating-preview {
   position: absolute;
   inset: 0;
@@ -6483,7 +6532,8 @@ main .library-head.page-panel-head > .page-panel-title {
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  background: var(--surface);
+  border-radius: var(--radius-default);
+  background: var(--surface-alt);
 }
 
 .readout-bar > span {
@@ -6826,7 +6876,7 @@ main .library-head.page-panel-head > .page-panel-title {
     display: grid;
     grid-area: keys;
     grid-template-columns: minmax(0, 2fr) repeat(2, minmax(max-content, 1fr));
-    gap: var(--space-2xs);
+    gap: var(--space-sm);
   }
 
   .workbench .readouts.readout-keys > div {
@@ -6834,13 +6884,13 @@ main .library-head.page-panel-head > .page-panel-title {
     grid-column: auto;
     grid-template: "label share" auto "value range" auto "bar bar" auto / minmax(0, 1fr) auto;
     align-content: space-between;
-    /* at 1280 px the peak pressure's label and its share of the limit fit one line */
-    gap: 0 var(--space-2xs);
+    gap: var(--space-2xs);
     min-width: 0;
-    min-height: 3.75rem;
-    padding: var(--space-2xs) var(--space-xs);
+    min-height: 4.5rem;
+    padding: var(--space-xs) var(--space-sm);
     border: 1px solid var(--line);
-    background: var(--page);
+    border-radius: var(--radius-card);
+    background: var(--surface);
   }
 
   /* the peak pressure's value keeps its width and 0.5 rem before the range, in any font: the
@@ -6904,6 +6954,10 @@ main .library-head.page-panel-head > .page-panel-title {
     grid-auto-flow: column;
     gap: 0 var(--space-md);
     margin: 0;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
   }
 
   /* a row too narrow for its label and value (text spacing) puts the value on a second line */
@@ -6955,8 +7009,10 @@ main .library-head.page-panel-head > .page-panel-title {
   .workbench .results-head > .burn-figure {
     grid-area: burn;
     min-width: 0;
-    padding: var(--space-2xs) var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
     border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
   }
 
   .workbench .burn-figure h3 {
@@ -6995,14 +7051,15 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 
   .workbench-centre > * + * {
-    margin-top: var(--space-2xs);
+    margin-top: var(--space-sm);
   }
 
-  /* the result tabs as one card: the tab bar on the surface color, the shown panel under it */
+  /* the result tabs and active panel as elevated rounded cards */
   .workbench .result-tabbar {
     min-height: var(--size-control);
-    padding: 0 var(--space-2xs);
+    padding: 0 var(--space-xs);
     border: 1px solid var(--line);
+    border-radius: var(--radius-card);
     background: var(--surface);
   }
 
@@ -7015,8 +7072,10 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 
   .workbench .result-tabs > .workbench-centre > [role="tabpanel"] {
-    padding: var(--space-2xs) var(--space-xs) var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
     border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
   }
 
   .workbench .chart-controls {
@@ -7066,6 +7125,8 @@ main .library-head.page-panel-head > .page-panel-title {
   margin-block: 0;
   gap: 0;
   padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-default);
   background: var(--surface);
 }
 
@@ -8987,7 +9048,8 @@ td:has(> .confidence-mark) > .field-note {
   display: grid;
   gap: var(--space-2xs);
   padding: var(--space-md);
-  border: 1px dashed var(--muted);
+  border: 1px dashed var(--control-line);
+  border-radius: var(--radius-card);
   background: var(--surface);
   text-align: center;
   cursor: pointer;
@@ -9136,6 +9198,7 @@ main .session-shots th:nth-child(-n + 2) {
       grid-template-areas:
         "strings shots"
         "velocity shots";
+      align-items: start;
       gap: var(--panel-gap);
     }
 
@@ -9151,26 +9214,21 @@ main .session-shots th:nth-child(-n + 2) {
       grid-area: velocity;
     }
 
-    /* the shots end with the left column and scroll inside */
     .session-shots-panel {
       grid-area: shots;
       display: flex;
       flex-direction: column;
-      height: 0;
-      min-height: 100%;
     }
 
     .session-shots-of[data-open] {
       display: flex;
-      flex: 1 1 0;
       flex-direction: column;
       min-height: 0;
     }
 
     .session-shots-of .scroll {
       position: relative;
-      flex: 1 1 0;
-      min-height: 0;
+      max-height: 36rem;
       overflow: auto;
       scroll-padding-top: 2.5rem;
     }
@@ -9181,11 +9239,11 @@ main .session-shots th:nth-child(-n + 2) {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--page);
+  background: var(--surface-alt);
 }
 
 main .session-shots tbody tr:nth-child(odd) > td {
-  background: var(--page);
+  background: var(--surface);
 }
 
 .session-string {
@@ -10737,10 +10795,27 @@ main .session-strings tbody tr {
   align-items: center;
   gap: var(--space-xs) var(--space-sm);
   min-width: 0;
-  /* a bar control and the h1's line, with room to the rule */
-  height: calc(var(--size-control) + var(--space-xs));
-  margin: var(--space-2xs) 0 var(--space-xs);
+  min-height: calc(var(--size-control) + var(--space-sm));
+  margin: var(--space-2xs) 0 var(--space-sm);
+  padding-block: var(--space-2xs);
   border-bottom: 1px solid var(--line);
+}
+
+/* spatial canvas, designer and side-by-side cartridge drawing frames fit 650-800 px windows: keep the bar compact */
+@media screen {
+  .page-shell:is([data-frame], :has(.designer, .groups-page, .cartridge-record)) .page-bar {
+    min-height: calc(var(--size-control) + var(--space-xs));
+    margin: var(--space-2xs) 0 var(--space-xs);
+    padding-block: 0;
+  }
+}
+
+/* the home page's title is for screen readers only and has no bar actions: collapse the empty row */
+.page-bar:has(> .page-bar-title > h1.visually-hidden):not(:has(.page-bar-actions)) {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .page-bar-title {
@@ -10888,8 +10963,22 @@ main .page-bar h1 {
 /* the Safety buttons of the bars: amber outline and icon, ink text, the same as the simulation notice; the amber fill is kept for a run's warnings */
 .safety-light {
   border: 1px solid var(--warn-border);
+  border-radius: var(--radius-default);
   background: transparent;
   color: var(--ink);
+}
+
+.ui-rail-end .safety-light {
+  width: 100%;
+  height: auto;
+  min-height: var(--size-control);
+  padding: var(--space-2xs);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.ui-rail-end .safety-light .mantine-Button-label {
+  white-space: normal;
+  text-align: center;
 }
 
 .safety-light svg {
@@ -10935,6 +11024,7 @@ main .page-bar h1 {
       height: auto;
       min-height: var(--size-control);
       margin: var(--space-2xs) 0 var(--space-xs);
+      padding-block: 0;
       border: 0;
     }
 
@@ -11091,62 +11181,13 @@ main .page-bar h1 {
   }
 }
 
-/* from 75em the bar sits in the top bar between the wordmark's column and the theme switch: its
-   title starts where the content starts, and the bar is centered in the 56 px band with 8 px above
-   and below */
-@media screen {
-  @container page (width >= 75em) {
-    .page-bar {
-      position: fixed;
-      top: 0.5rem;
-      right: var(--mantine-spacing-md);
-      left: calc(var(--app-shell-navbar-offset, 0rem) + var(--mantine-spacing-md));
-      z-index: calc(var(--app-shell-header-z-index, 100) + 1);
-      margin: 0;
-      border: 0;
-    }
-
-    /* GitHub and Report an issue buttons sit in the top bar before hydration: the bar ends before them */
-    :root:has(.github-link) .page-bar,
-    :root:has(.report-issue) .page-bar {
-      right: calc(var(--mantine-spacing-md) + var(--size-control) + var(--space-xs));
-    }
-
-    :root:has(.report-issue):has(.github-link) .page-bar {
-      right: calc(var(--mantine-spacing-md) + 2 * (var(--size-control) + var(--space-xs)));
-    }
-
-    /* the theme switch is as high as the bar's buttons (32 px) and, with the 1 px rule of the top
-       bar, centered on them; 16 px from the window's edge, the bar ends 8 px before it */
-    .top-end {
-      margin-top: 1px;
-    }
-
-    /* in the bar's end slot (site-header.tsx), so they follow its actions in the keyboard order: the
-       bar reaches to the top bar's padding and centers them with its own buttons */
-    .page-bar-end {
-      display: contents;
-    }
-
-    :root .page-bar:has(> .page-bar-end > .top-end) {
-      right: var(--mantine-spacing-md);
-    }
-
-    /* no auto margin of its own: the workbench's status pushes the actions right with one */
-    .page-bar-end > .top-end {
-      margin: 0;
-    }
-
-    .page-bar {
-      column-gap: var(--space-xs);
-    }
-  }
-}
-
 /* print: the title as the page heading; the tool pages print their own sheets */
 @media print {
   .page-bar {
     height: auto;
+    min-height: 0;
+    margin: var(--space-2xs) 0 var(--space-xs);
+    padding: 0;
     border: 0;
   }
 
@@ -11415,7 +11456,7 @@ main .page-bar h1 {
   height: var(--size-control);
   padding-block: var(--space-2xs);
   border-bottom: 1px solid color-mix(in srgb, var(--muted) 55%, var(--line));
-  background: var(--surface);
+  background: var(--surface-alt);
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
@@ -11509,7 +11550,7 @@ main .page-bar h1 {
 }
 
 .directory-table tr[data-row]:hover {
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 /* the name is the row's link: regular in the text color (bold on every row marks nothing), the link
@@ -11553,17 +11594,17 @@ main .page-bar h1 {
 .directory-table :is(th, td).sticky-end {
   position: sticky;
   right: 0;
-  background: var(--page);
+  background: var(--surface);
   box-shadow: inset 1px 0 0 var(--line);
 }
 
 .directory-table thead :is(th, td).sticky-end {
   z-index: 2;
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 .directory-table tr[data-row]:hover > td.sticky-end {
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 /* a group of rows ends: the heavier rule of the record's tables (the browser's own rows end before
@@ -12190,6 +12231,11 @@ main .compare-table {
   --panel-pad: var(--space-sm);
 }
 
+:is(#home-tools, #home-library, #home-more, #home-mine, .session-result) {
+  --panel-gap: var(--space-md);
+  --panel-pad: var(--space-md);
+}
+
 .page-panel-head {
   display: flex;
   flex-wrap: wrap;
@@ -12222,8 +12268,15 @@ main .page-panel-head > .page-panel-title {
 
     .page-panel > .page-panel-head {
       margin: 0 calc(-1 * var(--panel-pad)) var(--space-2xs);
-      padding: 0 var(--panel-pad);
+      padding: var(--space-2xs) var(--panel-pad);
       border-bottom: 1px solid var(--line);
+      border-start-start-radius: var(--radius-card);
+      border-start-end-radius: var(--radius-card);
+      background: var(--surface-alt);
+    }
+
+    .cartridge-record .page-panel > .page-panel-head {
+      padding-block: 0;
     }
 
     :is(.designer .workspace-results, .library-list, .library-editor) {
@@ -12253,6 +12306,13 @@ main .page-panel-head > .page-panel-title {
     border: 0;
     background: none;
     break-inside: avoid;
+  }
+
+  .page-panel > .page-panel-head {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
   }
 }
 

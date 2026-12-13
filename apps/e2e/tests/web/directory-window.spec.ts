@@ -46,9 +46,8 @@ test('the records of the browser arriving after a scroll leave the list where it
     })
   })
   await gotoHydrated(page, '/cartridges')
-  const box = page.locator('.directory-scroll')
-  await box.evaluate((el) => el.scrollTo(0, el.scrollHeight))
-  const top = await box.evaluate((el) => el.scrollTop)
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  const top = await page.evaluate(() => window.scrollY)
   expect(top).toBeGreaterThan(0)
   await page.waitForFunction(() => {
     const w = window as unknown as { pending: number; answered: number }
@@ -56,5 +55,5 @@ test('the records of the browser arriving after a scroll leave the list where it
   })
   // the rows are rendered with the records in the frame after the last answer
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
-  expect(await box.evaluate((el) => el.scrollTop)).toBe(top)
+  expect(await page.evaluate(() => window.scrollY)).toBe(top)
 })

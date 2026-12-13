@@ -10,12 +10,13 @@ const list = (page: Page) => page.locator('.result-notes-list')
 // the fixture powder has no temperature coefficient: its cold-side note arrives after the result
 const coldSide = (page: Page) => list(page).locator('li', { hasText: /Cold side: peak pressure/ })
 
-/** Where the content below the notes starts: the ladder strip and the result tabs, unrounded. */
+/** Where the content below the notes starts in document coordinates: the ladder strip and the result tabs, unrounded. */
 const below = (page: Page) =>
   page.evaluate(() =>
-    ['.ladder-strip', '.workbench-results [role="tablist"]'].map(
-      (s) => document.querySelector(s)?.getBoundingClientRect().top,
-    ),
+    ['.ladder-strip', '.workbench-results [role="tablist"]'].map((s) => {
+      const top = document.querySelector(s)?.getBoundingClientRect().top
+      return top === undefined ? undefined : top + window.scrollY
+    }),
   )
 
 // one run of the saved load: the phone layout's list first, then the notes at 1280 px; the run is the slow part

@@ -7,28 +7,27 @@ import { runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
-// from 1280 x 650 the page does not scroll and nothing is cut, with every panel in its default state; the inspector and the ladder grid scroll down in place
+// the workbench scrolls the document vertically without sideways overflow or cut controls, while inner boxes avoid nested scroll traps
 
-/** Every scroll container of the page that has more content than room, and the page itself. */
+/** Every scroll container of the page that overflows unexpectedly, and any sideways page overflow. */
 const overflowing = (page: Page) =>
   page.evaluate(() => {
     const scrolls = (s: CSSStyleDeclaration) => [s.overflowX, s.overflowY].some((o) => o === 'auto' || o === 'scroll')
     const pageSize = (): string[] => {
       const root = document.scrollingElement as HTMLElement
-      if (root.scrollHeight > innerHeight || root.scrollWidth > innerWidth)
-        return [`page ${root.scrollHeight - innerHeight} x ${root.scrollWidth - innerWidth}`]
+      if (root.scrollWidth > innerWidth) return [`page 0 x ${root.scrollWidth - innerWidth}`]
       return []
     }
-    const watched = (e: HTMLElement) =>
-      scrolls(getComputedStyle(e)) ||
-      e.matches('.workspace-inputs, .ladder-cells, .ladder-grid-scroll, .workspace-results')
     const directions = (h: number, w: number) => `${h > 1 ? 'v' : ''}${w > 1 ? 'h' : ''}`
     const element = (e: HTMLElement): string[] => {
-      if (!watched(e)) return []
+      const style = getComputedStyle(e)
+      const scrollable = scrolls(style)
+      if (!scrollable && !e.matches('.workspace-inputs, .ladder-cells, .ladder-grid-scroll, .workspace-results'))
+        return []
       const [h, w] = [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth]
       // the ladder steps are one row that scrolls sideways, never down; the grid's rows scroll down
       const wide = w > 1 && !e.matches('.ladder-cells')
-      const tall = h > 1 && !e.matches('.ladder-grid-scroll')
+      const tall = h > 1 && scrollable && !e.matches('.ladder-grid-scroll')
       if (tall || wide) return [`${e.tagName}.${e.className} ${directions(h, w)}`]
       return []
     }
@@ -91,13 +90,15 @@ for (const [state, ladder] of [states[0], states[1]])
     expect(await cut(page)).toEqual([])
   })
 
-test('at 1100 x 800 only the inputs column of the workbench scrolls, not the page', async ({ page }) => {
+test('at 1100 x 800 the workbench scrolls the document without inner scroll traps or cut controls', async ({
+  page,
+}) => {
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 1100, height: 800 })
   await runSavedLoad(page)
   // the chart and its key load after the result and take the column's last free height
   await expect(page.getByRole('button', { name: 'Chart data' })).toBeVisible()
-  await expect.poll(() => overflowing(page)).toEqual([expect.stringMatching(/ workspace-inputs v$/)])
+  await expect.poll(() => besidesInspector(page)).toEqual([])
   expect(await cut(page)).toEqual([])
 })
 
@@ -108,13 +109,12 @@ async function openTrajectory(page: Page) {
   await expect(page.getByRole('table', { name: /^Trajectory: / })).toBeVisible()
 }
 
-// the Trajectory tab is one view: only the results column may scroll, and only vertically
-for (const [width, height, scrolls] of [
-  [1920, 1080, []],
-  [1536, 730, ['SECTION.workspace-scroll v']],
-  [1366, 650, ['SECTION.workspace-scroll v']],
+for (const [width, height] of [
+  [1920, 1080],
+  [1536, 730],
+  [1366, 650],
 ] as const)
-  test(`at ${width} x ${height} the Trajectory tab shows inputs, holds, chart and table in one view`, async ({
+  test(`at ${width} x ${height} the Trajectory tab shows inputs, holds, chart and table without sideways overflow`, async ({
     page,
   }) => {
     test.setTimeout(60_000)
@@ -124,7 +124,7 @@ for (const [width, height, scrolls] of [
     await expect(page.getByRole('button', { name: 'Print range card' })).toBeVisible()
     await expect(page.getByLabel(/^Range step/)).toBeVisible()
     await expect(page.getByRole('img', { name: /^Height above the line of sight/ })).toBeAttached()
-    await expect.poll(() => besidesInspector(page)).toEqual(scrolls)
+    await expect.poll(() => besidesInspector(page)).toEqual([])
   })
 
 test('the Trajectory tab keeps its inputs when another tab is opened and it is opened again', async ({ page }) => {

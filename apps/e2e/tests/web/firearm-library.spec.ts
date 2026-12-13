@@ -66,16 +66,17 @@ test('the firearm table fits a 1280 px window with its row menu, one save status
 }) => {
   await page.setViewportSize({ width: 1280, height: 650 })
   await storeUnits(page)
-  // the tab strip as high as on a framed list (56 px: under the top bar's rule)
+  // the tab strip sits directly below the in-flow page bar, at the same y on every library list
   const strip = page.locator('.library-tabs')
-  const stripTop = async () => (await strip.boundingBox())?.y
+  const stripTop = async () => (await strip.boundingBox())?.y ?? 0
   await page.goto('./bullets')
   await expect(page.locator('tbody tr[data-row]').first()).toBeVisible()
-  await expect.poll(stripTop).toBe(56)
+  await expect.poll(stripTop).toBeGreaterThan(40)
+  const bulletsTop = await stripTop()
   await page.goto('./firearms')
   await expect(page.locator('.mantine-EmptyState-root')).toBeVisible()
   await expect(page.locator('tbody tr[data-row]')).toHaveCount(0)
-  await expect.poll(stripTop).toBe(56)
+  await expect.poll(stripTop).toBe(bulletsTop)
   // no firearm: Export CSV has nothing to export; nothing open, nothing to print
   await expect(page.getByRole('button', { name: 'Export CSV' })).toHaveAttribute('aria-disabled', 'true')
   await expect(page.getByRole('button', { name: 'Print' })).toHaveAccessibleDescription(

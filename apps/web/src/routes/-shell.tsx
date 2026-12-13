@@ -4,9 +4,7 @@ import { useHotkeys, useMediaQuery } from '@mantine/hooks'
 import { AppFrame } from '@rangefoundry/ui'
 import { ArrowLeft, Ellipsis, Library } from 'lucide-react'
 import { lazy, type ReactNode, Suspense, useContext, useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { docsAddress, noDocs, repositoryAddress } from '@/platform/build-env.ts'
-import { useBarEnd } from '../components/bar-end.ts'
 import { Brand } from '../components/brand.tsx'
 import { ChunkReload } from '../components/chunk-reload.tsx'
 import { InstallButton } from '../components/install-button.tsx'
@@ -314,8 +312,8 @@ function BackToLoad({ route }: { route: string }) {
   )
 }
 
-/** Install on a phone, Safety, Report an issue and the theme, and the search that Search, Ctrl+K and the home page's field open. */
-function BarEnd({ route, onReport }: { route: string; onReport: () => void }) {
+/** Global site search and keyboard shortcut help, mounted once for the shell. */
+function SearchAndShortcuts({ route }: { route: string }) {
   // each request opens the site search; the workbench opens its own (`searchHost`)
   const [searches, setSearches] = useState(0)
   const openSearch = () => {
@@ -329,27 +327,8 @@ function BarEnd({ route, onReport }: { route: string; onReport: () => void }) {
   })
   useHotkeys([['mod+K', () => searchHost.page || openSearch()]], [])
   useShortcuts({ search: null, help: openShortcuts })
-  // from 75em the page bar sits in the top bar before these (globals.css), so in its end slot they follow its actions in the keyboard order as on screen
-  const wide = useMediaQuery('(width >= 75em)')
-  const shownEnd = useBarEnd()
-  const barEnd = wide ? shownEnd : null
-  const topEnd = (
-    <div className="top-end">
-      <BackToLoad route={route} />
-      {/* from 48em Install is in the rail; from 75em Safety is in the page bar */}
-      <Box hiddenFrom="sm">
-        <InstallButton />
-      </Box>
-      <Box hiddenFrom="lg">
-        <SafetyBarButton />
-      </Box>
-      <ReportIssueButton url={repository} onOpen={onReport} />
-      <GitHubLink />
-    </div>
-  )
   return (
     <>
-      {barEnd ? createPortal(topEnd, barEnd) : topEnd}
       {searches > 0 && (
         <Suspense fallback={null}>
           <SiteSearch request={searches} />
@@ -357,6 +336,24 @@ function BarEnd({ route, onReport }: { route: string; onReport: () => void }) {
       )}
       <ShortcutsHelp />
     </>
+  )
+}
+
+/** Utility actions in the mobile top bar below 48em and in the rail footer from 48em. */
+function FrameEnd({ route, onReport }: { route: string; onReport: () => void }) {
+  return (
+    <div className="top-end">
+      <BackToLoad route={route} />
+      {/* from 48em Install is in the rail */}
+      <Box hiddenFrom="sm">
+        <InstallButton />
+      </Box>
+      <SafetyBarButton />
+      <Box className="rail-meta-icons" visibleFrom="sm">
+        <ReportIssueButton url={repository} onOpen={onReport} />
+        <GitHubLink />
+      </Box>
+    </div>
   )
 }
 
@@ -400,7 +397,7 @@ export function Shell({ children }: { children: ReactNode }) {
               onReport={report}
             />
           }
-          end={<BarEnd route={route} onReport={report} />}
+          end={<FrameEnd route={route} onReport={report} />}
           onDrawerClosed={() => {
             afterDrawer.current?.()
             afterDrawer.current = undefined
@@ -411,6 +408,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </Container>
         </AppFrame>
       </div>
+      <SearchAndShortcuts route={route} />
       {repository && (
         <ReportIssueDialog repository={repository} opened={reporting} onClose={() => setReporting(false)} />
       )}

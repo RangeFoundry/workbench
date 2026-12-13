@@ -9,7 +9,7 @@ const meta = { title: 'Frame', parameters: { layout: 'fullscreen' } } satisfies 
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** The frame with a page: the rail from 75em, the menu button's panel below it, the page bar on top of the page. */
+/** The frame with a page: the rail from 48em, the menu button's panel below it, the page bar on top of the page. */
 export const Frame: Story = {
   render: () => (
     <AppFrame
@@ -48,11 +48,11 @@ export const Frame: Story = {
     </AppFrame>
   ),
   play: async ({ canvas, canvasElement, userEvent }) => {
-    if (matchMedia('(width >= 75em)').matches) {
+    if (matchMedia('(width >= 48em)').matches) {
       await expect(canvas.getByRole('navigation', { name: 'Main' })).toBeVisible()
       return
     }
-    // below 75em the links are in the drawer only, which Mantine renders into the document's body
+    // below 48em the links are in the drawer only, which Mantine renders into the document's body
     const page = within(canvasElement.ownerDocument.body)
     await expect(canvas.queryByRole('navigation', { name: 'Main' })).toBeNull()
     const menu = canvas.getByRole('button', { name: 'Navigation' })
@@ -100,7 +100,7 @@ function DialogOpener() {
 export const DrawerDialogControl: Story = {
   render: () => <DialogOpener />,
   play: async ({ canvas, canvasElement, userEvent }) => {
-    if (matchMedia('(width >= 75em)').matches) return
+    if (matchMedia('(width >= 48em)').matches) return
     const page = within(canvasElement.ownerDocument.body)
     const menu = canvas.getByRole('button', { name: 'Navigation' })
     await userEvent.click(menu)

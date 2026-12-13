@@ -6,11 +6,11 @@ import { runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
-/** The box of an element, rounded to a tenth of a pixel. */
+/** The document-relative box of an element, rounded to a tenth of a pixel. */
 const box = async (e: Locator) => {
   const b = await e.evaluate((el) => {
     const r = el.getBoundingClientRect()
-    return { top: r.top, left: r.left, width: r.width, height: r.height }
+    return { top: r.top + window.scrollY, left: r.left + window.scrollX, width: r.width, height: r.height }
   })
   return Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Math.round(v * 10) / 10]))
 }
@@ -219,13 +219,14 @@ test('a ladder step size error in the Charge block moves no card and adds no scr
   await openMore(page, 'powder')
   await form.getByLabel(/^Ladder steps/).fill('5')
   const step = form.getByLabel(/^Step size/)
-  // tops in the column's own coordinates: the column may scroll the focused field into view
+  // tops in the column's own coordinates: focusing a lower field may scroll the page or column
   const panels = () =>
     page.locator('.workbench .panel').evaluateAll((els) =>
       els.map((e) => {
         const r = e.getBoundingClientRect()
         const column = e.closest('.workspace-inputs')
-        return [Math.round(r.top + (column?.scrollTop ?? 0)), Math.round(r.height)]
+        const base = column ? column.getBoundingClientRect().top - column.scrollTop : -window.scrollY
+        return [Math.round(r.top - base), Math.round(r.height)]
       }),
     )
   // the open More makes the column longer than the window

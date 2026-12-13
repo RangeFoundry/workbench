@@ -145,7 +145,7 @@ for (const [width, height] of [
   [1280, 800],
   [1920, 1080],
 ] as const)
-  test(`at ${width} x ${height} the cartridge table is the only scroll box`, async ({ page }) => {
+  test(`at ${width} x ${height} the cartridge table scrolls with the page under a sticky header`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.goto('./cartridges')
     const n = await total(page)
@@ -153,9 +153,8 @@ for (const [width, height] of [
       const el = document.scrollingElement as HTMLElement
       return el.scrollHeight - el.clientHeight
     })
-    expect(pane).toBeLessThanOrEqual(0)
-    const box = page.locator('.directory-scroll')
-    await box.evaluate((el) => el.scrollTo(0, el.scrollHeight))
+    expect(pane).toBeGreaterThan(0)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     await expect(rows(page).last()).toHaveAttribute('aria-rowindex', String(n + 1))
     await expect(page.getByRole('columnheader', { name: /^Name/ })).toBeInViewport()
   })

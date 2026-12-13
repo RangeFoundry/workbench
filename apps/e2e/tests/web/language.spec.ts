@@ -141,7 +141,7 @@ test('the designers in German at 1280 px keep the title, every action, Safety an
         return new Set([...range.getClientRects()].map((r) => r.top)).size
       }),
     ).toBe(1)
-    await expect(bar.locator('.page-bar-safety')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.ui-rail-end .safety-light')).toBeInViewport({ ratio: 1 })
     await expect(page.getByRole('button', { name: 'Dunkles Farbschema' })).toBeInViewport({
       ratio: 1,
     })

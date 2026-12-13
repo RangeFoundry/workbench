@@ -5,7 +5,10 @@ const barGap = 8
 export function keepBelowTopBar(wrapper: HTMLElement) {
   const place = () => {
     if (!/driver-popover-side-(left|right)/.test(wrapper.className)) return
-    const bar = document.querySelector('.mantine-AppShell-header')?.getBoundingClientRect().bottom
+    const bars = Array.from(document.querySelectorAll<HTMLElement>('.mantine-AppShell-header, .page-bar')).filter(
+      (el) => el.getClientRects().length > 0,
+    )
+    const bar = bars.length > 0 ? Math.max(...bars.map((el) => el.getBoundingClientRect().bottom)) : 0
     // below 75em the top bar scrolls away with the page: its foot is then above the window
     if (!bar || bar <= 0) return
     const below = Math.ceil(bar) + barGap

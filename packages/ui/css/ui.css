@@ -106,6 +106,50 @@
   margin-inline-start: auto;
 }
 
+/* The desktop rail from 48em: full-height elevated surface holding brand, scrollable navigation and utility footer */
+.ui-rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-inline-end: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.ui-rail-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xs) var(--space-2xs);
+  border-block-end: 1px solid var(--line);
+}
+
+.ui-rail-nav {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: var(--space-2xs);
+  overflow-y: auto;
+}
+
+.ui-rail-end {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  border-block-start: 1px solid var(--line);
+}
+
+@media (width >= 48em) {
+  .mantine-hidden-from-sm {
+    display: none !important;
+  }
+
+  html:root {
+    --app-shell-header-offset: 0px;
+  }
+}
+
 /* A navigation link: the icon over its label in the rail, side by side in the phone's panel */
 .ui-nav-item {
   display: flex;
@@ -113,7 +157,8 @@
   align-items: center;
   gap: var(--space-2xs);
   min-height: var(--size-target);
-  padding: var(--space-xs) 0;
+  padding: var(--space-xs) var(--space-2xs);
+  border-radius: var(--radius-default);
   color: var(--muted);
   font-size: var(--font-size-xs);
   text-decoration: none;
@@ -132,6 +177,7 @@
 }
 
 .ui-nav-item[aria-current="page"] {
+  background: var(--accent-tint);
   color: var(--accent);
   /* more than a color, which forced colors would drop */
   font-weight: 600;
@@ -192,6 +238,8 @@
 
 /* the current one by its color and underline: semibold, "Datenbank" outgrows a fifth of 320 px */
 .ui-bar .ui-nav-item[aria-current="page"] {
+  border-radius: 0;
+  background: none;
   font-weight: 400;
 }
 

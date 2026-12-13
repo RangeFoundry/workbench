@@ -134,8 +134,8 @@ test('the example loads into badges, the strings table and a tab per string with
     'flyer',
   )
 
-  // fits 1280 x 800 without scrolling the page
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(800)
+  // fits 1280 px width without sideways scrolling
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280)
 
   // CSV of the strings and the shots, named with the local day
   const [download] = await Promise.all([page.waitForEvent('download'), (await barButton(page, 'Export CSV')).click()])

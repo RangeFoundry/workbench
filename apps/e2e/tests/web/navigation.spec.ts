@@ -237,7 +237,7 @@ test('the Alpha badge gives its note by pointer and keyboard, and the open note 
   await page.setViewportSize({ width: 1280, height: 800 })
   // a hover before the header is hydrated is lost (tooltip-hover.spec.ts)
   await gotoHydrated(page, '/session')
-  const brand = page.locator('.mantine-AppShell-header .brand')
+  const brand = page.locator('.ui-rail-brand .brand')
   const note = page.getByRole('tooltip', {
     name: 'Alpha version: breaking changes are to be expected.',
   })
@@ -257,30 +257,28 @@ test('the Alpha badge gives its note by pointer and keyboard, and the open note 
   await expect(note).toBeVisible()
 })
 
-test('from 75em the top bar buttons follow the page actions in the keyboard order, as on screen', async ({ page }) => {
+test('from 48em the rail footer buttons follow in keyboard order, and below 48em Safety stays in the top bar', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 650 })
   await gotoHydrated(page, '/cartridges/308-win')
-  const safety = page.locator('.page-bar').getByRole('button', { name: 'Safety', exact: true })
+  const safety = page.locator('.ui-rail-end').getByRole('button', { name: 'Safety', exact: true })
   const after = [...(repository ? ['Report an issue'] : []), 'GitHub']
   await safety.focus()
-  let left = (await safety.boundingBox())?.x ?? 0
+  let left = 0
   for (const name of after) {
     await page.keyboard.press('Tab')
     const focused = page.locator(':focus')
     await expect(focused).toHaveAccessibleName(name)
-    // each one right of the one before
     const x = (await focused.boundingBox())?.x ?? 0
     expect(x).toBeGreaterThan(left)
     left = x
   }
-  // on the workbench, whose status does not fill the bar, at 1920 px too: Safety stays beside them
   await page.setViewportSize({ width: 1920, height: 900 })
   await gotoHydrated(page, '/workbench')
-  const notice = page.locator('.page-bar .page-bar-safety')
-  const next = page.locator('.page-bar .top-end').locator('button:visible, a:visible').first()
-  const [a, b] = [await notice.boundingBox(), await next.boundingBox()]
-  expect((b?.x ?? 0) - ((a?.x ?? 0) + (a?.width ?? 0))).toBeLessThanOrEqual(9)
-  // below 75em Safety stays in the top bar while Dark theme lives in the navigation drawer (#208)
+  await expect(page.locator('.ui-rail-end .safety-light')).toBeVisible()
+  await expect(page.locator('.ui-rail-end .rail-meta-icons').locator('button:visible, a:visible').first()).toBeVisible()
+  // below 48em Safety stays in the top bar while Dark theme lives in the navigation drawer (#208)
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.locator('header .top-end').getByRole('button', { name: 'Safety' })).toBeVisible()
   await page.getByRole('button', { name: 'Navigation', exact: true }).click()

@@ -7,7 +7,7 @@ test('a tooltip stays open while the pointer moves onto it, Escape and leaving c
   await page.setViewportSize({ width: 1280, height: 800 })
   // the header's tooltip opens on hover once its handlers are hydrated: a hover before that is lost
   await gotoHydrated(page, '/session')
-  const brand = page.locator('.mantine-AppShell-header .brand')
+  const brand = page.locator('.ui-rail-brand .brand')
   const note = page.getByRole('tooltip', { name: text })
 
   await brand.hover()
