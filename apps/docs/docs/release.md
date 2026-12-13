@@ -18,7 +18,7 @@ sidebar_position: 2
 ## Flow
 
 1. Work lands on `main` by squash-merged pull requests with a Conventional Commits title (CONTRIBUTING.md); that title is the changelog line.
-2. On every push to `main`, `release.yml` runs release-please: it opens or updates one release pull request with the next version, its `CHANGELOG.md` section and that version in each versioned `package.json`. Its body is the plain changelog section. Only `feat`, `fix`, `perf`, `revert` and `docs` commits appear in the changelog.
+2. On every push to `main`, `release.yml` runs release-please: it opens or updates one release pull request with the next version, its `CHANGELOG.md` section and that version in each versioned `package.json`. Its body is the plain changelog section under the `pull-request-header` line. Only `feat`, `fix`, `perf`, `revert` and `docs` commits appear in the changelog.
 3. Every `main` merge is releasable, but only merging the release pull request releases. The maintainer merges it by hand, when its required checks pass. No workflow merges it. A push to `main` that is not that merge tags and publishes nothing. Merging it tags `vX.Y.Z` and publishes one GitHub Release with that changelog section, marked as a pre-release while the version is below 1.0.0. The images and libraries below are built in the run of that merge.
 4. On each release, the same workflow builds `ghcr.io/rangefoundry/workbench-api` from that tag, then:
    - scans it with Grype (a fixable critical finding stops the publish)
