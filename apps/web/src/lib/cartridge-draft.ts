@@ -15,6 +15,7 @@ import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/lib/cartridge-draft.json' with { type: 'json' }
 import type { CartridgeDetail } from './api-types.ts'
 import { type SymbolSpec, symbolSpecs } from './cartridge-symbols.ts'
+import { type Confidence, recordConfidence } from './confidence.ts'
 import { fieldError } from './field-error.ts'
 import { close, type FieldSpec, type Fields, fieldOf, siToStored, storedToSi } from './field-spec.ts'
 import { nth } from './nth.ts'
@@ -70,6 +71,8 @@ export interface Origin {
   table?: string | undefined
   values: SpecValue[]
   si: Record<string, number | undefined>
+  /** The confidence class of the record's values, one for all as one source gives them. */
+  confidence?: Confidence | undefined
 }
 
 export interface Design {
@@ -104,13 +107,14 @@ function siOf(values: readonly SpecValue[]): Origin['si'] {
 }
 
 /** The origin a design is measured against: a cartridge record's values. */
-export const originOf = (c: Pick<CartridgeDetail, 'id' | 'name' | 'table' | 'values'>): Origin => ({
+export const originOf = (c: Pick<CartridgeDetail, 'id' | 'name' | 'table' | 'values' | 'provenance'>): Origin => ({
   id: c.id,
   title: `CIP ${c.name}`,
   ...(revisionOf(c) && { revision: revisionOf(c) }),
   table: c.table,
   values: c.values,
   si: siOf(c.values),
+  confidence: recordConfidence(c, 'values'),
 })
 
 /** Measured against its base, so each field says whether it follows the record; a missing base gives a read-only design. */

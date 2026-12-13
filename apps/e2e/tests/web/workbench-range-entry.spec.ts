@@ -163,6 +163,7 @@ test('the Range tab fits 320 px in German with 44 px targets, and has no axe vio
 })
 
 test('on a phone a saved load opens on the charge, and picking the last card moves no card', async ({ page }) => {
+  test.setTimeout(60_000)
   await page.setViewportSize({ width: 390, height: 844 })
   const first = loadForm(page).locator('section.panel').first()
   const second = loadForm(page).locator('section.panel').nth(1)

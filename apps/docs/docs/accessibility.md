@@ -180,8 +180,8 @@ Set up: a release candidate build, a fresh browser profile (so the Safety dialog
 Use a phone or a 390 px window. With a keyboard if there is one; with VoiceOver on iOS (swipe right to read, double tap to activate) and TalkBack on Android where available.
 
 1. Open Session summary, open Page actions, choose Range mode.
-2. Choose a saved load in the Saved load select. Type a velocity and press Enter (on a phone, the number pad buttons then Add): "Shot n saved on this device" is announced.
-3. Add ten shots. Use the exclude control of one shot: its state is announced.
+2. Choose a load in the Load select. Type a velocity and press Enter (on a phone, the number pad buttons then Add shot): "Shot n added to <step>." is announced.
+3. Add ten shots. Open Group, date and note and use the exclude control of one shot: its state is announced.
 4. Return with the Session summary link.
 
 ### 6. Shot groups and Database lists
