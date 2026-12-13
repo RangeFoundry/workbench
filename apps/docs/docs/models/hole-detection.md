@@ -56,7 +56,7 @@ Code: `packages/target-recognition/src/hole-matching.ts`, `matchHoles`, `correct
 
 ### Accuracy gate
 
-`packages/target-recognition/scripts/holdout-gate.mts` scores the classical and the learned detector on a sealed holdout against the default bar. It runs locally, never in CI, and reads only the photos its label set lists:
+`packages/target-recognition/scripts/holdout-gate.mts` scores the classical and the learned detector on a sealed holdout against the hole bar. It runs locally, never in CI, and reads only the photos its label set lists:
 
 ```sh
 node scripts/holdout-gate.mts freeze --photos <photo folder> --labels <label set> --freeze <freeze file>
@@ -70,9 +70,16 @@ node scripts/holdout-gate.mts score --photos <photo folder> --labels <label set>
    - The automatic run takes the target, the scale and the hole size as the app finds them on a new sheet: the face search over the catalog's target faces (`packages/catalog/records/target-faces`), the reference object, else the paper as the best-ranked face's sheet or A4 (`packages/target-recognition/src/target-source.ts`, `searchFaceAndObject` and `bestTarget`), with `fallbackHole` as the hole size and no catalogue cartridge. It passes the face when one fits. A run the detector rejects for its input, such as a hole under 4 px at the found scale, counts as refused and gives no marks.
 
    The sure proposals (confidence 0.5 or more) are matched to the label's holes, and the corrections per photo give the statistics above, overall and per kind.
-4. The gate is met when the overall median is 1 or fewer and the 90th percentile 3 or fewer (below 20 photos, the maximum). The reference is one labeler's marks, so no labeler agreement widens the bar.
+4. A detector meets the hole bar (RangeFoundry/workbench#58) on a run when it meets each part:
+   - the precision of its sure marks 0.95 or more,
+   - its recall over all holes 0.90 or more,
+   - its recall on touching holes 0.75 or more,
+   - the overall median of its corrections 1 or fewer,
+   - their 90th percentile 3 or fewer (below 20 photos, the maximum).
 
-It prints the look number, the photo counts (listed, unusable, usable but incomplete) and, for each run, each detector's statistics, overall and per kind, with no file name, hash or per-photo figure. Next to the corrections it prints the precision of the sure marks, their recall and their recall per hole spacing: touching (the nearest other hole's center under one visible hole diameter away), close (one to two diameters) or isolated. For the automatic run it prints the share of photos per source of the first chip (`detected`, `guessed`, `object`, `object-guessed`, `paper`, or `none`) and the target-applied rate: the share that ends on `detected` (one sure face fit with fewer than two alike faces) or `object` (a sure reference object). A guessed face, a guessed object and the paper scale do not count, since the app marks their chip with a warning. Two figures measure the goal of scoring real photos:
+   A part without its figure, such as the touching recall without touching holes, is neither met nor missed; the bar is then open unless another part misses it. The reference is one labeler's marks, so no labeler agreement widens the bar.
+
+It prints the look number, the photo counts (listed, unusable, usable but incomplete), the hole bar and, for each run, each detector's statistics, overall and per kind, and each part of the hole bar with its figure and whether it is met, with no file name, hash or per-photo figure. Next to the corrections it prints the precision of the sure marks, their recall and their recall per hole spacing: touching (the nearest other hole's center under one visible hole diameter away), close (one to two diameters) or isolated. For the automatic run it prints the share of photos per source of the first chip (`detected`, `guessed`, `object`, `object-guessed`, `paper`, or `none`) and the target-applied rate: the share that ends on `detected` (one sure face fit with fewer than two alike faces) or `object` (a sure reference object). A guessed face, a guessed object and the paper scale do not count, since the app marks their chip with a warning. Two figures measure the goal of scoring real photos:
 
 - The ring score share: of the scored photos whose label kind is `printed` (the ring targets, `RING_KINDS`; a `reactive` face need not have scoring rings), the share whose automatic path ends on `detected`, so the app scores the rings without a question. It is null without such a photo.
 - The false shots outside the scoring area, per detector: the sure marks of the automatic run that lie outside the found face's outer ring, grown by half of `fallbackHole`, and match no labeled hole. Only a run with a face (`detected` or `guessed`) has a scoring area.
