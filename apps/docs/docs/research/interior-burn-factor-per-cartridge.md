@@ -22,7 +22,7 @@ The factor is the module `apps/cli/scripts/variants/cartridge-burn-factor.mts` o
 
 Accept rule, fixed before any result: the harness's, the adoption rule of the [validation page](../models/validation.md#decisions) with its physical checks and pressure clauses ([Variant harness](../models/validation.md#variant-harness)).
 
-Each fold's fit gives the cartridges with a factor, those whose factor lies out of range, and the median, least and largest factor; the log holds the median, least and largest of each over the folds. These numbers have no row or cartridge minimum: the least and the largest factor are each one cartridge's factor, unnamed. The log names no row, powder, cartridge, source or table.
+Each fold's fit gives the cartridges with a factor, those whose factor lies out of range, and the median, least and largest factor; the log holds the median, least and largest of each over the folds. Each factor stands on at least 30 rows of its cartridge, but these numbers have no cartridge minimum: the least and the largest factor are each one cartridge's factor, unnamed. The log names no row, powder, cartridge, source or table.
 
 Command, from the repository root after `pnpm run build`:
 
