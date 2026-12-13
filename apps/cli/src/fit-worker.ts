@@ -18,7 +18,7 @@ function reply(message: Reply) {
   wake()
 }
 
-// on an uncaught throw too, so the main thread does not wait for a thread that is gone
+// on an uncaught throw too, so the main thread does not wait for a thread that is gone; a heap exhaustion ends the thread without it
 process.on('exit', () => {
   Atomics.store(signal, stopped, 1)
   wake()
@@ -27,22 +27,20 @@ process.on('exit', () => {
 const model = loadModel(spec)
 // a model that does not load is the reply to each task
 model.catch(() => undefined)
-/** The batches of the run the thread fits, by their index in it. */
-let current: { run: number; batches: Map<number, FitBatch> } = { run: 0, batches: new Map() }
+/** The batch the thread fits, the one of its last context; the main thread sends a new one before the first task of another batch. */
+let current: { run: number; batch: number; context: FitBatch } | undefined
 
 port.on('message', async (request: Request) => {
   if ('context' in request) {
-    if (current.run !== request.run) current = { run: request.run, batches: new Map() }
-    current.batches.set(request.batch, deserialize(request.context))
+    current = { run: request.run, batch: request.batch, context: deserialize(request.context) }
     return
   }
   const { run, batch, index } = request
   try {
     const { interior } = await model
-    const context = current.run === run ? current.batches.get(batch) : undefined
-    const task = context?.tasks[index]
-    if (!context || !task) throw new Error(`no task ${index} of the fit batch ${batch}`)
-    reply({ run, batch, index, fit: fitTask(task, context, interior) })
+    const task = current?.run === run && current.batch === batch ? current.context.tasks[index] : undefined
+    if (!current || !task) throw new Error(`no task ${index} of the fit batch ${batch}`)
+    reply({ run, batch, index, fit: fitTask(task, current.context, interior) })
   } catch (error) {
     if (error instanceof ExpectedError)
       reply({ run, batch, index, expected: { kind: error.kind, message: error.message, details: error.details } })

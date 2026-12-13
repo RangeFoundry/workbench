@@ -11,11 +11,12 @@ import type { FitBatch, FitThreads, Fitted, NotFitted } from './fit.ts'
 type Address = { run: number; batch: number; index: number }
 
 /** What a fit thread posts for a task: its fit, or the error it ended with, an `ExpectedError` as its kind, message and details. */
-export type Reply = Address & (
-  | { fit: Fitted | NotFitted }
-  | { error: unknown }
-  | { expected: { kind: ExpectedError['kind']; message: string; details: ExpectedError['details'] } }
-)
+export type Reply = Address &
+  (
+    | { fit: Fitted | NotFitted }
+    | { error: unknown }
+    | { expected: { kind: ExpectedError['kind']; message: string; details: ExpectedError['details'] } }
+  )
 
 /** What a fit thread is sent: a batch of a run, serialized once for all threads, before its first task of it, or a task. */
 export type Request = { run: number; batch: number; context: Uint8Array } | Address
@@ -72,7 +73,7 @@ function send(port: MessagePort, request: Request) {
   port.postMessage(request)
 }
 
-/** The batches of one call on their threads: the tasks in order, the next to give, the fits so far, each batch serialized once and the batches each thread has. */
+/** The batches of one call on their threads: the tasks in order, the next to give, the replies so far, the fits, the batch of the next task serialized once, the batch each thread has, and the first failure in task order. */
 type Run = {
   id: number
   batches: readonly FitBatch[]
@@ -80,58 +81,52 @@ type Run = {
   next: number
   done: number
   fits: (Fitted | NotFitted)[][]
-  contexts: Uint8Array[]
-  sent: Map<Thread, Set<number>>
+  context?: { batch: number; bytes: Uint8Array }
+  sent: Map<Thread, number>
+  failed?: { at: number; error: unknown }
 }
 
+/** Gives `t` the next task, before it the context of its batch where `t` has another; the tasks go out in batch order, so a thread never needs an earlier batch again. */
 function give(run: Run, t: Thread) {
   const [batch, index] = run.order[run.next] ?? []
-  if (batch === undefined || index === undefined) return
+  if (run.failed || batch === undefined || index === undefined) return
   run.next++
-  const has = run.sent.get(t) ?? new Set()
-  run.sent.set(t, has)
-  if (!has.has(batch)) {
-    run.contexts[batch] ??= serialize(nth(run.batches, batch))
-    send(t.port, { run: run.id, batch, context: nth(run.contexts, batch) })
-    has.add(batch)
+  if (run.sent.get(t) !== batch) {
+    if (run.context?.batch !== batch) run.context = { batch, bytes: serialize(nth(run.batches, batch)) }
+    send(t.port, { run: run.id, batch, context: run.context.bytes })
+    run.sent.set(t, batch)
   }
   send(t.port, { run: run.id, batch, index })
 }
 
-/** Takes the replies `t` has posted, gives it the next task for each, and whether one was of `run`. */
+/** Takes the replies `t` has posted, gives it the next task for each, and whether one was of `run`; a failure stops the giving and is kept where it comes first in task order. */
 function collect(run: Run, t: Thread) {
   let taken = false
   for (let m = receiveMessageOnPort(t.port); m; m = receiveMessageOnPort(t.port)) {
     const reply: Reply = m.message
-    // a reply to a run an error ended is stale
+    // a reply to a run of a thread that stopped is stale
     if (reply.run !== run.id) continue
-    if (!('fit' in reply)) throw errorOf(reply)
-    nth(run.fits, reply.batch)[reply.index] = reply.fit
     run.done++
     taken = true
+    if ('fit' in reply) nth(run.fits, reply.batch)[reply.index] = reply.fit
+    else {
+      const at = run.order.findIndex(([b, i]) => b === reply.batch && i === reply.index)
+      if (!run.failed || at < run.failed.at) run.failed = { at, error: errorOf(reply) }
+    }
     give(run, t)
   }
   return taken
 }
 
-/** Fits the tasks of `batches` on up to one thread per core that loads the model `spec` itself; blocks until all are back, as the fit is synchronous. */
+/** Fits the tasks of `batches` on up to one thread per core that loads the model `spec` itself; blocks until all are back, as the fit is synchronous. A failing task fails the run with the error one thread would meet first, once the tasks given before it are back. */
 function runOn(spec: string, batches: readonly FitBatch[]) {
   const order = batches.flatMap((b, batch) => b.tasks.map((_, index) => [batch, index] as const))
   const wanted = Math.min(order.length, availableParallelism())
   const pool = poolOf(spec, wanted)
   const threads = pool.threads.slice(0, wanted)
-  const run: Run = {
-    id: ++runs,
-    batches,
-    order,
-    next: 0,
-    done: 0,
-    fits: batches.map(() => []),
-    contexts: [],
-    sent: new Map(),
-  }
+  const run: Run = { id: ++runs, batches, order, next: 0, done: 0, fits: batches.map(() => []), sent: new Map() }
   for (const t of threads) give(run, t)
-  while (run.done < order.length) {
+  while (run.done < (run.failed ? run.next : order.length)) {
     const seen = Atomics.load(pool.signal, posted)
     // every thread's replies are taken before the next wait
     if (threads.map((t) => collect(run, t)).includes(true)) continue
@@ -141,6 +136,7 @@ function runOn(spec: string, batches: readonly FitBatch[]) {
     }
     Atomics.wait(pool.signal, posted, seen)
   }
+  if (run.failed) throw run.failed.error
   return run.fits
 }
 

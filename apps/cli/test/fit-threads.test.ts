@@ -33,14 +33,16 @@ const rows = readRows(
 ).rows
 
 describe('a fit on worker threads', { timeout: 300_000 }, () => {
-  it.each([
-    { exponent: 'family', pressureSigma: 0.05 },
-    { energy: 'prior' },
-  ] as const)('gives what it gives on one thread with %o', (options) => {
-    const run = (threads?: ReturnType<typeof fitThreads>) =>
-      JSON.stringify(fitPowders(rows, withoutEstimates(records), interior, { velocitySigma: 0.03, ...options, threads }))
-    const threaded = run(fitThreads(coarse))
-    expect(Object.keys(JSON.parse(threaded).powders)).toEqual(['fixture-powder-fp40', 'fixture-powder-sp30'])
-    expect(threaded).toBe(run())
-  })
+  it.each([{ exponent: 'family', pressureSigma: 0.05 }, { energy: 'prior' }] as const)(
+    'gives what it gives on one thread with %o',
+    (options) => {
+      const run = (threads?: ReturnType<typeof fitThreads>) =>
+        JSON.stringify(
+          fitPowders(rows, withoutEstimates(records), interior, { velocitySigma: 0.03, ...options, threads }),
+        )
+      const threaded = run(fitThreads(coarse))
+      expect(Object.keys(JSON.parse(threaded).powders)).toEqual(['fixture-powder-fp40', 'fixture-powder-sp30'])
+      expect(threaded).toBe(run())
+    },
+  )
 })
