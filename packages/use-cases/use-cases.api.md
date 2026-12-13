@@ -25,8 +25,6 @@ import { PressureRange } from '@rangefoundry/ballistics';
 import { PressureTolerances } from '@rangefoundry/ballistics';
 import type { Projectile } from '@rangefoundry/ballistics';
 import type { Provenance } from '@rangefoundry/schema';
-import { SampledBand } from '@rangefoundry/ballistics';
-import { SamplingOptions } from '@rangefoundry/ballistics';
 import { solveCharge } from '@rangefoundry/ballistics';
 import { SpecValue } from '@rangefoundry/schema';
 import { trajectory } from '@rangefoundry/ballistics';
@@ -310,13 +308,7 @@ export interface InteriorBody extends z.infer<typeof interiorBody> {
 }
 
 // @public
-export const interiorBody: z.ZodObject<InteriorBaseShape & {
-    sampling: z.ZodOptional<z.ZodObject<{
-        samples: z.ZodOptional<z.ZodInt>;
-        seed: z.ZodOptional<z.ZodInt>;
-        budgetMs: z.ZodOptional<z.ZodInt>;
-    }, z.core.$strict>>;
-}, z.core.$strict>;
+export const interiorBody: z.ZodObject<InteriorBaseShape, z.core.$strict>;
 
 // @public
 export type InteriorContext = {
@@ -572,7 +564,6 @@ export interface Results {
     interiorM3: {
         result: InteriorResult;
         range: PressureRange | undefined;
-        sampled: SampledBand | undefined;
     };
     // (undocumented)
     rangeStringsFit: ReturnType<typeof fitTruingStrings>;
@@ -822,7 +813,6 @@ export type Task = {
     load: InteriorLoad;
     options: Partial<InteriorOptions>;
     tolerances: PressureTolerances;
-    sampling?: Omit<SamplingOptions, 'now'> | undefined;
 } | {
     kind: 'chargeSolve';
     load: InteriorLoad;

@@ -15,22 +15,13 @@ import { presetUnits } from '../src/lib/units.ts'
 type Ok = Extract<Outcome, { kind: 'ok' }>
 const units = presetUnits('metric-grains')
 
-/** A result that raises every source of the notes: warnings, the unmeasured volume, the case fill without bulk density, the three designs and the sampled band. */
+/** A result that raises every source of the notes: warnings, the unmeasured volume, the case fill without bulk density, and the three designs. */
 const ok = (extra: Partial<Ok> = {}) =>
   ({
     body: {
       result: { peakBreechPressure: 3e8, muzzleTime: 1e-3, tenPercentPressureTime: 1e-4 },
       pressureRange: { nominalPressure: 3e8, lowPressure: 2.8e8, highPressure: 3.3e8 },
       warnings: [],
-      sampled: {
-        status: 'sampled',
-        samples: 500,
-        seed: 1,
-        failed: 0,
-        budgetMs: 2500,
-        pressure: { p05: 2.9e8, p50: 3e8, p95: 3.2e8 },
-        velocity: { p05: 830, p50: 840, p95: 850 },
-      },
     } as unknown as InteriorResponse,
     load: {
       charge: 2e-3,
@@ -90,10 +81,6 @@ describe('resultNotes', () => {
         kind: 'note',
         line: 'Computed with the bullet mass of the user design My bullet, not a catalogue record.',
       },
-      {
-        kind: 'note',
-        line: 'Velocity 830 to 850 m/s. 5th to 95th percentile, input tolerances only.',
-      },
     ])
     expect(new Set(notes.map((n) => n.line)).size).toBe(notes.length)
   })
@@ -106,7 +93,7 @@ describe('resultNotes', () => {
     })
   })
 
-  it('is empty for a measured run without designs, warnings or band', () => {
+  it('is empty for a measured run without designs or warnings', () => {
     const plain = ok({
       volumeMeasured: true,
       bulkDensity: 900,
@@ -114,14 +101,12 @@ describe('resultNotes', () => {
       powderDesign: undefined,
       design: undefined,
     })
-    const { sampled: _, ...body } = plain.body
-    expect(resultNotes({ ...plain, body }, [], units, english.t)).toEqual([])
+    expect(resultNotes(plain, [], units, english.t)).toEqual([])
   })
 
   it('notes a seated jump that no engraving ramp starts at', () => {
     const plain = ok({ volumeMeasured: true, bulkDensity: 900, design: undefined })
-    const { sampled: _, ...body } = plain.body
-    const jumped = { ...plain, body, cartridgeDesign: undefined, powderDesign: undefined }
+    const jumped = { ...plain, cartridgeDesign: undefined, powderDesign: undefined }
     const seated = { jump: 0.0005 }
     expect(resultNotes({ ...jumped, ...seated }, [], units, english.t)).toEqual([
       { kind: 'note', line: 'The seated jump has no effect without an engraving ramp.' },

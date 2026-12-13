@@ -107,35 +107,6 @@ const tolerances = z
     message: 'at least one tolerance must be above 0',
   })
   .describe('Input tolerances of the peak-pressure range. Absent keys take their defaults, one must be above 0.')
-/** Defaults of `sampling`: the draws, the seed and the time budget in ms. */
-export const samplingDefaults = { samples: 300, seed: 1, budgetMs: 3000 } as const
-/** Draws of the sampled band: each is one model run. */
-const sampling = z
-  .strictObject({
-    samples: z
-      .int()
-      .min(10)
-      .max(2000)
-      .optional()
-      .describe(`Number of draws, 10 to 2000. Default ${samplingDefaults.samples}.`),
-    seed: z
-      .int()
-      .min(0)
-      .max(2 ** 32 - 1)
-      .optional()
-      .describe(`Seed of the generator: the same seed gives the same band. Default ${samplingDefaults.seed}.`),
-    budgetMs: z
-      .int()
-      .min(1)
-      .max(3000)
-      .optional()
-      .describe(
-        `Time in ms after which the run gives the corner-case range only. Default ${samplingDefaults.budgetMs}.`,
-      ),
-  })
-  .describe(
-    'The 5th, 50th and 95th percentiles of the peak pressure and the muzzle velocity over draws of the tolerances, as sampled. A single run only, not with a ladder.',
-  )
 /** A charge ladder from `load.charge`: `stepCount` charges `chargeStep` kg apart. */
 const ladder = z
   .strictObject({
@@ -471,7 +442,7 @@ export type M3LoadShape = {
   >
 }
 
-/** The zod shape of `interiorBase`, the fields the interior and charge-target bodies share. */
+/** The zod shape of `interiorBody`, the fields the interior and charge-target bodies share. */
 export type InteriorBaseShape = {
   model: z.ZodLiteral<'m3'>
   load: z.ZodObject<M3LoadShape, z.core.$strict>
@@ -515,7 +486,7 @@ export type InteriorBaseShape = {
   >
 }
 
-const interiorBaseParser = z
+const interiorBodyParser = z
   .strictObject({
     model: z.literal('m3').describe('Interior model: m3, one gas state with a Noble-Abel gas.'),
     load: m3Load,
@@ -562,42 +533,15 @@ const interiorBaseParser = z
     'One run of the M3 interior model, or a charge ladder, in SI units. Results are simulations, not load data.',
   )
 
-/** The M3 interior body and the charge-target body (`apps/docs/docs/models/interior-m3.md`): SI, `load.propellantTemperature` in K; `interiorBody` adds the sampling field. */
-export const interiorBase: z.ZodObject<InteriorBaseShape, z.core.$strict> = interiorBaseParser satisfies Exact<
-  typeof interiorBase,
-  typeof interiorBaseParser
->
-
-const interiorBodyParser = interiorBase
-  .extend({ sampling: sampling.optional() })
-  .refine((b) => !(b.ladder && b.sampling), {
-    message: 'sampling applies to a single run, not to a ladder',
-    path: ['sampling'],
-  })
-  .describe(
-    'One run of the M3 interior model with an optional sampled band, or a charge ladder, in SI units. Results are simulations, not load data.',
-  )
-
 /**
  * Body of `POST /interior` for the M3 model (`apps/docs/docs/models/interior-m3.md`): SI,
- * `load.propellantTemperature` in K.
+ * `load.propellantTemperature` in K. The charge-target body extends it.
  * Inferred type: {@link InteriorBody}. Request type: {@link InteriorRequest}.
  */
-export const interiorBody: z.ZodObject<
-  InteriorBaseShape & {
-    sampling: z.ZodOptional<
-      z.ZodObject<
-        {
-          samples: z.ZodOptional<z.ZodInt>
-          seed: z.ZodOptional<z.ZodInt>
-          budgetMs: z.ZodOptional<z.ZodInt>
-        },
-        z.core.$strict
-      >
-    >
-  },
-  z.core.$strict
-> = interiorBodyParser satisfies Exact<typeof interiorBody, typeof interiorBodyParser>
+export const interiorBody: z.ZodObject<InteriorBaseShape, z.core.$strict> = interiorBodyParser satisfies Exact<
+  typeof interiorBody,
+  typeof interiorBodyParser
+>
 
 const positive = (max: number) => z.number().positive().max(max)
 /** Bound of `propellant.bulkDensity`, kg/m3; also applied to the value of a powder record. */

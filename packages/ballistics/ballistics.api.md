@@ -775,9 +775,6 @@ export interface InteriorRun {
 }
 
 // @public
-export function interiorSampledBand(load: InteriorLoad, tolerances: PressureTolerances, sampling: SamplingOptions, options?: Settings<InteriorOptions>): SampledBand;
-
-// @public
 export type InteriorValueKey = 'volume' | 'boreDiameter' | 'boreArea' | 'travel' | 'twist' | 'bulletMass' | 'charge' | 'propellantEnergy' | 'gamma' | 'density' | 'covolume' | 'vivacity' | 'exponent' | 'referencePressure' | 'propellantTemperature' | 'ignitionPressure' | 'startPressure' | 'sebert' | 'formA' | 'formM' | 'formQ' | 'formZ1' | 'leakArea' | 'throatWear' | 'boreFriction' | 'engravingPressure' | 'engravingLength';
 
 // @public
@@ -966,13 +963,6 @@ export function overlay<T extends object>(base: T, settings: Settings<T> | undef
 
 // @public
 export function overrideResistance(record: InteriorLoad['resistance'], values: Record<string, number | undefined>): InteriorLoad['resistance'];
-
-// @public
-export interface Percentiles {
-    p05: number;
-    p50: number;
-    p95: number;
-}
 
 // @public
 export function placeMaximum(range: PressureRange, maximum: number): MaximumPlacement;
@@ -1644,25 +1634,6 @@ export interface RoundCountNote {
     session: string;
     // (undocumented)
     threshold: number;
-}
-
-// @public
-export interface SampledBand {
-    budgetMs: number;
-    failed: number;
-    pressure?: Percentiles;
-    samples: number;
-    seed: number;
-    status: 'sampled' | 'overBudget' | 'invalid';
-    velocity?: Percentiles;
-}
-
-// @public
-export interface SamplingOptions {
-    budgetMs: number;
-    now: () => number;
-    samples: number;
-    seed: number;
 }
 
 // @public

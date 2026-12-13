@@ -9,12 +9,9 @@ import type { InteriorResponse } from '../src/lib/api-types.ts'
 import { installCoreMessages } from '../src/lib/core-message-table.ts'
 import { mmLength, presetUnits } from '../src/lib/units.ts'
 import {
-  bandLine,
-  bandNotice,
   bulletLeadTime,
   mainStep,
   percentOfPressureLimit,
-  resultBand,
   shownWarnings,
   solidFillWarning,
   statusText,
@@ -277,7 +274,7 @@ describe('statusText', () => {
   })
 })
 
-describe('sampled band', () => {
+describe('tolerance range', () => {
   const pressureRange = {
     nominalPressure: 3e8,
     lowPressure: 2.8e8,
@@ -293,74 +290,7 @@ describe('sampled band', () => {
     },
     cases: [],
   }
-  const sampled = {
-    status: 'sampled' as const,
-    samples: 500,
-    seed: 1,
-    failed: 0,
-    budgetMs: 2500,
-    pressure: { p05: 2.9e8, p50: 3e8, p95: 3.2e8 },
-    velocity: { p05: 830, p50: 840, p95: 850 },
-  }
   const body = (extra: Partial<InteriorResponse>) => ({ pressureRange, ...extra }) as InteriorResponse
-
-  it('shows the percentiles of a sampled band', () => {
-    expect(resultBand(body({ sampled }))).toEqual({
-      sampled: true,
-      pressure: { low: 2.9e8, high: 3.2e8 },
-      velocity: { low: 830, high: 850 },
-    })
-    expect(bandNotice(sampled, english.t)).toBe('input tolerances only')
-  })
-
-  it('keeps the printed report on the corner-case range whether or not the sampling answered', () => {
-    expect(resultBand(body({ sampled }), true)).toEqual(resultBand(body({}), true))
-    expect(resultBand(body({}), true).pressure).toEqual({ low: 2.8e8, high: 3.3e8 })
-  })
-
-  it('shows the corner-case range and says so when the sampling went over budget', () => {
-    const over = { status: 'overBudget' as const, samples: 500, seed: 1, failed: 0, budgetMs: 2500 }
-    expect(resultBand(body({ sampled: over }))).toEqual({
-      sampled: false,
-      pressure: { low: 2.8e8, high: 3.3e8 },
-      velocity: undefined,
-    })
-    expect(bandNotice(over, english.t)).toBe('over budget')
-  })
-
-  it('says what each sampling answer covers, and why the corner-case range stands in for a band', () => {
-    const units = presetUnits('metric-grains')
-    expect(bandLine(body({ sampled }), units, english.t)).toBe(
-      'Velocity 830 to 850 m/s. 5th to 95th percentile, input tolerances only.',
-    )
-    for (const [status, word] of [
-      ['overBudget', 'over budget'],
-      ['invalid', 'no valid draw'],
-    ] as const)
-      expect(
-        bandLine(body({ sampled: { ...sampled, status, pressure: undefined, velocity: undefined } }), units, english.t),
-      ).toBe(`Sampled bands ${word}: corner-case range shown.`)
-    expect(bandLine(body({ sampled: { status: 'failed' } }), units, english.t)).toBe(
-      'Sampled bands not finished: corner-case range shown.',
-    )
-    expect(bandLine(body({}), units, english.t)).toBeUndefined()
-  })
-
-  it('shows the corner-case range without a word for a result that did not ask for sampling', () => {
-    expect(resultBand(body({})).sampled).toBe(false)
-    expect(bandNotice(undefined, english.t)).toBeUndefined()
-  })
-
-  it('states that the tolerance range covers the input tolerances only', () => {
-    const ok = {
-      body: body({
-        sampled,
-        result: { maxPressureTime: 1e-4, maxPressureTravel: 0.01 } as InteriorResponse['result'],
-      }),
-    } as Extract<Outcome, { kind: 'ok' }>
-    const text = peakFacts(ok, presetUnits('metric-grains'), english.t)
-    expect(text).toContain('The range covers the input tolerances only, no model error')
-  })
 
   it('says when the volume tolerance is the limit of the range', () => {
     const result = { maxPressureTime: 1e-4, maxPressureTravel: 0.01 } as InteriorResponse['result']

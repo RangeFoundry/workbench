@@ -135,35 +135,6 @@ const pressureRange = z
   })
   .describe('Peak pressure over the input tolerances of the load')
 
-const percentiles = (what: string) =>
-  z
-    .looseObject({
-      p05: num(`5th percentile of the ${what}`),
-      p50: num(`Median of the ${what}`),
-      p95: num(`95th percentile of the ${what}`),
-    })
-    .optional()
-    .describe(`Percentiles of the ${what}, present with status sampled`)
-
-const sampled = z
-  .looseObject({
-    status: z
-      .enum(['sampled', 'overBudget', 'invalid'])
-      .describe(
-        'sampled: percentiles present. overBudget: the draws did not finish in the time budget, use pressureRange. invalid: no draw stayed in the model.',
-      ),
-    samples: int('Number of draws asked for'),
-    seed: int('Seed of the generator'),
-    failed: int('Draws that left the model, left out of the percentiles'),
-    budgetMs: num('Time budget, ms'),
-    pressure: percentiles('peak breech pressure, Pa'),
-    velocity: percentiles('muzzle velocity, m/s'),
-  })
-  .optional()
-  .describe(
-    'Percentiles of the peak pressure and muzzle velocity over draws of the input tolerances. Absent unless the request has sampling.',
-  )
-
 const limits = z
   .array(
     z.looseObject({
@@ -255,7 +226,7 @@ const error = z
 const charge = num('Charge mass, kg')
 
 /** The fields of a valid run shared by the interior answers. */
-const checked = { pressureRange, sampled, limits, warnings }
+const checked = { pressureRange, limits, warnings }
 /** The fields of a valid run of `POST /interior`: the shared ones and the check of an entered maximum. */
 const interiorChecked = { ...checked, maximumCheck }
 

@@ -6,7 +6,7 @@ description: The spread of the simulated peak pressure when charge, chamber volu
 
 # Peak-pressure range over input tolerances
 
-`interiorPressureRange` runs the [M3 model](interior-m3.md) at the ends of the tolerances of six inputs. It reports the lowest and highest peak pressure next to the nominal one. The [sampled band](interior-sampled-band.md) draws the same inputs from distributions instead of moving them to their ends. The limit check of a result reads this range, not the sampled band.
+`interiorPressureRange` runs the [M3 model](interior-m3.md) at the ends of the tolerances of six inputs. It reports the lowest and highest peak pressure next to the nominal one. The limit check of a result reads this range.
 
 1. Each input moves alone to both ends of its tolerance.
 2. All inputs move together, to the ends that raise the pressure and to the ends that lower it.

@@ -171,8 +171,6 @@ export interface InteriorResponse {
     }
     cases: { maxPressure: number | null }[]
   }
-  /** The sampled band of the run (`sampling`), `POST /interior`; `failed` is set by the web app when its request did not answer. */
-  sampled?: SampledBand
   limits?: {
     /** Absent for a Pmax the user typed (`typed`). */
     cartridge?: string | undefined
@@ -207,28 +205,6 @@ export interface InteriorResponse {
         }
       | undefined
   }
-}
-
-/** The answer's `sampled`, or the web app's own `failed` for a sampling request that gave none. */
-export type SampledBand =
-  | { status: 'failed' }
-  | {
-      status: 'sampled' | 'overBudget' | 'invalid'
-      samples: number
-      seed: number
-      failed: number
-      budgetMs: number
-      /** Peak breech pressure, Pa; with status `sampled`. */
-      pressure?: SampledPercentiles | undefined
-      /** Muzzle velocity, m/s; with status `sampled`. */
-      velocity?: SampledPercentiles | undefined
-    }
-
-/** The 5th, 50th and 95th percentile of a sampled quantity. */
-interface SampledPercentiles {
-  p05: number
-  p50: number
-  p95: number
 }
 
 /** A step of a charge ladder answer: the single answer's fields at `charge`, or the `error` of a run the model calls invalid. */

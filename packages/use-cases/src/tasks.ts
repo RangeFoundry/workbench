@@ -10,11 +10,8 @@ import {
   type InteriorResult,
   interior,
   interiorPressureRange,
-  interiorSampledBand,
   type PressureRange,
   type PressureTolerances,
-  type SampledBand,
-  type SamplingOptions,
   solveCharge,
   type TruedParameter,
   TruingError,
@@ -53,12 +50,10 @@ export type Task =
       load: InteriorLoad
       options: Partial<InteriorOptions>
       tolerances: PressureTolerances
-      /** With it the answer also holds the sampled band (the clock is the runner's). */
-      sampling?: Omit<SamplingOptions, 'now'> | undefined
     }
   | { kind: 'chargeSolve'; load: InteriorLoad; target: ChargeTarget; options: ChargeSolverOptions }
 
-/** Result type of each `Task` kind: the return type of the ballistics function that runs it; `interiorM3` holds the run, its pressure range and its sampled band. */
+/** Result type of each `Task` kind: the return type of the ballistics function that runs it; `interiorM3` holds the run and its pressure range. */
 export interface Results {
   trajectory: ReturnType<typeof trajectory>
   truingMuzzleVelocity: ReturnType<typeof trueMuzzleVelocity>
@@ -68,7 +63,6 @@ export interface Results {
   interiorM3: {
     result: InteriorResult
     range: PressureRange | undefined
-    sampled: SampledBand | undefined
   }
   chargeSolve: ReturnType<typeof solveCharge>
 }
@@ -85,11 +79,7 @@ const runners: { [K in Task['kind']]: (t: Extract<Task, { kind: K }>) => Results
     const range = result.valid
       ? interiorPressureRange(t.load, result.peakBreechPressure, t.tolerances, t.options)
       : undefined
-    const sampled =
-      result.valid && t.sampling
-        ? interiorSampledBand(t.load, t.tolerances, { ...t.sampling, now: () => performance.now() }, t.options)
-        : undefined
-    return { result, range, sampled }
+    return { result, range }
   },
   chargeSolve: (t) => solveCharge(t.load, t.target, t.options),
 }

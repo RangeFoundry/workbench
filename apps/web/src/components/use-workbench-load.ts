@@ -39,7 +39,7 @@ import { useTranslation } from '../i18n/language.ts'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import { english, type LinguiSay, type Say, type Translator } from '../i18n/translate.ts'
 import { apiFetch, fetchRecord } from '../lib/api-fetch.ts'
-import type { BulletSummary, CartridgeDetail, ErrorBody, InteriorResponse, SampledBand } from '../lib/api-types.ts'
+import type { BulletSummary, CartridgeDetail, ErrorBody, InteriorResponse } from '../lib/api-types.ts'
 import { runBatch } from '../lib/batch.ts'
 import { type BulletValues, baseTypeKey, diameterMm, recordBulletValues, typedBaseType } from '../lib/bullet.ts'
 import { lessBullet } from '../lib/bullet-below-mouth.ts'
@@ -1304,15 +1304,6 @@ export function runSeatingOf(now: RunValues) {
 const fromSeatingOf = (seated: Seated, fields: Fields, previewed: Partial<Record<PreviewKey, number>>) =>
   previewKeys.filter((k) => seated[k] !== undefined && fields[k]?.si === previewed[k])
 
-/** A request that gives no band (busy, past its deadline, unreachable) is said so. */
-function fetchBand(request: unknown, signal: AbortSignal): Promise<SampledBand> {
-  const failed: SampledBand = { status: 'failed' }
-  return postInterior(request, signal)
-    .then((r) => (r.ok ? r.json() : undefined))
-    .then((answer: { sampled?: SampledBand } | undefined) => answer?.sampled ?? failed)
-    .catch(() => failed)
-}
-
 /** Peak breech pressure (Pa) at both ends of `interval`, [low, high], as two runs of the same request (`coldPeakInterval` in ballistics does the same); none at or above the reference, or without a result. */
 async function fetchColdPeak(
   body: { load: Parameters<typeof stepLoad>[0] },
@@ -1344,16 +1335,6 @@ async function fetchColdPeak(
 function withColdPeak(o: Outcome | undefined, id: number, step: number, coldPeak: [number, number]) {
   if (o?.kind !== 'ok' || o.id !== id || o.selected !== step || !o.sensitivityDefault) return o
   return { ...o, sensitivityDefault: { ...o.sensitivityDefault, coldPeak } }
-}
-
-/** The outcome with the sampled band of the step shown first, when it is still the run's result. */
-function withBand(o: Outcome | undefined, id: number, first: number, sampled: SampledBand) {
-  if (o?.kind !== 'ok' || o.id !== id) return o
-  return {
-    ...o,
-    body: o.selected === first ? { ...o.body, sampled } : o.body,
-    steps: o.steps.map((s, i) => (i === first && s.body ? { ...s, body: { ...s.body, sampled } } : s)),
-  }
 }
 
 /** A refusal when the model reports every step as invalid, else the failed request's status. */
@@ -2052,8 +2033,6 @@ export function useWorkbenchState() {
   const [chartView, setChartView] = useState<ChartView>({ x: 'travel', quantity: 'velocity' })
   const framed = useMediaQuery('screen and (width >= 62em)')
   const running = useRef<AbortController | null>(null)
-  // the sampled band request of the shown result: an edit leaves it running, a new run ends it
-  const bandRequest = useRef<AbortController | null>(null)
   const coldRequest = useRef<AbortController | null>(null)
   /** Bullet and powder record requests; only the latest of each kind may set its record. */
   const picking = useRef<Partial<Record<'cartridges' | 'bullets' | 'powders', AbortController>>>({})
@@ -2270,7 +2249,6 @@ export function useWorkbenchState() {
     setLinked({})
     setByHand(false)
     running.current?.abort()
-    bandRequest.current?.abort()
     picking.current.cartridges?.abort()
     picking.current.bullets?.abort()
     picking.current.powders?.abort()
@@ -2869,7 +2847,7 @@ export function useWorkbenchState() {
     })
   }
 
-  /** Shows the first step with a result and starts the request for its sampled band. */
+  /** Shows the first step with a result. */
   function showOk(a: {
     body: ReturnType<typeof interiorBody>
     steps: Step[]
@@ -2954,12 +2932,6 @@ export function useWorkbenchState() {
     const say = movedLine(startMoved.current, a.run.fields.startPressure?.si)
     startMoved.current = undefined
     setStatus({ prefix: (t, i18n) => (say ? `${say(t, i18n)} ` : '') + t('Simulation done. ') })
-    // the sampled band of the step shown first follows the result: it takes up to its time budget
-    const bandController = new AbortController()
-    bandRequest.current = bandController
-    void fetchBand({ ...stepBody(body, nth(steps, first)), sampling: {} }, bandController.signal).then((sampled) => {
-      if (!bandController.signal.aborted) setOutcome((o) => withBand(o, ok.id, first, sampled))
-    })
     requestColdPeak(ok, first)
   }
 
@@ -2968,7 +2940,6 @@ export function useWorkbenchState() {
     setLengthAsked(false)
     setCapacityAsked(false)
     running.current?.abort()
-    bandRequest.current?.abort()
     coldRequest.current?.abort()
     let req: ReturnType<typeof loadRequest>
     try {

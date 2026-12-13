@@ -57,7 +57,6 @@
     "{failed} of {total} range cases could not be computed; the true range can be wider.": "case: one computed combination of inputs",
     "Some cases of the pressure range could not be computed.": "case: one computed combination of inputs",
     "{n} of {m} range cases could not be computed ({list}); the range covers only the computed cases, and the true range can be wider.": "case: one computed combination of inputs",
-    "Sampled bands {notice}: corner-case range shown.": "corner case: an extreme combination of inputs",
     "Corner-case range, input tolerances: {low} to {high} {unit}": "corner case: an extreme combination of inputs",
     "Corner-case range, low": "corner case: an extreme combination of inputs",
     "Range cases not computed": "case: one computed combination of inputs",
