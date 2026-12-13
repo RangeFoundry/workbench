@@ -1,5 +1,5 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { interior } from '@rangefoundry/ballistics'
@@ -21,7 +21,7 @@ import { freeRuns } from '../src/free-run.ts'
 import type { Records } from '../src/records.ts'
 import type { Row, SourceClass } from '../src/rows.ts'
 import { powderHalfOf } from '../src/split.ts'
-import { recordRoots, records } from './fixture.ts'
+import { fixtureRoot, recordRoots, records } from './fixture.ts'
 
 const fp40 = 'fixture-powder-fp40'
 const fp30 = 'fixture-powder-fp30'
@@ -160,13 +160,28 @@ function medianChange(entry: LogEntry | undefined, c: 'maker-tested' | 'independ
   return (g?.after.velocity?.median ?? Number.NaN) - (g?.before.velocity?.median ?? Number.NaN)
 }
 
+/** The record roots of {@link planted}: a copy of the fixture root with fp40's engraving at 0.9. */
+function plantedRoots() {
+  const root = mkdtempSync(join(tmpdir(), 'cli-records-'))
+  cpSync(fixtureRoot, root, { recursive: true })
+  const path = join(root, `powders/${fp40}.json`)
+  const powder = JSON.parse(readFileSync(path, 'utf8'))
+  powder.interior.resistance.engraving = 0.9
+  writeFileSync(path, JSON.stringify(powder))
+  return recordRoots.map((r) => (r === fixtureRoot ? root : r))
+}
+
 describe('the variant harness on rows printed by the free run with the ramp at the jump', () => {
-  const log = join(mkdtempSync(join(tmpdir(), 'cli-harness-')), 'search-log.json')
+  const dir = mkdtempSync(join(tmpdir(), 'cli-harness-'))
+  const log = join(dir, 'search-log.json')
   let entries: LogEntry[] = []
 
-  // the baseline and nine modules, each refitted per held-out source, take minutes on a CI runner under coverage
+  // the baseline and nine modules, each refitted per held-out source, on worker threads, which coverage does not slow
   beforeAll(async () => {
-    entries = (await search({ values: { rows: searched, records: planted } }, Object.values(modules), 0, log)).entries
+    const rows = join(dir, 'rows.csv')
+    writeFileSync(rows, csv(searched))
+    const data = { paths: { rows, records: plantedRoots() } }
+    entries = (await search(data, Object.values(modules), availableParallelism(), log)).entries
   }, 900_000)
 
   it('scores the training rows only, keeps the ramp at the jump against the baseline, and runs each variant', async () => {
@@ -183,9 +198,14 @@ describe('the variant harness on rows printed by the free run with the ramp at t
     for (const key of ['startForce', 'neckFriction', 'factor'] as const)
       expect(entryOf(entries, key)?.outcome).toMatch(/^(kept|dropped)$/)
     expect(entryOf(entries, 'factor')?.fits).toMatchObject({ cartridges: { median: 0, min: 0, max: 0 } })
+  })
+
+  it('runs a module on the training rows only', async () => {
+    // the spy notes the cartridges in the thread it runs in, so this search runs in this one
+    await search({ values: { rows: searched, records: planted } }, [modules.spy], 0)
     const { seen }: { seen: Set<string> } = await import(modules.spy)
     expect([...seen].toSorted()).toEqual(training.map(([c]) => c).toSorted())
-  })
+  }, 300_000)
 
   it('drops a variant that breaks a physical check, and logs a failing one without its message', () => {
     expect(entryOf(entries, 'energyBroken')).toMatchObject({ outcome: 'dropped' })
