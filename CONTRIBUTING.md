@@ -33,7 +33,7 @@ Where questions, ideas, bugs and record requests go: [README](README.md#communit
 - A missing record or wrong data: open an issue with the [data or record request](.github/ISSUE_TEMPLATE/data.yml) form, or with Report an issue in the web app ([report form](.github/ISSUE_TEMPLATE/user-report.yml), type Wrong data). Bugs and features have their own forms ([bug](.github/ISSUE_TEMPLATE/bug.yml), [feature](.github/ISSUE_TEMPLATE/feature.yml)).
 - A component record (cartridge, bullet, powder, case, primer) needs a source: name the document or URL.
 - Translations: the interface texts, the catalogue files and how to add a language are in [Translating the interface](apps/docs/docs/translating.md).
-- Review: every pull request is read by a second reader, a person or a review agent, and enters `main` only with the required checks green: `check`, which waits for every CI job, and `e2e` and `workflows` ([CI tools](apps/docs/docs/ci-tools.md)). A finding that is not fixed in the pull request becomes an issue.
+- Review: every pull request is read by a second reader, a person or a review agent, and enters `main` only with the required checks green: `check`, which waits for every CI job, and `e2e` ([CI tools](apps/docs/docs/ci-tools.md)). A finding that is not fixed in the pull request becomes an issue.
 
 ## Commits and pull requests
 
@@ -43,7 +43,7 @@ Where questions, ideas, bugs and record requests go: [README](README.md#communit
   - Breaking change: no marker before 1.0.0. From 1.0.0 on, `!` after the type or scope, or a `BREAKING CHANGE:` footer.
 - Commits are signed (SSH or GPG key).
 - Branches: `main` is the only long-lived branch. Branch from it as `<type>/<issue>-<slug>` (for example `fix/123-powder-search`) and open the pull request against `main`.
-- Pull requests are squash-merged into `main`. The title becomes the commit on `main` and the changelog line; the `PR title` check enforces its format.
+- Pull requests are squash-merged into `main`. The title becomes the commit on `main` and the changelog line; the `PR title` check enforces its format, and so does `check`. CI does not run when a title is edited: after fixing a title, re-run the failed jobs of its CI run.
 - The pull request body says what changed and why, names the checks run, and references the issue (`Closes #123`).
 - A contribution is licensed under the license of the files it changes ([License](README.md#license)). There is no contributor license agreement (CLA).
 
