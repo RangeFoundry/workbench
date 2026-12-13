@@ -453,6 +453,7 @@ export function Checklist({
 }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
+  const runShown = useRunShown(undefined)
   return (
     <section aria-labelledby="next-steps" className="next-steps">
       <h2 id="next-steps">{t('Before the first run')}</h2>
@@ -466,9 +467,11 @@ export function Checklist({
         ))}
       </ol>
       <p>
-        {next === -1
-          ? t('Ready: press Run simulation or {shortcut}.', { shortcut: shortcutLabel('run') })
-          : t('Run simulation needs every step.')}
+        {next !== -1
+          ? t('Run simulation needs every step.')
+          : runShown
+            ? t('Ready: press Run simulation or {shortcut}.', { shortcut: shortcutLabel('run') })
+            : t('Ready: press {shortcut} to run the simulation.', { shortcut: shortcutLabel('run') })}
       </p>
     </section>
   )

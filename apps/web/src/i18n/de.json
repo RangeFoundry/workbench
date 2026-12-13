@@ -573,6 +573,7 @@
   "Read a chronograph file to compare its strings with the simulated velocity per charge.": "Lesen Sie eine Chronograph-Datei ein, um ihre Schussreihen mit der simulierten Geschwindigkeit je Treibladung zu vergleichen.",
   "Read {list}.": "{list} gelesen.",
   "Ready: press Run simulation or {shortcut}.": "Bereit: Drücken Sie „Simulation starten“ oder {shortcut}.",
+  "Ready: press {shortcut} to run the simulation.": "Bereit: Drücken Sie {shortcut}, um die Simulation zu starten.",
   "Reason: {reason}": "Grund: {reason}",
   "Reason: {reason}; field: {field}": "Grund: {reason}; Feld: {field}",
   "Records": "Datensätze",

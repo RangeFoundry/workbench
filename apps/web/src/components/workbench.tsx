@@ -1557,7 +1557,7 @@ export function Workbench() {
                         generated={tabs.generated}
                         onRename={tabs.rename}
                       />
-                      {/* the page's main action beside the loads; hidden while Run automatically is on */}
+                      {/* the page's main action beside the loads */}
                       <BarRunButton outcome={outcome} pending={pending} run={run} />
                     </>
                   }
