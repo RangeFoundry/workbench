@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { DataError, ExpectedError, NoInputError, Refusal, UsageError } from './errors.ts'
 import { type InteriorModel, type Outcome, outcomes } from './evaluate.ts'
 import { fitPowders, notFittedReasons, type PressureKey, priorLines, withFit } from './fit.ts'
+import { fitThreads } from './fit-threads.ts'
 import { foldCount, foldPool, foldSalt, foldSplits, foldsOf } from './folds.ts'
 import {
   changeOf,
@@ -316,6 +317,7 @@ function fitOf(options: FitOptions, data: Prepared, model: Model, splits: readon
     pressureFactor,
     energy,
     splits,
+    threads: fitThreads(model.name),
   })
   return {
     powders: result.powders,
