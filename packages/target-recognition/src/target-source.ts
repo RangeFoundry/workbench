@@ -90,7 +90,7 @@ function sizedSheet<F extends PrintedFace>(search: FaceSearch<F>, record: F | un
   if (record?.paper) return record
   const [first, second] = search.ranked
   // with few rings or a tie the ranking is file order, no evidence of the face
-  if (!first || first.matched < MIN_RINGS || (second && second.score >= first.score - TIE)) return undefined
-  const top = faces.find((f) => f.id === first.id)
+  const ranks = !!first && first.matched >= MIN_RINGS && !(second && second.score >= first.score - TIE)
+  const top = ranks ? faces.find((f) => f.id === first.id) : undefined
   return top?.paper ? top : undefined
 }
