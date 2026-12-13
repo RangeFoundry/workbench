@@ -4856,6 +4856,9 @@ msgstr "No scale yet."
 msgid "confidence.unknown"
 msgstr "No source to derive a class from."
 
+msgid "holeDetection.noTargetHolesScale"
+msgstr "No target and no paper edge found: the scale is a guess from the holes, taken as {diameter} across. Choose a target or calibrate for a true scale."
+
 msgid "targetDesigner.noFaceFound"
 msgstr "No target face found"
 
@@ -6370,6 +6373,9 @@ msgstr "Scale from the diameter and overall length entered, no ruler: their chec
 
 msgid "bulletPhoto.basis.diameter"
 msgstr "Scale from the diameter entered, no ruler: lengths assume a square side view of the bullet drawn to scale. A bullet turned 10 degrees towards the camera reads 1.5 % short; a maker's product image may not be to scale."
+
+msgid "holeDetection.scaleFromHoles"
+msgstr "scale from the holes"
 
 msgid "bulletPhoto.basis.length"
 msgstr "Scale from the overall length entered, no ruler: widths assume a square side view of the bullet drawn to scale. A bullet turned 10 degrees towards the camera reads 1.5 % too wide; a maker's product image may not be to scale."

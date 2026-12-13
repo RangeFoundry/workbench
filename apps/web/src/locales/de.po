@@ -6472,6 +6472,10 @@ msgstr "Noch kein Maßstab."
 msgid "confidence.unknown"
 msgstr "Keine Quelle, aus der sich eine Klasse ableiten lässt."
 
+# en: "No target and no paper edge found: the scale is a guess from the holes, taken as {diameter} across. Choose a target or calibrate for a true scale."
+msgid "holeDetection.noTargetHolesScale"
+msgstr "Keine Zielscheibe und kein Papierrand gefunden: Der Maßstab ist aus den Schusslöchern geschätzt, mit {diameter} Durchmesser angenommen. Wählen Sie eine Zielscheibe oder kalibrieren Sie für einen genauen Maßstab."
+
 # en: "No target face found"
 msgid "targetDesigner.noFaceFound"
 msgstr "Keine Scheibe gefunden"
@@ -8491,6 +8495,10 @@ msgstr "Maßstab aus eingegebenem Durchmesser und eingegebener Gesamtlänge, ohn
 # en: "Scale from the diameter entered, no ruler: lengths assume a square side view of the bullet drawn to scale. A bullet turned 10 degrees towards the camera reads 1.5 % short; a maker's product image may not be to scale."
 msgid "bulletPhoto.basis.diameter"
 msgstr "Maßstab aus dem eingegebenen Durchmesser, ohne Lineal: Die Längen setzen eine rechtwinklige, maßstabsgetreue Seitenansicht des Geschosses voraus. Ein um 10 Grad zur Kamera gedrehtes Geschoss ergibt eine um 1,5 % zu kurze Länge; ein Produktbild des Herstellers ist womöglich nicht maßstabsgetreu."
+
+# en: "scale from the holes"
+msgid "holeDetection.scaleFromHoles"
+msgstr "Maßstab aus den Schusslöchern"
 
 # en: "Scale from the overall length entered, no ruler: widths assume a square side view of the bullet drawn to scale. A bullet turned 10 degrees towards the camera reads 1.5 % too wide; a maker's product image may not be to scale."
 msgid "bulletPhoto.basis.length"

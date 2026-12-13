@@ -9,6 +9,7 @@ import {
   onPhoto,
   type ProposalRequest,
   type Proposals,
+  paperEdge,
   paperOutline,
   referenceObjectOnPhoto,
   searchFaceAndObject,
@@ -115,6 +116,7 @@ async function handleFace(r: Extract<WorkerRequest, { kind: 'face' }>): Promise<
     ...(referenceObject && { referenceObject }),
     quality,
     paper,
+    paperEdge: paperEdge(paperShot, shot.width, shot.height),
   }
 }
 
@@ -160,7 +162,7 @@ async function handleDetect(r: Extract<WorkerRequest, { kind: 'detect' | 'exampl
   }
   const request = requestOf(r, input, toWork)
   const { detector, fellBack } = await servedDetector(
-    r.model,
+    r.measure ? undefined : r.model,
     {
       fetch: (url, signal) => fetch(url, { signal }),
       open: openOnnxModel,

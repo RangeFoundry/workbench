@@ -63,15 +63,18 @@ export {
   type PrintedFace,
   type Ring,
 } from './target-face.ts'
-export { otsu, paperOutline } from './target-paper.ts'
+export { otsu, paperEdge, paperOutline } from './target-paper.ts'
 export {
   type BestTarget,
+  type BestTargetOptions,
   bestTarget,
   FACE_LONG,
+  type FoundHoles,
   fallbackHole,
   PAPER_LONG,
   searchFaceAndObject,
   sheetLong,
+  sizeByHoles,
   type TargetSearchOptions,
   type TargetSource,
 } from './target-source.ts'

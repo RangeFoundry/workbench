@@ -17,6 +17,7 @@ import {
   type ReferenceObjectChoice,
   type ReferenceObjectFit,
   sheetLong,
+  sizeByHoles,
   type TargetSource,
 } from '@rangefoundry/target-recognition'
 import { ChevronDown, RotateCcw, RotateCw, X } from 'lucide-react'
@@ -204,8 +205,12 @@ export function useHoleDetection({
   const [scaleObject, setScaleObject] = useState<ReferenceObjectFit>()
   /** The face whose sheet size gave the paper's scale; undefined: A4. */
   const [paperSheet, setPaperSheet] = useState<TargetFace>()
-  /** The sheet's scale is still the paper's guess. */
-  const paperActive = targetSource === 'paper' && isPaperCalibration(sheet.references, sheetLong(paperSheet))
+  /** The paper's longer side as the holes found gave it, mm. */
+  const [holesLong, setHolesLong] = useState<number>()
+  /** The sheet's scale is still the paper's or the holes' guess. */
+  const paperActive = guessActive(targetSource, sheet.references, sheetLong(paperSheet), holesLong)
+  /** The face search of a photo without a paper edge: the holes of the next run at the paper's guess give the scale. */
+  const holesNext = useRef<{ search: FaceSearch<TargetFace>; paper: Point[] }>(undefined)
   /** The chip whose change menu is open. */
   const [menu, setMenu] = useState<Menu>()
   const targetChip = useRef<HTMLButtonElement>(null)
@@ -234,9 +239,12 @@ export function useHoleDetection({
   const shownGroup = useRef(group)
   /** The tool as last rendered: a run's reply keeps a tool the user picked while it ran. */
   const shownTool = useRef(tool)
+  /** The sheet's references as last rendered: a calibration made while the holes are sized wins over their guess. */
+  const shownReferences = useRef(sheet.references)
   useEffect(() => {
     shownGroup.current = group
     shownTool.current = tool
+    shownReferences.current = sheet.references
   })
   /** The requested hole size of the last run (source and m) and the size it used, m: another request that changes the size used detects again. */
   const ranAt = useRef<{ request: string | undefined; hole: number } | undefined>(undefined)
@@ -276,6 +284,7 @@ export function useHoleDetection({
     setFellBack(false)
     awaiting.current = false
     ranAt.current = undefined
+    holesNext.current = undefined
     return stop
   }, [sheet.photo, sheetId, group?.id])
   // a photo just added: the face search and the auto run start without a click
@@ -295,6 +304,7 @@ export function useHoleDetection({
     setTargetSource(undefined)
     setScaleObject(undefined)
     setResult(false)
+    holesNext.current = undefined
   }, [turn])
   const faceId = group?.face?.id
   useEffect(() => {
@@ -399,32 +409,72 @@ export function useHoleDetection({
     if (!blob) return setProgress(undefined)
     const pxPerM = localPxPerM(frame, region)
     ranAt.current = { request, hole: hole0 }
-    ask(
-      {
-        kind: 'detect',
-        photo: blob,
-        width: photo.width,
-        height: photo.height,
-        photoRotation: turn,
-        ...(choices.region && { region: choices.region }),
-        ...(geometry && { face: geometry }),
-        ...(faceOnly && { faceOnly }),
-        ...(fliers && { fliers }),
-        pxPerM,
-        holeDiameter: hole0,
-        minContrast: defaultContrast,
-        // an example hole's color and polarity, else the color axis of the region's strongest blobs
-        ...(choices.backing || choices.polarity
-          ? {
-              ...(choices.backing && { backing: rgbOf(choices.backing) }),
-              ...(choices.polarity && { polarity: choices.polarity }),
-            }
-          : { auto: true }),
-      },
-      (m) => {
-        if (m.kind === 'proposals') show(m, m.holeDiameter ?? hole0, pxPerM)
-      },
+    const detect = {
+      kind: 'detect' as const,
+      photo: blob,
+      width: photo.width,
+      height: photo.height,
+      photoRotation: turn,
+      ...(choices.region && { region: choices.region }),
+      ...(geometry && { face: geometry }),
+      ...(faceOnly && { faceOnly }),
+      ...(fliers && { fliers }),
+      pxPerM,
+      holeDiameter: hole0,
+      minContrast: defaultContrast,
+      // an example hole's color and polarity, else the color axis of the region's strongest blobs
+      ...(choices.backing || choices.polarity
+        ? {
+            ...(choices.backing && { backing: rgbOf(choices.backing) }),
+            ...(choices.polarity && { polarity: choices.polarity }),
+          }
+        : { auto: true }),
+    }
+    const fromHoles = paperActive ? holesNext.current : undefined
+    if (fromHoles && (await sizedByHoles(fromHoles, detect))) return
+    ask(detect, (m) => {
+      if (m.kind === 'proposals') show(m, m.holeDiameter ?? hole0, pxPerM)
+    })
+  }
+
+  /** On a photo without a paper edge the holes of sizing runs give the scale (`sizeByHoles`) and the run repeats at it; false when they give none. A calibration made meanwhile cancels the run and keeps its scale. A cancelled sizing run never ends, as a cancelled run. */
+  async function sizedByHoles(
+    { search, paper }: { search: FaceSearch<TargetFace>; paper: Point[] },
+    detect: Extract<WorkerRequest, { kind: 'detect' }>,
+  ) {
+    const propose = (pxPerMm: number) =>
+      new Promise<HoleProposal[]>((resolve) => {
+        // a reply ends its worker's progress, not the sizing's: the controls stay blocked until the next worker starts
+        setProgress(0)
+        ask({ ...detect, pxPerM: pxPerMm / toSi('length', 1), measure: true }, (m) => {
+          if (m.kind === 'proposals') resolve(m.proposals)
+        })
+      })
+    const scale = { pxPerMm: detect.pxPerM * toSi('length', 1), bulletMm: fromSi('length', detect.holeDiameter) }
+    const references = shownReferences.current
+    const best = await sizeByHoles(search, paper, scale, propose)
+    holesNext.current = undefined
+    if (shownReferences.current !== references) {
+      cancel()
+      return true
+    }
+    if (!best) {
+      setProgress(0)
+      return false
+    }
+    setTargetSource('holes')
+    setHolesLong(best.longMm)
+    applySquare(best.centre, best.long, best.longMm)
+    awaiting.current = true
+    say((_, i18n) =>
+      i18n._({
+        id: 'holeDetection.noTargetHolesScale',
+        message:
+          'No target and no paper edge found: the scale is a guess from the holes, taken as {diameter} across. Choose a target or calibrate for a true scale.',
+        values: { diameter: withUnit('length', system, detect.holeDiameter) },
+      }),
     )
+    return true
   }
 
   /** A run's holes become shots at once, in place of the shots of an earlier run; the unsure ones stay marked on the photo. Returns their count. */
@@ -509,7 +559,13 @@ export function useHoleDetection({
         try {
           // the group's record from the faces just read: the record state may not have loaded yet
           const groupRecord = faces.find((f) => f.id === group?.face?.id) ?? record
-          applyBest(m.search, m.paper, m.referenceObject, { faces, record: groupRecord }, { thenDetect, replacePaper })
+          applyBest(
+            m.search,
+            { outline: m.paper, edge: m.paperEdge },
+            m.referenceObject,
+            { faces, record: groupRecord },
+            { thenDetect, replacePaper },
+          )
         } catch (e) {
           failed(e)
         }
@@ -562,7 +618,7 @@ export function useHoleDetection({
 
   function applyBest(
     search: FaceSearch<TargetFace>,
-    paper: Point[],
+    { outline: paper, edge }: { outline: Point[]; edge: boolean },
     referenceObject: ReferenceObjectFit | undefined,
     { faces, record: groupRecord }: { faces: readonly TargetFace[]; record: TargetFace | undefined },
     { thenDetect, replacePaper }: { thenDetect: boolean; replacePaper: boolean },
@@ -572,7 +628,10 @@ export function useHoleDetection({
       replacePaper,
       record: groupRecord,
       faces,
+      paperEdge: edge,
     })
+    // without a paper edge the paper's guess only sizes the holes of the next run, which then give the scale
+    holesNext.current = !edge && (best?.source === 'paper' || (!best && replacePaper)) ? { search, paper } : undefined
     // a sheet calibrated already keeps its scale, rotation and origin
     if (!best) {
       say((_, i18n) =>
@@ -587,21 +646,12 @@ export function useHoleDetection({
     if ('object' in best) return applyObject(best.object, best.source, thenDetect)
     setScaleObject(undefined)
     setTargetSource(best.source)
-    if (best.source !== 'paper') return applyFit(best.fit, thenDetect)
-    const { centre: c, long, longMm, sheet: sheetFace } = best
+    if ('fit' in best) return applyFit(best.fit, thenDetect)
+    // bestTarget gives the holes only with the holes of a run, which `sizeByHoles` passes
+    if (best.source === 'holes') return
+    const { centre, long, longMm, sheet: sheetFace } = best
     setPaperSheet(sheetFace)
-    const half = long / 2
-    // the square about the paper's longer side, as a face plane: the scale without a target
-    onFace({
-      centre: c,
-      corners: [
-        { x: c.x - half, y: c.y - half },
-        { x: c.x + half, y: c.y - half },
-        { x: c.x + half, y: c.y + half },
-        { x: c.x - half, y: c.y + half },
-      ],
-      outer: longMm / 2,
-    })
+    applySquare(centre, long, longMm)
     awaiting.current = thenDetect
     say((_, i18n) =>
       sheetFace
@@ -617,6 +667,21 @@ export function useHoleDetection({
               'No target found: the scale is a guess from the paper, taken as A4. Choose a target or calibrate for a true scale.',
           }),
     )
+  }
+
+  /** The square about the paper's longer side (`long` photo px, `longMm` mm), as a face plane: the scale without a target. */
+  function applySquare(c: Point, long: number, longMm: number) {
+    const half = long / 2
+    onFace({
+      centre: c,
+      corners: [
+        { x: c.x - half, y: c.y - half },
+        { x: c.x + half, y: c.y - half },
+        { x: c.x + half, y: c.y + half },
+        { x: c.x - half, y: c.y + half },
+      ],
+      outer: longMm / 2,
+    })
   }
 
   /** The sheet calibrated on a face or on a black area of a typed diameter. */
@@ -1193,6 +1258,21 @@ function matchesObjectCalibration(refs: TargetSheet['references'], cal: Referenc
   )
 }
 
+/** True while the sheet keeps the scale `source` guessed from the paper (`paperLong` mm) or the holes (`holesLong` mm). */
+function guessActive(
+  source: TargetSource | undefined,
+  refs: TargetSheet['references'],
+  paperLong: number,
+  holesLong: number | undefined,
+): boolean {
+  if (source === 'paper') return isPaperCalibration(refs, paperLong)
+  return source === 'holes' && holesLong !== undefined && isPaperCalibration(refs, holesLong)
+}
+
+/** The sources whose scale the photo's paper or holes guess, and the sources whose chip warns. */
+const scaleGuesses: ReadonlySet<TargetSource | undefined> = new Set(['paper', 'holes'])
+const warned: ReadonlySet<TargetSource | undefined> = new Set(['guessed', 'paper', 'holes'])
+
 /** True when `refs` is the single square of side `longMm` created by the paper-edge fallback. */
 function isPaperCalibration(refs: TargetSheet['references'], longMm: number): boolean {
   if (refs.length !== 1) return false
@@ -1232,13 +1312,13 @@ function targetChipSummary(o: {
       scaleLabel: name,
     }
   }
-  const effectiveSource = isObject || (targetSource === 'paper' && !paperActive) ? undefined : targetSource
+  const effectiveSource = isObject || (scaleGuesses.has(targetSource) && !paperActive) ? undefined : targetSource
   const faceName = record?.id === group.face?.id ? record?.name : '…'
   return {
     label: i18n._({ id: 'holeDetection.target', message: 'Target' }),
     value: group.face ? (faceName ?? '…') : i18n._({ id: 'holeDetection.none', message: 'none' }),
     note: effectiveSource ? targetNote : undefined,
-    warn: effectiveSource === 'guessed' || effectiveSource === 'paper',
+    warn: warned.has(effectiveSource),
     object: undefined,
     scaleLabel: undefined,
   }
@@ -1323,6 +1403,7 @@ function chipWords(o: {
           values: { face: paperSheet.name },
         })
       : i18n._({ id: 'holeDetection.scaleFromPaper', message: 'scale from the paper (A4)' }),
+    holes: i18n._({ id: 'holeDetection.scaleFromHoles', message: 'scale from the holes' }),
   }
   return {
     // only a class or a bullet names a caliber: a hole in paper measures smaller than its bullet

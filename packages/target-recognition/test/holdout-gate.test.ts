@@ -68,12 +68,12 @@ async function frozenFolder(): Promise<GatePaths & { names: [string, string, str
   return { ...paths, names: [a[0], b[0], c[0]], hashes }
 }
 
-/** A port that answers both runs of photo i, the label-size run first, with the given proposals. */
+/** A port that answers the runs of photo i, which start with its label-size run at 1 px per m, with the given proposals. */
 function scripted(calls: [x: number, y: number, confidence: number][][]): InferencePort {
-  let call = 0
+  let photo = -1
   return {
-    propose: async () => ({
-      proposals: (calls[Math.floor(call++ / 2)] ?? []).map(([x, y, confidence]) => ({
+    propose: async ({ pxPerM }) => ({
+      proposals: (calls[pxPerM === 1 ? ++photo : photo] ?? []).map(([x, y, confidence]) => ({
         x,
         y,
         confidence,
@@ -159,6 +159,31 @@ const FAR = {
     met: false,
   },
 }
+// the automatic path's sizing run refuses the first photo, which then has no marks: near 2 and 1 corrections, far 2 and 5
+const AUTO_NEAR = {
+  overall: { photos: 2, median: 1.5, max: 2 },
+  kinds,
+  precision: null,
+  recall: 0,
+  spacing: { touching: null, close: null, isolated: 0 },
+  holeBar: {
+    precision: { value: null, met: null },
+    recall: { value: 0, met: false },
+    touching: { value: null, met: null },
+    median: { value: 1.5, met: false },
+    p90: { value: 2, met: true },
+    met: false,
+  },
+  refused: 1,
+  falseOutside: 0,
+}
+const AUTO_FAR = {
+  ...FAR,
+  overall: { photos: 2, median: 3.5, max: 5 },
+  holeBar: { ...FAR.holeBar, median: { value: 3.5, met: false } },
+  refused: 1,
+  falseOutside: 0,
+}
 // with no face and no reference object the automatic path takes the paper as A4
 const FIRST_LOOK = {
   look: 1,
@@ -166,11 +191,11 @@ const FIRST_LOOK = {
   unusable: 1,
   incomplete: 0,
   bar: expect.any(Object),
-  sources: { detected: 0, guessed: 0, object: 0, 'object-guessed': 0, paper: 1, none: 0 },
+  sources: { detected: 0, guessed: 0, object: 0, 'object-guessed': 0, paper: 1, holes: 0, none: 0 },
   applied: 0,
   ringScore: 0,
   label: { near: NEAR, far: FAR },
-  auto: { near: { ...NEAR, refused: 0, falseOutside: 0 }, far: { ...FAR, refused: 0, falseOutside: 0 } },
+  auto: { near: AUTO_NEAR, far: AUTO_FAR },
 }
 
 describe('holdout gate score', () => {

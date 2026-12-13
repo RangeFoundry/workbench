@@ -3,7 +3,7 @@ import { type Point, rectangleCorners, solveHomography, toMatrix } from '@rangef
 import { nth } from '@rangefoundry/statistics'
 import { type ColorGrid, colorGridToImage, type ForegroundPart, foregroundParts, sampleRgb } from './foreground-grid.ts'
 import type { RgbaImage } from './image.ts'
-import { clamp, upperMedian } from './raster-ops.ts'
+import { clamp, polygonArea, upperMedian } from './raster-ops.ts'
 import {
   ID1_CARD,
   type ReferenceObjectChoice,
@@ -397,15 +397,6 @@ function quadCentre(pts: readonly Point[]): Point {
   let [x, y] = [0, 0]
   for (const p of pts) [x, y] = [x + p.x, y + p.y]
   return { x: x / pts.length, y: y / pts.length }
-}
-
-function polygonArea(pts: readonly Point[]): number {
-  let sum = 0
-  for (let i = 0; i < pts.length; i++) {
-    const [a, b] = [nth(pts, i), nth(pts, (i + 1) % pts.length)]
-    sum += a.x * b.y - b.x * a.y
-  }
-  return Math.abs(sum) / 2
 }
 
 /** Total least squares unit-normal line `a x + b y + c = 0` through `pts`. */

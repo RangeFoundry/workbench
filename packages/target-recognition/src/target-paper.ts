@@ -2,7 +2,7 @@
 import type { Point } from '@rangefoundry/shot-groups'
 import { nth } from '@rangefoundry/statistics'
 import type { RgbaImage } from './image.ts'
-import { clamp, components, rectangle } from './raster-ops.ts'
+import { clamp, components, polygonArea, rectangle } from './raster-ops.ts'
 
 // Unchecked pixel-buffer reads inside loops whose bounds keep the index in range; module-local so the calls inline.
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the loop bounds keep the index in range
@@ -37,6 +37,10 @@ export function paperOutline(image: RgbaImage): Point[] {
   if (paper.length < 0.1 * w * h) return whole
   return convexHull(rowEnds(paper, w, s)).map((p) => ({ x: clamp(p.x, 0, W), y: clamp(p.y, 0, H) }))
 }
+
+/** Own rule: false when the paper outline of a `width` x `height` image covers 98 percent of it or more, so no paper edge shows to take a sheet size from. */
+export const paperEdge = (outline: readonly Point[], width: number, height: number): boolean =>
+  polygonArea(outline) < 0.98 * width * height
 
 /** Per row of blocks its first and last block of `paper`, as image px at the outer block edges. */
 function rowEnds(paper: readonly number[], w: number, s: number): Point[] {

@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { useHoleDetection } from '../src/components/hole-detection.tsx'
 import { linguiOf, loadLingui } from '../src/i18n/lingui.ts'
 import { english, type LinguiSay } from '../src/i18n/translate.ts'
-import { calibrateSheetOnObject } from '../src/lib/face-sheet.ts'
+import { calibrateSheetOnFace, calibrateSheetOnObject } from '../src/lib/face-sheet.ts'
 import type { WorkerReply } from '../src/lib/hole-detection-protocol.ts'
 import { frameOf } from '../src/lib/target-editor.ts'
 import { presetUnits } from '../src/lib/units.ts'
@@ -40,10 +40,13 @@ class StubWorker {
   static made: StubWorker[] = []
   onmessage: ((e: MessageEvent<WorkerReply>) => void) | null = null
   onerror: ((e: ErrorEvent) => void) | null = null
+  posted: unknown
   constructor() {
     StubWorker.made.push(this)
   }
-  postMessage() {}
+  postMessage(m: unknown) {
+    this.posted = m
+  }
   terminate() {}
 }
 
@@ -317,6 +320,7 @@ it('uses a detected reference object before the paper fallback, marks guessed co
           { x: 1200, y: 1000 },
           { x: 0, y: 1000 },
         ],
+        paperEdge: false,
       },
     }),
   )
@@ -356,4 +360,76 @@ it('uses a detected reference object before the paper fallback, marks guessed co
   expect(manualChip?.props.label).toBe('Target')
   expect(manualChip?.props.value).toBe('none')
   expect(manualChip?.props.warn).toBe(false)
+})
+
+it('a photo without a paper edge takes its scale from the holes found and names it on the holes chip', async () => {
+  vi.stubGlobal('Worker', StubWorker)
+  let current: TargetSheet = { photo: 'p1', references: [], targetRotation: 0, groups: [group] }
+  const onFace = vi.fn((found: Parameters<typeof calibrateSheetOnFace>[2]) => {
+    current = calibrateSheetOnFace(current, group.id, found)
+  })
+  const shown: { photo?: { width: number; height: number } } = {}
+  const none = () => {}
+  const { result, rerender } = renderHook(() =>
+    useHoleDetection({
+      sheet: current,
+      sheetId: 's1',
+      frame: frameOf(current),
+      group,
+      photo: shown.photo,
+      bullet: 0.009,
+      onGroup: none,
+      onTurn: none,
+      openCalibrate: none,
+      onFace,
+      onObject: none,
+      say: none,
+      tool: 'select',
+      startTool: none,
+    }),
+  )
+  result.photoAdded('p1')
+  shown.photo = { width: 1200, height: 1000 }
+  rerender()
+  await vi.waitFor(() => expect(StubWorker.made).toHaveLength(1))
+  defined(StubWorker.made[0]).onmessage?.(
+    new MessageEvent<WorkerReply>('message', {
+      data: {
+        kind: 'face',
+        search: { fits: [], alike: [], ranked: [], sure: false, ellipses: [], rings: [], blacks: [] },
+        quality: [],
+        paper: [
+          { x: 0, y: 0 },
+          { x: 1200, y: 0 },
+          { x: 1200, y: 1000 },
+          { x: 0, y: 1000 },
+        ],
+        paperEdge: false,
+      },
+    }),
+  )
+  // sizing runs of the measuring detector from the paper's guess (A4 over 1200 px) on: sure 9 mm holes of 45 px give 5 px/mm, then again
+  const hole = (x: number) => ({ x, y: 500, confidence: 1, clusterSize: 1, clusterId: x, diameter: 45 })
+  for (const run of [1, 2]) {
+    if (run === 1) rerender()
+    await vi.waitFor(() => expect(StubWorker.made).toHaveLength(run + 1))
+    const worker = defined(StubWorker.made[run])
+    expect(worker.posted).toMatchObject({ kind: 'detect', measure: true })
+    worker.onmessage?.(
+      new MessageEvent<WorkerReply>('message', {
+        data: { kind: 'proposals', proposals: [hole(500), hole(600), hole(700)], flagged: [] },
+      }),
+    )
+  }
+  // the photo's 1200 px are 240 mm
+  await vi.waitFor(() => {
+    const ref = defined(current.references[0])
+    expect(ref.kind === 'rectangle' && ref.width).toBeCloseTo(0.24, 9)
+  })
+  const chip = findElement(rerender().chips, (el) => el.props.id === 'target')
+  expect(chip?.props.note).toBe('scale from the holes')
+  expect(chip?.props.warn).toBe(true)
+  // the run repeats at the scale from the holes, on the served detector
+  await vi.waitFor(() => expect(StubWorker.made).toHaveLength(4))
+  expect(defined(StubWorker.made[3]).posted).not.toHaveProperty('measure')
 })
