@@ -14,8 +14,8 @@ class HoleMatch:
     missed: int
 
 
-def match_holes(marks: Sequence[Point], holes: Sequence[Point], diameter: float) -> HoleMatch:
-    """Pairs marks with holes one to one, nearest pairs first, when they lie within half of `diameter`."""
+def paired_holes(marks: Sequence[Point], holes: Sequence[Point], diameter: float) -> set[int]:
+    """The indices of the holes paired with a mark: one to one, nearest pairs first, within half of `diameter`."""
     pairs = sorted(
         (d, i, j)
         for i, h in enumerate(holes)
@@ -29,7 +29,13 @@ def match_holes(marks: Sequence[Point], holes: Sequence[Point], diameter: float)
             continue
         paired.add(i)
         used.add(j)
-    return HoleMatch(len(paired), len(marks) - len(paired), len(holes) - len(paired))
+    return paired
+
+
+def match_holes(marks: Sequence[Point], holes: Sequence[Point], diameter: float) -> HoleMatch:
+    """Pairs marks with holes one to one, nearest pairs first, when they lie within half of `diameter`."""
+    n = len(paired_holes(marks, holes, diameter))
+    return HoleMatch(n, len(marks) - n, len(holes) - n)
 
 
 def corrections(m: HoleMatch) -> int:
