@@ -409,6 +409,9 @@ const atBar = (rows: readonly Outcome[], bar: number) =>
     prediction: isUsed(o) ? { ...o.prediction, pressure: bar * 1e5 } : o.prediction,
   }))
 
+/** `rows` each of its own source, so that the pressure bound has its 9 sources. */
+const sourced = (rows: readonly Outcome[]) => rows.map((o) => ({ ...o, row: { ...o.row, table: `t${o.index}` } }))
+
 describe('compared', () => {
   const base = [...classRows('maker-tested', 0.02, 0), ...classRows('independent', 0.02, 5)]
 
@@ -438,8 +441,6 @@ describe('compared', () => {
 
   it("drops a variant whose one-sided pressure bound is above the baseline's, though its pressure errors are lower", () => {
     const better = [...classRows('maker-tested', 0.0185, 0), ...classRows('independent', 0.0185, 5)]
-    // a source per row, so that the bound has its 9 sources
-    const sourced = (rows: readonly Outcome[]) => rows.map((o) => ({ ...o, row: { ...o.row, table: `t${o.index}` } }))
     const r = compared(sourced(atBar(base, 3300)), sourced(atBar(better, 2730)), true)
     expect(r.change.pressureBound.before).toBeCloseTo(3000 / 3300 - 1)
     expect(r.change.pressureBound.after).toBeCloseTo(3000 / 2730 - 1)
