@@ -14,9 +14,10 @@ export const outdatedPrecaches = (names: string[], scope: string, current: strin
     (name) => name.startsWith(`${workbenchCacheId}-precache-`) && name.endsWith(`-${scope}`) && name !== current,
   )
 
-/** A cache of the worker an earlier edition registered at the site root, which this worker deletes on activate. */
-export const isLegacyCache = (name: string) =>
-  name.startsWith('rangefoundry-') && !name.startsWith(`${workbenchCacheId}-`)
+/** A cache that the worker at `scope` deletes on activate: one of the worker an earlier edition registered at the site root, and at a `next/` scope also one of the earlier edition there, whose worker the root worker leaves alone. */
+export const isLegacyCache = (scope: string) => (name: string) =>
+  (name.startsWith('rangefoundry-') && !name.startsWith(`${workbenchCacheId}-`)) ||
+  (scope.endsWith('/next/') && name.startsWith('next:rangefoundry-'))
 
 /** The most entries each runtime cache keeps: a cache-first route never replaces the hashed assets and model files of earlier builds. */
 export const runtimeCacheLimits = { assets: 400, models: 6 }

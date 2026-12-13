@@ -39,25 +39,26 @@ The web app's home page lists the newest five items of `apps/web/news/`, newest 
 
 `pnpm run pages:build` (`tools/src/pages.ts`, after `pnpm run build`) writes the site into `pages/`:
 
-- the web app, a TanStack Start build under `PAGES_BASE_PATH`, with every record page prerendered from the data files of the catalogue built from the data bundle, and its app shell as `404.html` (GitHub Pages answers every miss with it, and the app shows the path's page or Not found);
+- the web app, a TanStack Start build under the base path, with every record page prerendered from the data files of the catalogue built from the data bundle, and its app shell as `404.html` (GitHub Pages answers every miss with it, and the app shows the path's page or Not found);
 - the catalogue index and the records as data files under `api/`, the docs site under `docs/`, LICENSE, NOTICE, the data license (`data/LICENSE`) and `.nojekyll`.
 
 The log prints the size of the client's scripts and styles.
 
 Settings:
 
-- `PAGES_BASE_PATH`: the path the site is served under, empty for a site root, `/workbench` on the project site.
+- `PAGES_BASE_PATH`: the path the site is served under, empty for a site root; unset, the project site's `/workbench`.
+- `SITE_NEXT=true`: the build of `main` below `next/` of that path, `/workbench/next` by default. The offline layer's worker at the site root leaves the pages below `next/` to it.
 - `PAGES_URL`: the site's origin, which sets the docs' `url`, the social image's address and the sitemap.
 - `--sample`: only the cartridge, bullet and powder pages of `apps/web/src/lib/prerender-sample.ts` prerendered and no docs site, for the review and e2e loop. The data files stay complete.
 - `--no-docs`: no docs site, every record prerendered (the e2e jobs' full build).
 
-`pnpm run pages:serve` serves `pages/` under `PAGES_BASE_PATH` on `PORT` (default 3003), as GitHub Pages does:
+`pnpm run pages:serve` serves `pages/` under the same base path on `PORT` (default 3003), as GitHub Pages does:
 
 ```sh
 E2E_RECORDS=tooling/test-kit/records pnpm run build   # the test fixtures the specs open join the bundle
-PAGES_BASE_PATH=/workbench pnpm run static:build
-PAGES_BASE_PATH=/workbench pnpm run pages:serve   # http://localhost:3003/workbench/
-WEB_URL=http://localhost:3003/workbench/ pnpm run test:e2e
+pnpm run static:build
+pnpm run pages:serve   # http://localhost:3003/workbench/
+pnpm run test:e2e
 pnpm --filter @rangefoundry/catalog run build   # the catalog without the fixtures again, before anything else
 ```
 
@@ -67,7 +68,7 @@ Upstream issues to recheck: TanStack/router#8741: drop the `/?root` entry when i
 
 ## Self-hosting
 
-- The web app is the static `pages/` folder that `pnpm run pages:build` writes (`PAGES_BASE_PATH` is the path the site is served under, empty for a site root). Any static host serves it: the calculations run in the browser, so there is no server process.
+- The web app is the static `pages/` folder that `pnpm run pages:build` writes (`PAGES_BASE_PATH` is the path the site is served under, empty for a site root, `/workbench` when unset). Any static host serves it: the calculations run in the browser, so there is no server process.
 - The REST API is the container image `ghcr.io/rangefoundry/workbench-api`, one per `api` release (`docker run -p 127.0.0.1:3000:3000 ghcr.io/rangefoundry/workbench-api:X.Y.Z`). `compose.yaml` builds the same image from the repository, next to the docs site.
 
 ## npm packages

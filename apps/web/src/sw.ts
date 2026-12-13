@@ -42,8 +42,12 @@ const serwist = new Serwist({
   clientsClaim: false,
   runtimeCaching: [
     {
-      // the precached shell renders any path of this build, so a navigation never mixes two builds; docs/ is the docs site's
-      matcher: ({ request, url }) => request.mode === 'navigate' && !underScope(url, 'docs/'),
+      // the precached shell renders any path of this build, so a navigation never mixes two builds; docs/ is the docs site's, next/ the build of main
+      matcher: ({ request, url }) =>
+        request.mode === 'navigate' &&
+        !underScope(url, 'docs/') &&
+        !underScope(url, 'next/') &&
+        url.pathname !== `${scopePath}next`,
       handler: async ({ request }) => {
         const shell = await serwist.matchPrecache(new URL('_shell.html', scope).href)
         if (shell) return shell
@@ -81,7 +85,7 @@ const serwist = new Serwist({
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
-      if ((await caches.keys()).some(isLegacyCache)) await self.skipWaiting()
+      if ((await caches.keys()).some(isLegacyCache(scope))) await self.skipWaiting()
     })(),
   )
 })
@@ -91,7 +95,7 @@ self.addEventListener('activate', (event) => {
     (async () => {
       const names = await caches.keys()
       const current = serwist.precacheStrategy.cacheName
-      const stale = [...outdatedPrecaches(names, scope, current), ...names.filter(isLegacyCache)]
+      const stale = [...outdatedPrecaches(names, scope, current), ...names.filter(isLegacyCache(scope))]
       await Promise.all(stale.map((name) => caches.delete(name)))
     })(),
   )

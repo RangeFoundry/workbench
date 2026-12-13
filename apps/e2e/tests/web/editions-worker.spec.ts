@@ -26,7 +26,19 @@ async function seed(page: Page, names: string[]) {
 
 const databaseNames = (page: Page) => page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name).sort())
 
-test("the main worker and the cleanup worker at next/ delete none of the other's caches", async ({ page }) => {
+test('the worker at the site root leaves the navigations below next/, the build of main, to the network', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/')
+  await untilControlled(page)
+  // this export has no build below next/: the host's 404, where the worker would answer its shell with 200
+  for (const path of ['./next/', './next/catalog', './next']) expect((await page.goto(path))?.status(), path).toBe(404)
+  expect((await page.goto('./no-such-page'))?.status()).toBe(200)
+})
+
+test("the worker at the site root keeps next/'s caches, the worker of the build at next/ deletes the earlier edition's there", async ({
+  page,
+}) => {
   const scope = (path: string) => new URL(based(path), test.info().project.use.baseURL).href
   const nextPrecache = `rangefoundry-workbench-precache-v2-${scope('/next/')}`
   const kept = ['other-site-cache', nextPrecache, 'rangefoundry-workbench-records']
@@ -37,10 +49,10 @@ test("the main worker and the cleanup worker at next/ delete none of the other's
   const precache = `rangefoundry-workbench-precache-v2-${scope('/')}`
   expect(await cacheNames(page)).toEqual(expect.arrayContaining([precache, 'next:rangefoundry-shell', ...kept]))
 
-  // a device still registered for next/ fetches this worker there on its next visit
+  // this build's worker at next/ stands in for the worker of main's build there, which replaces the earlier edition's
   await page.evaluate(async (url) => {
-    await navigator.serviceWorker.register(url, { scope: url.replace(/sw\.js$/, '') })
-  }, based('/next/sw.js'))
+    await navigator.serviceWorker.register(url, { scope: url.replace(/sw\.js$/, 'next/') })
+  }, based('/sw.js'))
   await expect.poll(() => cacheNames(page)).not.toContain('next:rangefoundry-shell')
   expect(await cacheNames(page)).toEqual(expect.arrayContaining([precache, ...kept]))
   expect(await databaseNames(page)).toEqual(expect.arrayContaining(foreignDatabases))

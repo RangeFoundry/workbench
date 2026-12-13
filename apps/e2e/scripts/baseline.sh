@@ -20,5 +20,5 @@ in_image() {
   "$engine" run --rm --platform=linux/amd64 --network=host --ipc=host $user \
     -v "$PWD:/work:z" -w /work/apps/e2e -e DRAWING_BASELINE="${DRAWING_BASELINE:-1}" "$@"
 }
-in_image -e WEB_URL="${WEB_URL:-http://localhost:3003}" "$image" \
+in_image -e WEB_URL="${WEB_URL:-http://localhost:3003/workbench/}" "$image" \
   npx playwright test --project=full tests/web/drawing-baseline "$@"
