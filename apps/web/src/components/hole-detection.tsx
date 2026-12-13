@@ -239,9 +239,12 @@ export function useHoleDetection({
   const shownGroup = useRef(group)
   /** The tool as last rendered: a run's reply keeps a tool the user picked while it ran. */
   const shownTool = useRef(tool)
+  /** The sheet's references as last rendered: a calibration made while the holes are sized wins over their guess. */
+  const shownReferences = useRef(sheet.references)
   useEffect(() => {
     shownGroup.current = group
     shownTool.current = tool
+    shownReferences.current = sheet.references
   })
   /** The requested hole size of the last run (source and m) and the size it used, m: another request that changes the size used detects again. */
   const ranAt = useRef<{ request: string | undefined; hole: number } | undefined>(undefined)
@@ -434,21 +437,31 @@ export function useHoleDetection({
     })
   }
 
-  /** On a photo without a paper edge the holes of sizing runs give the scale (`sizeByHoles`) and the run repeats at it; false when they give none. A cancelled sizing run never ends, as a cancelled run. */
+  /** On a photo without a paper edge the holes of sizing runs give the scale (`sizeByHoles`) and the run repeats at it; false when they give none. A calibration made meanwhile cancels the run and keeps its scale. A cancelled sizing run never ends, as a cancelled run. */
   async function sizedByHoles(
     { search, paper }: { search: FaceSearch<TargetFace>; paper: Point[] },
     detect: Extract<WorkerRequest, { kind: 'detect' }>,
   ) {
     const propose = (pxPerMm: number) =>
-      new Promise<HoleProposal[]>((resolve) =>
+      new Promise<HoleProposal[]>((resolve) => {
+        // a reply ends its worker's progress, not the sizing's: the controls stay blocked until the next worker starts
+        setProgress(0)
         ask({ ...detect, pxPerM: pxPerMm / toSi('length', 1), measure: true }, (m) => {
           if (m.kind === 'proposals') resolve(m.proposals)
-        }),
-      )
+        })
+      })
     const scale = { pxPerMm: detect.pxPerM * toSi('length', 1), bulletMm: fromSi('length', detect.holeDiameter) }
+    const references = shownReferences.current
     const best = await sizeByHoles(search, paper, scale, propose)
     holesNext.current = undefined
-    if (!best) return false
+    if (shownReferences.current !== references) {
+      cancel()
+      return true
+    }
+    if (!best) {
+      setProgress(0)
+      return false
+    }
     setTargetSource('holes')
     setHolesLong(best.longMm)
     applySquare(best.centre, best.long, best.longMm)

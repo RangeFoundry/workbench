@@ -80,7 +80,7 @@ export type DetectorScores = {
 /** Where the automatic path's first chip takes the scale from; `none` when it ends without one. */
 export type GateSource = TargetSource | 'none'
 
-/** The printed result: the look number, the photo counts, the automatic path's share of photos per source and applied, its share of ring-target photos with a ring score without a question, the hole bar, and each detector's scores on the label-size run and on the automatic run (`refused`: runs the detector rejected; `falseOutside`: sure marks outside the scoring area that match no labeled hole); no file name, hash or per-photo figure. */
+/** The printed result: the look number, the photo counts, the automatic path's share of photos per source and applied, its share of ring-target photos with a ring score without a question, the hole bar, and each detector's scores on the label-size run and on the automatic run (`refused`: runs the detector or a sizing run before them rejected; `falseOutside`: sure marks outside the scoring area that match no labeled hole); no file name, hash or per-photo figure. */
 export type GateResult = {
   look: number
   photos: number
@@ -199,7 +199,8 @@ async function decode(bytes: Buffer, size?: [number, number]): Promise<RgbaImage
   }
 }
 
-type AutoPath = { source: GateSource; pxPerM?: number; face?: FaceLabel }
+/** `refused`: a sizing run rejected its input, and the app submits no run. */
+type AutoPath = { source: GateSource; pxPerM?: number; face?: FaceLabel; refused?: boolean }
 type Target = BestTarget<PrintedFace>
 
 /** The source, scale and face of the app's automatic path on a new sheet: no known scale, no catalogue cartridge, `fallbackHole` as the hole size; without a paper edge the classical detector's run at the paper's scale gives the holes. */
@@ -219,6 +220,7 @@ async function autoPath(image: RgbaImage, bytes: Buffer, faces: readonly Printed
   })
   if (!first) return { source: 'none' }
   const best = first.source === 'paper' && !edge ? await fromHoles(image, search, onImage, first) : first
+  if (!best) return { source: first.source, refused: true }
   if (best.source === 'paper' || best.source === 'holes')
     return { source: best.source, pxPerM: (1000 * best.long) / best.longMm }
   if ('object' in best) return { source: best.source, pxPerM: 1000 * best.object.pxPerMm }
@@ -232,13 +234,13 @@ async function autoPath(image: RgbaImage, bytes: Buffer, faces: readonly Printed
   return { source: best.source, pxPerM: 1000 * fit.pxPerMm, face: faceLabel(geometry, holeMm) }
 }
 
-/** The target the classical detector's holes give from the paper's scale on, as the app sizes them, else the paper; a refused run keeps the paper, as the app's does. */
+/** The target the classical detector's holes give from the paper's scale on, as the app sizes them, else the paper; undefined when a sizing run refuses, as the app then ends with an error. */
 async function fromHoles(
   image: RgbaImage,
   search: FaceSearch,
   paper: readonly Point[],
   guess: Extract<Target, { source: 'paper' }>,
-): Promise<Target> {
+): Promise<Target | undefined> {
   const propose = async (pxPerMm: number) =>
     (await holeDetector.propose({ image, pxPerM: 1000 * pxPerMm, expectedHoleDiameter: fallbackHole, auto: true }))
       .proposals
@@ -247,7 +249,7 @@ async function fromHoles(
     return (await sizeByHoles(search, paper, scale, propose)) ?? guess
   } catch (error) {
     if (!refusal(error)) throw error
-    return guess
+    return undefined
   }
 }
 
@@ -291,7 +293,7 @@ function scored(
 const refusal = (error: unknown) =>
   error instanceof RangeError || (error instanceof Error && error.constructor === Error)
 
-/** The detector's label-size run and its automatic run on the photo; `refused` when it rejects the automatic one. */
+/** The detector's label-size run and its automatic run on the photo; `refused` when it rejects the automatic one or a sizing run refused, and no automatic run follows. */
 async function runs(
   port: InferencePort,
   { image, p, spacing }: { image: RgbaImage; p: LabeledPhoto; spacing: Spacing[] },
@@ -299,7 +301,7 @@ async function runs(
 ) {
   const label = await port.propose({ image, pxPerM: 1, expectedHoleDiameter: p.visibleDiameterPx, auto: true })
   const { pxPerM, face } = path
-  let refused = false
+  let refused = path.refused === true
   const found = pxPerM
     ? await port
         .propose({ image, pxPerM, expectedHoleDiameter: fallbackHole, auto: true, face })
