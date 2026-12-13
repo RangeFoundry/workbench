@@ -1,13 +1,12 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "release-type": "node",
-  "separate-pull-requests": false,
-  "include-component-in-tag": true,
+  "pull-request-header": "Release prepared from the commits since the last version.",
+  "include-component-in-tag": false,
   "bump-minor-pre-major": true,
   "bump-patch-for-minor-pre-major": true,
   "prerelease": true,
-  "initial-version": "0.0.1",
-  "plugins": ["node-workspace"],
+  "bootstrap-sha": "0bbffba12f4059c45eca2d1438400993cb82ad2e",
   "changelog-sections": [
     { "type": "feat", "section": "Features" },
     { "type": "fix", "section": "Bug fixes" },
@@ -22,18 +21,23 @@
     { "type": "style", "section": "Style", "hidden": true }
   ],
   "packages": {
-    "packages/units": { "component": "units" },
-    "packages/statistics": { "component": "statistics" },
-    "packages/schema": { "component": "schema" },
-    "packages/svg-drawings": { "component": "svg-drawings" },
-    "packages/importers": { "component": "importers" },
-    "packages/catalog": { "component": "catalog" },
-    "packages/ballistics": { "component": "ballistics" },
-    "packages/catalog-files": { "component": "catalog-files" },
-    "packages/use-cases": { "component": "use-cases" },
-    "apps/api": { "component": "api" },
-    "apps/cli": { "component": "cli" },
-    "apps/web": { "component": "web" },
-    "apps/docs": { "component": "docs" }
+    ".": {
+      "component": "workbench",
+      "extra-files": [
+        { "type": "json", "path": "packages/units/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/statistics/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/schema/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/svg-drawings/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/importers/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/catalog/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/ballistics/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/catalog-files/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/use-cases/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "apps/api/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "apps/cli/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "apps/web/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "apps/docs/package.json", "jsonpath": "$.version" }
+      ]
+    }
   }
 }
