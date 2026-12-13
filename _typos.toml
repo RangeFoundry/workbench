@@ -1,4 +1,4 @@
-# Spell check of code, comments, docs and UI text (typos, run by ci.yml `check`).
+# Spell check of code, comments, docs and UI text (typos: the `text` job of the shared gates in ci.yml `gates`).
 # Locally: `typos` from https://github.com/crate-ci/typos, or `docker run`-free: any 1.51 binary on the PATH.
 # The English messages apart: `node apps/web/scripts/i18n.mts messages > /tmp/messages.txt && typos - < /tmp/messages.txt`.
 
@@ -87,7 +87,7 @@ extend-ignore-re = [
 
 # Code names keep their UK spelling (record fields, enum values, the public API, the CLI and API output). In TypeScript
 # the names with a UK stem are skipped, and the bare words below are allowed in comments too; the English messages
-# are checked apart, without them (ci.yml `check`).
+# are checked apart, without them (ci.yml `typos`).
 [type.ts]
 extend-ignore-re = [
   # camelCase and PascalCase names with a UK stem, such as centreX, faceColour and MarkNormalisation
