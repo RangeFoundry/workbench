@@ -13,10 +13,10 @@ import {
   fitDiameter,
   fitPicked,
   type HoleProposal,
-  PAPER_LONG,
   type ReferenceCalibration,
   type ReferenceObjectChoice,
   type ReferenceObjectFit,
+  sheetLong,
   type TargetSource,
 } from '@rangefoundry/target-recognition'
 import { ChevronDown, RotateCcw, RotateCw, X } from 'lucide-react'
@@ -202,6 +202,10 @@ export function useHoleDetection({
   const [targetSource, setTargetSource] = useState<TargetSource>()
   /** The reference object (coin, card, cartridge or ruler) that gave the scale when no target fit. */
   const [scaleObject, setScaleObject] = useState<ReferenceObjectFit>()
+  /** The face whose sheet size gave the paper's scale; undefined: A4. */
+  const [paperSheet, setPaperSheet] = useState<TargetFace>()
+  /** The sheet's scale is still the paper's guess. */
+  const paperActive = targetSource === 'paper' && isPaperCalibration(sheet.references, sheetLong(paperSheet))
   /** The chip whose change menu is open. */
   const [menu, setMenu] = useState<Menu>()
   const targetChip = useRef<HTMLButtonElement>(null)
@@ -463,7 +467,7 @@ export function useHoleDetection({
     return list.length
   }
 
-  /** One sure target sets the scale, the center and the ring scoring; else the best of the faces that fit does as a guess, else a known-size reference object gives the scale, else the paper taken as A4 (`thenDetect`: the run follows). */
+  /** One sure target sets the scale, the center and the ring scoring; else the best of the faces that fit does as a guess, else a known-size reference object gives the scale, else the paper as a face's sheet or A4 (`thenDetect`: the run follows). */
   async function recognise(thenDetect: boolean, replacePaper = false) {
     if (!photo) return
     setProgress(0)
@@ -503,7 +507,9 @@ export function useHoleDetection({
         setFound(m.search)
         setQuality(m.quality)
         try {
-          applyBest(m.search, m.paper, m.referenceObject, thenDetect, replacePaper)
+          // the group's record from the faces just read: the record state may not have loaded yet
+          const groupRecord = faces.find((f) => f.id === group?.face?.id) ?? record
+          applyBest(m.search, m.paper, m.referenceObject, { faces, record: groupRecord }, { thenDetect, replacePaper })
         } catch (e) {
           failed(e)
         }
@@ -558,10 +564,15 @@ export function useHoleDetection({
     search: FaceSearch<TargetFace>,
     paper: Point[],
     referenceObject: ReferenceObjectFit | undefined,
-    thenDetect: boolean,
-    replacePaper = false,
+    { faces, record: groupRecord }: { faces: readonly TargetFace[]; record: TargetFace | undefined },
+    { thenDetect, replacePaper }: { thenDetect: boolean; replacePaper: boolean },
   ) {
-    const best = bestTarget(search, paper, referenceObject, { calibrated: !!frame?.calibration, replacePaper })
+    const best = bestTarget(search, paper, referenceObject, {
+      calibrated: !!frame?.calibration,
+      replacePaper,
+      record: groupRecord,
+      faces,
+    })
     // a sheet calibrated already keeps its scale, rotation and origin
     if (!best) {
       say((_, i18n) =>
@@ -577,7 +588,8 @@ export function useHoleDetection({
     setScaleObject(undefined)
     setTargetSource(best.source)
     if (best.source !== 'paper') return applyFit(best.fit, thenDetect)
-    const { centre: c, long } = best
+    const { centre: c, long, longMm, sheet: sheetFace } = best
+    setPaperSheet(sheetFace)
     const half = long / 2
     // the square about the paper's longer side, as a face plane: the scale without a target
     onFace({
@@ -588,15 +600,22 @@ export function useHoleDetection({
         { x: c.x + half, y: c.y + half },
         { x: c.x - half, y: c.y + half },
       ],
-      outer: PAPER_LONG / 2,
+      outer: longMm / 2,
     })
     awaiting.current = thenDetect
     say((_, i18n) =>
-      i18n._({
-        id: 'holeDetection.noTargetPaperScale',
-        message:
-          'No target found: the scale is a guess from the paper, taken as A4. Choose a target or calibrate for a true scale.',
-      }),
+      sheetFace
+        ? i18n._({
+            id: 'holeDetection.noTargetSheetScale',
+            message:
+              'No target found: the scale is a guess from the paper, taken as the sheet of {face}. Choose a target or calibrate for a true scale.',
+            values: { face: sheetFace.name },
+          })
+        : i18n._({
+            id: 'holeDetection.noTargetPaperScale',
+            message:
+              'No target found: the scale is a guess from the paper, taken as A4. Choose a target or calibrate for a true scale.',
+          }),
     )
   }
 
@@ -655,7 +674,7 @@ export function useHoleDetection({
     const last = ranAt.current
     if (result && request && last && request !== last.request) {
       if (size?.diameter !== last.hole) {
-        if (shouldRetryReference(sheet.references, targetSource, scaleObject, group?.face))
+        if (shouldRetryReference(sheet.references, paperActive, scaleObject, group?.face))
           recognise(true, true).catch(failed)
         else run().catch(failed)
       } else {
@@ -908,7 +927,7 @@ export function useHoleDetection({
   function chipRow() {
     if (!group || !sheet.photo) return
     const { candidates, caliber } = caliberChoice(classes, picked, size)
-    const words = chipWords({ size, caliber, targetSource, system, i18n })
+    const words = chipWords({ size, caliber, targetSource, paperSheet, system, i18n })
     const toCheck = proposals.filter((p) => shotOn(p) >= 0).length + flagged.length + (quality?.length ?? 0)
     const chip = { menu, setMenu }
     const first = targetChipSummary({
@@ -918,6 +937,7 @@ export function useHoleDetection({
       record,
       scaleObject,
       targetSource,
+      paperActive,
       targetNote: words.targetNote,
       i18n,
     })
@@ -945,7 +965,7 @@ export function useHoleDetection({
             diameter={diameter0}
             onPickFace={pickFace}
             onDiameter={commitDiameter}
-            onFind={() => recognise(false, targetSource === 'paper' && isPaperCalibration(sheet.references))}
+            onFind={() => recognise(false, paperActive)}
             onCalibrate={() => {
               setMenu(undefined)
               openCalibrate()
@@ -1136,12 +1156,12 @@ function caliberChoice(
 /** True when a caliber change should re-search for a catalogue cartridge on the sheet. */
 function shouldRetryReference(
   refs: TargetSheet['references'],
-  targetSource: TargetSource | undefined,
+  paperActive: boolean,
   scaleObject: ReferenceObjectFit | undefined,
   face: ShotGroup['face'],
 ): boolean {
   if (face) return false
-  if (targetSource === 'paper' && isPaperCalibration(refs)) return true
+  if (paperActive) return true
   return scaleObject?.kind === 'cartridge' && matchesObjectCalibration(refs, scaleObject.calibration)
 }
 
@@ -1173,11 +1193,11 @@ function matchesObjectCalibration(refs: TargetSheet['references'], cal: Referenc
   )
 }
 
-/** True when `refs` is the single A4 square created by the paper-edge fallback. */
-function isPaperCalibration(refs: TargetSheet['references']): boolean {
+/** True when `refs` is the single square of side `longMm` created by the paper-edge fallback. */
+function isPaperCalibration(refs: TargetSheet['references'], longMm: number): boolean {
   if (refs.length !== 1) return false
   const [ref] = refs
-  const side = toSi('length', PAPER_LONG)
+  const side = toSi('length', longMm)
   return ref?.kind === 'rectangle' && Math.abs(ref.width - side) <= 1e-9 && Math.abs(ref.height - side) <= 1e-9
 }
 
@@ -1189,10 +1209,11 @@ function targetChipSummary(o: {
   record: TargetFace | undefined
   scaleObject: ReferenceObjectFit | undefined
   targetSource: TargetSource | undefined
+  paperActive: boolean
   targetNote: string | undefined
   i18n: I18n
 }) {
-  const { calibrated, references, group, record, scaleObject, targetSource, targetNote, i18n } = o
+  const { calibrated, references, group, record, scaleObject, targetSource, paperActive, targetNote, i18n } = o
   const isObject = targetSource === 'object' || targetSource === 'object-guessed'
   const objectActive =
     calibrated &&
@@ -1211,8 +1232,7 @@ function targetChipSummary(o: {
       scaleLabel: name,
     }
   }
-  const activePaper = targetSource === 'paper' && isPaperCalibration(references)
-  const effectiveSource = isObject || (targetSource === 'paper' && !activePaper) ? undefined : targetSource
+  const effectiveSource = isObject || (targetSource === 'paper' && !paperActive) ? undefined : targetSource
   const faceName = record?.id === group.face?.id ? record?.name : '…'
   return {
     label: i18n._({ id: 'holeDetection.target', message: 'Target' }),
@@ -1285,17 +1305,24 @@ function chipWords(o: {
   size: HoleSize | undefined
   caliber: CandidateClass | undefined
   targetSource: TargetSource | undefined
+  paperSheet: TargetFace | undefined
   system: UnitSystem
   i18n: I18n
 }) {
-  const { size, caliber, targetSource, system, i18n } = o
+  const { size, caliber, targetSource, paperSheet, system, i18n } = o
   const diameter = size ? withUnit('length', system, size.diameter) : ''
   const targetNotes: Record<TargetSource, string | undefined> = {
     detected: i18n._({ id: 'holeDetection.detected', message: 'detected' }),
     guessed: i18n._(sourceNames.guess),
     object: undefined,
     'object-guessed': i18n._(sourceNames.guess),
-    paper: i18n._({ id: 'holeDetection.scaleFromPaper', message: 'scale from the paper (A4)' }),
+    paper: paperSheet
+      ? i18n._({
+          id: 'holeDetection.scaleFromSheet',
+          message: 'scale from the sheet of {face}',
+          values: { face: paperSheet.name },
+        })
+      : i18n._({ id: 'holeDetection.scaleFromPaper', message: 'scale from the paper (A4)' }),
   }
   return {
     // only a class or a bullet names a caliber: a hole in paper measures smaller than its bullet

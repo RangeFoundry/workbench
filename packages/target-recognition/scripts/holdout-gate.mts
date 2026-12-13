@@ -37,7 +37,6 @@ import {
   matchHoles,
   modelManifest,
   onPhoto,
-  PAPER_LONG,
   type PrintedFace,
   paperOutline,
   type RgbaImage,
@@ -208,10 +207,10 @@ async function autoPath(image: RgbaImage, bytes: Buffer, faces: readonly Printed
     onPhoto(found, fk, 0, 0),
     paper.map((q) => ({ x: q.x / fk, y: q.y / fk })),
     foundObject && referenceObjectOnPhoto(foundObject, fk, 0, 0),
-    { calibrated: false },
+    { calibrated: false, faces },
   )
   if (!best) return { source: 'none' }
-  if (best.source === 'paper') return { source: best.source, pxPerM: (1000 * best.long) / PAPER_LONG }
+  if (best.source === 'paper') return { source: best.source, pxPerM: (1000 * best.long) / best.longMm }
   if ('object' in best) return { source: best.source, pxPerM: 1000 * best.object.pxPerMm }
   const { fit } = best
   const geometry = {
@@ -410,6 +409,7 @@ const printedFace: z.ZodType<PrintedFace> = z.object({
   innerTen: z.object({ diameter: faceLength }).optional(),
   blackDiameter: faceLength,
   photoSearch: z.boolean().optional(),
+  paper: z.object({ width: faceLength, height: faceLength }).optional(),
 })
 
 /** The target face records of the catalog, as the app's face search gets them. */

@@ -6488,6 +6488,10 @@ msgstr "Keine Zielscheibe gefunden: Maßstab aus {object} geschätzt. Öffnen Si
 msgid "holeDetection.noTargetPaperScale"
 msgstr "Keine Zielscheibe gefunden: Der Maßstab ist aus dem Papier geschätzt, als A4 angenommen. Wählen Sie eine Zielscheibe oder kalibrieren Sie für einen genauen Maßstab."
 
+# en: "No target found: the scale is a guess from the paper, taken as the sheet of {face}. Choose a target or calibrate for a true scale."
+msgid "holeDetection.noTargetSheetScale"
+msgstr "Keine Zielscheibe gefunden: Der Maßstab ist aus dem Papier geschätzt, als Blatt von {face} angenommen. Wählen Sie eine Zielscheibe oder kalibrieren Sie für einen genauen Maßstab."
+
 # en: "No target found: the scale stays as calibrated."
 msgid "holeDetection.noTargetKeepScale"
 msgstr "Keine Zielscheibe gefunden: Der Maßstab bleibt wie kalibriert."
@@ -8495,6 +8499,10 @@ msgstr "Maßstab aus der eingegebenen Gesamtlänge, ohne Lineal: Die Breiten set
 # en: "scale from the paper (A4)"
 msgid "holeDetection.scaleFromPaper"
 msgstr "Maßstab aus dem Papier (A4)"
+
+# en: "scale from the sheet of {face}"
+msgid "holeDetection.scaleFromSheet"
+msgstr "Maßstab aus dem Blatt von {face}"
 
 # en: "Scale set to {object}."
 msgid "holeDetection.scaleSetObject"
