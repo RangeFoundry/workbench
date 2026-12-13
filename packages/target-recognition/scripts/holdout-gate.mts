@@ -54,11 +54,20 @@ export type GatePaths = { photos: string; labels: string; freeze: string }
 /** A hole by the distance from its center to the nearest other one: under one hole diameter, under two, or farther. */
 export type Spacing = 'touching' | 'close' | 'isolated'
 
-/** One detector's corrections over the scored photos, overall and per kind, whether they meet the default bar, and its sure marks' precision and recall, overall and per spacing (null without marks or holes). */
+/** A detector's figure for one part of the hole bar and whether it meets it; both null without the figure. */
+export type BarPart = { value: number | null; met: boolean | null }
+
+/** The figures the hole bar judges: sure-mark precision, recall over all holes and over touching ones, the corrections' median and 90th percentile (below 20 photos, the maximum). */
+export type HoleBarPart = 'precision' | 'recall' | 'touching' | 'median' | 'p90'
+
+/** Each part of the hole bar, and `met`: false when a part misses, null when a part has no figure and none misses. */
+export type HoleBar = Record<HoleBarPart, BarPart> & { met: boolean | null }
+
+/** One detector's corrections over the scored photos, overall and per kind, its sure marks' precision and recall, overall and per spacing (null without marks or holes), and the hole bar. */
 export type DetectorScores = {
   overall: CorrectionStats | null
   kinds: Record<string, CorrectionStats | { photos: number }>
-  meetsBar: boolean | null
+  holeBar: HoleBar
   precision: number | null
   recall: number | null
   spacing: Record<Spacing, number | null>
@@ -67,13 +76,13 @@ export type DetectorScores = {
 /** Where the automatic path's first chip takes the scale from; `none` when it ends without one. */
 export type GateSource = TargetSource | 'none'
 
-/** The printed result: the look number, the photo counts, the automatic path's share of photos per source and applied, its share of ring-target photos with a ring score without a question, and each detector's scores on the label-size run and on the automatic run (`refused`: runs the detector rejected; `falseOutside`: sure marks outside the scoring area that match no labeled hole); no file name, hash or per-photo figure. */
+/** The printed result: the look number, the photo counts, the automatic path's share of photos per source and applied, its share of ring-target photos with a ring score without a question, the hole bar, and each detector's scores on the label-size run and on the automatic run (`refused`: runs the detector rejected; `falseOutside`: sure marks outside the scoring area that match no labeled hole); no file name, hash or per-photo figure. */
 export type GateResult = {
   look: number
   photos: number
   unusable: number
   incomplete: number
-  bar: { median: number; p90: number }
+  bar: typeof BAR
   sources: Record<GateSource, number | null>
   applied: number | null
   ringScore: number | null
@@ -81,7 +90,8 @@ export type GateResult = {
   auto: Record<string, DetectorScores & { refused: number; falseOutside: number }>
 }
 
-const BAR = { median: 1, p90: 3 }
+// the hole bar of RangeFoundry/workbench#58
+const BAR = { atLeast: { precision: 0.95, recall: 0.9, touching: 0.75 }, atMost: { median: 1, p90: 3 } }
 const LOOKS = '.gate-looks'
 // the docs' minimum for a 90th percentile; a smaller kind's figures would show single photos
 const KIND_MIN = 20
@@ -336,17 +346,20 @@ const autoScores = ({ rows, refused }: { rows: readonly Scored[]; refused: numbe
   falseOutside: rows.reduce((n, r) => n + r.falseOutside, 0),
 })
 
-/** The corrections overall and per kind, kinds in name order, a kind below `KIND_MIN` photos giving only its count; precision over all sure marks, recall over all holes and per spacing. */
+/** The corrections overall and per kind, kinds in name order, a kind below `KIND_MIN` photos giving only its count; precision over all sure marks, recall over all holes and per spacing; the hole bar. */
 function scoresOf(rows: readonly Scored[]): DetectorScores {
   const overall = rows.length > 0 ? correctionStats(rows.map((r) => r.count)) : null
   const kinds = [...new Set(rows.map((r) => r.kind))].toSorted()
   const holes = rows.flatMap((r) => r.holes)
   const hits = holes.filter((h) => h.paired).length
   const marks = rows.reduce((n, r) => n + r.marks, 0)
+  const precision = marks > 0 ? hits / marks : null
   const recall = (s?: Spacing) => {
     const of = s ? holes.filter((h) => h.spacing === s) : holes
     return of.length > 0 ? of.filter((h) => h.paired).length / of.length : null
   }
+  const all = recall()
+  const spacing = { touching: recall('touching'), close: recall('close'), isolated: recall('isolated') }
   return {
     overall,
     kinds: Object.fromEntries(
@@ -355,11 +368,37 @@ function scoresOf(rows: readonly Scored[]): DetectorScores {
         return [k, counts.length >= KIND_MIN ? correctionStats(counts) : { photos: counts.length }]
       }),
     ),
-    meetsBar: overall && overall.median <= BAR.median && (overall.p90 ?? overall.max) <= BAR.p90,
-    precision: marks > 0 ? hits / marks : null,
-    recall: recall(),
-    spacing: { touching: recall('touching'), close: recall('close'), isolated: recall('isolated') },
+    precision,
+    recall: all,
+    spacing,
+    holeBar: holeBar({
+      precision,
+      recall: all,
+      touching: spacing.touching,
+      median: overall?.median ?? null,
+      p90: overall ? (overall.p90 ?? overall.max) : null,
+    }),
   }
+}
+
+const part = (value: number | null, meets: (v: number) => boolean): BarPart => ({
+  value,
+  met: value === null ? null : meets(value),
+})
+
+/** Each figure against its part of the hole bar: precision and the recalls at least their bar, the corrections at most theirs. */
+export function holeBar(figures: Record<HoleBarPart, number | null>): HoleBar {
+  const { atLeast, atMost } = BAR
+  const parts = {
+    precision: part(figures.precision, (v) => v >= atLeast.precision),
+    recall: part(figures.recall, (v) => v >= atLeast.recall),
+    touching: part(figures.touching, (v) => v >= atLeast.touching),
+    median: part(figures.median, (v) => v <= atMost.median),
+    p90: part(figures.p90, (v) => v <= atMost.p90),
+  }
+  const met = Object.values(parts).map((p) => p.met)
+  if (met.includes(false)) return { ...parts, met: false }
+  return { ...parts, met: met.includes(null) ? null : true }
 }
 
 const faceLength = z.object({ value: z.number().positive() })
