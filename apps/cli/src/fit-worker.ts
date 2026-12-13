@@ -27,21 +27,25 @@ process.on('exit', () => {
 const model = loadModel(spec)
 // a model that does not load is the reply to each task
 model.catch(() => undefined)
-let current: { batch: number; context: FitBatch } | undefined
+/** The batches of the run the thread fits, by their index in it. */
+let current: { run: number; batches: Map<number, FitBatch> } = { run: 0, batches: new Map() }
 
 port.on('message', async (request: Request) => {
   if ('context' in request) {
-    current = { batch: request.batch, context: deserialize(request.context) }
+    if (current.run !== request.run) current = { run: request.run, batches: new Map() }
+    current.batches.set(request.batch, deserialize(request.context))
     return
   }
-  const { batch, index, task } = request
+  const { run, batch, index } = request
   try {
     const { interior } = await model
-    if (current?.batch !== batch) throw new Error(`no context of the fit batch ${batch}`)
-    reply({ batch, index, fit: fitTask(task, current.context, interior) })
+    const context = current.run === run ? current.batches.get(batch) : undefined
+    const task = context?.tasks[index]
+    if (!context || !task) throw new Error(`no task ${index} of the fit batch ${batch}`)
+    reply({ run, batch, index, fit: fitTask(task, context, interior) })
   } catch (error) {
     if (error instanceof ExpectedError)
-      reply({ batch, index, expected: { kind: error.kind, message: error.message, details: error.details } })
-    else reply({ batch, index, error })
+      reply({ run, batch, index, expected: { kind: error.kind, message: error.message, details: error.details } })
+    else reply({ run, batch, index, error })
   }
 })

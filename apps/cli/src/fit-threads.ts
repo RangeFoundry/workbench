@@ -3,18 +3,22 @@ import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { serialize } from 'node:v8'
 import { MessageChannel, type MessagePort, receiveMessageOnPort, Worker } from 'node:worker_threads'
+import { nth } from '@rangefoundry/statistics'
 import { DataError, type ExpectedError, NoInputError, Refusal, UsageError } from './errors.ts'
-import type { FitBatch, FitTask, FitThreads, Fitted, NotFitted } from './fit.ts'
+import type { FitBatch, FitThreads, Fitted, NotFitted } from './fit.ts'
+
+/** A task of a run: its run, its batch and its index in the batch. */
+type Address = { run: number; batch: number; index: number }
 
 /** What a fit thread posts for a task: its fit, or the error it ended with, an `ExpectedError` as its kind, message and details. */
-export type Reply = { batch: number; index: number } & (
+export type Reply = Address & (
   | { fit: Fitted | NotFitted }
   | { error: unknown }
   | { expected: { kind: ExpectedError['kind']; message: string; details: ExpectedError['details'] } }
 )
 
-/** What a fit thread is sent: the batch it fits next, serialized once for all threads, or a task of it. */
-export type Request = { batch: number; context: Uint8Array } | { batch: number; index: number; task: FitTask }
+/** What a fit thread is sent: a batch of a run, serialized once for all threads, before its first task of it, or a task. */
+export type Request = { run: number; batch: number; context: Uint8Array } | Address
 
 /** The slots of the signal the threads share with the main thread: replies posted, and threads stopped. */
 export const posted = 0
@@ -28,7 +32,7 @@ type Thread = { worker: Worker; port: MessagePort }
 type Pool = { threads: Thread[]; signal: Int32Array }
 
 const pools = new Map<string, Pool>()
-let batches = 0
+let runs = 0
 
 /** This module's sibling `fit-worker`, `.ts` under the tests and `.js` once built. */
 const workerFile = new URL(`./fit-worker${extname(fileURLToPath(import.meta.url))}`, import.meta.url)
@@ -68,12 +72,30 @@ function send(port: MessagePort, request: Request) {
   port.postMessage(request)
 }
 
-/** A batch on its threads: its id, its tasks, their fits so far and the next task to give. */
-type Run = { id: number; tasks: readonly FitTask[]; fits: (Fitted | NotFitted)[]; next: number; done: number }
+/** The batches of one call on their threads: the tasks in order, the next to give, the fits so far, each batch serialized once and the batches each thread has. */
+type Run = {
+  id: number
+  batches: readonly FitBatch[]
+  order: readonly (readonly [batch: number, index: number])[]
+  next: number
+  done: number
+  fits: (Fitted | NotFitted)[][]
+  contexts: Uint8Array[]
+  sent: Map<Thread, Set<number>>
+}
 
 function give(run: Run, t: Thread) {
-  const task = run.tasks[run.next]
-  if (task) send(t.port, { batch: run.id, index: run.next++, task })
+  const [batch, index] = run.order[run.next] ?? []
+  if (batch === undefined || index === undefined) return
+  run.next++
+  const has = run.sent.get(t) ?? new Set()
+  run.sent.set(t, has)
+  if (!has.has(batch)) {
+    run.contexts[batch] ??= serialize(nth(run.batches, batch))
+    send(t.port, { run: run.id, batch, context: nth(run.contexts, batch) })
+    has.add(batch)
+  }
+  send(t.port, { run: run.id, batch, index })
 }
 
 /** Takes the replies `t` has posted, gives it the next task for each, and whether one was of `run`. */
@@ -81,10 +103,10 @@ function collect(run: Run, t: Thread) {
   let taken = false
   for (let m = receiveMessageOnPort(t.port); m; m = receiveMessageOnPort(t.port)) {
     const reply: Reply = m.message
-    // a reply to a batch an error ended is stale
-    if (reply.batch !== run.id) continue
+    // a reply to a run an error ended is stale
+    if (reply.run !== run.id) continue
     if (!('fit' in reply)) throw errorOf(reply)
-    run.fits[reply.index] = reply.fit
+    nth(run.fits, reply.batch)[reply.index] = reply.fit
     run.done++
     taken = true
     give(run, t)
@@ -92,18 +114,24 @@ function collect(run: Run, t: Thread) {
   return taken
 }
 
-/** Fits `tasks` on up to one thread per core that loads the model `spec` itself; blocks until all are back, as the fit is synchronous. */
-function runOn(spec: string, batch: FitBatch, tasks: readonly FitTask[]) {
-  const wanted = Math.min(tasks.length, availableParallelism())
+/** Fits the tasks of `batches` on up to one thread per core that loads the model `spec` itself; blocks until all are back, as the fit is synchronous. */
+function runOn(spec: string, batches: readonly FitBatch[]) {
+  const order = batches.flatMap((b, batch) => b.tasks.map((_, index) => [batch, index] as const))
+  const wanted = Math.min(order.length, availableParallelism())
   const pool = poolOf(spec, wanted)
   const threads = pool.threads.slice(0, wanted)
-  const run: Run = { id: ++batches, tasks, fits: [], next: 0, done: 0 }
-  const context = serialize(batch)
-  for (const t of threads) {
-    send(t.port, { batch: run.id, context })
-    give(run, t)
+  const run: Run = {
+    id: ++runs,
+    batches,
+    order,
+    next: 0,
+    done: 0,
+    fits: batches.map(() => []),
+    contexts: [],
+    sent: new Map(),
   }
-  while (run.done < tasks.length) {
+  for (const t of threads) give(run, t)
+  while (run.done < order.length) {
     const seen = Atomics.load(pool.signal, posted)
     // every thread's replies are taken before the next wait
     if (threads.map((t) => collect(run, t)).includes(true)) continue
@@ -119,5 +147,5 @@ function runOn(spec: string, batch: FitBatch, tasks: readonly FitTask[]) {
 /** The {@link FitThreads} of the model `spec`, as `loadModel` reads it. */
 export const fitThreads =
   (spec: string): FitThreads =>
-  (batch, tasks) =>
-    runOn(spec, batch, tasks)
+  (batches) =>
+    runOn(spec, batches)
