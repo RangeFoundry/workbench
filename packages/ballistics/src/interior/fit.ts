@@ -755,7 +755,7 @@ export interface PowderPredictionOptions {
   level?: number | undefined
   /** Barrel length of the prediction, m; default the load's. */
   barrelLength?: number | undefined
-  /** Bore diameter of the prediction, m (the bore area scales with its square); default the load's. */
+  /** Bore diameter of the prediction, m (the bore area and a given chamber area scale with its square); default the load's. */
   boreDiameter?: number | undefined
   /** Propellant temperature of the prediction, K; default the load's. */
   propellantTemperature?: number | undefined
@@ -805,12 +805,14 @@ function checkPrediction(charge: number, level: number, options: PowderPredictio
   })
 }
 
-/** `fitted` at `charge` and the barrel length, bore and temperature of the prediction. */
+/** `fitted` at `charge` and the barrel length, bore and temperature of the prediction; a new bore scales the bore and chamber areas alike, so the chambrage ratio stays. */
 function predictionLoad(
   fitted: InteriorLoad,
   charge: number,
   { barrelLength, boreDiameter, propellantTemperature }: PowderPredictionOptions,
 ): InteriorLoad {
+  const { chamber } = fitted
+  const scale = boreDiameter === undefined ? 1 : (boreDiameter / chamber.boreDiameter) ** 2
   return {
     ...fitted,
     charge,
@@ -819,9 +821,10 @@ function predictionLoad(
       ? {}
       : {
           chamber: {
-            ...fitted.chamber,
+            ...chamber,
             boreDiameter,
-            boreArea: fitted.chamber.boreArea * (boreDiameter / fitted.chamber.boreDiameter) ** 2,
+            boreArea: chamber.boreArea * scale,
+            ...(chamber.area === undefined ? {} : { area: chamber.area * scale }),
           },
         }),
     ...(propellantTemperature === undefined ? {} : { propellantTemperature }),

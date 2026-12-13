@@ -594,6 +594,14 @@ describe('powder fit domain edges', () => {
     expect(() => boreRun(0)).toThrow(InputError)
   })
 
+  it('scales a given chamber area with the bore area at another bore', () => {
+    // 4e-5 m2 stays above the 3.75e-5 m2 bore; a 10 % wider bore has 4.5375e-5 m2, above 4e-5 and 4e-5 * 1.1
+    const chambered = { ...bandFit, load: { ...bandFit.load, chamber: { ...bandFit.load.chamber, area: 4e-5 } } }
+    const p = predictPowder(chambered, 2.8e-3, { boreDiameter: 7.59e-3 })
+    expect(p.velocity.value).toBeGreaterThan(0)
+    expect(p.pressure.value).toBeGreaterThan(0)
+  })
+
   it('counts the barrel length at the edge as inside and names the side outside', () => {
     expect(barrelSide(domain.barrelLength.max)).toBeUndefined()
     expect(barrelSide(domain.barrelLength.min)).toBeUndefined()
