@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.4](https://github.com/RangeFoundry/workbench/compare/catalog-files-v0.1.3...catalog-files-v0.1.4) (2026-12-13)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/catalog bumped to 0.1.4
+
 ## [0.1.3](https://github.com/RangeFoundry/workbench/compare/catalog-files-v0.1.2...catalog-files-v0.1.3) (2026-12-13)
 
 

@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.1.4](https://github.com/RangeFoundry/workbench/compare/cli-v0.1.3...cli-v0.1.4) (2026-12-13)
+
+
+### Bug fixes
+
+* **catalog:** close the three holes of the maker gate ([#320](https://github.com/RangeFoundry/workbench/issues/320)) ([8432b7b](https://github.com/RangeFoundry/workbench/commit/8432b7b162063072b9a5f913ccfd7cbddb5e3e62))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/catalog bumped to 0.1.4
+    * @rangefoundry/catalog-files bumped to 0.1.4
+    * @rangefoundry/svg-drawings bumped to 0.1.4
+    * @rangefoundry/use-cases bumped to 0.2.1
+  * devDependencies
+    * @rangefoundry/api bumped to 0.2.1
+
 ## [0.1.3](https://github.com/RangeFoundry/workbench/compare/cli-v0.1.2...cli-v0.1.3) (2026-12-13)
 
 

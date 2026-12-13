@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.3.1](https://github.com/RangeFoundry/workbench/compare/web-v0.3.0...web-v0.3.1) (2026-12-13)
+
+
+### Features
+
+* **web:** redesign desktop rail, in-flow headers, document scroll, and surface hierarchy ([#327](https://github.com/RangeFoundry/workbench/issues/327)) ([39cd167](https://github.com/RangeFoundry/workbench/commit/39cd16797c4516d923d5253125984dee75b95baa))
+
+
+### Bug fixes
+
+* **catalog:** close the three holes of the maker gate ([#320](https://github.com/RangeFoundry/workbench/issues/320)) ([8432b7b](https://github.com/RangeFoundry/workbench/commit/8432b7b162063072b9a5f913ccfd7cbddb5e3e62))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/api bumped to 0.2.1
+    * @rangefoundry/catalog bumped to 0.1.4
+    * @rangefoundry/svg-drawings bumped to 0.1.4
+    * @rangefoundry/use-cases bumped to 0.2.1
+  * devDependencies
+    * @rangefoundry/catalog-files bumped to 0.1.4
+
 ## [0.3.0](https://github.com/RangeFoundry/workbench/compare/web-v0.2.1...web-v0.3.0) (2026-12-13)
 
 

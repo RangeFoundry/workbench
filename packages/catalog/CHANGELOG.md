@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/RangeFoundry/workbench/compare/catalog-v0.1.3...catalog-v0.1.4) (2026-12-13)
+
+
+### Bug fixes
+
+* **catalog:** close the three holes of the maker gate ([#320](https://github.com/RangeFoundry/workbench/issues/320)) ([8432b7b](https://github.com/RangeFoundry/workbench/commit/8432b7b162063072b9a5f913ccfd7cbddb5e3e62))
+
 ## [0.1.3](https://github.com/RangeFoundry/workbench/compare/catalog-v0.1.2...catalog-v0.1.3) (2026-12-13)
 
 
