@@ -194,14 +194,24 @@ const loadFindings = (id: string | undefined) => {
   return nonMakerSources[id]?.load ? [] : [`cites listed source "${id}", which supplies no load field`]
 }
 
-/** True when `record` cites a manufacturer-origin source, or a fitted source that does not say whose data it was fitted to. */
-const mayHoldMakerData = (record: Cited) =>
-  (record.provenance?.sources ?? []).some(
-    (s) => s.origin === 'manufacturer' || (s.origin === undefined && (s.kind ?? record.provenance?.kind) === 'fitted'),
-  )
+/** The lower-cased names and aliases of the manufacturer records of `bundle`. */
+const makerNames = (bundle: Bundle) =>
+  new Set((bundle.manufacturers ?? []).flatMap((m) => [m.name, ...(m.aliases ?? [])].map((n) => n.toLowerCase())))
+
+/** Why the source `s` of a record of another kind may hold maker data: a manufacturer origin, a fitted source that states no origin or claims a public one, or no origin and a publisher that is a maker's name or alias. */
+function otherKindFinding(record: Cited, s: CitedSource, makers: ReadonlySet<string>): string[] {
+  const name = `source "${s.title}"`
+  const fitted = (s.kind ?? record.provenance?.kind) === 'fitted'
+  if (s.origin === 'manufacturer') return [`cites ${name}, of manufacturer origin`]
+  if (fitted && s.origin === 'public') return [`cites ${name}, a fitted source that claims origin public`]
+  if (fitted && s.origin === undefined) return [`cites ${name}, a fitted source that states no origin`]
+  if (s.origin === undefined && s.publisher !== undefined && makers.has(s.publisher.toLowerCase()))
+    return [`cites ${name}, which states no origin and whose publisher "${s.publisher}" is a manufacturer`]
+  return []
+}
 
 /** The findings of one record of `kind`, its file's source ids `ids`. */
-function findingsOf(kind: string, record: Cited, ids: Ids): string[] {
+function findingsOf(kind: string, record: Cited, ids: Ids, makers: ReadonlySet<string>): string[] {
   if (kind === 'bullets' || kind === 'powders') {
     const fieldKind = kind === 'bullets' ? 'bullet' : 'powder'
     return [
@@ -210,7 +220,7 @@ function findingsOf(kind: string, record: Cited, ids: Ids): string[] {
     ]
   }
   if (kind === 'loads') return (record.provenance?.sources ?? []).flatMap((_, i) => loadFindings(ids?.[i]))
-  return mayHoldMakerData(record) ? ['cites a manufacturer-origin source or a fitted source without an origin'] : []
+  return (record.provenance?.sources ?? []).flatMap((s) => otherKindFinding(record, s, makers))
 }
 
 /**
@@ -220,18 +230,21 @@ function findingsOf(kind: string, record: Cited, ids: Ids): string[] {
  * only, a powder a fitted maker source for `interior` only, and a listed source for the fields of its {@link nonMakerSources} entry only, named unless
  * it is `synthetic-test-data`; a catalogue load or a published-load file (`publishedLoads`, by
  * `<cartridge>/<id>`) no maker source and only a listed source that may stand in a load, and a
- * record of another kind no manufacturer-origin source or fitted source without an origin.
+ * record of another kind no source of manufacturer origin, no fitted source that states no origin or
+ * claims origin public, and no source that states no origin and names a manufacturer record's name
+ * or alias, in any case, as publisher.
  * Manufacturer records are identity records and may cite their maker.
  */
 export function makerRows(bundle: Bundle, citations: SourceIndex['citations']): Record<string, MakerRow[]> {
   const out: Record<string, MakerRow[]> = {}
+  const makers = makerNames(bundle)
   const add = (kind: string, id: string, findings: string[]) => {
     if (findings.length > 0) (out[kind] ??= []).push({ id, findings })
   }
   for (const [kind, records] of Object.entries(bundle)) {
     if (kind === 'manufacturers' || !Array.isArray(records)) continue
     for (const record of records as Cited[])
-      add(kind, record.id, findingsOf(kind, record, citations.get(`${kind}/${record.id}.json`)))
+      add(kind, record.id, findingsOf(kind, record, citations.get(`${kind}/${record.id}.json`), makers))
   }
   for (const [file, ids] of citations) {
     const published = /^loads\/([^/]+\/[^/]+)\.json$/.exec(file)?.[1]

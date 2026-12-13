@@ -18,6 +18,8 @@ function checkInteriorSource(
   { powder, loadTables }: { powder: Powder; loadTables: LoadTables | undefined },
 ): string[] {
   const errors: string[] = []
+  if (kind === 'fitted' && s.origin === 'public')
+    errors.push(`${at} is fitted and claims origin public, which no fitted source may`)
   if (kind !== 'fitted') errors.push(`${at} supports interior but is not fitted`)
   else if (!s.fields?.every(isInterior)) errors.push(`${at}: a fitted source supports only interior`)
   else if (!powder.interior) errors.push(`${at}: fitted source without interior`)
@@ -44,8 +46,8 @@ function publicFitFindings(s: Source, at: string): string[] {
  * with `interior`. With `loadTables` (a records root read has a `load-tables.json`) it must name a
  * listed load table (title, URL, retrieval date) and the fit run (model version, report); without
  * them (the public catalog) a title, a retrieval date and the model version of the fit run, and no
- * report. A source under an open license (`origin: public` with a `license`) is exempt. A powder
- * with `interior` needs at least one fitted source. Returns one message per broken rule.
+ * report. A fitted source never claims `origin: public`: its values are fitted to a maker's load
+ * table. A powder with `interior` needs at least one fitted source. Returns one message per broken rule.
  */
 export function checkFittedSources(powder: Powder, loadTables: LoadTables | undefined): string[] {
   const { provenance } = powder
@@ -55,11 +57,6 @@ export function checkFittedSources(powder: Powder, loadTables: LoadTables | unde
   provenance.sources.forEach((s, i) => {
     const kind = s.kind ?? provenance.kind
     const covers = !s.fields || s.fields.some(isInterior)
-    // a source under an open license needs no listed manufacturer load table (a test fixture powder)
-    if (s.origin === 'public' && s.license) {
-      if (kind === 'fitted') fitted++
-      return
-    }
     if (kind !== 'fitted' && !(covers && powder.interior)) return
     if (kind === 'fitted') fitted++
     errors.push(...checkInteriorSource(s, `source ${i} ("${s.title}")`, kind, { powder, loadTables }))
