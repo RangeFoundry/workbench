@@ -62,6 +62,8 @@ test('Run with a bullet without a length marks its Length field, and a typed len
   await expect(length(page)).toBeFocused()
   // the length the user measured: the seating, volume and travel follow it
   await length(page).fill('30.5')
+  // a Run before the seating's report of volume and travel is stopped by that report
+  await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2)
   await run(page).click()
   await expect(result(page)).toBeAttached({ timeout: 15_000 })
 })

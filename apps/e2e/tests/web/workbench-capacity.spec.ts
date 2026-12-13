@@ -20,6 +20,8 @@ async function openLoad(page: Page) {
   )
   await expect(capacity(page)).toBeVisible()
   await expect(capacity(page)).toHaveValue('')
+  // the Cartridge step is next once the seating reports the missing capacity; a Run before refuses the empty volume instead
+  await expect(loadForm(page).locator('section[data-panel="cartridge"]')).toHaveAttribute('data-next')
   await charge(page).fill('2.4')
 }
 
@@ -39,6 +41,8 @@ test('Run with a cartridge without a capacity marks its capacity entry, and a me
   await capacityNeeded(page)
   // the capacity the user measured: the usable case volume follows it
   await capacity(page).fill('3.6')
+  // a Run before the seating's report of volume and travel is stopped by that report
+  await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2)
   await run(page).click()
   await expect(result(page)).toBeAttached({ timeout: 15_000 })
 })
@@ -55,6 +59,8 @@ test("a switch to a cartridge without a capacity drops the earlier cartridge's s
   await page.getByRole('option', { name: /^Fixture Rifle 30 No Capacity/ }).click()
   await expect(capacity(page)).toHaveValue('')
   await expect(volume).toHaveValue('')
+  // the Cartridge step is next once the seating reports the missing capacity; a Run before refuses the empty volume instead
+  await expect(loadForm(page).locator('section[data-panel="cartridge"]')).toHaveAttribute('data-next')
   await charge(page).fill('2.4')
   await run(page).click()
   await capacityNeeded(page)
@@ -75,6 +81,8 @@ test("a switch that drops the bullet empties the earlier cartridge's seated volu
   await loadForm(page).getByRole('combobox', { name: 'Search cartridges by name' }).fill('No Capacity')
   await page.getByRole('option', { name: /^Fixture Rifle 30 No Capacity/ }).click()
   await expect(volume).toHaveValue('')
+  // the Cartridge step is next once the seating reports the missing capacity; a Run before refuses the empty volume instead
+  await expect(loadForm(page).locator('section[data-panel="cartridge"]')).toHaveAttribute('data-next')
   await charge(page).fill('2.4')
   await run(page).click()
   await capacityNeeded(page)
