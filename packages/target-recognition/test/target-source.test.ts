@@ -15,7 +15,13 @@ const search = (...ranked: Array<[string, number, number?]>): FaceSearch => ({
   ellipses: [],
   rings: [],
   blacks: [],
-  ranked: ranked.map(([id, matched, score], i) => ({ id, name: id, score: score ?? -i, matched, confidence: undefined })),
+  ranked: ranked.map(([id, matched, score], i) => ({
+    id,
+    name: id,
+    score: score ?? -i,
+    matched,
+    confidence: undefined,
+  })),
   fits: [],
   alike: [],
   sure: false,
@@ -64,5 +70,9 @@ it('takes A4, not the sheet size of a best-ranked face that matched too few ring
 
 it('takes A4, not the sheet size of a best-ranked face tied with another', () => {
   const faces = [face('ranked', [420, 297])]
-  expect(paperScale(search(['ranked', 4, 0], ['twin', 4, 0]), { faces })).toEqual({ long: 400, longMm: 297, sheet: undefined })
+  expect(paperScale(search(['ranked', 4, 0], ['twin', 4, 0]), { faces })).toEqual({
+    long: 400,
+    longMm: 297,
+    sheet: undefined,
+  })
 })
