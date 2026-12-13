@@ -192,16 +192,13 @@ def cut(box: list[float], square: tuple[float, float, float, float]) -> list[lis
 
 
 def entry(row: MarkRow, post: str, data: str) -> LabelEntry:
-    """The label set entry of a merged row: holes in px, its masked regions as px boxes, the median hole diameter.
-
-    On a confirmed photo the boxes leave out the square of each mark, so a checked hole of a touching cluster
-    trains and scores as a hole.
-    """
+    """The label set entry of a merged row: holes in px, its masked regions as px boxes, the median hole diameter."""
     diameter = statistics.median(h["diameter_px"] for h in row["holes"] if h.get("diameter_px"))
     masked = [r["box_px"] for r in row["masked_regions"]]
     if data in (REAL_CONFIRMED, REAL_OWNER_CONFIRMED):
         for h in row["holes"]:
-            r = (h.get("diameter_px") or diameter) / 2
+            # at least the median: training scales by it and scoring pairs within half of it
+            r = max(h.get("diameter_px") or diameter, diameter) / 2
             square = (h["x_px"] - r, h["y_px"] - r, h["x_px"] + r, h["y_px"] + r)
             masked = [part for box in masked for part in cut(box, square)]
     return {

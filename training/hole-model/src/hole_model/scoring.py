@@ -8,7 +8,7 @@ import numpy.typing as npt
 import onnxruntime as ort
 from PIL import Image
 
-from hole_model.metric import HoleMatch, Point, correction_stats, corrections, match_holes, paired_holes
+from hole_model.metric import HoleMatch, Point, correction_stats, corrections, paired_holes
 from hole_model.net import HOLE_PX, float32_rows, input_array, peaks
 from hole_model.splits import Photo, SplitError, read_photo
 
@@ -75,8 +75,8 @@ def score(
         truth = [h for h, _ in known]
         for k, threshold in enumerate(thresholds):
             marks = outside(find(heat, rgb, p.diameter * believed, threshold), p.masked)
-            matches[k].append(match_holes(marks, truth, p.diameter))
             paired = paired_holes(marks, truth, p.diameter)
+            matches[k].append(HoleMatch(len(paired), len(marks) - len(paired), len(truth) - len(paired)))
             hits[k] += [(s, i in paired) for i, (_, s) in enumerate(known)]
     return [_result(threshold, m, h) for threshold, m, h in zip(thresholds, matches, hits, strict=True)]
 

@@ -103,7 +103,7 @@ def test_a_confirmed_touching_pair_inside_a_region_trains_as_two_holes_with_the_
     for r in rows:
         r["holes"] = [
             {"x_px": 100.0, "y_px": 50.0, "diameter_px": 20, "source": "model"},
-            {"x_px": 112.0, "y_px": 50.0, "diameter_px": 20, "source": "model"},
+            {"x_px": 112.0, "y_px": 50.0, "diameter_px": 10, "source": "model"},
         ]
         r["masked_regions"] = [{"box_px": [80.0, 30.0, 60.0, 40.0]}, {"box_px": [10.0, 20.0, 30.0, 40.0]}]
     photos = train_set(rows, {"1" * 64: "p", "2" * 64: "q"})
@@ -112,11 +112,14 @@ def test_a_confirmed_touching_pair_inside_a_region_trains_as_two_holes_with_the_
         {"x": 100.0, "y": 50.0, "uncertain": False},
         {"x": 112.0, "y": 50.0, "uncertain": False},
     ]
+    # the smaller mark's square is the median's, 15 px across
     assert confirmed["masked"] == [
         [80.0, 30.0, 60.0, 10.0],
         [80.0, 60.0, 60.0, 10.0],
         [80.0, 40.0, 10.0, 20.0],
-        [122.0, 40.0, 18.0, 20.0],
+        [110.0, 40.0, 30.0, 2.5],
+        [110.0, 57.5, 30.0, 2.5],
+        [119.5, 42.5, 20.5, 15.0],
         [10.0, 20.0, 30.0, 40.0],
     ]
     assert unchecked["masked"] == [[80.0, 30.0, 60.0, 40.0], [10.0, 20.0, 30.0, 40.0]]

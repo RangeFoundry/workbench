@@ -52,7 +52,7 @@ uv run hole-model convert --labels <merged marks> --posts <corpus images.jsonl> 
 
 The owner's verdict (`owner_verdict`, see [Owner verdicts](#owner-verdicts)) comes first: `correct` makes the photo `real owner-confirmed`, `unusable` drops it.
 
-- The regions with unresolved holes become `masked` boxes (x, y, width, height in px): the loss and the scores leave them out, so they teach neither hole nor background. On a `real confirmed` or `real owner-confirmed` photo the boxes leave out the square of each mark (its diameter across, else the photo's), so each hole of a touching cluster trains and scores as a hole.
+- The regions with unresolved holes become `masked` boxes (x, y, width, height in px): the loss and the scores leave them out, so they teach neither hole nor background. On a `real confirmed` or `real owner-confirmed` photo the boxes leave out the square of each mark (its diameter across, at least the photo's median), so each hole of a touching cluster trains and scores as a hole.
 - A photo is dropped when its image or original sha256 matches a holdout photo, it comes from a holdout photo's source post, or its dHash is within 6 bits of a holdout photo's, so a re-encoded or resized copy goes too. Of the holdout folders only the `sha256`, `source_group` and `dhash` of `manifest.json` and the `sha256`, `original_sha256` and `source_group` of `images.jsonl` are read; `convert` refuses a manifest row without a `dhash`.
 - The session is the source post. A fixed share of the posts (`--validation-share`, default 0.2, above 0 and below 1, chosen by the hash of the post) forms the validation split, so one post's photos sit in one split.
 - Each photo gets the median hole diameter of its marks; a photo without one is dropped.
