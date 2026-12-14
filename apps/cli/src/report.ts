@@ -334,7 +334,7 @@ const center = (name: string, c: { impetus: number; sigma: number; powders: numb
   `  ${name} impetus ${Math.round(c.impetus)} J/kg sigma ${c.sigma.toFixed(3)} (${c.powders} powders)`
 
 /** The centers of `--energy family` or the prior of `--energy published`, and each powder's fitted energy, J/kg. */
-function energyFamilyLines(r: FitResult) {
+function energyPriorLines(r: FitResult) {
   const f = r.energyFamily
   const p = r.energyPublished
   if (!f && !p) return []
@@ -385,7 +385,7 @@ export function fitTable(r: FitResult): string {
           ),
         ]
       : []),
-    ...energyFamilyLines(r),
+    ...energyPriorLines(r),
     ...pressureLines('', r.pressure),
     ...(notFitted.length > 0 ? [`not fitted: ${notFitted.join(', ')}`] : []),
     ...foldLines(r.folds),

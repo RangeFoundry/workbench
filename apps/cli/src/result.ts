@@ -677,7 +677,7 @@ export const fitResult = z.object({
             prior: z
               .enum(['own', 'base', 'family', 'pooled', 'published'])
               .describe(
-                "Where the prior impetus came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders; `published`, the `heatOfExplosion` of its record.",
+                "Where the prior came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders; `published`, the `heatOfExplosion` of its record.",
               ),
           })
           .optional()

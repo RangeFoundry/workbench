@@ -216,8 +216,11 @@ function paramsLine(
 type EnergyMode = readonly string[] | 'family' | 'published' | undefined
 
 /** The energy mode of a fit result. */
-const energyModeOf = (fit: Pick<FitResult, 'energyFamily' | 'energyPublished'>, prior: () => EnergyMode) =>
-  fit.energyFamily ? 'family' : fit.energyPublished ? 'published' : prior()
+function energyModeOf(result: Pick<FitResult, 'energyFamily' | 'energyPublished'>, prior: () => EnergyMode) {
+  if (result.energyFamily) return 'family'
+  if (result.energyPublished) return 'published'
+  return prior()
+}
 
 /** The energy part of a params line: none, `family`, `published`, or a hash of the energy prior lines. */
 function energyLine(energy: EnergyMode) {

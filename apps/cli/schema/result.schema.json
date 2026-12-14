@@ -5899,7 +5899,7 @@
                   "prior": {
                     "type": "string",
                     "enum": ["own", "base", "family", "pooled", "published"],
-                    "description": "Where the prior impetus came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders; `published`, the `heatOfExplosion` of its record."
+                    "description": "Where the prior came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders; `published`, the `heatOfExplosion` of its record."
                   }
                 },
                 "required": ["value", "prior"],
@@ -6866,7 +6866,7 @@
                   "prior": {
                     "type": "string",
                     "enum": ["own", "base", "family", "pooled", "published"],
-                    "description": "Where the prior impetus came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders; `published`, the `heatOfExplosion` of its record."
+                    "description": "Where the prior came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders; `published`, the `heatOfExplosion` of its record."
                   }
                 },
                 "required": ["value", "prior"],
