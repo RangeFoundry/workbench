@@ -3683,7 +3683,7 @@ td.nowrap {
   list-style: none;
 }
 
-.firearm-card-name {
+.library-card-name {
   min-width: 0;
   overflow: hidden;
   font-weight: 600;
@@ -12231,7 +12231,7 @@ main .compare-table {
   --panel-pad: var(--space-sm);
 }
 
-:is(#home-tools, #home-library, #home-more, #home-mine, .session-result) {
+:is(#home-tools, #home-library, #home-more, .session-result) {
   --panel-gap: var(--space-md);
   --panel-pad: var(--space-md);
 }

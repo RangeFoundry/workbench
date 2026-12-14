@@ -95,9 +95,9 @@ const stored = async (page: Page) => {
   }
 }
 
-/** Stores the brass group Lot 7 and opens it in the brass group editor. */
+/** Stores the brass group Lot 7 and opens it in the brass group editor of `/cases`. */
 async function openLot7(page: Page) {
-  await gotoHydrated(page, '/cases/editor')
+  await gotoHydrated(page, '/cases')
   await putRecords(page, [
     {
       kind: 'case',
@@ -107,7 +107,7 @@ async function openLot7(page: Page) {
       data: { origin: 'user', name: 'Lot 7', cartridge: 'catalogue:308-win', material: 'brass' },
     },
   ])
-  await gotoHydrated(page, '/cases/editor')
+  await gotoHydrated(page, '/cases')
   await openKept(page, 'brass groups', 'Lot 7')
   // the opened group remounts the form
   await expect(name(page)).toHaveValue('Lot 7')
@@ -121,8 +121,9 @@ test('the brass group editor keeps an edit of a stored group through a reload', 
   await capacity.fill('3.55')
   // the group names its capacity, a record of its own, in g of water: 3.55 cm3
   await expect.poll(() => stored(page)).toEqual({ note: 'Annealed', capacities: [3.54361] })
-  await gotoHydrated(page, '/cases/editor')
-  await expect(notes).toHaveValue('')
+  await gotoHydrated(page, '/cases')
+  // the list alone until a group is opened
+  await expect(notes).toHaveCount(0)
   await openKept(page, 'brass groups', 'Lot 7')
   await expect(notes).toHaveValue('Annealed')
   await expect(capacity).toHaveValue('3.55')
@@ -144,7 +145,8 @@ test('the brass group editor asks before New drops an edit the browser does not 
 })
 
 test('the brass group editor asks before a new group without a cartridge is left', async ({ page }) => {
-  await gotoHydrated(page, '/cases/editor')
+  await gotoHydrated(page, '/cases')
+  await (await barButton(page, 'New brass group')).click()
   await name(page).fill('Lot 8')
   await followNav(page, 'Database')
   await expect(page.getByRole('dialog', { name: /^Leave this page\?/ })).toBeVisible()

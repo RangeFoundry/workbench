@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs'
 import path from 'node:path'
 import { expect, type Page, test } from '@playwright/test'
-import { moreTools, myRecords, pageCoversRoute, sections } from '../../../web/src/lib/sections.ts'
+import { moreTools, pageCoversRoute, sections } from '../../../web/src/lib/sections.ts'
 import { problems, schemes, tall, widths } from './a11y.ts'
 import { gotoHydrated } from './nav.ts'
 
@@ -14,7 +14,7 @@ const routes = readdirSync(routesDir, { recursive: true, encoding: 'utf8' })
   .sort()
 
 test('every page without a dynamic segment is in the navigation or Home, so the sweep covers it', () => {
-  const pages = [...sections.flatMap((s): readonly { href: string }[] => s.pages), ...moreTools, ...myRecords]
+  const pages = [...sections.flatMap((s): readonly { href: string }[] => s.pages), ...moreTools]
   // the home page and the offline page have no entry of their own
   const unlisted = routes.filter(
     (route) => route !== '/' && route !== '/offline' && !pages.some((p) => pageCoversRoute(p.href, route)),

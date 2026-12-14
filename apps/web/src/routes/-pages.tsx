@@ -136,6 +136,10 @@ const lists: Record<string, Draw> = {
     const { FirearmLibrary } = await import('../components/firearm-library.tsx')
     return <FirearmLibrary />
   },
+  loads: async () => {
+    const { LockerLoads } = await import('../components/locker-loads.tsx')
+    return <LockerLoads />
+  },
   'firearms/log': async () => {
     const { ShootingLog } = await import('../components/shooting-log.tsx')
     return <ShootingLog />

@@ -1,5 +1,6 @@
 import { BulletIcon, CartridgeIcon, PowderIcon, RifleIcon } from '@rangefoundry/ui'
 import {
+  Archive,
   ChartColumn,
   Crosshair,
   Database,
@@ -12,13 +13,16 @@ import {
   Settings,
   Target,
   TriangleExclamationPoint,
+  Trophy,
 } from 'lucide-react'
 
 /** Lucide icons (ISC, https://lucide.dev); a cartridge, a bullet, a rifle and powder are `ui`'s own on Lucide's grid. */
 const icons: Record<string, LucideIcon> = {
   '/': House,
-  // the Library page: the Database
+  // the Library pages: the Database, My Locker and Range & Competition
   database: Database,
+  locker: Archive,
+  competition: Trophy,
   '/cartridges': CartridgeIcon,
   '/bullets': BulletIcon,
   '/firearms': RifleIcon,

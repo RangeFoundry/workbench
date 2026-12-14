@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { gotoHydrated } from './nav.ts'
+import { exported, gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
 import { loadForm, openMore } from './workbench.ts'
@@ -47,7 +47,7 @@ const records = [
   },
 ]
 
-test('an own case group is a Mine row of the Cases list, opened in its editor, picked in the workbench as the measured capacity', async ({
+test('an own case group is a Mine row of the Cases list, opened in its editor beside the list, picked in the workbench as the measured capacity', async ({
   page,
 }) => {
   await gotoHydrated(page, '/cases')
@@ -56,13 +56,20 @@ test('an own case group is a Mine row of the Cases list, opened in its editor, p
   const link = (name: string) => page.getByRole('link', { name, exact: true })
   await expect(link('Match brass, lot 3')).toBeVisible()
   await expect(link('Plain brass')).toBeVisible()
-  // a row's link opens the group in the editor with its measured values
+  // a row's link opens the group in the editor beside the browser's groups, with its measured values
+  await expect(link('Match brass, lot 3')).toHaveAttribute('href', exported(`/cases?record=${caseId}`))
   await link('Match brass, lot 3').click()
-  await expect(page).toHaveURL(new RegExp(`/cases/editor/\\?record=${caseId}$`))
+  await expect(page).toHaveURL(exported('/cases'))
   await expect(page.getByRole('textbox', { name: /^Cases measured/ })).toHaveValue('10')
+  await expect(page.locator('.library-list li')).toHaveCount(2)
+  await expect(page.locator('.library-list [aria-current]')).toHaveText('Match brass, lot 3')
   await expect(page.getByRole('textbox', { name: /^Water capacity/ })).toHaveValue(/^3\.6/)
   // the catalogue's case products of the cartridge are offered as a start
   await expect(page.getByLabel('Start from a case product')).toBeVisible()
+  // the editor's old address opens the group in /cases
+  await gotoHydrated(page, `/cases/editor?record=${caseId}`)
+  await expect(page).toHaveURL(exported(`/cases?record=${caseId}`))
+  await expect(page.getByRole('textbox', { name: /^Cases measured/ })).toHaveValue('10')
 
   await gotoHydrated(page, '/workbench?cartridge=308-win')
   const capacity = loadForm(page).getByRole('textbox', { name: /^Case capacity/ })

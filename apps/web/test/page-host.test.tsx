@@ -17,6 +17,7 @@ import { DisciplineRecordPage } from '../src/components/discipline-record-page.t
 import { FederationRecordPage } from '../src/components/federation-record-page.tsx'
 import { FirearmLibrary } from '../src/components/firearm-library.tsx'
 import { GroupsPage } from '../src/components/groups-page.tsx'
+import { LockerLoads } from '../src/components/locker-loads.tsx'
 import { PowderList } from '../src/components/powder-list.tsx'
 import { PowderRecordPage } from '../src/components/powder-record-page.tsx'
 import { PrimerList } from '../src/components/primer-list.tsx'
@@ -58,6 +59,7 @@ const pages: [string, () => ReactNode][] = [
   ['/disciplines', () => <DisciplineList {...disciplineListData([], [], [], [], [])} />],
   ['/federations', () => <FederationList {...federationListData([], [])} />],
   ['/cases', () => <CaseList {...caseListData([], [], [])} />],
+  ['/loads', () => <LockerLoads />],
   ['/firearms', () => <FirearmLibrary />],
   ['/firearms/log', () => <ShootingLog />],
   ['/events', () => <CompetitionEvents types={[]} />],

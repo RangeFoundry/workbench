@@ -160,7 +160,7 @@ test('the record sheet prints on one A4 page; other prints keep the browser page
   // a record page left by a client navigation stays in the document, hidden
   await page.goto('./cartridges/308-win')
   await expect(figure308(page)).toHaveCount(2)
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Database', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'My Locker', exact: true }).click()
   await page.getByRole('tab', { name: 'Firearms', exact: true }).click()
   await expect(page).toHaveURL(/\/firearms\/$/)
   expect((await sizes())[0]).toEqual([612, 792])

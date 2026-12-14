@@ -34,6 +34,7 @@ export function DirectoryPage({
   scope,
   filters,
   table,
+  editing,
 }: {
   title: MessageDescriptor
   noun: ListNoun
@@ -54,6 +55,8 @@ export function DirectoryPage({
   /** After the source filter. */
   filters?: ReactNode
   table: ReactNode
+  /** An open record's editor with its list, in place of the filters and the table (`/cases`). */
+  editing?: ReactNode
 }) {
   const { i18n } = useLingui()
   const router = useRouter()
@@ -82,27 +85,29 @@ export function DirectoryPage({
         actions={actions}
       />
       <LibraryTabs />
-      <div className="directory" onClickCapture={side.onClickCapture}>
-        {dataSets && <SetLinkAlert src={state.sources} {...dataSets} />}
-        {dataSets?.unread && <SetsUnread />}
-        <DirectoryFilters
-          query={state.query}
-          onQuery={(q) => set({ query: q })}
-          placeholder={placeholder}
-          sorting={{ columns, sort: state.sort, onSort: (sort) => set({ sort }) }}
-          scope={scope}
-        >
-          <SourceFilter
-            src={state.sources}
-            counts={counts}
-            sources={sources}
-            sets={dataSets?.on}
-            onChange={(src) => set({ sources: src })}
-          />
-          {filters}
-        </DirectoryFilters>
-        {table}
-      </div>
+      {editing || (
+        <div className="directory" onClickCapture={side.onClickCapture}>
+          {dataSets && <SetLinkAlert src={state.sources} {...dataSets} />}
+          {dataSets?.unread && <SetsUnread />}
+          <DirectoryFilters
+            query={state.query}
+            onQuery={(q) => set({ query: q })}
+            placeholder={placeholder}
+            sorting={{ columns, sort: state.sort, onSort: (sort) => set({ sort }) }}
+            scope={scope}
+          >
+            <SourceFilter
+              src={state.sources}
+              counts={counts}
+              sources={sources}
+              sets={dataSets?.on}
+              onChange={(src) => set({ sources: src })}
+            />
+            {filters}
+          </DirectoryFilters>
+          {table}
+        </div>
+      )}
       {side.pane}
     </>
   )

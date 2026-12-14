@@ -276,7 +276,7 @@ The user record of kind `case` (`packages/schema/src/user-data.ts`) holds a `Cas
 
 - `manufacturer` is required of a catalogue case only. `basedOn` names the catalogue product the group started from; its fields are the group's own values, not overrides of the product.
 - The measured fields are optional: `numberOfFirings`, `trimLength` and `neckWall` (mm), `casesMeasured` and `spread` (g, standard deviation of the capacity over those cases).
-- The measured water capacity stays a `caseCapacity` record that the group names with `capacity`, so a capacity is stored once: the case group editor (`/cases/editor`, `apps/web/src/components/case-group-editor.tsx`) writes it with the id `measuredCapacityId` gives for the cartridge and value, the same record the workbench writes for a typed measured capacity.
+- The measured water capacity stays a `caseCapacity` record that the group names with `capacity`, so a capacity is stored once: the case group editor beside the `/cases` list (`apps/web/src/components/case-group-editor.tsx`) writes it with the id `measuredCapacityId` gives for the cartridge and value, the same record the workbench writes for a typed measured capacity.
 - A load names the group with `case.record` (`user:<UUID>`). Export all and Import carry the groups with every other record; a single group's file does not carry its capacity record.
 - The workbench lists the groups of the chosen cartridge in the Brass record choice of the Cartridge card's "Primer, brass, lots" row. Choosing one fills the measured capacity field from the group's capacity record, which the run marks as measured, and a saved load keeps `case.record` as the group's reference.
 

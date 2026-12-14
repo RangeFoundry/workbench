@@ -1,6 +1,6 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { ActionIcon, Button, Card, Group, Menu, Text, Title, Tooltip, UnstyledButton } from '@mantine/core'
+import { ActionIcon, Button, Menu, Title, Tooltip } from '@mantine/core'
 import {
   type Firearm,
   type Optic,
@@ -49,6 +49,7 @@ import { FileMenu, type FileMenuHandle } from './file-menu.tsx'
 import { DataCard } from './firearm-data-card.tsx'
 import { FirearmEditor } from './firearm-editor.tsx'
 import type { FirearmRangeCards, LoadRangeCard } from './firearm-range-cards.tsx'
+import { LibraryCard } from './library-card.tsx'
 import { LibraryTabs } from './library-tabs.tsx'
 import { BarCount, PageBar } from './page-bar.tsx'
 import { LinkButton, PrintButton } from './record-actions.tsx'
@@ -268,37 +269,6 @@ function RowActions({
         </Menu.Item>
       </Menu.Dropdown>
     </Menu>
-  )
-}
-
-function FirearmCard({
-  record: r,
-  lines,
-  actions,
-  onOpen,
-}: {
-  record: FirearmRecord
-  lines: (string | undefined)[]
-  actions: ReactNode
-  onOpen: () => void
-}) {
-  return (
-    <Card component="li" withBorder padding="xs">
-      <Group justify="space-between" wrap="nowrap" gap={4}>
-        <UnstyledButton className="firearm-card-name" title={r.name} onClick={onOpen}>
-          {r.name}
-        </UnstyledButton>
-        {actions}
-      </Group>
-      {lines.map(
-        (line) =>
-          line && (
-            <Text key={line} size="xs" c="dimmed" truncate="end" title={line}>
-              {line}
-            </Text>
-          ),
-      )}
-    </Card>
   )
 }
 
@@ -655,7 +625,13 @@ export function FirearmLibrary() {
       .join(' · ')
   }
   const card = (r: FirearmRecord) => (
-    <FirearmCard key={r.id} record={r} lines={lines(r)} actions={actionsMenu(r)} onOpen={() => menu.current?.open(r)} />
+    <LibraryCard
+      key={r.id}
+      name={r.name}
+      lines={lines(r)}
+      actions={actionsMenu(r)}
+      onOpen={() => menu.current?.open(r)}
+    />
   )
 
   return (
