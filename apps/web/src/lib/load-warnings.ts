@@ -18,6 +18,8 @@ const loadMessages: Record<LoadDiagnostic['code'], Message> = {
   ),
   otherFormat: msg('The file is of format "{format}"; the reader is written for format {expected}. Check every value.'),
   unknownFormat: msg('The file is of format unknown; the reader is written for format {expected}. Check every value.'),
+  recordNotRead: msg('{at}: the record {label} has no valid {field}; it is not read.'),
+  recordOfNoTable: msg('{at}: the record belongs to no table this reader knows; it is not read.'),
 }
 
 /** A warning of a load file read as its message and values, worded where it is shown. */
