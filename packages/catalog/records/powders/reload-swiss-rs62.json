@@ -3,7 +3,9 @@
   "manufacturer": "reload-swiss",
   "name": "RS62",
   "country": "CH",
-  "scope": ["rifle"],
+  "scope": [
+    "rifle"
+  ],
   "grainForm": "extruded",
   "propellantBase": "single",
   "grainDimensions": {
@@ -20,6 +22,35 @@
   "heatOfExplosion": {
     "value": 3750000
   },
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 94,
+      "max": 94,
+      "raw": "94.0 %"
+    },
+    {
+      "name": "Camphor",
+      "cas": "76-22-2",
+      "min": 2.5,
+      "max": 2.5,
+      "raw": "2.5 %"
+    },
+    {
+      "name": "Diphenylamine",
+      "cas": "122-39-4",
+      "min": 0.7,
+      "max": 0.7,
+      "raw": "0.7 %"
+    },
+    {
+      "name": "Nonhazardous additions, not named",
+      "min": 0,
+      "max": 2.8,
+      "raw": "the rest, not ranged"
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -38,7 +69,10 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": ["vivacity", "energy"],
+    "fitted": [
+      "vivacity",
+      "energy"
+    ],
     "vivacity": {
       "value": 0.28508,
       "standardUncertainty": 0.039
@@ -91,14 +125,19 @@
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS62/RS62-EN.pdf",
         "retrieved": "2026-10-13",
-        "fields": ["name", "grainForm", "propellantBase"],
+        "fields": [
+          "name",
+          "grainForm"
+        ],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint"
       },
       {
         "source": "reload-swiss-loading-data-web-table-2026-10-12",
         "url": "https://www.reload-swiss.com/en/loading-data/rs-loading-data",
         "retrieved": "2026-10-12",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -106,18 +145,26 @@
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "title": "Reload Swiss data sheet RS62 (EN)",
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS62/RS62-EN.pdf",
         "retrieved": "2026-11-15",
-        "fields": ["country", "bulkDensity", "scope"],
+        "fields": [
+          "country",
+          "bulkDensity",
+          "scope"
+        ],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "kind": "published"
       },
@@ -126,9 +173,38 @@
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS62/RS62-EN.pdf",
         "retrieved": "2026-11-15",
-        "fields": ["grainDimensions", "heatOfExplosion"],
+        "fields": [
+          "grainDimensions",
+          "heatOfExplosion"
+        ],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "kind": "published"
+      },
+      {
+        "title": "Reload Swiss safety data sheet RS62 (EN)",
+        "publisher": "Reload Swiss",
+        "edition": "version 1, revision 03.10.2022",
+        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS62/RS62-Safety-data-sheet-EN.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "page": "section 3",
+        "fields": [
+          "composition"
+        ],
+        "kind": "published"
+      },
+      {
+        "title": "Reload Swiss safety data sheet RS62 (EN)",
+        "publisher": "Reload Swiss",
+        "edition": "version 1, revision 03.10.2022",
+        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS62/RS62-Safety-data-sheet-EN.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "page": "section 3",
+        "fields": [
+          "propellantBase"
+        ],
+        "kind": "derived"
       }
     ]
   }

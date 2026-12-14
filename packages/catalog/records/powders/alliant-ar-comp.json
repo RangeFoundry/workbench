@@ -3,8 +3,11 @@
   "manufacturer": "alliant",
   "name": "AR-Comp",
   "country": "US",
-  "scope": ["rifle"],
+  "scope": [
+    "rifle"
+  ],
   "grainForm": "extruded",
+  "propellantBase": "double",
   "perforation": "single",
   "composition": [
     {
@@ -73,7 +76,10 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": ["vivacity", "energy"],
+    "fitted": [
+      "vivacity",
+      "energy"
+    ],
     "vivacity": {
       "value": 0.60887,
       "standardUncertainty": 0.057
@@ -125,21 +131,27 @@
         "source": "alliant-powder-reloader-s-guide-2023",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": ["name"]
+        "fields": [
+          "name"
+        ]
       },
       {
         "source": "alliant-safety-data-sheet-reloder-series",
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
         "retrieved": "2026-10-13",
         "page": "section 9",
-        "fields": ["grainForm"],
+        "fields": [
+          "grainForm"
+        ],
         "kind": "derived"
       },
       {
         "source": "alliant-reloader-s-guide-2023-metallic-tables",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -147,22 +159,30 @@
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "shooters-world-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "alliant-safety-data-sheet-reloder-series",
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
         "retrieved": "2026-11-15",
         "page": "p. 2",
-        "fields": ["composition"],
+        "fields": [
+          "composition"
+        ],
         "kind": "published"
       },
       {
@@ -170,7 +190,9 @@
         "publisher": "Alliant Powder",
         "url": "https://www.alliantpowder.com/products/powder/ar_comp.aspx",
         "retrieved": "2026-11-15",
-        "fields": ["scope"],
+        "fields": [
+          "scope"
+        ],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
         "kind": "published"
       },
@@ -179,7 +201,9 @@
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
         "retrieved": "2026-11-15",
         "page": "section 1",
-        "fields": ["country"],
+        "fields": [
+          "country"
+        ],
         "kind": "published"
       },
       {
@@ -187,7 +211,9 @@
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
         "retrieved": "2026-11-15",
         "page": "section 14",
-        "fields": ["transport"],
+        "fields": [
+          "transport"
+        ],
         "kind": "published"
       },
       {
@@ -195,8 +221,20 @@
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
         "retrieved": "2026-11-15",
         "page": "section 9",
-        "fields": ["perforation"],
+        "fields": [
+          "perforation"
+        ],
         "kind": "published"
+      },
+      {
+        "source": "alliant-safety-data-sheet-reloder-series",
+        "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": [
+          "propellantBase"
+        ],
+        "kind": "derived"
       }
     ]
   }

@@ -2,9 +2,50 @@
   "id": "accurate-2015",
   "manufacturer": "accurate",
   "name": "2015",
-  "scope": ["rifle"],
+  "scope": [
+    "rifle"
+  ],
   "grainForm": "extruded",
   "propellantBase": "single",
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 80,
+      "max": 100
+    },
+    {
+      "name": "Methyl centralite",
+      "cas": "611-92-7",
+      "min": 1,
+      "max": 7,
+      "raw": "3-7 (GD3100SSC, GD338SSC) or 1-5 (others); the sheet ties no code to 2015"
+    },
+    {
+      "name": "Potassium sulfate",
+      "cas": "7778-80-5",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "Ethyl centralite",
+      "cas": "85-98-3",
+      "min": 0.5,
+      "max": 1.5
+    },
+    {
+      "name": "Graphite",
+      "cas": "7782-42-5",
+      "min": 0.1,
+      "max": 1
+    },
+    {
+      "name": "Carbon black",
+      "cas": "1333-86-4",
+      "min": 0.1,
+      "max": 1
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -37,7 +78,10 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": ["vivacity", "energy"],
+    "fitted": [
+      "vivacity",
+      "energy"
+    ],
     "vivacity": {
       "value": 0.66105,
       "standardUncertainty": 0.021
@@ -90,14 +134,21 @@
         "publisher": "Hodgdon Powder Co.",
         "url": "https://shop.hodgdon.com/accurate-2015/",
         "retrieved": "2026-10-13",
-        "fields": ["name", "grainForm", "propellantBase", "scope"],
+        "fields": [
+          "name",
+          "grainForm",
+          "propellantBase",
+          "scope"
+        ],
         "terms": "https://hodgdonpowderco.com/terms-of-service/"
       },
       {
         "source": "hodgdon-annual-manual-2025-rifle-and-pistol",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2026/04/AM25.pdf",
         "retrieved": "2026-10-12",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -107,7 +158,9 @@
         "source": "western-powders-handloading-guide-8-0",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/WesternPowdersHandloadingGuide8.0_WEB-1.pdf",
         "retrieved": "2026-10-12",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -115,20 +168,38 @@
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "norma-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "lovex-reloading-guide-2019-edition-1-explosia",
         "page": "55",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
+      },
+      {
+        "source": "accurate-sds-single-base-powders-accurate-march",
+        "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/06/2022-Accurate-Single-Base-SDS.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": [
+          "composition"
+        ],
+        "kind": "published"
       }
     ]
   }

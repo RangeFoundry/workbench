@@ -2,9 +2,43 @@
   "id": "alliant-power-pro-1200-r",
   "manufacturer": "alliant",
   "name": "Power Pro 1200-R",
-  "scope": ["rifle"],
+  "scope": [
+    "rifle"
+  ],
   "grainForm": "ball",
   "propellantBase": "double",
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 54,
+      "max": 96
+    },
+    {
+      "name": "Nitroglycerin",
+      "cas": "55-63-0",
+      "min": 4,
+      "max": 40
+    },
+    {
+      "name": "Rosin",
+      "cas": "8050-09-7",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "name": "Diphenylamine",
+      "cas": "122-39-4",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "N,N'-diethyl-N,N'-diphenylurea",
+      "cas": "85-98-3",
+      "min": 0,
+      "max": 1
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -23,7 +57,10 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": ["vivacity", "energy"],
+    "fitted": [
+      "vivacity",
+      "energy"
+    ],
     "vivacity": {
       "value": 0.55406,
       "standardUncertainty": 0.038
@@ -75,21 +112,28 @@
         "source": "alliant-powder-reloader-s-guide-2023",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": ["name"]
+        "fields": [
+          "name"
+        ]
       },
       {
         "title": "Alliant Powder product page, Power Pro 1200-R",
         "publisher": "Alliant Powder",
         "url": "https://www.alliantpowder.com/products/powder/power_pro_1200-r.aspx",
         "retrieved": "2026-10-13",
-        "fields": ["grainForm", "propellantBase"],
+        "fields": [
+          "grainForm",
+          "propellantBase"
+        ],
         "terms": "https://www.thekineticgroup.com/termsconditions.html"
       },
       {
         "source": "alliant-reloader-s-guide-2023-metallic-tables",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -97,19 +141,35 @@
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "title": "Alliant Powder product page, Power Pro 1200-R",
         "publisher": "Alliant Powder",
         "url": "https://www.alliantpowder.com/products/powder/power_pro_1200-r.aspx",
         "retrieved": "2026-11-15",
-        "fields": ["scope"],
+        "fields": [
+          "scope"
+        ],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
+        "kind": "published"
+      },
+      {
+        "source": "alliant-safety-data-sheet-power-pro-series",
+        "url": "https://www.alliantpowder.com/downloads/sds/PowerProSeries.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": [
+          "composition"
+        ],
         "kind": "published"
       }
     ]

@@ -3,7 +3,10 @@
   "manufacturer": "alliant",
   "name": "American Select",
   "country": "US",
-  "scope": ["handgun", "shotgun"],
+  "scope": [
+    "handgun",
+    "shotgun"
+  ],
   "grainForm": "flake",
   "propellantBase": "double",
   "composition": [
@@ -80,7 +83,9 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": ["vivacity"],
+    "fitted": [
+      "vivacity"
+    ],
     "vivacity": {
       "value": 2.2685,
       "standardUncertainty": 0.097
@@ -124,6 +129,7 @@
     "trainingRows": 15,
     "trainingCartridges": 8
   },
+  "note": "Alliant's Reloader's Guide 2023 calls it near single-base with 2 % nitroglycerin; the safety data sheet lists nitroglycerin 4-40 %, and any nitroglycerin makes it double base by the base rule of the record model.",
   "provenance": {
     "kind": "published",
     "sources": [
@@ -131,7 +137,9 @@
         "source": "alliant-powder-reloader-s-guide-2023",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": ["name"]
+        "fields": [
+          "name"
+        ]
       },
       {
         "title": "Alliant safety data sheet \"American Select\"",
@@ -139,7 +147,9 @@
         "url": "https://www.alliantpowder.com/downloads/sds/AmericanSelect.pdf",
         "retrieved": "2026-10-13",
         "page": "section 9",
-        "fields": ["grainForm"],
+        "fields": [
+          "grainForm"
+        ],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
         "kind": "derived"
       },
@@ -147,7 +157,9 @@
         "source": "alliant-reloader-s-guide-2023-metallic-tables",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -155,15 +167,21 @@
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "title": "Alliant safety data sheet \"American Select\"",
@@ -171,7 +189,9 @@
         "url": "https://www.alliantpowder.com/downloads/sds/AmericanSelect.pdf",
         "retrieved": "2026-11-15",
         "page": "p. 2",
-        "fields": ["composition"],
+        "fields": [
+          "composition"
+        ],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
         "kind": "published"
       },
@@ -181,7 +201,9 @@
         "url": "https://www.alliantpowder.com/downloads/sds/AmericanSelect.pdf",
         "retrieved": "2026-11-15",
         "page": "section 3",
-        "fields": ["propellantBase"],
+        "fields": [
+          "propellantBase"
+        ],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
         "kind": "derived"
       },
@@ -190,7 +212,9 @@
         "publisher": "Alliant Powder",
         "url": "https://www.alliantpowder.com/products/powder/american_select.aspx",
         "retrieved": "2026-11-15",
-        "fields": ["scope"],
+        "fields": [
+          "scope"
+        ],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
         "kind": "published"
       },
@@ -200,7 +224,9 @@
         "url": "https://www.alliantpowder.com/downloads/sds/AmericanSelect.pdf",
         "retrieved": "2026-11-15",
         "page": "section 1",
-        "fields": ["country"],
+        "fields": [
+          "country"
+        ],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
         "kind": "published"
       },
@@ -210,14 +236,28 @@
         "url": "https://www.alliantpowder.com/downloads/sds/AmericanSelect.pdf",
         "retrieved": "2026-11-15",
         "page": "section 14",
-        "fields": ["transport"],
+        "fields": [
+          "transport"
+        ],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
         "kind": "published"
       },
       {
         "source": "lovex-reloading-guide-2019-edition-1-explosia",
         "page": "55",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
+      },
+      {
+        "source": "alliant-powder-reloader-s-guide-2023",
+        "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
+        "retrieved": "2026-12-14",
+        "page": "Powder Information",
+        "fields": [
+          "note"
+        ],
+        "kind": "published"
       }
     ]
   }

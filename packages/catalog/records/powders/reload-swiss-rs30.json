@@ -3,7 +3,10 @@
   "manufacturer": "reload-swiss",
   "name": "RS30",
   "country": "CH",
-  "scope": ["rifle", "handgun"],
+  "scope": [
+    "rifle",
+    "handgun"
+  ],
   "grainForm": "extruded",
   "propellantBase": "single",
   "grainDimensions": {
@@ -20,6 +23,29 @@
   "heatOfExplosion": {
     "value": 4000000
   },
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 0,
+      "max": 100,
+      "raw": "listed without a percentage"
+    },
+    {
+      "name": "(+)-Camphor",
+      "cas": "464-49-3",
+      "min": 1,
+      "max": 1,
+      "raw": "(+)-bornan-2-one, 1 %"
+    },
+    {
+      "name": "Diphenylamine",
+      "cas": "122-39-4",
+      "min": 1,
+      "max": 1,
+      "raw": "1 %"
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -38,7 +64,10 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": ["vivacity", "energy"],
+    "fitted": [
+      "vivacity",
+      "energy"
+    ],
     "vivacity": {
       "value": 1.0373,
       "standardUncertainty": 0.069
@@ -91,14 +120,19 @@
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS30/RS30-EN.pdf",
         "retrieved": "2026-10-13",
-        "fields": ["name", "grainForm", "propellantBase"],
+        "fields": [
+          "name",
+          "grainForm"
+        ],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint"
       },
       {
         "source": "reload-swiss-loading-data-web-table-2026-10-12",
         "url": "https://www.reload-swiss.com/en/loading-data/rs-loading-data",
         "retrieved": "2026-10-12",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -106,18 +140,26 @@
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "title": "Reload Swiss data sheet RS30 (EN)",
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS30/RS30-EN.pdf",
         "retrieved": "2026-11-15",
-        "fields": ["country", "bulkDensity", "scope"],
+        "fields": [
+          "country",
+          "bulkDensity",
+          "scope"
+        ],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "kind": "published"
       },
@@ -126,9 +168,38 @@
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS30/RS30-EN.pdf",
         "retrieved": "2026-11-15",
-        "fields": ["grainDimensions", "heatOfExplosion"],
+        "fields": [
+          "grainDimensions",
+          "heatOfExplosion"
+        ],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "kind": "published"
+      },
+      {
+        "title": "Reload Swiss safety data sheet RS30 (EN)",
+        "publisher": "Reload Swiss",
+        "edition": "version 1, revision 05.07.2013",
+        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS30/RS30-Safety-data-sheet-EN.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "page": "section 3",
+        "fields": [
+          "composition"
+        ],
+        "kind": "published"
+      },
+      {
+        "title": "Reload Swiss safety data sheet RS30 (EN)",
+        "publisher": "Reload Swiss",
+        "edition": "version 1, revision 05.07.2013",
+        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS30/RS30-Safety-data-sheet-EN.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "page": "section 3",
+        "fields": [
+          "propellantBase"
+        ],
+        "kind": "derived"
       }
     ]
   }

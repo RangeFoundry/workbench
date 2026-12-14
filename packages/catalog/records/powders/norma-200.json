@@ -2,10 +2,43 @@
   "id": "norma-200",
   "manufacturer": "norma",
   "name": "200",
-  "scope": ["rifle"],
+  "propellantBase": "double",
+  "scope": [
+    "rifle"
+  ],
   "bulkDensity": {
     "value": 0.87
   },
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 90,
+      "max": 100,
+      "raw": ">90"
+    },
+    {
+      "name": "Nitroglycerin",
+      "cas": "55-63-0",
+      "min": 0,
+      "max": 5,
+      "raw": "<5"
+    },
+    {
+      "name": "Centralite I",
+      "cas": "85-98-3",
+      "min": 0,
+      "max": 2,
+      "raw": "<2"
+    },
+    {
+      "name": "Bismuth(III) oxide",
+      "cas": "1304-76-3",
+      "min": 0,
+      "max": 1,
+      "raw": "<1"
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -45,7 +78,10 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": ["vivacity", "energy"],
+    "fitted": [
+      "vivacity",
+      "energy"
+    ],
     "vivacity": {
       "value": 0.82093,
       "standardUncertainty": 0.05
@@ -97,13 +133,17 @@
         "source": "norma-product-page-norma-200",
         "url": "https://www.norma-ammunition.com/products/components/gunpowder/norma-200---20902005",
         "retrieved": "2026-10-13",
-        "fields": ["name"]
+        "fields": [
+          "name"
+        ]
       },
       {
         "source": "norma-reloading-data-web-pages-2026-10-13",
         "url": "https://www.norma-ammunition.com/reloading",
         "retrieved": "2026-10-13",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -111,31 +151,70 @@
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "norma-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "norma-product-page-norma-200",
         "url": "https://www.norma-ammunition.com/products/components/gunpowder/norma-200---20902005",
         "retrieved": "2026-11-15",
-        "fields": ["bulkDensity", "scope"],
+        "fields": [
+          "bulkDensity",
+          "scope"
+        ],
         "kind": "published"
       },
       {
         "source": "lovex-reloading-guide-2019-edition-1-explosia",
         "page": "55",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
+      },
+      {
+        "title": "Norma safety data sheet, Propellant N 200",
+        "publisher": "Norma Precision AB",
+        "edition": "2011-02-08, edition 7",
+        "url": "https://www.munitionsmanufaktur.de/files/munitionsmanufaktur/sicherheitshinweise/Norma/MSDS%20Propellant%20N%20200.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.norma-ammunition.com/about-norma/impressum",
+        "page": "section 3",
+        "fields": [
+          "propellantBase"
+        ],
+        "kind": "derived"
+      },
+      {
+        "title": "Norma safety data sheet, Propellant N 200",
+        "publisher": "Norma Precision AB",
+        "edition": "2011-02-08, edition 7",
+        "url": "https://www.munitionsmanufaktur.de/files/munitionsmanufaktur/sicherheitshinweise/Norma/MSDS%20Propellant%20N%20200.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.norma-ammunition.com/about-norma/impressum",
+        "page": "section 3",
+        "fields": [
+          "composition"
+        ],
+        "kind": "published"
       }
     ]
   }

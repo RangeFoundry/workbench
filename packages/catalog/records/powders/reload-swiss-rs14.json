@@ -3,7 +3,10 @@
   "manufacturer": "reload-swiss",
   "name": "RS14",
   "country": "CH",
-  "scope": ["rifle", "handgun"],
+  "scope": [
+    "rifle",
+    "handgun"
+  ],
   "grainForm": "extruded",
   "propellantBase": "single",
   "bulkDensity": {
@@ -12,6 +15,27 @@
   "heatOfExplosion": {
     "value": 3200000
   },
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 92,
+      "max": 92,
+      "raw": "92.0 %"
+    },
+    {
+      "name": "Butyl stearate",
+      "cas": "123-95-5",
+      "min": 4.7,
+      "max": 7.7
+    },
+    {
+      "name": "Nonhazardous additions, not named",
+      "min": 0,
+      "max": 3.3,
+      "raw": "the rest, not ranged"
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -23,7 +47,10 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": ["vivacity", "energy"],
+    "fitted": [
+      "vivacity",
+      "energy"
+    ],
     "vivacity": {
       "value": 3.297,
       "standardUncertainty": 0.18
@@ -76,23 +103,19 @@
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS14/RS14-EN.pdf",
         "retrieved": "2026-10-13",
-        "fields": ["name", "grainForm"],
+        "fields": [
+          "name",
+          "grainForm"
+        ],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint"
-      },
-      {
-        "title": "Reload Swiss data sheet RS14 (EN)",
-        "publisher": "Reload Swiss",
-        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS14/RS14-EN.pdf",
-        "retrieved": "2026-10-13",
-        "fields": ["propellantBase"],
-        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
-        "kind": "derived"
       },
       {
         "source": "reload-swiss-loading-data-web-table-2026-10-12",
         "url": "https://www.reload-swiss.com/en/loading-data/rs-loading-data",
         "retrieved": "2026-10-12",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -100,14 +123,20 @@
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "title": "Reload Swiss data sheet RS14 (EN)",
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS14/RS14-EN.pdf",
         "retrieved": "2026-11-15",
-        "fields": ["country", "bulkDensity", "scope"],
+        "fields": [
+          "country",
+          "bulkDensity",
+          "scope"
+        ],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "kind": "published"
       },
@@ -116,9 +145,37 @@
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS14/RS14-EN.pdf",
         "retrieved": "2026-11-15",
-        "fields": ["heatOfExplosion"],
+        "fields": [
+          "heatOfExplosion"
+        ],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "kind": "published"
+      },
+      {
+        "title": "Reload Swiss safety data sheet RS14 (EN)",
+        "publisher": "Reload Swiss",
+        "edition": "version 1, revision 31.08.2022",
+        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS14/RS14-Safety-data-sheet-EN.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "page": "section 3",
+        "fields": [
+          "composition"
+        ],
+        "kind": "published"
+      },
+      {
+        "title": "Reload Swiss safety data sheet RS14 (EN)",
+        "publisher": "Reload Swiss",
+        "edition": "version 1, revision 31.08.2022",
+        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS14/RS14-Safety-data-sheet-EN.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "page": "section 3",
+        "fields": [
+          "propellantBase"
+        ],
+        "kind": "derived"
       }
     ]
   }

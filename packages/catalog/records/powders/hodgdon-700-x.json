@@ -2,10 +2,47 @@
   "id": "hodgdon-700-x",
   "manufacturer": "hodgdon",
   "name": "700-X",
-  "aliases": ["Hodgdon Hi-Skor 700-X"],
-  "scope": ["handgun", "shotgun"],
+  "aliases": [
+    "Hodgdon Hi-Skor 700-X"
+  ],
+  "scope": [
+    "handgun",
+    "shotgun"
+  ],
   "grainForm": "flake",
-  "propellantBase": "single",
+  "propellantBase": "double",
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 60,
+      "max": 80
+    },
+    {
+      "name": "Nitroglycerin",
+      "cas": "55-63-0",
+      "min": 15,
+      "max": 40
+    },
+    {
+      "name": "Ethyl centralite",
+      "cas": "85-98-3",
+      "min": 0.5,
+      "max": 1.5
+    },
+    {
+      "name": "Potassium sulfate",
+      "cas": "7778-80-5",
+      "min": 0.1,
+      "max": 1
+    },
+    {
+      "name": "Graphite",
+      "cas": "7782-42-5",
+      "min": 0.1,
+      "max": 1
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -31,7 +68,10 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": ["vivacity", "energy"],
+    "fitted": [
+      "vivacity",
+      "energy"
+    ],
     "vivacity": {
       "value": 3.4214,
       "standardUncertainty": 0.1
@@ -76,6 +116,7 @@
     "trainingRows": 88,
     "trainingCartridges": 7
   },
+  "note": "Hodgdon's product page states Base: Single; the safety data sheet lists nitroglycerin 15-40 %, so the base follows the sheet by the base rule of the record model.",
   "provenance": {
     "kind": "published",
     "sources": [
@@ -83,13 +124,21 @@
         "source": "hodgdon-powder-co-product-page-700x-shotshell",
         "url": "https://shop.hodgdon.com/hodgdon-hi-skor-700-x/",
         "retrieved": "2026-11-14",
-        "fields": ["name", "grainForm", "propellantBase", "aliases", "scope"]
+        "fields": [
+          "name",
+          "grainForm",
+          "aliases",
+          "scope",
+          "note"
+        ]
       },
       {
         "source": "hodgdon-annual-manual-2025-rifle-and-pistol",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2026/04/AM25.pdf",
         "retrieved": "2026-10-12",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -97,15 +146,41 @@
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
+      },
+      {
+        "source": "hodgdon-sds-double-base-powders-700x-800x-february-2022",
+        "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-hodgdon-700x-sds.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": [
+          "propellantBase"
+        ],
+        "kind": "derived"
+      },
+      {
+        "source": "hodgdon-sds-double-base-powders-700x-800x-february-2022",
+        "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-hodgdon-700x-sds.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": [
+          "composition"
+        ],
+        "kind": "published"
       }
     ]
   }

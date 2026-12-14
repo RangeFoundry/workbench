@@ -3,10 +3,58 @@
   "manufacturer": "adi",
   "name": "AP70N",
   "country": "AU",
-  "scope": ["rifle", "handgun"],
+  "propellantBase": "double",
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 60,
+      "max": 80
+    },
+    {
+      "name": "Nitroglycerin",
+      "cas": "55-63-0",
+      "min": 10,
+      "max": 40,
+      "raw": "XPR09G0 15-40; AS30, AS50, AP70 10-30"
+    },
+    {
+      "name": "Ethyl centralite",
+      "cas": "85-98-3",
+      "min": 0.5,
+      "max": 1.5
+    },
+    {
+      "name": "Calcium stearate",
+      "cas": "1592-23-0",
+      "min": 0.1,
+      "max": 1
+    },
+    {
+      "name": "Potassium nitrate",
+      "cas": "7757-79-1",
+      "min": 0.1,
+      "max": 1.5,
+      "raw": "XPR09G0 0.1-1; AS30, AS50, AP70 0.5-1.5"
+    },
+    {
+      "name": "Graphite",
+      "cas": "7782-42-5",
+      "min": 0,
+      "max": 1,
+      "raw": "XPR09G0 --; AS30, AS50, AP70 0.1-1"
+    }
+  ],
+  "scope": [
+    "rifle",
+    "handgun"
+  ],
   "interior": {
     "model": "m3",
-    "fitted": ["vivacity", "energy"],
+    "fitted": [
+      "vivacity",
+      "energy"
+    ],
     "vivacity": {
       "value": 2.9761,
       "standardUncertainty": 0.097
@@ -58,19 +106,25 @@
         "source": "adi-world-class-powders-rifle-load-data-page",
         "url": "https://www.adiworldclass.com.au/rifle/",
         "retrieved": "2026-10-13",
-        "fields": ["name"]
+        "fields": [
+          "name"
+        ]
       },
       {
         "source": "adi-load-data-web-pages-rifle-and-pistol-2026-10",
         "url": "https://www.adiworldclass.com.au/data-pistol/",
         "retrieved": "2026-10-13",
-        "fields": ["scope"]
+        "fields": [
+          "scope"
+        ]
       },
       {
         "source": "adi-load-data-web-pages-rifle-and-pistol-2026-10",
         "url": "https://www.adiworldclass.com.au/data-rifle/",
         "retrieved": "2026-10-13",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -80,7 +134,41 @@
         "source": "adi-world-class-powders-contact-page",
         "url": "https://www.adiworldclass.com.au/contact/",
         "retrieved": "2026-10-19",
-        "fields": ["country"]
+        "fields": [
+          "country"
+        ]
+      },
+      {
+        "source": "hodgdon-sds-double-base-powders-clays-universal-international-february-2022",
+        "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-clays-family-sds.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": [
+          "propellantBase"
+        ],
+        "kind": "derived"
+      },
+      {
+        "source": "hodgdon-sds-double-base-powders-clays-universal-international-february-2022",
+        "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-clays-family-sds.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": [
+          "composition"
+        ],
+        "kind": "published"
+      },
+      {
+        "title": "Hodgdon safety data sheets index",
+        "publisher": "Hodgdon Powder Co.",
+        "url": "https://hodgdonpowderco.com/safety-data-sheets",
+        "retrieved": "2026-12-14",
+        "terms": "https://hodgdonpowderco.com/terms-of-service/",
+        "fields": [
+          "propellantBase",
+          "composition"
+        ],
+        "kind": "derived"
       }
     ]
   }

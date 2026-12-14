@@ -2,10 +2,107 @@
   "id": "accurate-nitro-100-nf",
   "manufacturer": "accurate",
   "name": "Nitro 100 NF",
-  "aliases": ["Accurate Nitro 100 New Formulation"],
-  "scope": ["shotgun"],
+  "aliases": [
+    "Accurate Nitro 100 New Formulation"
+  ],
+  "scope": [
+    "shotgun"
+  ],
   "grainForm": "ball",
   "propellantBase": "double",
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 50,
+      "max": 100
+    },
+    {
+      "name": "Nitroglycerin",
+      "cas": "55-63-0",
+      "min": 0,
+      "max": 40,
+      "raw": "≤40"
+    },
+    {
+      "name": "Dibutyl phthalate",
+      "cas": "84-74-2",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "Polyester adipate",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "Ethyl centralite",
+      "cas": "85-98-3",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "Rosin",
+      "cas": "8050-09-7",
+      "min": 0,
+      "max": 5,
+      "raw": "8050-09-07 as printed"
+    },
+    {
+      "name": "Akardite II",
+      "cas": "13114-72-2",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "Potassium nitrate",
+      "cas": "7757-79-1",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "Potassium sulfate",
+      "cas": "7778-80-5",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "Ethyl acetate",
+      "cas": "141-78-6",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "Diphenylamine",
+      "cas": "122-39-4",
+      "min": 0,
+      "max": 1.5
+    },
+    {
+      "name": "N-Nitrosodiphenylamine",
+      "cas": "86-30-6",
+      "min": 0,
+      "max": 1.5
+    },
+    {
+      "name": "Tin dioxide",
+      "cas": "18282-10-5",
+      "min": 0,
+      "max": 1.5
+    },
+    {
+      "name": "Calcium carbonate",
+      "cas": "1317-65-3",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "Graphite",
+      "cas": "7782-42-5",
+      "min": 0,
+      "max": 1
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -17,7 +114,10 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": ["vivacity", "energy"],
+    "fitted": [
+      "vivacity",
+      "energy"
+    ],
     "vivacity": {
       "value": 3.9275,
       "standardUncertainty": 0.11
@@ -70,7 +170,11 @@
         "publisher": "Hodgdon Powder Co.",
         "url": "https://shop.hodgdon.com/nitro-100-new-formulation/",
         "retrieved": "2026-10-13",
-        "fields": ["name", "grainForm", "propellantBase"],
+        "fields": [
+          "name",
+          "grainForm",
+          "propellantBase"
+        ],
         "terms": "https://hodgdonpowderco.com/terms-of-service/"
       },
       {
@@ -78,13 +182,17 @@
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/WesternPowdersHandloadingGuide8.0_WEB-1.pdf",
         "retrieved": "2026-10-12",
         "page": "91",
-        "fields": ["aliases"]
+        "fields": [
+          "aliases"
+        ]
       },
       {
         "source": "hodgdon-annual-manual-2025-rifle-and-pistol",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2026/04/AM25.pdf",
         "retrieved": "2026-10-12",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -94,7 +202,9 @@
         "source": "western-powders-handloading-guide-8-0",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/WesternPowdersHandloadingGuide8.0_WEB-1.pdf",
         "retrieved": "2026-10-12",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -102,15 +212,29 @@
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "title": "Hodgdon Powder Co. product page, Accurate Nitro 100NF",
         "publisher": "Hodgdon Powder Co.",
         "url": "https://shop.hodgdon.com/nitro-100-new-formulation/",
         "retrieved": "2026-11-15",
-        "fields": ["scope"],
+        "fields": [
+          "scope"
+        ],
         "terms": "https://hodgdonpowderco.com/terms-of-service/",
+        "kind": "published"
+      },
+      {
+        "source": "accurate-sds-double-base-powders-accurate-may",
+        "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/06/2022-Accurate-Double-Base-St-Marks-SDS.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": [
+          "composition"
+        ],
         "kind": "published"
       }
     ]

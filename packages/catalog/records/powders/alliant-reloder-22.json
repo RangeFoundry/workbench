@@ -2,8 +2,11 @@
   "id": "alliant-reloder-22",
   "manufacturer": "alliant",
   "name": "Reloder 22",
-  "scope": ["rifle"],
+  "scope": [
+    "rifle"
+  ],
   "grainForm": "extruded",
+  "propellantBase": "double",
   "bulkDensity": {
     "value": 0.9297
   },
@@ -115,7 +118,10 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": ["vivacity", "energy"],
+    "fitted": [
+      "vivacity",
+      "energy"
+    ],
     "vivacity": {
       "value": 0.53926,
       "standardUncertainty": 0.066
@@ -165,14 +171,18 @@
     "sources": [
       {
         "source": "lee-precision-powder-vmds-2024-01-08",
-        "fields": ["bulkDensity"],
+        "fields": [
+          "bulkDensity"
+        ],
         "kind": "published"
       },
       {
         "source": "lee-precision-knowledge-base-vmd-explanation",
         "url": "https://support.leeprecision.net/en/knowledgebase/article/vmd-explanation",
         "retrieved": "2026-10-08",
-        "fields": ["bulkDensity"],
+        "fields": [
+          "bulkDensity"
+        ],
         "kind": "published"
       },
       {
@@ -180,14 +190,18 @@
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
         "retrieved": "2026-10-12",
         "page": "p. 2",
-        "fields": ["composition"],
+        "fields": [
+          "composition"
+        ],
         "kind": "published"
       },
       {
         "source": "alliant-powder-reloader-s-guide-2023",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": ["name"],
+        "fields": [
+          "name"
+        ],
         "kind": "published"
       },
       {
@@ -195,19 +209,25 @@
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
         "retrieved": "2026-10-13",
         "page": "section 9",
-        "fields": ["grainForm"],
+        "fields": [
+          "grainForm"
+        ],
         "kind": "derived"
       },
       {
         "source": "rangefoundry-constant-volume-equilibrium-solver",
-        "fields": ["thermochemistry"],
+        "fields": [
+          "thermochemistry"
+        ],
         "kind": "computed"
       },
       {
         "source": "alliant-reloader-s-guide-2023-metallic-tables",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -215,37 +235,61 @@
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "norma-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "shooters-world-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "title": "Alliant Powder product page, Reloder 22",
         "publisher": "Alliant Powder",
         "url": "https://www.alliantpowder.com/products/powder/reloder22.aspx",
         "retrieved": "2026-11-15",
-        "fields": ["scope"],
+        "fields": [
+          "scope"
+        ],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
         "kind": "published"
       },
       {
         "source": "lovex-reloading-guide-2019-edition-1-explosia",
         "page": "55",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
+      },
+      {
+        "source": "alliant-safety-data-sheet-reloder-series",
+        "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": [
+          "propellantBase"
+        ],
+        "kind": "derived"
       }
     ]
   }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { Powder } from '@rangefoundry/schema'
 import { type Bundle, checkRecords } from '../src/records.ts'
 import { bundle } from './bundle.ts'
 
@@ -43,6 +44,43 @@ const defaultErrors = (capacity: string, capacities = bundle.capacities) =>
     loadTables: {},
     singleRoot: true,
   }).errors.filter((e) => e.includes('default capacity'))
+
+/** The base errors of the bundle with example-b-slow of `base` and `composition`, in the core records or a data set. */
+const baseErrors = (base: Powder['propellantBase'], composition: Powder['composition'], dataSet = false) =>
+  checkRecords({
+    bundle: {
+      ...bundle,
+      powders: bundle.powders.map((p) =>
+        p.id === 'example-b-slow' ? { ...p, ...(base && { propellantBase: base }), composition } : p,
+      ),
+    },
+    published: [],
+    loadTables: {},
+    singleRoot: true,
+    dataSet,
+  }).errors.filter((e) => e.includes('propellantBase'))
+
+const nitroglycerin = [
+  { name: 'Nitrocellulose', cas: '9004-70-0', min: 60, max: 85 },
+  { name: 'Nitroglycerin', cas: '55-63-0', min: 15, max: 40 },
+]
+const nitrocellulose = [{ name: 'Nitrocellulose', cas: '9004-70-0', min: 90, max: 100 }]
+
+describe('checkRecords base rule', () => {
+  it('reports a base the composition does not give, outside a data set', () => {
+    expect(baseErrors('double', nitroglycerin)).toEqual([])
+    expect(baseErrors('single', nitroglycerin)).toEqual([
+      'powders/example-b-slow.json: propellantBase is single, its composition makes it double base',
+    ])
+    expect(baseErrors(undefined, nitroglycerin)).toEqual([
+      'powders/example-b-slow.json: propellantBase is unset, its composition makes it double base',
+    ])
+    expect(baseErrors('double', nitrocellulose)).toEqual([
+      'powders/example-b-slow.json: propellantBase is double, its composition makes it single base',
+    ])
+    expect(baseErrors('single', nitroglycerin, true)).toEqual([])
+  })
+})
 
 const [alphaCapacity] = bundle.capacities
 if (!alphaCapacity) throw new Error('bundle capacity missing')

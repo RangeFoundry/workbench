@@ -3,7 +3,9 @@
   "manufacturer": "reload-swiss",
   "name": "RS70",
   "country": "CH",
-  "scope": ["rifle"],
+  "scope": [
+    "rifle"
+  ],
   "grainForm": "extruded",
   "propellantBase": "double",
   "grainDimensions": {
@@ -20,6 +22,28 @@
   "heatOfExplosion": {
     "value": 3900000
   },
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 83,
+      "max": 83,
+      "raw": "83.0 %"
+    },
+    {
+      "name": "Nitroglycerin",
+      "cas": "55-63-0",
+      "min": 10,
+      "max": 14,
+      "raw": "glycerol trinitrate >=10-<14 %"
+    },
+    {
+      "name": "Nonhazardous additions, not named",
+      "min": 0,
+      "max": 7,
+      "raw": "the rest, not ranged"
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -38,7 +62,10 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": ["vivacity", "energy"],
+    "fitted": [
+      "vivacity",
+      "energy"
+    ],
     "vivacity": {
       "value": 0.25235,
       "standardUncertainty": 0.027
@@ -83,6 +110,7 @@
     "trainingRows": 88,
     "trainingCartridges": 15
   },
+  "note": "The Reload Swiss data sheet calls it single-based with a nitroglycerin impregnation; the safety data sheet lists nitroglycerin 10-14 %, so the base follows the sheet by the base rule of the record model.",
   "provenance": {
     "kind": "published",
     "sources": [
@@ -91,23 +119,19 @@
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS70/RS70-EN.pdf",
         "retrieved": "2026-10-13",
-        "fields": ["name", "grainForm"],
+        "fields": [
+          "name",
+          "grainForm"
+        ],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint"
-      },
-      {
-        "title": "Reload Swiss data sheet RS70 (EN)",
-        "publisher": "Reload Swiss",
-        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS70/RS70-EN.pdf",
-        "retrieved": "2026-10-13",
-        "fields": ["propellantBase"],
-        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
-        "kind": "derived"
       },
       {
         "source": "reload-swiss-loading-data-web-table-2026-10-12",
         "url": "https://www.reload-swiss.com/en/loading-data/rs-loading-data",
         "retrieved": "2026-10-12",
-        "fields": ["interior"],
+        "fields": [
+          "interior"
+        ],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -115,18 +139,26 @@
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": ["burnRateCharts"]
+        "fields": [
+          "burnRateCharts"
+        ]
       },
       {
         "title": "Reload Swiss data sheet RS70 (EN)",
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS70/RS70-EN.pdf",
         "retrieved": "2026-11-15",
-        "fields": ["country", "bulkDensity", "scope"],
+        "fields": [
+          "country",
+          "bulkDensity",
+          "scope"
+        ],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "kind": "published"
       },
@@ -135,8 +167,48 @@
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS70/RS70-EN.pdf",
         "retrieved": "2026-11-15",
-        "fields": ["grainDimensions", "heatOfExplosion"],
+        "fields": [
+          "grainDimensions",
+          "heatOfExplosion"
+        ],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "kind": "published"
+      },
+      {
+        "title": "Reload Swiss safety data sheet RS70 (EN)",
+        "publisher": "Reload Swiss",
+        "edition": "version 1, revision 03.10.2022",
+        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS70/RS70-Safety-data-sheet-EN.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "page": "section 3",
+        "fields": [
+          "composition"
+        ],
+        "kind": "published"
+      },
+      {
+        "title": "Reload Swiss safety data sheet RS70 (EN)",
+        "publisher": "Reload Swiss",
+        "edition": "version 1, revision 03.10.2022",
+        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS70/RS70-Safety-data-sheet-EN.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "page": "section 3",
+        "fields": [
+          "propellantBase"
+        ],
+        "kind": "derived"
+      },
+      {
+        "title": "Reload Swiss data sheet RS70 (EN)",
+        "publisher": "Reload Swiss",
+        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS70/RS70-EN.pdf",
+        "retrieved": "2026-10-13",
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "fields": [
+          "note"
+        ],
         "kind": "published"
       }
     ]
