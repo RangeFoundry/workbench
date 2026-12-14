@@ -67,6 +67,7 @@ const config = async (): Promise<Config> => ({
     navbar: {
       title: 'RangeFoundry Workbench',
       items: [
+        { type: 'docSidebar', sidebarId: 'guides', label: 'Guides', position: 'left' },
         { type: 'docSidebar', sidebarId: 'models', label: 'Models', position: 'left' },
         { type: 'docSidebar', sidebarId: 'data', label: 'Data', position: 'left' },
         { type: 'docSidebar', sidebarId: 'contributing', label: 'Contributing', position: 'left' },
