@@ -5,7 +5,7 @@ import { type FreeRecoil, freeRecoil } from '@rangefoundry/ballistics'
 import { fromSi } from '@rangefoundry/schema'
 import { ipscPowerFactor, minimumImpulse } from '@rangefoundry/statistics'
 import { ChevronLeft, ChevronRight, TriangleExclamationPoint } from 'lucide-react'
-import { memo, useEffect, useRef, useSyncExternalStore } from 'react'
+import { memo, useContext, useEffect, useRef, useSyncExternalStore } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { formatNumber, plainNumber } from '../i18n/number.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
@@ -17,6 +17,7 @@ import { burnRateLabel, type Lot } from '../lib/lot-rows.ts'
 import { momentumParts, momentumText, momentumUnit } from '../lib/momentum.ts'
 import { type RunnableLadderKind, seatingLengthName } from '../lib/seating-ladder.ts'
 import { storedChoice } from '../lib/stored-choice.ts'
+import { controlSize } from '../lib/theme.ts'
 import { niceTicks } from '../lib/ticks.ts'
 import {
   formatQuantity,
@@ -41,7 +42,7 @@ import { PanelTable } from './scroll-region.tsx'
 import { RecordSourcesLink } from './sources.tsx'
 import { StandardBadge } from './standard-badge.tsx'
 import { useExpertMode } from './use-more-fields.ts'
-import { useResult } from './workbench-context.ts'
+import { ChargeTargetOpen, useResult } from './workbench-context.ts'
 import { derived, loadRatioText, needsNetwork, notReached, type Outcome, type ShownStep } from './workbench-outcome.ts'
 
 const reasonText: Record<string, Message> = { noValue: msg('no value') }
@@ -374,6 +375,23 @@ function useReadoutVisibility() {
   return { expert, allOpen: expert || secondary }
 }
 
+/** The charge for a wanted velocity or pressure: in the Charge block's head, and beside the readouts as `compact`. */
+export function FindCharge({ compact }: { compact?: boolean }) {
+  const open = useContext(ChargeTargetOpen)
+  const { t } = useTranslation()
+  if (!open) return null
+  return (
+    <Button
+      className="find-charge"
+      size={compact ? 'compact-xs' : controlSize.row.button}
+      variant="subtle"
+      onClick={open}
+    >
+      {t('Find charge…')}
+    </Button>
+  )
+}
+
 /** The key readouts' changes against the same step of the baseline run, and the control that keeps the shown run as the baseline; one line, so nothing below moves. */
 function RunChange({
   ok,
@@ -418,6 +436,7 @@ function RunChange({
           >
             {t('Keep as baseline')}
           </Button>
+          <FindCharge compact />
           {!expert && (
             <Button
               variant="subtle"

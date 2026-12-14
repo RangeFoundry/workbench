@@ -48,7 +48,6 @@
   "targetSense": "target: a target record, Scheibe",
   "targetGerman": "Scheibe",
   "otherSense": {
-    "tab\u0004Powders": "a result tab label that fits a phone row: the short form Pulver",
     "Bullet position": "where the bullet is in the barrel, not a shooting position",
     "{field}: the header names a unit other than {symbols}. Choose the unit of the column.": "names: the verb (the header gives a unit), not a name",
     "Case fill": "the load ratio, whose verified term (Ladedichte) names no case",
@@ -155,7 +154,6 @@
       "Burnout",
       "CBTO {cbto}",
       "CEP",
-      "Chrono",
       "Chronograph",
       "Chronograph, {group}",
       "CIP {symbol} {limit}",
@@ -186,9 +184,6 @@
       "Status",
       "Symbol",
       "Wind",
-      "A",
-      "B",
-      "B − A",
       "ES ({unit})",
       "ES (n)",
       "SD ({unit})"

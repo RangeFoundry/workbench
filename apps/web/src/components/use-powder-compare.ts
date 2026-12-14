@@ -68,7 +68,7 @@ export function reasonText(
   return own ? i18n._(own) : translateMessage(reason ?? '', i18n)
 }
 
-/** One powder of the Powders tab. */
+/** One powder of the powder comparison. */
 export type CompareRow = {
   id: string
   manufacturerName: string
@@ -145,14 +145,14 @@ export function answerRow(
   }
 }
 
-/** What the Powders tab says after a batch that stopped early or failed, in words the page puts together where it shows them. */
+/** What the powder comparison says after a batch that stopped early or failed, in words the page puts together where it shows them. */
 export type CompareMessage =
   | { kind: 'stopped' }
   | { kind: 'cancelled'; done: number; total: number }
   /** The error that stopped the batch, worded where it is shown. */
   | { kind: 'error'; error: unknown }
 
-/** The Powders tab's state: the rows, the progress of the batch and what the rows were computed for. */
+/** The powder comparison's state: the rows, the progress of the batch and what the rows were computed for. */
 type PowderCompare = {
   rows: CompareRow[]
   progress?: { done: number; total: number } | undefined

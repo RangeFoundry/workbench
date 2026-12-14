@@ -19,14 +19,6 @@ import type { UseWorkbenchStateResult } from './use-workbench-load.ts'
 import type { Outcome, ResultNote, ShownStep } from './workbench-outcome.ts'
 import type { ResultTab } from './workbench-results.tsx'
 
-/** An open load of another tab, for the compare. */
-export type OtherLoad = {
-  key: string
-  title: string
-  ok: Extract<Outcome, { kind: 'ok' }>
-  records: readonly LadderRecord[]
-}
-
 /** The load: fields, records, seating, ladder and the actions; read by the input cards. */
 export const LoadContext = createContext<UseWorkbenchStateResult | null>(null)
 
@@ -84,9 +76,7 @@ export type ResultState = {
   /** What was measured at the range per ladder step (`Load.ladderRecords`). */
   ladderRecords: readonly LadderRecord[]
   setLadderRecords: Dispatch<SetStateAction<LadderRecord[]>>
-  /** The other open loads with a result, as their tabs keep them; read when the compare opens. */
-  otherLoads: () => OtherLoad[]
-  /** The Measurements tab's chronograph sessions: user records, which the load references. */
+  /** The Ladder & Chrono tab's chronograph sessions: user records, which the load references. */
   chronoSessions: SessionRecord[]
   setChronoSessions: Dispatch<SetStateAction<SessionRecord[]>>
   /** The reference a typed device maker stands for: the manufacturer it names, else a new user one. */
@@ -102,9 +92,12 @@ export type ResultState = {
   loadNotes: LoadNotesState
   /** The name of a manufacturer reference; empty for none or an unknown one. */
   manufacturerName: (ref: string | undefined) => string
-  /** The Barrel length tab's range and rows; the report prints the same rows. */
+  /** The barrel length study's range and rows; the report prints the same rows. */
   barrel: BarrelStudy
-  /** The Ladder table tab's lot rows; the report prints the same rows. */
+  /** The Results tab shows the barrel length study, so its longer run starts. */
+  barrelShown: boolean
+  setBarrelShown: (shown: boolean) => void
+  /** The Ladder & Chrono tab's lot rows; the report prints the same rows. */
   lot: LotRows
   /** The chart draws the selected step at the lot's burn rates. */
   lotShown: boolean

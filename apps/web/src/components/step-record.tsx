@@ -6,7 +6,6 @@ import {
   Drawer,
   Group,
   NativeSelect,
-  SimpleGrid,
   Stack,
   Table,
   Text,
@@ -20,24 +19,13 @@ import { useTranslation } from '../i18n/language.ts'
 import { parseNumber, plainNumber } from '../i18n/number.ts'
 import type { Translator } from '../i18n/translate.ts'
 import { ambiguousMessage } from '../lib/ambiguous-number.ts'
-import {
-  limitSay,
-  type Measured,
-  measuredOf,
-  recordAt,
-  roomFor,
-  type StepKey,
-  stepKey,
-  withRecord,
-} from '../lib/ladder-records.ts'
+import { limitSay, type Measured, recordAt, roomFor, type StepKey, stepKey, withRecord } from '../lib/ladder-records.ts'
 import { parseVelocity, parseWeather, type WeatherText, weatherText } from '../lib/range-entry.ts'
 import { stringStats } from '../lib/string-stats.ts'
 import { controlSize } from '../lib/theme.ts'
-import { fixedFieldText, formatQuantity, type Quantity, type UnitSystem, withUnit } from '../lib/units.ts'
-import { signedDelta } from './run-delta.ts'
-import { SimulationNotice } from './simulation-notice.tsx'
-import { type OtherLoad, useResult } from './workbench-context.ts'
-import { loadRatioText, type Outcome, type ShownStep, shownSteps } from './workbench-outcome.ts'
+import { fixedFieldText, formatQuantity, type UnitSystem, withUnit } from '../lib/units.ts'
+import { useResult } from './workbench-context.ts'
+import type { Outcome } from './workbench-outcome.ts'
 
 type Ok = Extract<Outcome, { kind: 'ok' }>
 type Sign = NonNullable<LadderRecord['pressureSigns']>[number]
@@ -106,12 +94,11 @@ function typedSi(
   return { si: unit.toSi(p.value) }
 }
 
-/** The chart toolbar's buttons that open the shown step's range record and the compare, in the toolbar's free room so the chart keeps its height. */
+/** The chart toolbar's button that opens the shown step's range record, in the toolbar's free room so the chart keeps its height. */
 export function StepRecordControls() {
   const { t } = useTranslation()
   const { ok, steps } = useResult()
-  const [panel, setPanel] = useState<'record' | 'compare'>()
-  const close = () => setPanel(undefined)
+  const [opened, setOpened] = useState(false)
   const shown = ok && steps[ok.selected]
   return (
     <>
@@ -119,16 +106,12 @@ export function StepRecordControls() {
         variant="default"
         size={controlSize.row.button}
         aria-label={steps.length > 1 ? t('Range record, step {label}', { label: shown?.label ?? '' }) : undefined}
-        onClick={() => setPanel('record')}
+        onClick={() => setOpened(true)}
         disabled={!shown || !shown.body}
       >
         {t('Range record')}
       </Button>
-      <Button variant="default" size={controlSize.row.button} onClick={() => setPanel('compare')}>
-        {t('Compare A and B')}
-      </Button>
-      <StepRecordDrawer opened={panel === 'record'} onClose={close} />
-      <StepCompareDrawer opened={panel === 'compare'} onClose={close} />
+      <StepRecordDrawer opened={opened} onClose={() => setOpened(false)} />
     </>
   )
 }
@@ -659,281 +642,5 @@ export function Conditions({
         )}
       </Stack>
     </section>
-  )
-}
-
-/** A side of the compare: a step of this load or of another open load. */
-type Side = {
-  title: string
-  step: ShownStep
-  measured: Measured | undefined
-}
-
-const sideId = (load: string, i: number) => `${load}:${i}`
-
-/** Two steps, of this load or of another open load, side by side with B − A. */
-function StepCompareDrawer({ opened, onClose }: { opened: boolean; onClose: () => void }) {
-  const { t } = useTranslation()
-  const { ok, steps, otherLoads, ladderRecords } = useResult()
-  const [picked, setPicked] = useState<{ a?: string; b?: string }>({})
-  if (!ok) return null
-  const others: OtherLoad[] = opened ? otherLoads() : []
-  const loads = [
-    { key: 'this', title: t('This load'), ok, records: ladderRecords, steps },
-    ...others.map((o) => ({ ...o, steps: shownSteps(o.ok, t) })),
-  ]
-  const choices = loads.flatMap((l) =>
-    l.steps.filter((s) => s.body).map((s) => ({ id: sideId(l.key, s.n - 1), load: l, step: s })),
-  )
-  const sideOf = (id: string | undefined, fallback: string) => {
-    const c = choices.find((x) => x.id === id) ?? choices.find((x) => x.id === fallback)
-    if (!c) return
-    const key = stepKeyAt(c.load.ok, c.step.n - 1)
-    return {
-      id: c.id,
-      title: c.load.title,
-      step: c.step,
-      measured: measuredOf(key && recordAt(c.load.records, key)),
-    }
-  }
-  const next = steps.find((s) => s.body && s.n - 1 !== ok.selected)
-  const a = sideOf(picked.a, sideId('this', ok.selected)) ?? sideOf(choices[0]?.id, '')
-  const b =
-    sideOf(picked.b, next ? sideId('this', next.n - 1) : '') ?? sideOf(choices.find((c) => c.id !== a?.id)?.id, '')
-  return (
-    <Drawer.Root opened={opened} onClose={onClose} position="right" size="lg">
-      <Drawer.Overlay />
-      <Drawer.Content className="step-panel">
-        <Drawer.Header component="div">
-          <Drawer.Title>{t('Compare A and B')}</Drawer.Title>
-          <Drawer.CloseButton aria-label={t('Close the compare')} />
-        </Drawer.Header>
-        <Drawer.Body>
-          <Stack gap="md">
-            <SimpleGrid cols={{ base: 1, xs: 2 }}>
-              {(['a', 'b'] as const).map((k) => (
-                <SidePick
-                  key={k}
-                  label={k === 'a' ? t('A') : t('B')}
-                  value={(k === 'a' ? a : b)?.id ?? ''}
-                  loads={loads}
-                  onChange={(v) => setPicked((p) => ({ ...p, [k]: v }))}
-                />
-              ))}
-            </SimpleGrid>
-            {choices.length < 2 ? (
-              <Text size="sm">
-                {t('A compare needs two steps with a result: a ladder, or a second load open in a tab.')}
-              </Text>
-            ) : (
-              a && b && <CompareTable a={a} b={b} />
-            )}
-          </Stack>
-        </Drawer.Body>
-      </Drawer.Content>
-    </Drawer.Root>
-  )
-}
-
-function SidePick({
-  label,
-  value,
-  loads,
-  onChange,
-}: {
-  label: string
-  value: string
-  loads: { key: string; title: string; steps: ShownStep[] }[]
-  onChange: (v: string) => void
-}) {
-  const { t } = useTranslation()
-  const { stepValue } = useResult()
-  const options = (l: (typeof loads)[number]) =>
-    l.steps
-      .filter((s) => s.body)
-      .map((s) => ({
-        value: sideId(l.key, s.n - 1),
-        label: t('Step {label}, {value}', { label: s.label, value: stepValue(s) }),
-      }))
-  return (
-    <NativeSelect
-      label={label}
-      size={controlSize.bar.input}
-      value={value}
-      onChange={(e) => onChange(e.currentTarget.value)}
-      data={
-        loads.length === 1
-          ? options(loads[0] as (typeof loads)[number])
-          : loads.map((l) => ({ group: l.title, items: options(l) }))
-      }
-    />
-  )
-}
-
-type Row = { label: string; a: ReactNode; b: ReactNode; delta: string | undefined }
-
-/** A row of SI values of `q` with B − A; an empty cell where a side has none. */
-function quantityRow(
-  label: string,
-  q: Quantity,
-  x: number | undefined,
-  y: number | undefined,
-  system: UnitSystem,
-): Row {
-  return {
-    label,
-    a: x === undefined ? '' : withUnit(q, system, x),
-    b: y === undefined ? '' : withUnit(q, system, y),
-    delta: x === undefined || y === undefined ? undefined : signedDelta(q, y, x, system),
-  }
-}
-
-/** Each side's group at its distance; the change only between groups shot at the same distance. */
-function groupRow(ma: Measured | undefined, mb: Measured | undefined, system: UnitSystem, t: Translator['t']): Row {
-  const text = (m: Measured | undefined) =>
-    m?.group === undefined || m.groupDistance === undefined
-      ? ''
-      : t('{size} at {distance}', {
-          size: withUnit('length', system, m.group),
-          distance: withUnit('range', system, m.groupDistance),
-        })
-  const row = quantityRow(t('Group'), 'length', ma?.group, mb?.group, system)
-  const same =
-    ma?.groupDistance !== undefined &&
-    mb?.groupDistance !== undefined &&
-    Math.abs(ma.groupDistance - mb.groupDistance) < 1e-6
-  return { ...row, a: text(ma), b: text(mb), delta: same ? row.delta : undefined }
-}
-
-/** The change between two percentages in whole points; undefined when either is missing or they round alike. */
-function points(x: number | undefined, y: number | undefined, tn: Translator['tn']) {
-  if (x === undefined || y === undefined) return
-  const d = Math.round(y) - Math.round(x)
-  if (d === 0) return
-  return tn(Math.abs(d), '{sign}{count} point', '{sign}{count} points', { sign: d > 0 ? '+' : '−' })
-}
-
-const percent = (x: number | undefined, t: Translator['t']) =>
-  x === undefined ? t('no limit') : `${plainNumber(Math.round(x))} %`
-
-function simulatedRows(a: Side, b: Side, system: UnitSystem, tr: Translator): Row[] {
-  const { t, tn } = tr
-  const [ab, bb] = [a.step.body, b.step.body]
-  if (!ab || !bb) return []
-  const range = (r: typeof ab.pressureRange) =>
-    t('{low} to {high}', {
-      low: formatQuantity('pressure', system, r.lowPressure),
-      high: withUnit('pressure', system, r.highPressure),
-    })
-  const top = signedDelta('pressure', bb.pressureRange.highPressure, ab.pressureRange.highPressure, system)
-  const [pa, pb] = [a.step.d?.ofMax?.percent, b.step.d?.ofMax?.percent]
-  const fill = (s: Side) => (s.step.d?.ratio === undefined ? undefined : s.step.d.ratio * 100)
-  return [
-    quantityRow(
-      t('Peak pressure'),
-      'pressure',
-      ab.pressureRange.nominalPressure,
-      bb.pressureRange.nominalPressure,
-      system,
-    ),
-    {
-      label: t('Pressure range'),
-      a: range(ab.pressureRange),
-      b: range(bb.pressureRange),
-      delta: top && t('{delta} at the top', { delta: top }),
-    },
-    { label: t('% of Pmax'), a: percent(pa, t), b: percent(pb, t), delta: points(pa, pb, tn) },
-    quantityRow(t('Muzzle velocity'), 'velocity', ab.result.muzzleVelocity, bb.result.muzzleVelocity, system),
-    quantityRow(t('Muzzle energy'), 'energy', ab.result.muzzleEnergy, bb.result.muzzleEnergy, system),
-    {
-      label: t('Case fill'),
-      a: a.step.at && loadRatioText(a.step.at, a.step.d?.ratio, t),
-      b: b.step.at && loadRatioText(b.step.at, b.step.d?.ratio, t),
-      delta: points(fill(a), fill(b), tn),
-    },
-    {
-      label: t('Flags'),
-      a: a.step.flag ?? t('none'),
-      b: b.step.flag ?? t('none'),
-      delta: undefined,
-    },
-  ]
-}
-
-function measuredRows(a: Side, b: Side, system: UnitSystem, t: Translator['t']): Row[] {
-  const [ma, mb] = [a.measured, b.measured]
-  if (!ma && !mb) return []
-  const v = (k: 'mean' | 'standardDeviation' | 'extremeSpread') => [ma?.velocity?.[k], mb?.velocity?.[k]] as const
-  const signsText = (m: Measured | undefined) =>
-    m && (m.signs.length ? m.signs.map((s) => signName(s, t)).join(', ') : t('none seen'))
-  return [
-    quantityRow(t('Mean velocity'), 'velocity', ...v('mean'), system),
-    quantityRow(t('SD'), 'velocity', ...v('standardDeviation'), system),
-    quantityRow(t('ES'), 'velocity', ...v('extremeSpread'), system),
-    groupRow(ma, mb, system, t),
-    { label: t('Pressure signs'), a: signsText(ma), b: signsText(mb), delta: undefined },
-  ]
-}
-
-function CompareTable({ a, b }: { a: Side; b: Side }) {
-  const tr = useTranslation()
-  const { t } = tr
-  const { system } = useResult()
-  const simulated = simulatedRows(a, b, system, tr)
-  const measured = measuredRows(a, b, system, t)
-  const head = (s: Side, letter: string) =>
-    t('{letter}: {load}, step {label}', { letter, load: s.title, label: s.step.label })
-  const rows = (rs: Row[]) =>
-    rs.map((r) => (
-      <Table.Tr key={r.label}>
-        <Table.Th scope="row">{r.label}</Table.Th>
-        <Table.Td className="num">{r.a}</Table.Td>
-        <Table.Td className="num">{r.b}</Table.Td>
-        <Table.Td className="num">{r.delta ?? ''}</Table.Td>
-      </Table.Tr>
-    ))
-  return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than a narrow phone scrolls in its own box, which takes the focus for the arrow keys
-    <div className="step-scroll" role="region" aria-label={t('Compare A and B')} tabIndex={0}>
-      <Table className="step-compare">
-        <caption className="visually-hidden">{t('Compare A and B')}</caption>
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th scope="col">
-              <span className="visually-hidden">{t('Value')}</span>
-            </Table.Th>
-            <Table.Th scope="col" className="num">
-              <span aria-hidden="true">{t('A')}</span>
-              <span className="visually-hidden">{head(a, t('A'))}</span>
-            </Table.Th>
-            <Table.Th scope="col" className="num">
-              <span aria-hidden="true">{t('B')}</span>
-              <span className="visually-hidden">{head(b, t('B'))}</span>
-            </Table.Th>
-            <Table.Th scope="col" className="num">
-              {t('B − A')}
-            </Table.Th>
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>
-          <Table.Tr>
-            <Table.Td colSpan={4}>
-              <SimulationNotice screenOnly />
-            </Table.Td>
-          </Table.Tr>
-          {rows(simulated)}
-          {measured.length > 0 && (
-            <>
-              <Table.Tr>
-                <Table.Td colSpan={4} fw={600}>
-                  {t('Range records: measured and seen')}
-                </Table.Td>
-              </Table.Tr>
-              {rows(measured)}
-            </>
-          )}
-        </Table.Tbody>
-      </Table>
-    </div>
   )
 }

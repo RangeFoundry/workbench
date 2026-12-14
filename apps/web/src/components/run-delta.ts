@@ -27,7 +27,7 @@ export function keyDelta(q: KeyQuantity, ok: Ok, before: Ok | undefined, system:
 }
 
 /** The signed change from `was` to `now`, SI, in the unit of `q` with its symbol; undefined when it shows as no change. */
-export function signedDelta(q: Quantity, now: number, was: number, system: UnitSystem) {
+function signedDelta(q: Quantity, now: number, was: number, system: UnitSystem) {
   if (formatQuantity(q, system, now) === formatQuantity(q, system, was)) return
   const sign = now > was ? '+' : '−'
   return `${sign}${formatQuantity(q, system, Math.abs(now - was))} ${system[q].symbol}`

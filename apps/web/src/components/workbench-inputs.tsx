@@ -81,6 +81,7 @@ import { Noted } from './field-table.tsx'
 import { LotField } from './load-notes.tsx'
 import { NavIcon } from './nav-icons.tsx'
 import { type FieldHint, HintIcon, NumberField } from './number-field.tsx'
+import { PowderCompareDrawer } from './powder-compare-drawer.tsx'
 import { PrimerChoice } from './primer-choice.tsx'
 import { RecordSearch, useChooser } from './record-search.tsx'
 import { SegmentedRow } from './segmented-row.tsx'
@@ -92,10 +93,10 @@ import { useCompleteOnly } from './use-complete-only.ts'
 import { type DragModel, useDragModel } from './use-drag-model.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
 import { setMoreOpen, useExpertMode, useMoreOpen } from './use-more-fields.ts'
-import { ChargeTargetOpen, useLoad, useResult } from './workbench-context.ts'
+import { useLoad, useResult } from './workbench-context.ts'
 import { CartridgeFigure } from './workbench-figure.tsx'
 import { isPreviewKey, notReached, type Outcome } from './workbench-outcome.ts'
-import { refusalOf } from './workbench-readouts.tsx'
+import { FindCharge, refusalOf } from './workbench-readouts.tsx'
 
 loadEnglish(englishMessages)
 
@@ -428,18 +429,6 @@ function LadderPreview() {
         count: ladderSteps,
       })}
     </p>
-  )
-}
-
-/** Charge for a target in the Charge block's head: the charge for a wanted velocity or pressure. */
-function FindCharge() {
-  const open = useContext(ChargeTargetOpen)
-  const { t } = useTranslation()
-  if (!open) return null
-  return (
-    <Button className="find-charge" size={controlSize.row.button} variant="subtle" onClick={open}>
-      {t('Find charge…')}
-    </Button>
   )
 }
 
@@ -1669,6 +1658,7 @@ function CardBody({ panel }: { panel: InputPanel }) {
         {fieldsOf(panelFields.powder)}
         <LoadField name="startPressure" />
         <ModelRow />
+        <PowderCompareDrawer />
         <MoreSection panel={panel}>
           {/* a record's, a typed one without a record (a link), or the one a record lacks */}
           {(recordSpecs.bulkDensity !== undefined || powder !== undefined || 'bulkDensity' in typedSpecFields) && (

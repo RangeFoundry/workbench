@@ -20,7 +20,7 @@ The burn coefficient. The [peak-pressure range](../models/interior-pressure-rang
 
 ## Read it
 
-1. Read the chronograph files on the Measurements tab and map each string to its ladder step.
+1. Read the chronograph files on the Ladder & Chrono tab and map each string to its ladder step.
 2. Fit the powder ([Tuning a powder from chronograph strings](../powder-tuning.md)). Read the residual per charge: the fit matches the mean velocities, so a large residual at one charge is a string to look at again.
 3. Read the flat spots as a statistical observation about the strings fired. They say nothing about pressure, accuracy or whether a charge may be loaded.
 
