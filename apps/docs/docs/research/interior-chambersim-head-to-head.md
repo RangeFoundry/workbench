@@ -12,7 +12,7 @@ Interior model ([M3](../models/interior-m3.md), [powder fit](../models/interior-
 
 ## Method
 
-CSR at commit `ee01449d15372f2739db7c93fa4b3289e06dd597` was built headless in a container (Ubuntu 24.04, Qt 6, its `csr_eval` tool) and run as an outside binary with `--profile physical`, its default Physical Model. No CSR code is in this repository. M3 ran the same loads through `outcomes` of `apps/cli` with the catalog's powder records (`m3`, no refit constants), all three splits, so no load was left out by its split.
+CSR at commit `721b2d55e03eb46077e19fc033bc4a30ec683c04` (2026-12-14) was built headless in a container (Ubuntu 24.04, Qt 6, its `csr_eval` tool) and run as an outside binary with `--profile physical`, its default Physical Model. No CSR code is in this repository. M3 ran the same loads through `outcomes` of `apps/cli` with the catalog's powder records (`m3`, no refit constants), all three splits, so no load was left out by its split.
 
 Two load sets:
 
@@ -40,7 +40,7 @@ Errors in percent, on the loads both ran:
 
 | group             | both | v rms CSR | v rms M3 | v P90 CSR | v P90 M3 | with p | p rms CSR | p rms M3 | p P90 CSR | p P90 M3 | v bias CSR / M3 | p bias CSR / M3 |
 | ----------------- | ---: | --------: | -------: | --------: | -------: | -----: | --------: | -------: | --------: | -------: | --------------: | --------------: |
-| measured, all     |   26 |       4.3 |      2.8 |       6.6 |      3.5 |     12 |       7.7 |     39.8 |       7.9 |     64.9 |     -3.1 / -0.3 |    +1.7 / +32.4 |
+| measured, all     |   26 |       4.3 |      2.8 |       6.6 |      3.5 |     12 |       7.7 |     39.8 |       7.9 |     64.9 |     -2.8 / -0.3 |    +2.2 / +32.4 |
 | measured: N110    |    2 |       3.4 |      6.6 |       4.5 |      8.9 |      1 |      24.2 |     64.9 |      24.2 |     64.9 |     -3.1 / +5.9 |   +24.2 / +64.9 |
 | measured: N120    |    1 |       4.7 |      1.8 |       4.7 |      1.8 |      1 |       1.5 |     71.4 |       1.5 |     71.4 |     -4.7 / +1.8 |    +1.5 / +71.4 |
 | measured: N133    |    2 |       3.7 |      1.2 |       4.1 |      1.7 |      2 |       0.9 |     19.8 |       1.3 |     24.0 |     -3.6 / -0.7 |    -0.6 / +19.2 |
@@ -48,16 +48,16 @@ Errors in percent, on the loads both ran:
 | measured: N140    |    2 |       1.6 |      1.4 |       2.0 |      1.7 |      2 |       5.8 |     58.4 |       7.9 |     60.6 |     -1.6 / +1.4 |    +5.1 / +58.4 |
 | measured: N320    |    1 |       4.4 |      1.6 |       4.4 |      1.6 |      1 |       0.6 |     32.0 |       0.6 |     32.0 |     +4.4 / -1.6 |    -0.6 / +32.0 |
 | measured: N340    |    3 |       0.5 |      3.4 |       0.7 |      3.6 |      3 |       4.2 |     17.9 |       6.1 |     20.4 |     +0.4 / -3.3 |    -3.7 / +17.9 |
-| measured: RS30    |    2 |       6.3 |      2.6 |       8.2 |      3.5 |      0 |           |          |           |          |     -5.8 / -2.3 |                 |
-| measured: RS40    |    2 |       0.9 |      2.9 |       1.1 |      3.5 |      2 |       1.8 |      6.1 |       2.6 |      7.3 |     +0.9 / +2.9 |     -1.2 / +6.0 |
-| measured: RS60    |    1 |       0.1 |      0.6 |       0.1 |      0.6 |      0 |           |          |           |          |     +0.1 / +0.6 |                 |
+| measured: RS30    |    2 |       5.5 |      2.6 |       7.4 |      3.5 |      0 |           |          |           |          |     -5.0 / -2.3 |                 |
+| measured: RS40    |    2 |       2.3 |      2.9 |       2.5 |      3.5 |      2 |       2.4 |      6.1 |       3.3 |      7.3 |     +2.2 / +2.9 |     +1.9 / +6.0 |
+| measured: RS60    |    1 |       2.2 |      0.6 |       2.2 |      0.6 |      0 |           |          |           |          |     +2.2 / +0.6 |                 |
 | reference, all    |  299 |       3.1 |      2.7 |       5.0 |      4.4 |     59 |       8.4 |     15.2 |      15.3 |     27.1 |     -2.2 / -0.2 |     -2.4 / -1.9 |
 | reference: N140   |  119 |       3.5 |      2.5 |       5.5 |      4.0 |      0 |           |          |           |          |     -2.7 / -0.4 |                 |
 | reference: N150   |  121 |       3.2 |      2.5 |       5.0 |      4.0 |      0 |           |          |           |          |     -2.3 / +0.4 |                 |
 | reference: Varget |   28 |       1.4 |      2.5 |       2.7 |      4.5 |     28 |       8.8 |     16.3 |      16.3 |     28.7 |     -0.6 / -0.5 |     -3.2 / -0.8 |
 | reference: H4350  |   31 |       1.9 |      4.0 |       3.3 |      5.9 |     31 |       7.9 |     14.1 |      12.4 |     24.4 |     -1.1 / -1.8 |     -1.7 / -2.8 |
 
-With CSR's case volume scaled to the catalog's, CSR gives velocity rms 4.2 and pressure rms 8.9 on the measured loads, velocity rms 2.7 and pressure rms 8.4 on the reference loads; M3 is unchanged. The conclusions below hold under either volume.
+With CSR's case volume scaled to the catalog's, CSR gives velocity rms 4.2 and pressure rms 9.4 on the measured loads, velocity rms 2.7 and pressure rms 8.4 on the reference loads; M3 is unchanged. The conclusions below hold under either volume. At the earlier commit `ee01449d` only the Reload Swiss rows differ (its refit of 14 Reload Swiss powders), and the overall rms and P90 are the same.
 
 The 10 chronograph loads of N135 have no measured pressure. M3 puts all 10 above the C.I.P. maximum pressure $P_\text{max}$ of their cartridge (5,580 to 7,385 bar in .308 Win., $P_\text{max}$ 4,150 bar) and 8 above the proof pressure $P_E$. CSR puts 1 above $P_\text{max}$.
 
@@ -75,7 +75,7 @@ The two models' scores on the measured loads are not equally independent: CSR pi
 
 ## Data basis
 
-public. CSR's measured loads (CC BY-SA 4.0, https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data/measurements), Vihtavuori's public reloading data file and Hodgdon's 2021 Annual Manual (a public PDF of hodgdonpowderco.com). No load row is copied here; only the aggregate errors are.
+public. CSR's measured loads (CC BY-SA 4.0, https://github.com/Schildkroet/ChamberSim-Reloaded/tree/721b2d55e03eb46077e19fc033bc4a30ec683c04/data/measurements), Vihtavuori's public reloading data file and Hodgdon's 2021 Annual Manual (a public PDF of hodgdonpowderco.com). No load row is copied here; only the aggregate errors are.
 
 ## Where in the app
 
