@@ -136,8 +136,11 @@ const retiredColours: Record<string, string> = {
   '#e2608f': '#d85c89',
 }
 
-/** A stored group color as drawn and chosen: a retired series color as its successor. */
-export const groupColour = (colour: string) => retiredColours[colour.toLowerCase()] ?? colour
+/** A stored group color as drawn and chosen: a series color in lowercase, a retired one as its successor. */
+export const groupColour = (colour: string) => {
+  const c = colour.toLowerCase()
+  return retiredColours[c] ?? (groupColours.includes(c) ? c : colour)
+}
 
 export function newGroup(sheet: TargetSheet, id: string, distance: number, i18n: I18n): ShotGroup {
   const n = sheet.groups.length + 1
