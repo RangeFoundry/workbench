@@ -3,8 +3,8 @@ import { expect, type Page, test } from '@playwright/test'
 import { barButton, saveFile } from './bar.ts'
 import { showGerman } from './german.ts'
 import { choosePreset, storeUnits } from './units.ts'
-import { loadForm, openMore, openResultTab } from './workbench.ts'
-import { runSavedLoad } from './workbench-run.ts'
+import { loadForm, openMore, openPowderCompare } from './workbench.ts'
+import { runSavedLoad, runSettled } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page, 'us', {}))
 
@@ -169,33 +169,42 @@ const storedLoad = (page: Page) =>
     return all.find((r) => r.kind === 'load')
   }, 'rangefoundry-user-data')
 
-test('the Powders tab keeps a typed target the same pressure when the units change', async ({ page }) => {
+test('the powder comparison keeps a typed target the same pressure when the units change', async ({ page }) => {
   await stubSavePicker(page)
   await runSavedLoad(page)
-  const tab = await openResultTab(page, 'Powders')
+  const tab = await openPowderCompare(page)
   await tab
     .locator('label')
     .filter({ hasText: /^Target$/ })
     .click()
   const target = tab.getByRole('textbox', { name: 'Target peak pressure' })
   await target.fill('50000')
+  // the side panel covers the page bar; closed, it keeps its rows
+  await page.keyboard.press('Escape')
+  await expect(tab).toBeHidden()
   await choosePreset(page, 'Metric (SI)')
+  await openPowderCompare(page)
   await expect(target).toHaveValue('3447 bar')
+  await page.keyboard.press('Escape')
+  await expect(tab).toBeHidden()
   // the load keeps the pressure typed in psi, not 3447 bar read back
   await saveFile(page)
   await expect
     .poll(async () => (await storedLoad(page))?.data.analysis?.powders?.targetPressure)
     .toBeCloseTo(3447.38, 2)
   await choosePreset(page, 'US customary')
+  await openPowderCompare(page)
   await expect(target).toHaveValue('50000 psi')
 })
 
-test('the Powders tab copies its table as CSV and keeps its mode and filters with the saved load', async ({ page }) => {
+test('the powder comparison copies its table as CSV and keeps its mode and filters with the saved load', async ({
+  page,
+}) => {
   test.setTimeout(240_000)
   await stubSavePicker(page)
   await page.setViewportSize({ width: 1280, height: 900 })
   await runSavedLoad(page)
-  let tab = await openResultTab(page, 'Powders')
+  let tab = await openPowderCompare(page)
   await tab
     .locator('label')
     .filter({ hasText: /^Case fill$/ })
@@ -223,6 +232,8 @@ test('the Powders tab copies its table as CSV and keeps its mode and filters wit
   // by a click, not by ArrowDown and Enter: docs/agents/footguns/e2e-clicks.md
   await page.getByRole('option', { name }).click()
   await expect(maker).toHaveValue(name)
+  await page.keyboard.press('Escape')
+  await expect(tab).toBeHidden()
 
   await saveFile(page)
   const stored = () => storedLoad(page)
@@ -238,7 +249,10 @@ test('the Powders tab copies its table as CSV and keeps its mode and filters wit
   await loadForm(page)
     .getByLabel(/^Charge mass/)
     .press('Control+Enter')
-  tab = await openResultTab(page, 'Powders')
+  // the comparison asks for a result: before it the panel says to run
+  await expect(page.getByText(/^Result of \d/)).toBeAttached({ timeout: 15_000 })
+  await runSettled(page)
+  tab = await openPowderCompare(page)
   await expect(tab.getByRole('radio', { name: 'Case fill' })).toBeChecked()
   await expect(tab.getByRole('textbox', { name: 'Case fill' })).toHaveValue('90 %')
   await expect(tab.getByRole('combobox', { name: 'Manufacturer' })).toHaveValue(name)

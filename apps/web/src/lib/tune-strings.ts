@@ -3,7 +3,7 @@ import { parseNumber } from '../i18n/number.ts'
 import { sessionRef } from './measurements.ts'
 import { parseVelocities, sessionStrings, type TuneString } from './powder-tune.ts'
 
-// The tuning screen's own parts, out of `powder-tune.ts`, which the workbench's Measurements tab loads.
+// The tuning screen's own parts, out of `powder-tune.ts`, which the workbench's Ladder & Chrono tab loads.
 
 /** The choices of the tuning route opened without a powder. */
 export function powdersWithStrings(records: readonly UserRecord[]) {

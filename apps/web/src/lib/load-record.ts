@@ -157,9 +157,9 @@ export interface LoadParts {
   bulletBase?: BaseType | undefined
   /** The barrel length typed for this load, m: neither the firearm's nor a default. */
   barrelLength?: number | undefined
-  /** The Powders tab's charge mode and filters, stored units; none while they are the defaults. */
+  /** The powder comparison's charge mode and filters, stored units; none while they are the defaults. */
   powders?: Analysis['powders']
-  /** The chronograph sessions of the Measurements tab, as references. */
+  /** The chronograph sessions of the Ladder & Chrono tab, as references. */
   sessions: readonly string[]
   /** The lots as typed, and what the load was at each session. */
   lots?: Lots | undefined

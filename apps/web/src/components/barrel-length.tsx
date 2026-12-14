@@ -118,7 +118,7 @@ export function BarrelTable({ study, system }: { study: BarrelStudy; system: Uni
   )
 }
 
-/** The Barrel length tab: the range, and the table or the chart. */
+/** The barrel length study of the Results tab: the range, and the table or the chart. */
 export function BarrelLength({ study, system }: { study: BarrelStudy; system: UnitSystem }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
