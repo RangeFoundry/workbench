@@ -12,7 +12,7 @@ Interior model ([M3](../models/interior-m3.md), [powder fit](../models/interior-
 
 ## Method
 
-CSR at commit `721b2d55e03eb46077e19fc033bc4a30ec683c04` (2026-12-14) was built headless in a container (Ubuntu 24.04, Qt 6, its `csr_eval` tool) and run as an outside binary with `--profile physical`, its default Physical Model. No CSR code is in this repository. M3 ran the same loads through `outcomes` of `apps/cli` with the catalog's powder records (`m3`, no refit constants), all three splits, so no load was left out by its split.
+CSR at commit `721b2d55e03eb46077e19fc033bc4a30ec683c04` (2026-12-14) was built headless in a container (Ubuntu 24.04, Qt 6, its `csr_eval` tool) and run as an outside binary with `--profile physical`, its default Physical Model. No CSR code is in this repository. M3 ran the same loads with the catalog's powder records (`m3`, no refit constants), all three splits, so no load was left out by its split. It ran through `outcomes` of `apps/cli/src/evaluate.ts`, the function `verify` scores with, called from a script outside the repository: `verify --rows` reads maker tables and gives each a stand-in bullet, while these loads need their own bullets. The script reads each CSR measurement file into one row per load (cartridge, synthetic bullet, powder, charge, barrel length, cartridge overall length, velocity, peak pressure) by the mapping below.
 
 Two load sets:
 
@@ -63,7 +63,7 @@ The 10 chronograph loads of N135 have no measured pressure. M3 puts all 10 above
 
 ## Result
 
-no change. Documented as a finding, not adopted. On velocity M3 is at least as close as CSR: rms 2.8 against 4.3 % on the measured loads, 2.7 against 3.1 % on the reference loads. On peak pressure M3 is far off: rms 39.8 against 7.7 % on the 12 measured pressures, all of them Vihtavuori or Reload Swiss powders, with M3 too high on all 12. On the Hodgdon pressures, of tables that print a pressure, it is 15.2 against 8.4 %. The pattern fits a burn coefficient and energy pair fitted to velocities only: Vihtavuori's tables print no pressure, so the pair is not separated, and the pressure is not constrained. The N140 and N150 rank swap of RangeFoundry/workbench#372 is the same symptom.
+no change. Documented as a finding, not adopted. On velocity, over the loads both models ran, M3 is at least as close as CSR in aggregate: rms 2.8 against 4.3 % on the measured loads, 2.7 against 3.1 % on the reference loads. That does not hold per powder: on the Varget and H4350 loads M3's velocity rms is the higher, and the reference aggregate leaves out the 83 loads M3 refuses. On peak pressure M3 is far off: rms 39.8 against 7.7 % on the 12 measured pressures, all of them Vihtavuori or Reload Swiss powders, with M3 too high on all 12. On the Hodgdon pressures, of tables that print a pressure, it is 15.2 against 8.4 %. The pattern fits a burn coefficient and energy pair fitted to velocities only: Vihtavuori's tables print no pressure, so the pair is not separated, and the pressure is not constrained. The N140 and N150 rank swap of RangeFoundry/workbench#372 is the same symptom.
 
 Recommendations, each its own change:
 
