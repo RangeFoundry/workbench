@@ -36,7 +36,7 @@ async function openLadder(page: Page, steps: number, ladderRecords?: object[]) {
     .getByLabel(/^Charge mass/)
     .press('Control+Enter')
   // the full ladder grid leads the Ladder tab (#209)
-  const ladderTab = page.getByRole('tab', { name: 'Ladder', exact: true })
+  const ladderTab = page.getByRole('tab', { name: 'Ladder & Chrono', exact: true })
   await ladderTab.waitFor({ state: 'visible', timeout: 15_000 })
   await ladderTab.click()
   const grid = page.getByRole('grid', { name: 'Charge ladder steps' })

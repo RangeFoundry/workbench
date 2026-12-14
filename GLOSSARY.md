@@ -418,7 +418,7 @@ _Avoid_: twistLength
 A record of kind `primers`: a primer product as its manufacturer sells it, with `manufacturer`, `name`, `productNumber`, `size` (`small-rifle`, `large-rifle`, `small-pistol`, `large-pistol` or `shotshell`), `magnum`, `cup`, `compound` (`lead-styphnate` or `lead-free`), `intendedUse` and `performance`. Served by `GET /v1/primers[/{id}]`, named by a load's `primer.record`. No value of it enters a calculation.
 
 **Load**:
-One cartridge recipe fired from one firearm, one shape for the catalogue (a record of kind `loads`), the user record of kind `load` and the load file, in stored units: `origin`, `cartridge`, `firearm`, `bullet` and `powder` (references, a measured catalogue load may describe the bullet and powder instead), `charge` (g), `capacity` (a reference to a case capacity, catalogue or the user's measured one), `primer` (`record`, a `catalogue:` primer reference, and `lot`), `case` (`firingCount`), `seating`, `note`, `analysis` (`overrides`, the solver values the user typed, `ladder`, and `powders`, the charge mode and filters of the Powders tab), `sessions` (references to the chronograph sessions of the Measurements tab) and `ladderRecords` (what was measured at the range per ladder step). A catalogue load also has `id`, `name` and `provenance`; a user load is named by its record. Its components hold a `manufacturer` reference and `lot`, the bullet `model` and `bulletMass`, and the powder `name`.
+One cartridge recipe fired from one firearm, one shape for the catalogue (a record of kind `loads`), the user record of kind `load` and the load file, in stored units: `origin`, `cartridge`, `firearm`, `bullet` and `powder` (references, a measured catalogue load may describe the bullet and powder instead), `charge` (g), `capacity` (a reference to a case capacity, catalogue or the user's measured one), `primer` (`record`, a `catalogue:` primer reference, and `lot`), `case` (`firingCount`), `seating`, `note`, `analysis` (`overrides`, the solver values the user typed, `ladder`, and `powders`, the charge mode and filters of the powder comparison), `sessions` (references to the chronograph sessions of the Ladder & Chrono tab) and `ladderRecords` (what was measured at the range per ladder step). A catalogue load also has `id`, `name` and `provenance`; a user load is named by its record. Its components hold a `manufacturer` reference and `lot`, the bullet `model` and `bulletMass`, and the powder `name`.
 
 **Lot**:
 `lot`: lot number of a load component as printed on the package.
@@ -466,7 +466,7 @@ One shape for the catalogue (a record of kind `chrono`), the user record of kind
 One entry of a session's `strings`: the shots of one load, with `load`, `label`, `variation`, `propellantTemperature`, `conditions`, `note` and `shots`.
 
 **String variation**:
-`variation`: what a shot string varies against its load: `kind` `charge` (the charge, g) or `seating` (the length the load seats the bullet by, mm) and its `value`. Absent: the string is not mapped on the Measurements tab. A temperature ladder is the string's `propellantTemperature`.
+`variation`: what a shot string varies against its load: `kind` `charge` (the charge, g) or `seating` (the length the load seats the bullet by, mm) and its `value`. Absent: the string is not mapped on the Ladder & Chrono tab. A temperature ladder is the string's `propellantTemperature`.
 
 **Load reference**:
 `load`: on a shot string a reference to the load it was fired with, absent while a session is not attached to a load (a file just read). On a target sheet the local id of the saved load its groups belong to.
@@ -682,13 +682,13 @@ _Avoid_: si
 `notes`: free text of a firearm; a load's is `note`. On a target sheet the list of sheet notes.
 
 **Ladder**:
-`powders`: on a load, `analysis.powders`: the Powders tab's `mode` (`typed`, `fill` or `target`), `fill` (percent of the free volume), `targetPressure` (bar) or `targetPercent` (percent of the CIP Pmax), and the filters `manufacturer` (a `catalogue:` reference), `base` and `form`.
+`powders`: on a load, `analysis.powders`: the powder comparison's `mode` (`typed`, `fill` or `target`), `fill` (percent of the free volume), `targetPressure` (bar) or `targetPercent` (percent of the CIP Pmax), and the filters `manufacturer` (a `catalogue:` reference), `base` and `form`.
 
 `ladder`: a series of runs around or beyond a base value. On a load, `analysis.ladder`: `kind` (`charge`, `seating` or `temperature`), `stepCount` (2 to 21), `step` (g for a charge ladder, mm for seating, K for temperature) and `direction` (`up`, `down`, `around`). In interior bodies a charge ladder from `load.charge` with `chargeStep` (kg), `stepCount` and `direction`, one interior run each.
 _Avoid_: `step`, `steps` (of a ladder)
 
 **Sessions of a load**:
-`sessions`: the references (`user:<UUID>` or `catalogue:<id>`) of the chronograph sessions the Measurements tab shows for a load, in the order shown.
+`sessions`: the references (`user:<UUID>` or `catalogue:<id>`) of the chronograph sessions the Ladder & Chrono tab shows for a load, in the order shown.
 
 **Firearm**:
 A firearm, one shape for every origin, in stored units (mm, g, degrees; the zero air in degC, bar and %). The user record of kind `firearm` holds `origin`, `name`, `manufacturer` (a reference), `model`, `cartridge` (a reference), `barrelLength`, `barrelLengthFrom`, `cylinderGap`, `twist`, `twistHand`, `grooveDiameter`, `boreDiameter`, `freebore`, `baseToOgiveAtLands`, `firearmMass`, `roundCount`, `roundCountDate` (the day the count was last set), `countedSessions` (the rounds added to the count per chronograph session or competition event, so each is counted once), `notes`, `optics`, `configurations`, `active` (the configuration on the firearm now). A workbench state names one by its local id in `firearm`, a load by a reference.

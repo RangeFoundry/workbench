@@ -40,7 +40,7 @@ export type BarrelStep = {
   rows?: BarrelRow[] | undefined
 }
 
-/** The Barrel length tab's state. */
+/** The barrel length study's state. */
 export type BarrelStudy = {
   range: Record<RangeKey, FieldValue>
   setRange: (key: RangeKey, value: FieldValue) => void

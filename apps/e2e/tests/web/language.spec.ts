@@ -111,7 +111,7 @@ test('the workbench in German after the fixture load run has no axe finding', as
   await page.setViewportSize({ width: 1280, height })
   await runSavedLoad(page)
   await showGerman(page)
-  await expect(page.getByRole('tab', { name: 'Leiter', exact: true })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Leiter & Chrono', exact: true })).toBeVisible()
   await page.waitForLoadState('networkidle')
   expect(await problems(page, 'workbench in German')).toEqual([])
 })

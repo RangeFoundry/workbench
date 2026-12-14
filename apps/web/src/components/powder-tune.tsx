@@ -996,7 +996,8 @@ export function TuneNotes({
           <Link href="/workbench" onClick={(e) => openOnWorkbench(loadId, e)}>
             {i18n._({
               id: 'powderTune.openLoadInWorkbench',
-              message: 'Open this load in the workbench and follow the link in its Chrono tab to fit a powder.',
+              message:
+                'Open this load in the workbench and follow the link in its Ladder & Chrono tab to fit a powder.',
             })}
           </Link>
         </p>
@@ -1150,7 +1151,8 @@ function PowderChoice({
             <p>
               {i18n._({
                 id: 'powderTune.chooseLoad',
-                message: 'Choose a load; it opens in the workbench, where the link in its Chrono tab fits the powder.',
+                message:
+                  'Choose a load; it opens in the workbench, where the link in its Ladder & Chrono tab fits the powder.',
               })}
             </p>
             <ul>
@@ -1310,10 +1312,10 @@ export function PowderTune() {
             {i18n._({
               id: 'powderTune.emptyPrompt',
               message:
-                'Add a string, or open this page from the Chrono tab of a load with chronograph strings mapped to charges.',
+                'Add a string, or open this page from the Ladder & Chrono tab of a load with chronograph strings mapped to charges.',
             })}{' '}
-            <Link href="/workbench?tab=measurements">
-              {i18n._({ id: 'powderTune.openMeasurements', message: 'Open the Chrono tab' })}
+            <Link href="/workbench?tab=ladder">
+              {i18n._({ id: 'powderTune.openMeasurements', message: 'Open the Ladder & Chrono tab' })}
             </Link>
           </p>
         )}
@@ -1325,10 +1327,10 @@ export function PowderTune() {
           <p className="note">
             {i18n._({
               id: 'powderTune.noFit',
-              message: "No fit: open this page from a saved load's Chrono tab.",
+              message: "No fit: open this page from a saved load's Ladder & Chrono tab.",
             })}{' '}
-            <Link href="/workbench?tab=measurements">
-              {i18n._({ id: 'powderTune.openMeasurements', message: 'Open the Chrono tab' })}
+            <Link href="/workbench?tab=ladder">
+              {i18n._({ id: 'powderTune.openMeasurements', message: 'Open the Ladder & Chrono tab' })}
             </Link>
           </p>
         )}

@@ -119,6 +119,14 @@ export async function openSavedLoad(
   })
 }
 
+/** Opens the Powder card's powder comparison and returns its side panel. */
+export async function openPowderCompare(page: Page) {
+  await loadForm(page).getByRole('button', { name: 'Compare powders…' }).click()
+  const panel = page.getByRole('dialog', { name: 'Powders' })
+  await expect(panel).toBeVisible()
+  return panel
+}
+
 /** Opens a result tab and returns its panel: on the phone behind the Results tab. */
 export async function openResultTab(page: Page, name: string) {
   const results = page.locator('.workspace-tablist').getByRole('tab', { name: /^(Results|Ergebnisse)$/ })

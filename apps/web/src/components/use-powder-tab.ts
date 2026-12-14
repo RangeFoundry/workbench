@@ -1,7 +1,7 @@
 import type { Load } from '@rangefoundry/schema'
 import { useCallback, useMemo, useState } from 'react'
 
-/** The Powders tab's charge mode and filters as a load keeps them (`analysis.powders`), stored units. */
+/** The powder comparison's charge mode and filters as a load keeps them (`analysis.powders`), stored units. */
 export type SavedPowderTab = NonNullable<NonNullable<Load['analysis']>['powders']>
 
 /** `key` changes with each opened load, so a tab already shown starts from it. */

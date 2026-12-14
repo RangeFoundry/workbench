@@ -974,7 +974,8 @@ function useLongerRuns({
   // the longer run is requested once the tab was opened or a print asked for it
   const [printAsked, setPrintAsked] = useState<PrintAsked>()
   const [barrelWanted, setBarrelWanted] = useState(false)
-  if (!barrelWanted && (tab === 'barrel' || printAsked)) setBarrelWanted(true)
+  const [barrelShown, setBarrelShown] = useState(false)
+  if (!barrelWanted && (barrelShown || printAsked)) setBarrelWanted(true)
   // a seating ladder's study is the shown step's: the longer run has one charge and one seating
   const barrel = useBarrelStudy({
     ok,
@@ -996,7 +997,7 @@ function useLongerRuns({
     [barrel.key, lot.key, edits],
   )
   usePrintWhenReady({ printAsked, setPrintAsked, barrel, lot, edits, setPrinting })
-  return { barrel, lot, lotShown, setLotShown, printReport }
+  return { barrel, barrelShown, setBarrelShown, lot, lotShown, setLotShown, printReport }
 }
 
 type PrintViewsProps = {
@@ -1289,7 +1290,7 @@ export function Workbench() {
     [system],
   )
   const steps = useMemo(() => shownSteps(ok, t), [ok, t])
-  const { barrel, lot, lotShown, setLotShown, printReport } = useLongerRuns({
+  const { barrel, barrelShown, setBarrelShown, lot, lotShown, setLotShown, printReport } = useLongerRuns({
     ok,
     steps,
     system,
@@ -1317,17 +1318,6 @@ export function Workbench() {
   const fileId = fileMenu.current?.id()
   const { groupLoadId } = tabs
   const ownFirearm = firearms.some((f) => f.id === firearm) ? firearm : undefined
-  const tabItems = useRef(tabs.items)
-  tabItems.current = tabs.items
-  const otherLoads = useCallback(
-    () =>
-      tabItems.current.flatMap((x) =>
-        !x.active && x.outcome?.kind === 'ok'
-          ? [{ key: x.key, title: x.title, ok: x.outcome, records: x.records }]
-          : [],
-      ),
-    [],
-  )
   const result = useMemo<ResultState>(
     () => ({
       ok,
@@ -1360,7 +1350,6 @@ export function Workbench() {
       setNotes,
       ladderRecords,
       setLadderRecords,
-      otherLoads,
       chronoSessions,
       setChronoSessions,
       manufacturerRef,
@@ -1373,6 +1362,8 @@ export function Workbench() {
       baseline,
       keepBaseline,
       barrel,
+      barrelShown,
+      setBarrelShown,
       lot,
       lotShown,
       setLotShown,
@@ -1413,7 +1404,6 @@ export function Workbench() {
       setNotes,
       ladderRecords,
       setLadderRecords,
-      otherLoads,
       chronoSessions,
       setChronoSessions,
       manufacturerRef,
@@ -1426,6 +1416,8 @@ export function Workbench() {
       baseline,
       keepBaseline,
       barrel,
+      barrelShown,
+      setBarrelShown,
       lot,
       lotShown,
       setLotShown,

@@ -145,7 +145,7 @@ Set up: a release candidate build, a fresh browser profile (so the Safety dialog
 5. Read the result tiles and list. Each value has its label and unit.
 6. Reach the chart by Tab. It is announced as an image with a name and a description. Tab to its readout slider and press the arrow keys: each press speaks time, travel, pressure, velocity, energy and the burnt share. Press Home and End.
 7. Press the Chart data button. The dialog is announced; its table has column headers; Escape closes it and the focus is back on the button.
-8. Switch the tabs (Chart, Ladder table, Trajectory) with the arrow keys; each panel is announced.
+8. Switch the tabs (Results, Ladder & Chrono, Trajectory) with the arrow keys; each panel is announced.
 9. Press Play on the playback strip, then Pause. Turn off the screen reader's speech of the chart and check that Escape hides a hover tooltip.
 
 ### 2. Compose a load from records, save, reopen, print
@@ -158,9 +158,9 @@ Set up: a release candidate build, a fresh browser profile (so the Safety dialog
 6. Open, Saved loads: the drawer is announced, its list items have names that tell the loads apart, Escape closes it. Open the saved load and run it.
 7. Press Print. Read the print preview or the printed page in browse mode: the order is title, load line, notes, cartridge, bullet, powder, gun, results.
 
-### 3. Chronograph file on the Measurements tab
+### 3. Chronograph file on the Ladder & Chrono tab
 
-1. In a workbench with a result, open the Measurements tab. Tab to the Chronograph file control: it is announced with its label and hint. Press Enter and choose a CSV file.
+1. In a workbench with a result, open the Ladder & Chrono tab. Tab to the Chronograph file control: it is announced with its label and hint. Press Enter and choose a CSV file.
 2. "Read ... strings" is announced. Choose a file that is not a chronograph export: an error is announced without moving the focus.
 3. Map a string to a ladder step with the select of that string. The names say which string and which step.
 4. Save, reload the page, open the saved load: the strings and the mapping are back.

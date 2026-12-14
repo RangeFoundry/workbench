@@ -1131,7 +1131,7 @@ td.nowrap {
 }
 
 /* while a run is on its way the previous values stay, faded; nothing moves */
-.result[data-running] :is(.readouts, .ladder-cells, .results-panel) {
+.result[data-running] :is(.readouts, .ladder-cells, .plain-chart, .barrel-section) {
   opacity: 0.6;
 }
 
@@ -3318,20 +3318,6 @@ td.nowrap {
   flex: none;
 }
 
-/* beside the open loads up to 100em the workbench's title is for screen readers only, so the bar keeps one line */
-@media screen {
-  @container page (width >= 75em) and (width < 100em) {
-    .page-bar-title:has(.load-strip) h1 {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
-}
-
 :is(.load-strip, .load-menu-actions) [data-due] {
   position: relative;
 }
@@ -4199,7 +4185,7 @@ main .library-head.page-panel-head > .page-panel-title {
   margin: 0 0 var(--space-md);
 }
 
-/* the Barrel length tab: the range fields and the table or chart switch in one row */
+/* the barrel length study: the range fields and the table or chart switch in one row */
 .hit-probability-fields,
 .moving-target-fields {
   display: grid;
@@ -4258,7 +4244,7 @@ main .library-head.page-panel-head > .page-panel-title {
   font-weight: 400;
 }
 
-/* the Powders tab: charge mode, case fill and Compute in one row, the three filters in the next */
+/* the powder comparison: charge mode, case fill and Compute in one row, the three filters in the next */
 .powder-controls {
   display: flex;
   flex-wrap: wrap;
@@ -4688,7 +4674,7 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* Measurements tab */
+/* Ladder & Chrono tab: chronograph sessions */
 .measured-series {
   margin: 0 0 var(--space-sm);
 }
@@ -6343,7 +6329,7 @@ main .library-head.page-panel-head > .page-panel-title {
 }
 
 /* the inspector from 75em: one column of 368 px, the cards stacked in the order of the markup,
-   then 12 px, then the results; the cartridge figure is a result tab */
+   then 12 px, then the results; the cartridge figure is in the Results tab */
 @media screen and (width >= 75em) {
   .workbench .workspace-tabs {
     grid-template-columns: 23.5rem minmax(0, 1fr);
@@ -6399,20 +6385,25 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* the result tab Cartridge: the view switch, then the figure at the tab's height */
-/* the tab's panel takes the free height of the result column */
-.workbench .result-tabs > .workbench-centre > [role="tabpanel"]:has(> .figure-tab) {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  min-height: 0;
+/* the barrel length study under the chart: one closed line, its longer run waits until it opens */
+.barrel-section {
+  margin-block-start: var(--space-md);
 }
 
+.barrel-section > summary {
+  min-height: var(--size-control);
+  line-height: var(--size-control);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* the cartridge figure under the chart of the Results tab: the view switch, then the figure */
 .figure-tab {
   display: flex;
-  flex: 1;
+  flex: none;
   flex-direction: column;
   min-height: 0;
+  margin-block-start: var(--space-md);
 }
 
 /* open values scroll in the tab, under a drawing of a fixed height */
@@ -13376,12 +13367,8 @@ main .cartridge-values td.dim-slot-cell {
   color: inherit;
 }
 
-/* wide screens: cap readout width and give the input column breathing room (#210) */
+/* wide screens: cap readout width (#210) */
 @media screen and (width >= 80em) {
-  .workbench .workspace-tabs {
-    grid-template-columns: 22rem minmax(0, 1fr);
-  }
-
   .workbench .results-head {
     max-width: 72rem;
   }
@@ -13501,8 +13488,7 @@ main .cartridge-values td.dim-slot-cell {
   padding-inline: var(--space-2xs);
 }
 
-.step-shots .num,
-.step-compare .num {
+.step-shots .num {
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
@@ -13526,11 +13512,6 @@ main .cartridge-values td.dim-slot-cell {
 
 .step-string + .step-string {
   margin-block-start: var(--space-xs);
-}
-
-/* the signs and the notes of a step wrap: the compare's columns share a phone's width */
-.step-compare td.num {
-  white-space: normal;
 }
 
 /* a table wider than a 320 px phone scrolls in its own box, not the page */
@@ -13592,18 +13573,7 @@ main .cartridge-values td.dim-slot-cell {
   }
 }
 
-/* desktop Results: the chart takes the free height directly under readouts/notes, and the 1-row step strip sits below the chart */
-@media screen and (width >= 62em) {
-  .workbench .result[data-tab="results"] .results-panel {
-    order: 1;
-  }
-
-  .workbench .result[data-tab="results"] .workbench-centre > .ladder-strip {
-    order: 2;
-  }
-}
-
-/* wide desktop screens: 384 px (24rem) compact single input column */
+/* wide desktop screens: 384 px (24rem) compact single input column; the column only widens with the window */
 @media screen and (width >= 90em) {
   .workbench .workspace-tabs {
     grid-template-columns: 24rem minmax(0, 1fr);

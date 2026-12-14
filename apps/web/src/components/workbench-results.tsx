@@ -1,6 +1,6 @@
 import { Button, Switch, Tabs, Textarea } from '@mantine/core'
 import { useClipboard, useMediaQuery } from '@mantine/hooks'
-import { memo, useEffect, useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import dynamic from '@/platform/dynamic.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { canonicalNumberText } from '../i18n/number.ts'
@@ -25,7 +25,7 @@ import { RunDownloads } from './run-downloads.tsx'
 import { SimulationNotice } from './simulation-notice.tsx'
 import { ErrorNote, Loading } from './states.tsx'
 import { StepRecordControls } from './step-record.tsx'
-import { useInputEcho, useLoad, useResult } from './workbench-context.ts'
+import { useInputEcho, useResult } from './workbench-context.ts'
 import { FigureTab } from './workbench-figure.tsx'
 import { Checklist, inspectorFrame, shortFrame } from './workbench-inputs.tsx'
 import { type Outcome, resultLine, type ShownStep, singleCharge, stripFigureOf } from './workbench-outcome.ts'
@@ -33,10 +33,6 @@ import { BurnRate, ErrorView, LadderStrip, LadderTable, Readouts } from './workb
 
 export const Measurements = dynamic(() => import('./measurements.tsx').then((m) => m.Measurements), {
   loading: () => <Loading what="the measurements" tab />,
-})
-
-const PowderCompare = dynamic(() => import('./powder-compare.tsx').then((m) => m.PowderCompare), {
-  loading: () => <Loading what="the powder comparison" tab />,
 })
 
 const TrajectoryForm = dynamic(() => import('./trajectory-form.tsx').then((m) => m.TrajectoryForm), {
@@ -47,22 +43,27 @@ const GroupsTab = dynamic(() => import('./groups-tab.tsx').then((m) => m.GroupsT
   loading: () => <Loading what="the shot groups" tab />,
 })
 
-/** The result tabs, short so that a phone row holds them in two lines, then the printed heading; Cartridge only on the desktop (`inspectorFrame`), where the figure leaves the inputs. */
+/** The result tabs, short so that a phone row holds them in one line, then the printed heading. */
 export const resultTabs = [
   ['results', msg('Chart')],
-  ['cartridge', msg('Cartridge')],
-  ['ladder', msg('tab\u0004Ladder'), msg('Ladder table')],
+  ['ladder', msg('Ladder & Chrono'), msg('Ladder table')],
   ['trajectory', msg('Trajectory')],
-  ['measurements', msg('Chrono'), msg('Measurements')],
   ['groups', msg('Groups')],
   ['notes', msg('Notes')],
-  ['barrel', msg('Barrel'), msg('Barrel length')],
-  ['powders', msg('tab\u0004Powders'), msg('Powders')],
 ] as const
 export type ResultTab = (typeof resultTabs)[number][0]
 
-/** The tabs with nothing to show before the first result. */
-const needsResult: ReadonlySet<ResultTab> = new Set(['results', 'ladder', 'barrel', 'powders'])
+/** The tab a link of an earlier version names: its content is part of another tab now. */
+const formerTabs: Readonly<Record<string, ResultTab>> = {
+  cartridge: 'results',
+  barrel: 'results',
+  powders: 'results',
+  measurements: 'ladder',
+}
+
+/** The tab a link's `tab` value opens; none for an unknown value. */
+export const linkedTab = (value: string | null): ResultTab | undefined =>
+  value === null ? undefined : (resultTabs.find(([v]) => v === value)?.[0] ?? formerTabs[value])
 
 const notRun = (text: Message, t: Translator['t']) => <p className="prompt empty-state">{t(text)}</p>
 const heading = (v: ResultTab, t: Translator['t']) => {
@@ -98,7 +99,7 @@ function BurnFigure() {
   )
 }
 
-/** The steps as the Measurements tab maps strings to them; undefined before a run. */
+/** The steps as the Ladder & Chrono tab maps strings to them; undefined before a run. */
 export const measuredSteps = (steps: ShownStep[], ok: Extract<Outcome, { kind: 'ok' }> | undefined) =>
   // a seating ladder has one charge: the strings map to the shown step alone
   ok
@@ -264,29 +265,19 @@ function TrajectoryPanel() {
 
 type ChecklistItems = ReturnType<typeof useResult>['todo']
 
-type ShownTabs = (typeof resultTabs)[number][]
-
-/** The tab row, every tab in it: a narrow row wraps; a tab that needs a result waits for the first run. */
-function ResultTabBar({ shownTabs, ok }: { shownTabs: ShownTabs; ok: boolean }) {
+/** The tab row, every tab in it: a narrow row wraps. */
+function ResultTabBar() {
   const { t } = useTranslation()
   // the first tab holds the readouts too; on a phone the page's own Results tab is beside them
   const wide = useMediaQuery('(width >= 62em)', false) ?? false
   return (
     <div className="result-tabbar">
       <Tabs.List className="result-tablist">
-        {shownTabs.map(([v, label]) => {
-          const waits = !ok && needsResult.has(v)
-          return (
-            <Tabs.Tab
-              key={v}
-              value={v}
-              disabled={waits}
-              title={waits ? t('Needs a result: run the simulation first.') : undefined}
-            >
-              {t(wide && v === 'results' ? msg('Results') : label)}
-            </Tabs.Tab>
-          )
-        })}
+        {resultTabs.map(([v, label]) => (
+          <Tabs.Tab key={v} value={v}>
+            {t(wide && v === 'results' ? msg('Results') : label)}
+          </Tabs.Tab>
+        ))}
       </Tabs.List>
     </div>
   )
@@ -357,18 +348,6 @@ function RunLine({
   )
 }
 
-/** The tabs shown: Cartridge only where the figure leaves the inputs. */
-function useShownTabs(tab: ResultTab, setTab: (tab: ResultTab) => void) {
-  // the desktop shows the cartridge figure in its own tab
-  const figureTab = useMediaQuery(inspectorFrame, false) ?? false
-  const shownTabs = useMemo(() => resultTabs.filter(([v]) => figureTab || v !== 'cartridge'), [figureTab])
-  // a window narrowed to the phone frame has no Cartridge tab
-  useEffect(() => {
-    if (!figureTab && tab === 'cartridge') setTab('results')
-  }, [figureTab, tab, setTab])
-  return { figureTab, shownTabs }
-}
-
 /** The results list with the chosen powder's burn rate beside it; an error in their place. */
 function ResultsHead({
   outcome,
@@ -433,42 +412,49 @@ function LadderBody() {
   )
 }
 
-/** The Powders tab, set afresh from what an opened load kept. */
-function PowdersPanel({ system }: { system: UnitSystem }) {
-  const { powderTab } = useLoad()
-  return <PowderCompare key={powderTab.key} system={system} />
+/** The barrel length study under the chart: its longer run starts once the section is opened. */
+function BarrelSection({ stale }: { stale: boolean }) {
+  const { t } = useTranslation()
+  const { barrel, barrelShown, setBarrelShown, system } = useResult()
+  return (
+    <details
+      className="barrel-section"
+      data-stale={stale || undefined}
+      open={barrelShown}
+      onToggle={(e) => setBarrelShown(e.currentTarget.open)}
+    >
+      <summary>{t('Barrel length study')}</summary>
+      {barrelShown && <BarrelLength study={barrel} system={system} />}
+    </details>
+  )
 }
 
 function ResultPanels({ figureTab }: { figureTab: boolean }) {
   const { t } = useTranslation()
-  const { ok, stale, steps, opened, notes, setNotes, chronoSessions, setChronoSessions, barrel, system } = useResult()
+  const { ok, stale, steps, opened, notes, setNotes, chronoSessions, setChronoSessions, system } = useResult()
   // held here, above the chart a new load unmounts, for this page's life: the file is read in the browser and stored nowhere
   const [trace, setTrace] = useState<MeasuredTrace>()
   return (
     <>
-      <Tabs.Panel value="results" className="results-panel" data-stale={stale || undefined}>
+      <Tabs.Panel value="results" className="results-panel">
         {heading('results', t)}
         {ok ? (
-          // from 62em the chart takes the full free height; the step strip below drives step selection (#209)
-          <div className="plain-chart">
+          // the figure below is no result: only the chart and the study fade while stale or running
+          <div className="plain-chart" data-stale={stale || undefined}>
             <ResultChart trace={trace} setTrace={setTrace} />
           </div>
         ) : (
           notRun(msg('Run the simulation to see the breech pressure curve.'), t)
         )}
+        {/* the desktop draws the inputs' cartridge figure here (`inspectorFrame`) */}
+        {figureTab && <FigureTab />}
+        {ok && <BarrelSection stale={stale} />}
       </Tabs.Panel>
-      {figureTab && (
-        <Tabs.Panel value="cartridge">
-          <FigureTab />
-        </Tabs.Panel>
-      )}
       <Tabs.Panel value="ladder" data-stale={stale || undefined}>
         {heading('ladder', t)}
         <LadderBody />
-      </Tabs.Panel>
-      <Tabs.Panel value="measurements" data-stale={stale || undefined}>
-        {heading('measurements', t)}
-        {opened('measurements') && (
+        <h2 className="print-only">{t('Measurements')}</h2>
+        {opened('ladder') && (
           <Measurements
             steps={measuredSteps(steps, ok)}
             system={system}
@@ -484,18 +470,6 @@ function ResultPanels({ figureTab }: { figureTab: boolean }) {
       <Tabs.Panel value="trajectory">
         {heading('trajectory', t)}
         {opened('trajectory') && <TrajectoryPanel />}
-      </Tabs.Panel>
-      <Tabs.Panel value="barrel" data-stale={stale || undefined}>
-        {heading('barrel', t)}
-        {!ok
-          ? notRun(msg('Run the simulation to see the barrel length study.'), t)
-          : opened('barrel') && <BarrelLength study={barrel} system={system} />}
-      </Tabs.Panel>
-      <Tabs.Panel value="powders" data-stale={stale || undefined}>
-        {/* not in the report: no print heading either */}
-        {!ok
-          ? notRun(msg('Run the simulation to see the powder comparison.'), t)
-          : opened('powders') && <PowdersPanel system={system} />}
       </Tabs.Panel>
       <Tabs.Panel value="notes">
         {heading('notes', t)}
@@ -524,7 +498,7 @@ export const ResultsArea = memo(function ResultsArea() {
     setTab(v)
     setSeen((s) => (s.has(v) ? s : new Set([...s, v])))
   }
-  const { figureTab, shownTabs } = useShownTabs(tab, setTab)
+  const figureTab = useMediaQuery(inspectorFrame, false) ?? false
 
   return (
     // one element whether or not a result is shown, so the tabs and the preview keep their state; a region "Result" only with a result
@@ -537,8 +511,7 @@ export const ResultsArea = memo(function ResultsArea() {
       data-tab={ok ? tab : undefined}
     >
       <Tabs
-        // before the first result the desktop shows the figure, a phone the checklist alone
-        value={!ok && needsResult.has(tab) ? (figureTab ? 'cartridge' : null) : tab}
+        value={tab}
         onChange={(v) => choose((v ?? 'results') as ResultTab)}
         className="result-tabs workbench-results"
       >
@@ -548,12 +521,12 @@ export const ResultsArea = memo(function ResultsArea() {
               {t('Result')}
             </h2>
           )}
-          <ResultTabBar shownTabs={shownTabs} ok={ok !== undefined} />
+          <ResultTabBar />
           {/* one line: the load and the notice; the run's time and the stale mark are in the page bar's status, and the status, which the readouts repeat, is for screen readers */}
           <RunLine ok={ok} identity={identity} status={status} echoed={echoed} />
           <ResultsHead outcome={outcome} ok={ok} system={system} stale={stale} todo={todo} next={next} />
           {ok && <ResultNotes ok={ok} />}
-          {/* the ladder bar drives every tab; where the Results tab shows the grid, the grid stands for it (globals.css) */}
+          {/* the ladder bar drives every tab, above each */}
           <ShownStrip />
           <ResultPanels figureTab={figureTab} />
         </div>
