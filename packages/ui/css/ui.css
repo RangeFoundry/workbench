@@ -176,7 +176,7 @@
 }
 
 /* the rail is on --surface-alt itself, so its hover steps back to the page color */
-.ui-rail .ui-nav-item:hover {
+:where(.ui-rail) .ui-nav-item:hover {
   background: var(--surface);
 }
 
