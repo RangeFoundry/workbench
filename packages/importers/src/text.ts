@@ -142,6 +142,30 @@ export function isoDate(year: number, month: number, day: number): string | unde
   return d.toISOString().slice(0, 10)
 }
 
+const months: Record<string, number> = {}
+for (const names of [
+  'january february march april may june july august september october november december',
+  'jan feb mar apr may jun jul aug sep oct nov dec',
+  'januar februar m\u00E4rz april mai juni juli august september oktober november dezember',
+]) {
+  names.split(' ').forEach((name, i) => {
+    months[name] = i + 1
+  })
+}
+
+/** Dates with a month name, such as `April 6, 2026 at 1:36 PM`, `Sep 12 2026` or `8. Februar 2026 um 10:08`; English and German month names, English abbreviations, only. */
+export function monthNameDate(text: string): string | undefined {
+  const words =
+    text
+      .replace(/\d{1,2}:\d{2}(:\d{2})?/g, ' ')
+      .toLowerCase()
+      .match(/\p{L}+|\d+/gu) ?? []
+  const month = words.map((w) => months[w]).find((m) => m !== undefined)
+  const year = words.find((w) => /^\d{4}$/.test(w))
+  const day = words.find((w) => /^\d{1,2}$/.test(w))
+  return month && year && day ? isoDate(Number(year), month, Number(day)) : undefined
+}
+
 /** Year-first dates only (2026-03-05, 2026/3/5); day-month order is never guessed. */
 export function yearFirstDate(text: string): string | undefined {
   const m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(text.trim())

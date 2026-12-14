@@ -133,3 +133,89 @@ export const labRadarLx = [
   'Highest,2790.3,fps',
   'Lowest,2782.2,fps',
 ].join('\n')
+
+/** MagnetoSpeed V3 LOG.CSV: padded cells, ft/sec in each shot row; series 2 deleted, without shots. */
+export const magnetoSpeedV3 = [
+  'Series, 1, Shots:, 2',
+  'Min,2800, Max,2810',
+  'Avg,2805 ,S-D, 5',
+  'ES , 10',
+  '',
+  'Series,Shot,Speed',
+  ' 1, 1, 2800, ft/sec',
+  ' 1, 2, 2810, ft/sec',
+  '',
+  ',----,----,----',
+  'Series, 2, Shots:, 0',
+  ',----,----,----',
+  'Series, 3, Shots:, 1',
+  'Min,2795, Max,2795',
+  'Series,Shot,Speed',
+  ' 3, 1, 2795, ft/sec',
+  ',----,----,----',
+].join('\r\n')
+
+/** MagnetoSpeed XFR app export in m/s: a date in the `Series` row, the name in `Notes`. */
+export const magnetoSpeedXfr = [
+  'Synced on:,2026-03-05 10:22',
+  'Series,2026-03-05,Shots:,2',
+  'Notes,Test load D',
+  'Shot,Speed,Unit',
+  '1,850,m/s',
+  '2,848,m/s',
+  '----,----,----',
+].join('\n')
+
+/** ProChrono export as ChronoPlotter reads it: a `Shot List` header row, then shot rows of nine cells, string name first and date and time last. */
+export const proChrono = [
+  'Shot List,Index,Velocity,Power Factor,Energy,Weight,Distance,Notes,Date Time',
+  'Load A,1,2800,,,,,,2026-03-05 10:00:01',
+  'Load A,2,2810,,,,,,2026-03-05 10:00:31',
+  'Load B,1,2795,,,,,,2026-03-05 10:05:12',
+].join('\r\n')
+
+/** Athlon Rangecraft session saved as CSV: summary rows, then the shot table in m/s; shot 1 flagged cold bore. */
+export const rangecraft = [
+  'Cartridge: N/A',
+  'Rifle: N/A',
+  'Weather',
+  'Projectile weight,178.0 gr',
+  'Average velocity,778.6 MPS',
+  'Standard deviation,2.2 MPS',
+  'Extreme spread,4.4 MPS',
+  'Session notes,Test load E',
+  'SHOT #,SPEED (MPS),DEV/AVG (MPS),KE (J),POWER FACTOR,TIME,CLEAN BORE,COLD BORE,SHOT NOTES',
+  '1,776.4,-2.2,3476.4,453.4,9:25 AM,,X,',
+  '2,780.8,2.2,3515.9,455.9,9:26 AM,,,',
+].join('\n')
+
+/** ShotMarker export in fps over two days: string A with a sighter, string B a day later. */
+export const shotMarker = [
+  'ShotMarker Archived Data (generated Sep 21 2026)',
+  'Exported 2 strings from Sep 12 of 145 total in archive',
+  '',
+  'Sep 12 2026,Test string A,#220 (),1887 x 1908,NRA Long Range FC at 1000y,134-3X,',
+  ',time,tags,id,score,temp C,x mm,y mm,v fps,yaw deg, pitch deg,quality,xy_err',
+  ',1:53.24 pm,sighter/incomplete,S1,6,28,542,207,2850,0.9,-1.7,,0,"sim_t(28,12892,9804);"',
+  ',2:00.21 pm,incomplete,1,9,29,188,-81,2800,1.5,-2.1,,0,"sim_t(3496,4004,1663);"',
+  ',2:01.27 pm,incomplete,2,X,30,-43,6,2810,1.4,-2.6,,0,"sim_t(1039,0,1250);"',
+  '',
+  'Sep 13 2026,Test string B,#220 (),1887 x 1908,NRA Long Range FC at 1000y,50-1X,',
+  ',time,tags,id,score,temp C,x mm,y mm,v fps,yaw deg, pitch deg,quality,xy_err',
+  ',10:00.10 am,,1,X,20,1,2,2795,0.1,0.2,,0,"sim_t(1,2,3);"',
+].join('\n')
+
+/** Kestrel LiNK data log, metric: the device block padded with commas, a unit row under the column names. */
+export const kestrelMetric = [
+  'Device Information:,,,,,,,',
+  'Name:,WEATHER - 0000001,,,,,,',
+  'Model:,5500L,,,,,,',
+  'Serial:,0000001,,,,,,',
+  'Firmware:,1.31,,,,,,',
+  'LiNK Version:,1.04.04,,,,,,',
+  ',,,,,,,',
+  'Time,Temp,Wet Bulb Temp.,Rel. Hum.,Baro.,Altitude,Station P.,Wind Speed',
+  'yyyy-MM-dd hh:mm:ss,Celsius,Celsius,%,mb,Meters,mb,m/s',
+  '2026-04-22 16:23:00,18.8,11.8,46.3,849.7,1458,849.8,0',
+  '2026-04-22 16:24:00,19.2,11.9,45.7,849.6,1458,849.6,2',
+].join('\n')
