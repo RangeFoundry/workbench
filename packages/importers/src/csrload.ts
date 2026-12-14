@@ -1,4 +1,4 @@
-// The load files of ChamberSim Reloaded (`.csrload`, XML) as record candidates: the load input has the layout of a GRT load file (`readLoadInput`), this file adds the format check and the measurement series; mapping and reasons in `apps/docs/docs/data/grt-load-files.md`, written from saved files of format 1
+// The load files of ChamberSim Reloaded (`.csrload`, XML) as record candidates: the load input has the layout of a GRT load file (`readLoadInput`), this file adds the format check and the measurement series; mapping and reasons in `apps/docs/docs/data/grt-load-files.md`, written from saved files of format 1 and the format 2 source (`src/core/measurement.h` of ChamberSim Reloaded)
 
 import type { SessionRecord } from '@rangefoundry/schema'
 import { type Candidate, refuseFile } from './diagnostics.ts'
@@ -9,17 +9,17 @@ import { parseXml, type XmlElement } from './xml.ts'
 
 /** The root element of the file, which tells it apart from other XML. */
 const csrLoadRoot = 'ChamberSimReloaded'
-/** The `format` attribute of the root the reader was written for. */
-const csrFormat = '1'
+/** The `format` attributes of the root the reader was written for, the newest last. */
+const csrFormats = ['1', '2']
 /** The most shots of a string and strings of a session the session schema takes. */
 const maxShots = 5000
 const maxStrings = 500
 
 /** The attributes of the measurement elements that are read; the others are listed when they hold a value. */
 const readAttributes: Record<string, string[]> = {
-  Measurement: [],
+  Measurement: ['ignored', 'temperature', 'humidity'],
   charge: ['name', 'note', 'value'],
-  shot: ['velocity'],
+  shot: ['velocity', 'ignored'],
 }
 
 /** An attribute value that holds nothing: empty, an unmeasured pressure, empty source options. */
@@ -34,8 +34,10 @@ function unreadAttributes(e: XmlElement, at: string, unmapped: Set<string>) {
     if (!readAttributes[e.name]?.includes(name) && !holdsNothing(name, value.trim())) unmapped.add(`${at}.${name}`)
 }
 
-/** The shots of a charge with a velocity above 0, in m/s; each other shot gives a warning. */
-function shotsOf(c: XmlElement, at: string, unmapped: Set<string>, warnings: LoadDiagnostic[]) {
+const isIgnored = (e: XmlElement) => e.attributes['ignored']?.trim() === 'true'
+
+/** The shots of a charge with a velocity above 0, in m/s, a shot the file leaves out of its statistics excluded; each other shot gives a warning. */
+function shotsOf(c: XmlElement, at: string, unmapped: Set<string>, warnings: LoadDiagnostic[], ignored: boolean) {
   const shots: ShotString['shots'] = []
   for (const s of elements(c)) {
     if (s.name !== 'shot') {
@@ -44,7 +46,8 @@ function shotsOf(c: XmlElement, at: string, unmapped: Set<string>, warnings: Loa
     }
     unreadAttributes(s, `${at}.shot`, unmapped)
     const v = readDecimal((s.attributes['velocity'] ?? '').trim())
-    if (Number.isFinite(v) && v > 0) shots.push({ velocity: { value: v } })
+    if (Number.isFinite(v) && v > 0)
+      shots.push({ velocity: { value: v }, ...((ignored || isIgnored(s)) && { excluded: true as const }) })
     else warnings.push({ code: 'shotWithoutVelocity', params: { at } })
   }
   return shots
@@ -56,9 +59,10 @@ function stringOf(
   at: string,
   unmapped: Set<string>,
   warnings: LoadDiagnostic[],
+  ignored: boolean,
 ): ShotString | undefined {
   unreadAttributes(c, at, unmapped)
-  const shots = shotsOf(c, at, unmapped, warnings)
+  const shots = shotsOf(c, at, unmapped, warnings, ignored)
   const label = clip(unescaped(c.attributes['name'] ?? '', `${at}.name`, warnings))
   const labelText = label ?? ''
   if (shots.length === 0) {
@@ -88,6 +92,24 @@ function chargeGrams(c: XmlElement): number | undefined {
   return Number.isFinite(kg) && kg > 0 ? Number((kg * 1000).toPrecision(12)) : undefined
 }
 
+/** The value of attribute `name` of `e` when it is a number from `min` to `max`; another value is listed as not read. */
+function within(e: XmlElement, name: string, [min, max]: [number, number], at: string, unmapped: Set<string>) {
+  const text = (e.attributes[name] ?? '').trim()
+  const x = readDecimal(text)
+  if (Number.isFinite(x) && x >= min && x <= max) return { value: x }
+  if (text !== '') unmapped.add(`${at}.${name}`)
+  return undefined
+}
+
+/** The weather of a series in the units the file and the session share, degrees Celsius and percent; the air pressure is not read, as the file does not say whether it is the station's. */
+function conditionsOf(m: XmlElement, at: string, unmapped: Set<string>) {
+  const airTemperature = within(m, 'temperature', [-273.15, Number.MAX_VALUE], at, unmapped)
+  const relativeHumidity = within(m, 'humidity', [0, 100], at, unmapped)
+  return airTemperature || relativeHumidity
+    ? { conditions: { ...(airTemperature && { airTemperature }), ...(relativeHumidity && { relativeHumidity }) } }
+    : {}
+}
+
 /** Each measurement series of the appendix as a session candidate whose strings name the load. */
 function sessionsOf(
   appendix: XmlElement | undefined,
@@ -100,7 +122,7 @@ function sessionsOf(
     const at = 'appendix.Measurement'
     unreadAttributes(m, at, unmapped)
     const strings = elements(m).flatMap((c) => {
-      if (c.name === 'charge') return stringOf(c, `${at}.charge`, unmapped, warnings) ?? []
+      if (c.name === 'charge') return stringOf(c, `${at}.charge`, unmapped, warnings, isIgnored(m)) ?? []
       unmapped.add(`${at}.${c.name}`)
       return []
     })
@@ -119,6 +141,7 @@ function sessionsOf(
     const data = {
       origin: 'user' as const,
       device: { kind: 'other' as const },
+      ...conditionsOf(m, at, unmapped),
       strings: strings.slice(0, maxStrings).map((s) => ({ load: `user:${idOfKey(load.key)}` as const, ...s })),
       provenance: {
         kind: 'measured' as const,
@@ -139,8 +162,9 @@ function sessionsOf(
  * The record candidates of a ChamberSim Reloaded load file: those of `readGrtLoad` (the cartridge,
  * the bullet after its maker, the powder and the load), then a session for each measurement series
  * whose strings name the load. A series maps per charge to a string of shot velocities (m/s) that varies
- * the charge; shot pressures, the display settings and every other part are listed as not read.
- * A format other than 1 gives a warning. Ids come from the content (a repeated series of the same
+ * the charge; a shot or series the file leaves out of its statistics gives excluded shots, and the
+ * series' air temperature and humidity its conditions. Shot pressures, the air pressure, the display
+ * settings and every other part are listed as not read. A format other than 1 and 2 gives a warning. Ids come from the content (a repeated series of the same
  * content also from its count), so a file read again gives the same ids. Throws with the reason
  * on a file that is no load file of this format. The caller makes each candidate a record and
  * checks it with the user record schema.
@@ -153,9 +177,9 @@ export function readCsrLoad(xml: string): GrtLoadRead {
   const read = readLoadInput(input)
   const format = root.attributes['format']
   const formatWarning: LoadDiagnostic = format
-    ? { code: 'otherFormat', params: { format: format.slice(0, 20), expected: csrFormat } }
-    : { code: 'unknownFormat', params: { expected: csrFormat } }
-  const warnings = format === csrFormat ? read.warnings : [formatWarning, ...read.warnings]
+    ? { code: 'otherFormat', params: { format: format.slice(0, 20), expected: csrFormats.join(', ') } }
+    : { code: 'unknownFormat', params: { expected: csrFormats.join(', ') } }
+  const warnings = format && csrFormats.includes(format) ? read.warnings : [formatWarning, ...read.warnings]
   const unmapped = new Set(read.unmapped.filter((u) => u !== 'appendix.Measurement'))
   const load = read.candidates.at(-1)
   const appendix = elements(input).find((e) => e.name === 'appendix')

@@ -73,18 +73,22 @@ Not read, listed on the card when they hold a value:
 
 ## ChamberSim Reloaded load files (`.csrload`)
 
-An XML file whose root element is `ChamberSimReloaded`, with the attributes `format` and `version`. The reader is written for format `1`; a file of another format, or without one, is read with the same mapping and a warning to check every value. The load is in the element `load`, laid out as the load input of a GRT load file: the title, the sections `caliber`, `gun`, `projectile` and `propellant` and the appendix are read by the GRT rules and mapping above.
+An XML file whose root element is `ChamberSimReloaded`, with the attributes `format` and `version`. The reader is written for formats `1` and `2` (format 2, the current one, adds the ignored marks and the weather of a series); a file of another format, or without one, is read with the same mapping and a warning to check every value. The load is in the element `load`, laid out as the load input of a GRT load file: the title, the sections `caliber`, `gun`, `projectile` and `propellant` and the appendix are read by the GRT rules and mapping above.
 
 Read in addition: each measurement series (appendix `Measurement`) becomes a session record of the load.
 
-| Part of the file  | Record and field                                                         | Conversion               |
-| ----------------- | ------------------------------------------------------------------------ | ------------------------ |
-| `Measurement`     | one session, named like the load, device kind other, provenance measured |                          |
-| `charge`          | one string of the session, naming the load                               |                          |
-| `charge` `name`   | string `label`                                                           | percent escapes resolved |
-| `charge` `note`   | string `note`                                                            | percent escapes resolved |
-| `charge` `value`  | string `variation` of kind charge                                        | kg to g                  |
-| `shot` `velocity` | a shot of the string                                                     | m/s, as written          |
+| Part of the file            | Record and field                                                         | Conversion                  |
+| --------------------------- | ------------------------------------------------------------------------ | --------------------------- |
+| `Measurement`               | one session, named like the load, device kind other, provenance measured |                             |
+| `charge`                    | one string of the session, naming the load                               |                             |
+| `charge` `name`             | string `label`                                                           | percent escapes resolved    |
+| `charge` `note`             | string `note`                                                            | percent escapes resolved    |
+| `charge` `value`            | string `variation` of kind charge                                        | kg to g                     |
+| `shot` `velocity`           | a shot of the string                                                     | m/s, as written             |
+| `shot` `ignored`            | shot `excluded` when `true`                                              |                             |
+| `Measurement` `ignored`     | every shot of the session `excluded` when `true`                         |                             |
+| `Measurement` `temperature` | session `conditions.airTemperature`                                      | degrees Celsius, as written |
+| `Measurement` `humidity`    | session `conditions.relativeHumidity`, from 0 to 100                     | percent, as written         |
 
 Rules of the measurements:
 
@@ -92,6 +96,8 @@ Rules of the measurements:
 - A shot without a velocity above 0 is not read, with a warning. A charge without such a shot is not read, with a warning, and a series without a charge left gives no session.
 - A charge without a mass above 0 gives a string without a variation, with a warning.
 - A string keeps its first 5000 shots and a session its first 500 strings, the bounds of the session record. A warning names the shots or charges left out.
+- A shot or series marked `ignored` stays in the session with its shots excluded, so the statistics leave them out as the other program does.
+- The air pressure of a series (`airpressure`, bar) is listed as not read: the file does not say whether it is the station pressure or one reduced to sea level, and a session takes the station pressure. A temperature below absolute zero or a humidity outside 0 to 100 is listed as not read.
 - A shot pressure of 0 means not measured. A pressure above 0 has no field in the session record and is listed as not read, as are a shot name, the source of a charge and the display settings of the series and its charges (`index`, `showinreport`, `title`, `expanded`, `expandedstats`, `menu`, `menuvalue`, `menuunit`).
 - The session ids come from the content, like the other records, so importing the file again adds no session. A series that repeats an earlier series of the file with the same content also takes its count among those repeats into the id, so each repeat stays a session of its own.
 
