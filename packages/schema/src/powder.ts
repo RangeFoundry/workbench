@@ -412,8 +412,8 @@ export interface Powder extends z.infer<typeof powder> {}
  * without it single base; undefined without either. A catalog powder with a composition carries
  * this base.
  */
-export function compositionBase(powder: Pick<Powder, 'composition'>): 'single' | 'double' | undefined {
-  const listed = (cas: string) => powder.composition?.some((c) => c.cas === cas && c.max > 0) ?? false
+export function compositionBase({ composition }: Pick<Powder, 'composition'>): 'single' | 'double' | undefined {
+  const listed = (cas: string) => composition?.some((c) => c.cas === cas && c.max > 0) ?? false
   if (listed('55-63-0')) return 'double'
   return listed('9004-70-0') ? 'single' : undefined
 }

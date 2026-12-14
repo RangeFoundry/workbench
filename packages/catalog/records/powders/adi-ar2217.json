@@ -2,9 +2,7 @@
   "id": "adi-ar2217",
   "manufacturer": "adi",
   "name": "AR2217",
-  "aliases": [
-    "Hodgdon H1000"
-  ],
+  "aliases": ["Hodgdon H1000"],
   "country": "AU",
   "propellantBase": "single",
   "composition": [
@@ -36,15 +34,10 @@
       "raw": "<5"
     }
   ],
-  "scope": [
-    "rifle"
-  ],
+  "scope": ["rifle"],
   "interior": {
     "model": "m3",
-    "fitted": [
-      "vivacity",
-      "energy"
-    ],
+    "fitted": ["vivacity", "energy"],
     "vivacity": {
       "value": 0.41219,
       "standardUncertainty": 0.013
@@ -96,33 +89,25 @@
         "source": "adi-world-class-powders-rifle-load-data-page",
         "url": "https://www.adiworldclass.com.au/rifle/",
         "retrieved": "2026-10-13",
-        "fields": [
-          "name"
-        ]
+        "fields": ["name"]
       },
       {
         "source": "adi-load-data-web-pages-rifle-and-pistol-2026-10",
         "url": "https://www.adiworldclass.com.au/data-rifle/",
         "retrieved": "2026-10-13",
-        "fields": [
-          "scope"
-        ]
+        "fields": ["scope"]
       },
       {
         "source": "adi-world-class-powders-faq-is-hodgdon",
         "url": "https://www.adiworldclass.com.au/faq-items/is-hodgdon-propellant-the-same-as-adi-propellant/",
         "retrieved": "2026-10-13",
-        "fields": [
-          "aliases"
-        ]
+        "fields": ["aliases"]
       },
       {
         "source": "adi-load-data-web-pages-rifle-and-pistol-2026-10",
         "url": "https://www.adiworldclass.com.au/data-rifle/",
         "retrieved": "2026-10-13",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -132,18 +117,14 @@
         "source": "adi-world-class-powders-contact-page",
         "url": "https://www.adiworldclass.com.au/contact/",
         "retrieved": "2026-10-19",
-        "fields": [
-          "country"
-        ]
+        "fields": ["country"]
       },
       {
         "source": "hodgdon-sds-extruded-rifle-powders-february-2022",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-extruded-rifle-hodgdon-sds.pdf",
         "retrieved": "2026-12-14",
         "page": "sections 1, 3",
-        "fields": [
-          "propellantBase"
-        ],
+        "fields": ["propellantBase"],
         "kind": "derived"
       },
       {
@@ -151,9 +132,7 @@
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-extruded-rifle-hodgdon-sds.pdf",
         "retrieved": "2026-12-14",
         "page": "sections 1, 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       }
     ]

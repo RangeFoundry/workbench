@@ -2,9 +2,7 @@
   "id": "accurate-tcm",
   "manufacturer": "accurate",
   "name": "TCM",
-  "scope": [
-    "handgun"
-  ],
+  "scope": ["handgun"],
   "grainForm": "ball",
   "propellantBase": "double",
   "composition": [
@@ -110,10 +108,7 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": [
-      "vivacity",
-      "energy"
-    ],
+    "fitted": ["vivacity", "energy"],
     "vivacity": {
       "value": 0.80031,
       "standardUncertainty": 0.18
@@ -166,21 +161,14 @@
         "publisher": "Hodgdon Powder Co.",
         "url": "https://shop.hodgdon.com/accurate-tcm/",
         "retrieved": "2026-10-13",
-        "fields": [
-          "name",
-          "grainForm",
-          "propellantBase",
-          "scope"
-        ],
+        "fields": ["name", "grainForm", "propellantBase", "scope"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/"
       },
       {
         "source": "hodgdon-annual-manual-2025-rifle-and-pistol",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2026/04/AM25.pdf",
         "retrieved": "2026-10-12",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -190,9 +178,7 @@
         "source": "western-powders-handloading-guide-8-0",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/WesternPowdersHandloadingGuide8.0_WEB-1.pdf",
         "retrieved": "2026-10-12",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -200,18 +186,14 @@
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "accurate-sds-no-11fs-tcm",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/09/2022-accurate-no-11-tcm-sds.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       }
     ]

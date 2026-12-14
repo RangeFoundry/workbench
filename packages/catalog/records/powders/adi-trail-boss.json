@@ -2,9 +2,7 @@
   "id": "adi-trail-boss",
   "manufacturer": "adi",
   "name": "Trail Boss",
-  "aliases": [
-    "Hodgdon Trail Boss"
-  ],
+  "aliases": ["Hodgdon Trail Boss"],
   "country": "AU",
   "propellantBase": "single",
   "composition": [
@@ -42,16 +40,10 @@
       "raw": "<1"
     }
   ],
-  "scope": [
-    "rifle",
-    "handgun"
-  ],
+  "scope": ["rifle", "handgun"],
   "interior": {
     "model": "m3",
-    "fitted": [
-      "vivacity",
-      "energy"
-    ],
+    "fitted": ["vivacity", "energy"],
     "vivacity": {
       "value": 4.2588,
       "standardUncertainty": 0.23
@@ -103,33 +95,25 @@
         "source": "adi-world-class-powders-rifle-load-data-page",
         "url": "https://www.adiworldclass.com.au/rifle/",
         "retrieved": "2026-10-13",
-        "fields": [
-          "name"
-        ]
+        "fields": ["name"]
       },
       {
         "source": "adi-load-data-web-pages-rifle-and-pistol-2026-10",
         "url": "https://www.adiworldclass.com.au/data-pistol/",
         "retrieved": "2026-10-13",
-        "fields": [
-          "scope"
-        ]
+        "fields": ["scope"]
       },
       {
         "source": "adi-world-class-powders-faq-is-hodgdon",
         "url": "https://www.adiworldclass.com.au/faq-items/is-hodgdon-propellant-the-same-as-adi-propellant/",
         "retrieved": "2026-10-13",
-        "fields": [
-          "aliases"
-        ]
+        "fields": ["aliases"]
       },
       {
         "source": "adi-load-data-web-pages-rifle-and-pistol-2026-10",
         "url": "https://www.adiworldclass.com.au/data-rifle/",
         "retrieved": "2026-10-13",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -139,18 +123,14 @@
         "source": "adi-world-class-powders-contact-page",
         "url": "https://www.adiworldclass.com.au/contact/",
         "retrieved": "2026-10-19",
-        "fields": [
-          "country"
-        ]
+        "fields": ["country"]
       },
       {
         "source": "hodgdon-sds-trail-boss-february-2022",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-trail-boss-sds.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "propellantBase"
-        ],
+        "fields": ["propellantBase"],
         "kind": "derived"
       },
       {
@@ -158,9 +138,7 @@
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-trail-boss-sds.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       }
     ]

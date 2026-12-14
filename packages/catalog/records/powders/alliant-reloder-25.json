@@ -2,9 +2,7 @@
   "id": "alliant-reloder-25",
   "manufacturer": "alliant",
   "name": "Reloder 25",
-  "scope": [
-    "rifle"
-  ],
+  "scope": ["rifle"],
   "grainForm": "extruded",
   "propellantBase": "double",
   "composition": [
@@ -85,10 +83,7 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": [
-      "vivacity",
-      "energy"
-    ],
+    "fitted": ["vivacity", "energy"],
     "vivacity": {
       "value": 0.4883,
       "standardUncertainty": 0.091
@@ -140,27 +135,21 @@
         "source": "alliant-powder-reloader-s-guide-2023",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": [
-          "name"
-        ]
+        "fields": ["name"]
       },
       {
         "source": "alliant-safety-data-sheet-reloder-series",
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
         "retrieved": "2026-10-13",
         "page": "section 9",
-        "fields": [
-          "grainForm"
-        ],
+        "fields": ["grainForm"],
         "kind": "derived"
       },
       {
         "source": "alliant-reloader-s-guide-2023-metallic-tables",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -168,60 +157,44 @@
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "norma-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "shooters-world-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "title": "Alliant Powder product page, Reloder 25",
         "publisher": "Alliant Powder",
         "url": "https://www.alliantpowder.com/products/powder/reloder25.aspx",
         "retrieved": "2026-11-15",
-        "fields": [
-          "scope"
-        ],
+        "fields": ["scope"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
         "kind": "published"
       },
       {
         "source": "lovex-reloading-guide-2019-edition-1-explosia",
         "page": "55",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "alliant-safety-data-sheet-reloder-series",
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "propellantBase"
-        ],
+        "fields": ["propellantBase"],
         "kind": "derived"
       },
       {
@@ -229,9 +202,7 @@
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       }
     ]

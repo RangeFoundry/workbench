@@ -2,10 +2,7 @@
   "id": "hodgdon-clays",
   "manufacturer": "hodgdon",
   "name": "Clays",
-  "scope": [
-    "handgun",
-    "shotgun"
-  ],
+  "scope": ["handgun", "shotgun"],
   "grainForm": "extruded",
   "propellantBase": "double",
   "composition": [
@@ -81,10 +78,7 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": [
-      "vivacity",
-      "energy"
-    ],
+    "fitted": ["vivacity", "energy"],
     "vivacity": {
       "value": 4.3294,
       "standardUncertainty": 0.22
@@ -138,21 +132,14 @@
         "publisher": "Hodgdon Powder Co.",
         "url": "https://shop.hodgdon.com/hodgdon-clays/",
         "retrieved": "2026-11-14",
-        "fields": [
-          "name",
-          "grainForm",
-          "scope",
-          "note"
-        ],
+        "fields": ["name", "grainForm", "scope", "note"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/"
       },
       {
         "source": "hodgdon-annual-manual-2025-rifle-and-pistol",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2026/04/AM25.pdf",
         "retrieved": "2026-10-12",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -160,37 +147,27 @@
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "lovex-reloading-guide-2019-edition-1-explosia",
         "page": "55",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "hodgdon-sds-double-base-powders-clays-universal-international-february-2022",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-clays-family-sds.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "propellantBase"
-        ],
+        "fields": ["propellantBase"],
         "kind": "derived"
       },
       {
@@ -198,9 +175,7 @@
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-clays-family-sds.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       }
     ]

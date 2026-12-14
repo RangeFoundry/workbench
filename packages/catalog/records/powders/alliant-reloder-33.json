@@ -3,9 +3,7 @@
   "manufacturer": "alliant",
   "name": "Reloder 33",
   "country": "US",
-  "scope": [
-    "rifle"
-  ],
+  "scope": ["rifle"],
   "grainForm": "extruded",
   "propellantBase": "double",
   "perforation": "single",
@@ -84,52 +82,38 @@
         "source": "alliant-powder-reloader-s-guide-2023",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": [
-          "name"
-        ]
+        "fields": ["name"]
       },
       {
         "source": "alliant-safety-data-sheet-for-reloder-17-26-33",
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_17_26_33_50_SDS_NA.pdf",
         "retrieved": "2026-10-13",
         "page": "section 9",
-        "fields": [
-          "grainForm"
-        ],
+        "fields": ["grainForm"],
         "kind": "derived"
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "shooters-world-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "alliant-safety-data-sheet-for-reloder-17-26-33",
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_17_26_33_50_SDS_NA.pdf",
         "retrieved": "2026-11-15",
         "page": "p. 2",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       },
       {
@@ -137,9 +121,7 @@
         "publisher": "Alliant Powder",
         "url": "https://www.alliantpowder.com/products/powder/reloder33.aspx",
         "retrieved": "2026-11-15",
-        "fields": [
-          "scope"
-        ],
+        "fields": ["scope"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
         "kind": "published"
       },
@@ -148,9 +130,7 @@
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_17_26_33_50_SDS_NA.pdf",
         "retrieved": "2026-11-15",
         "page": "section 1",
-        "fields": [
-          "country"
-        ],
+        "fields": ["country"],
         "kind": "published"
       },
       {
@@ -158,9 +138,7 @@
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_17_26_33_50_SDS_NA.pdf",
         "retrieved": "2026-11-15",
         "page": "section 14",
-        "fields": [
-          "transport"
-        ],
+        "fields": ["transport"],
         "kind": "published"
       },
       {
@@ -168,9 +146,7 @@
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_17_26_33_50_SDS_NA.pdf",
         "retrieved": "2026-11-15",
         "page": "section 9",
-        "fields": [
-          "perforation"
-        ],
+        "fields": ["perforation"],
         "kind": "published"
       },
       {
@@ -178,9 +154,7 @@
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_17_26_33_50_SDS_NA.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "propellantBase"
-        ],
+        "fields": ["propellantBase"],
         "kind": "derived"
       }
     ]

@@ -2,12 +2,8 @@
   "id": "alliant-reloder-16",
   "manufacturer": "alliant",
   "name": "Reloder 16",
-  "aliases": [
-    "Alliant Reloder TS16"
-  ],
-  "scope": [
-    "rifle"
-  ],
+  "aliases": ["Alliant Reloder TS16"],
+  "scope": ["rifle"],
   "grainForm": "extruded",
   "propellantBase": "double",
   "composition": [
@@ -60,10 +56,7 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": [
-      "vivacity",
-      "energy"
-    ],
+    "fitted": ["vivacity", "energy"],
     "vivacity": {
       "value": 0.75588,
       "standardUncertainty": 0.097
@@ -115,18 +108,14 @@
         "source": "alliant-powder-reloader-s-guide-2023",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": [
-          "name"
-        ]
+        "fields": ["name"]
       },
       {
         "source": "alliant-powder-reloader-s-guide-2023",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
         "page": "70-95",
-        "fields": [
-          "aliases"
-        ],
+        "fields": ["aliases"],
         "kind": "derived"
       },
       {
@@ -134,9 +123,7 @@
         "publisher": "Alliant Powder",
         "url": "https://www.alliantpowder.com/reloaders/Powder.aspx?powderid=41",
         "retrieved": "2026-11-19",
-        "fields": [
-          "aliases"
-        ],
+        "fields": ["aliases"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
         "kind": "derived"
       },
@@ -145,31 +132,23 @@
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
         "retrieved": "2026-10-13",
         "page": "section 9",
-        "fields": [
-          "grainForm"
-        ],
+        "fields": ["grainForm"],
         "kind": "derived"
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "title": "Alliant Powder product page, Reloder 16",
         "publisher": "Alliant Powder",
         "url": "https://www.alliantpowder.com/products/powder/reloder16.aspx",
         "retrieved": "2026-11-15",
-        "fields": [
-          "scope"
-        ],
+        "fields": ["scope"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
         "kind": "published"
       },
@@ -177,9 +156,7 @@
         "source": "alliant-reloader-s-guide-2023-metallic-tables",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -190,9 +167,7 @@
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "propellantBase"
-        ],
+        "fields": ["propellantBase"],
         "kind": "derived"
       },
       {
@@ -200,9 +175,7 @@
         "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       }
     ]

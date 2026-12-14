@@ -3,9 +3,7 @@
   "manufacturer": "reload-swiss",
   "name": "RS52",
   "country": "CH",
-  "scope": [
-    "rifle"
-  ],
+  "scope": ["rifle"],
   "grainForm": "extruded",
   "propellantBase": "double",
   "grainDimensions": {
@@ -62,10 +60,7 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": [
-      "vivacity",
-      "energy"
-    ],
+    "fitted": ["vivacity", "energy"],
     "vivacity": {
       "value": 0.53764,
       "standardUncertainty": 0.016
@@ -119,19 +114,14 @@
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS52/RS52-EN.pdf",
         "retrieved": "2026-10-13",
-        "fields": [
-          "name",
-          "grainForm"
-        ],
+        "fields": ["name", "grainForm"],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint"
       },
       {
         "source": "reload-swiss-loading-data-web-table-2026-10-12",
         "url": "https://www.reload-swiss.com/en/loading-data/rs-loading-data",
         "retrieved": "2026-10-12",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -139,26 +129,18 @@
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "title": "Reload Swiss data sheet RS52 (EN)",
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS52/RS52-EN.pdf",
         "retrieved": "2026-11-15",
-        "fields": [
-          "country",
-          "bulkDensity",
-          "scope"
-        ],
+        "fields": ["country", "bulkDensity", "scope"],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "kind": "published"
       },
@@ -167,10 +149,7 @@
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS52/RS52-EN.pdf",
         "retrieved": "2026-11-15",
-        "fields": [
-          "grainDimensions",
-          "heatOfExplosion"
-        ],
+        "fields": ["grainDimensions", "heatOfExplosion"],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "kind": "published"
       },
@@ -182,9 +161,7 @@
         "retrieved": "2026-12-14",
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "page": "section 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       },
       {
@@ -195,9 +172,7 @@
         "retrieved": "2026-12-14",
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "page": "section 3",
-        "fields": [
-          "propellantBase"
-        ],
+        "fields": ["propellantBase"],
         "kind": "derived"
       },
       {
@@ -206,9 +181,7 @@
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS52/RS52-EN.pdf",
         "retrieved": "2026-10-13",
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
-        "fields": [
-          "note"
-        ],
+        "fields": ["note"],
         "kind": "published"
       }
     ]

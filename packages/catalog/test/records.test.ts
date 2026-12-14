@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
 import type { Powder } from '@rangefoundry/schema'
+import { describe, expect, it } from 'vitest'
 import { type Bundle, checkRecords } from '../src/records.ts'
 import { bundle } from './bundle.ts'
 

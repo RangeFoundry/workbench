@@ -3,9 +3,7 @@
   "manufacturer": "reload-swiss",
   "name": "RS12",
   "country": "CH",
-  "scope": [
-    "handgun"
-  ],
+  "scope": ["handgun"],
   "grainForm": "extruded",
   "propellantBase": "single",
   "perforation": "single",
@@ -56,10 +54,7 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": [
-      "vivacity",
-      "energy"
-    ],
+    "fitted": ["vivacity", "energy"],
     "vivacity": {
       "value": 2.7452,
       "standardUncertainty": 0.14
@@ -111,18 +106,13 @@
         "source": "reload-swiss-data-sheet-rs12-en",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS12/RS12-EN.pdf",
         "retrieved": "2026-10-13",
-        "fields": [
-          "name",
-          "grainForm"
-        ]
+        "fields": ["name", "grainForm"]
       },
       {
         "source": "reload-swiss-loading-data-web-table-2026-10-12",
         "url": "https://www.reload-swiss.com/en/loading-data/rs-loading-data",
         "retrieved": "2026-10-12",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -130,36 +120,24 @@
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "reload-swiss-data-sheet-rs12-en",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS12/RS12-EN.pdf",
         "retrieved": "2026-11-15",
-        "fields": [
-          "country",
-          "bulkDensity",
-          "scope"
-        ],
+        "fields": ["country", "bulkDensity", "scope"],
         "kind": "published"
       },
       {
         "source": "reload-swiss-data-sheet-rs12-en",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS12/RS12-EN.pdf",
         "retrieved": "2026-11-15",
-        "fields": [
-          "perforation",
-          "grainDimensions",
-          "heatOfExplosion"
-        ],
+        "fields": ["perforation", "grainDimensions", "heatOfExplosion"],
         "kind": "published"
       },
       {
@@ -170,9 +148,7 @@
         "retrieved": "2026-12-14",
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "page": "section 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       },
       {
@@ -183,9 +159,7 @@
         "retrieved": "2026-12-14",
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "page": "section 3",
-        "fields": [
-          "propellantBase"
-        ],
+        "fields": ["propellantBase"],
         "kind": "derived"
       }
     ]

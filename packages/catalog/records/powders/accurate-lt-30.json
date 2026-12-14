@@ -2,9 +2,7 @@
   "id": "accurate-lt-30",
   "manufacturer": "accurate",
   "name": "LT-30",
-  "scope": [
-    "rifle"
-  ],
+  "scope": ["rifle"],
   "grainForm": "extruded",
   "propellantBase": "single",
   "composition": [
@@ -57,10 +55,7 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": [
-      "vivacity",
-      "energy"
-    ],
+    "fitted": ["vivacity", "energy"],
     "vivacity": {
       "value": 0.83482,
       "standardUncertainty": 0.029
@@ -113,21 +108,14 @@
         "publisher": "Hodgdon Powder Co.",
         "url": "https://shop.hodgdon.com/accurate-lt-30/",
         "retrieved": "2026-10-13",
-        "fields": [
-          "name",
-          "grainForm",
-          "propellantBase",
-          "scope"
-        ],
+        "fields": ["name", "grainForm", "propellantBase", "scope"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/"
       },
       {
         "source": "hodgdon-annual-manual-2025-rifle-and-pistol",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2026/04/AM25.pdf",
         "retrieved": "2026-10-12",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -137,9 +125,7 @@
         "source": "western-powders-handloading-guide-8-0",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/WesternPowdersHandloadingGuide8.0_WEB-1.pdf",
         "retrieved": "2026-10-12",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -147,18 +133,14 @@
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "accurate-sds-lt-30-lt-32-february-2020",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/06/2022-Accurate-LT30-LT32-SDS.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       }
     ]

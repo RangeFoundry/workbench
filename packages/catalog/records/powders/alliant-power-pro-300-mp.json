@@ -2,10 +2,7 @@
   "id": "alliant-power-pro-300-mp",
   "manufacturer": "alliant",
   "name": "Power Pro 300-MP",
-  "scope": [
-    "rifle",
-    "handgun"
-  ],
+  "scope": ["rifle", "handgun"],
   "grainForm": "ball",
   "propellantBase": "double",
   "composition": [
@@ -70,37 +67,26 @@
         "source": "alliant-powder-reloader-s-guide-2023",
         "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
         "retrieved": "2026-10-13",
-        "fields": [
-          "name"
-        ]
+        "fields": ["name"]
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "shooters-world-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "title": "Alliant Powder product page, Power Pro 300-MP",
         "publisher": "Alliant Powder",
         "url": "https://www.alliantpowder.com/products/powder/power_pro_300.aspx",
         "retrieved": "2026-11-15",
-        "fields": [
-          "grainForm",
-          "scope"
-        ],
+        "fields": ["grainForm", "scope"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
         "kind": "published"
       },
@@ -109,9 +95,7 @@
         "url": "https://www.alliantpowder.com/downloads/sds/PowerProSeries.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "propellantBase"
-        ],
+        "fields": ["propellantBase"],
         "kind": "derived"
       },
       {
@@ -119,9 +103,7 @@
         "url": "https://www.alliantpowder.com/downloads/sds/PowerProSeries.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       }
     ]

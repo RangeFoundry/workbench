@@ -2,12 +2,8 @@
   "id": "imr-8208-xbr",
   "manufacturer": "imr",
   "name": "8208 XBR",
-  "aliases": [
-    "ADI Bench Mark 8208"
-  ],
-  "scope": [
-    "rifle"
-  ],
+  "aliases": ["ADI Bench Mark 8208"],
+  "scope": ["rifle"],
   "grainForm": "extruded",
   "propellantBase": "single",
   "composition": [
@@ -64,10 +60,7 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": [
-      "vivacity",
-      "energy"
-    ],
+    "fitted": ["vivacity", "energy"],
     "vivacity": {
       "value": 0.63737,
       "standardUncertainty": 0.01
@@ -120,29 +113,20 @@
         "publisher": "Hodgdon Powder Co.",
         "url": "https://shop.hodgdon.com/imr-8208-xbr/",
         "retrieved": "2026-10-13",
-        "fields": [
-          "name",
-          "grainForm",
-          "propellantBase",
-          "scope"
-        ],
+        "fields": ["name", "grainForm", "propellantBase", "scope"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/"
       },
       {
         "source": "adi-world-class-powders-faq-is-hodgdon",
         "url": "https://www.adiworldclass.com.au/faq-items/is-hodgdon-propellant-the-same-as-adi-propellant/",
         "retrieved": "2026-10-13",
-        "fields": [
-          "aliases"
-        ]
+        "fields": ["aliases"]
       },
       {
         "source": "hodgdon-annual-manual-2025-rifle-and-pistol",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2026/04/AM25.pdf",
         "retrieved": "2026-10-12",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -150,30 +134,22 @@
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "imr-sds-8208-xbr-february-2022",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-imr-8208xbr-sds.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       }
     ]

@@ -3,9 +3,7 @@
   "manufacturer": "norma",
   "name": "217",
   "propellantBase": "double",
-  "scope": [
-    "rifle"
-  ],
+  "scope": ["rifle"],
   "bulkDensity": {
     "value": 0.89
   },
@@ -78,10 +76,7 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": [
-      "vivacity",
-      "energy"
-    ],
+    "fitted": ["vivacity", "energy"],
     "vivacity": {
       "value": 0.38735,
       "standardUncertainty": 0.031
@@ -134,18 +129,14 @@
         "publisher": "Norma",
         "url": "https://www.norma-ammunition.com/products/components/gunpowder/norma-217---20902175",
         "retrieved": "2026-10-13",
-        "fields": [
-          "name"
-        ],
+        "fields": ["name"],
         "terms": "https://www.norma-ammunition.com/about-norma/impressum"
       },
       {
         "source": "norma-reloading-data-web-pages-2026-10-13",
         "url": "https://www.norma-ammunition.com/reloading",
         "retrieved": "2026-10-13",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -153,37 +144,26 @@
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "norma-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "title": "Norma product page, Norma 217",
         "publisher": "Norma",
         "url": "https://www.norma-ammunition.com/products/components/gunpowder/norma-217---20902175",
         "retrieved": "2026-11-15",
-        "fields": [
-          "bulkDensity",
-          "scope"
-        ],
+        "fields": ["bulkDensity", "scope"],
         "terms": "https://www.norma-ammunition.com/about-norma/impressum",
         "kind": "published"
       },
@@ -195,9 +175,7 @@
         "retrieved": "2026-12-14",
         "terms": "https://www.norma-ammunition.com/about-norma/impressum",
         "page": "section 3",
-        "fields": [
-          "propellantBase"
-        ],
+        "fields": ["propellantBase"],
         "kind": "derived"
       },
       {
@@ -208,9 +186,7 @@
         "retrieved": "2026-12-14",
         "terms": "https://www.norma-ammunition.com/about-norma/impressum",
         "page": "section 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       }
     ]

@@ -2,13 +2,8 @@
   "id": "hodgdon-700-x",
   "manufacturer": "hodgdon",
   "name": "700-X",
-  "aliases": [
-    "Hodgdon Hi-Skor 700-X"
-  ],
-  "scope": [
-    "handgun",
-    "shotgun"
-  ],
+  "aliases": ["Hodgdon Hi-Skor 700-X"],
+  "scope": ["handgun", "shotgun"],
   "grainForm": "flake",
   "propellantBase": "double",
   "composition": [
@@ -68,10 +63,7 @@
   ],
   "interior": {
     "model": "m3",
-    "fitted": [
-      "vivacity",
-      "energy"
-    ],
+    "fitted": ["vivacity", "energy"],
     "vivacity": {
       "value": 3.4214,
       "standardUncertainty": 0.1
@@ -124,21 +116,13 @@
         "source": "hodgdon-powder-co-product-page-700x-shotshell",
         "url": "https://shop.hodgdon.com/hodgdon-hi-skor-700-x/",
         "retrieved": "2026-11-14",
-        "fields": [
-          "name",
-          "grainForm",
-          "aliases",
-          "scope",
-          "note"
-        ]
+        "fields": ["name", "grainForm", "aliases", "scope", "note"]
       },
       {
         "source": "hodgdon-annual-manual-2025-rifle-and-pistol",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2026/04/AM25.pdf",
         "retrieved": "2026-10-12",
-        "fields": [
-          "interior"
-        ],
+        "fields": ["interior"],
         "kind": "fitted",
         "run": {
           "version": "40b22919fd09b0cb"
@@ -146,30 +130,22 @@
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "hodgdon-sds-double-base-powders-700x-800x-february-2022",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-hodgdon-700x-sds.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "propellantBase"
-        ],
+        "fields": ["propellantBase"],
         "kind": "derived"
       },
       {
@@ -177,9 +153,7 @@
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-hodgdon-700x-sds.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       }
     ]

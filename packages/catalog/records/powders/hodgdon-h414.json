@@ -151,18 +151,14 @@
     "sources": [
       {
         "source": "lee-precision-powder-vmds-2024-01-08",
-        "fields": [
-          "bulkDensity"
-        ],
+        "fields": ["bulkDensity"],
         "kind": "published"
       },
       {
         "source": "lee-precision-knowledge-base-vmd-explanation",
         "url": "https://support.leeprecision.net/en/knowledgebase/article/vmd-explanation",
         "retrieved": "2026-10-08",
-        "fields": [
-          "bulkDensity"
-        ],
+        "fields": ["bulkDensity"],
         "kind": "published"
       },
       {
@@ -170,9 +166,7 @@
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-hodgdon-spherical-powders-sds.pdf",
         "retrieved": "2026-10-12",
         "page": "pp. 2-3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       },
       {
@@ -181,44 +175,32 @@
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-hodgdon-spherical-powders-sds.pdf",
         "retrieved": "2026-10-12",
         "page": "1",
-        "fields": [
-          "grainForm"
-        ],
+        "fields": ["grainForm"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/",
         "kind": "derived"
       },
       {
         "source": "vihtavuori-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "norma-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "shooters-world-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "hodgdon-sds-spherical-powders-february-2022",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-hodgdon-spherical-powders-sds.pdf",
         "retrieved": "2026-11-15",
         "page": "p. 1",
-        "fields": [
-          "country"
-        ],
+        "fields": ["country"],
         "kind": "published"
       },
       {
@@ -226,26 +208,20 @@
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-hodgdon-spherical-powders-sds.pdf",
         "retrieved": "2026-11-15",
         "page": "pp. 1, 10",
-        "fields": [
-          "transport"
-        ],
+        "fields": ["transport"],
         "kind": "published"
       },
       {
         "source": "lovex-reloading-guide-2019-edition-1-explosia",
         "page": "55",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "hodgdon-sds-spherical-powders-february-2022",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-hodgdon-spherical-powders-sds.pdf",
         "retrieved": "2026-12-14",
         "page": "pp. 2-3",
-        "fields": [
-          "propellantBase"
-        ],
+        "fields": ["propellantBase"],
         "kind": "derived"
       }
     ]

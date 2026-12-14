@@ -59,30 +59,22 @@
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2026/04/AM25.pdf",
         "retrieved": "2026-10-12",
         "page": "149",
-        "fields": [
-          "name"
-        ]
+        "fields": ["name"]
       },
       {
         "source": "reload-swiss-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "shooters-world-burn-rate-2026-11-14",
-        "fields": [
-          "burnRateCharts"
-        ]
+        "fields": ["burnRateCharts"]
       },
       {
         "source": "imr-sds-double-base-powders-february-2022",
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-imr-red-blue-green-sds.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "propellantBase"
-        ],
+        "fields": ["propellantBase"],
         "kind": "derived"
       },
       {
@@ -90,9 +82,7 @@
         "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-imr-red-blue-green-sds.pdf",
         "retrieved": "2026-12-14",
         "page": "section 3",
-        "fields": [
-          "composition"
-        ],
+        "fields": ["composition"],
         "kind": "published"
       }
     ]
