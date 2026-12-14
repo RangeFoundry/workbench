@@ -1330,9 +1330,6 @@ importers:
       '@rangefoundry/svg-drawings':
         specifier: workspace:*
         version: link:../packages/svg-drawings
-      '@rangefoundry/units':
-        specifier: workspace:*
-        version: link:../packages/units
       '@rangefoundry/web':
         specifier: workspace:*
         version: link:../apps/web
