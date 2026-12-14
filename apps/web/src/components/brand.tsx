@@ -13,7 +13,7 @@ loadEnglish(alphaEnglish)
 
 const name = 'RangeFoundry Workbench'
 
-/** The theme's wordmark picked by CSS before hydration as in `ThemeSwitch`, the alpha tag beside it (globals.css); `full` shows the whole wordmark, else its mark. */
+/** The theme's wordmark picked by CSS before hydration as in `ThemeSwitch`, the alpha tag beside it (shell.css); `full` shows the whole wordmark, else its mark. */
 export function Brand({ full }: { full?: boolean }) {
   const note = useId()
   const { i18n } = useLingui()

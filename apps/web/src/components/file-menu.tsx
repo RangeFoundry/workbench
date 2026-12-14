@@ -2,6 +2,7 @@ import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { Button, Group, Kbd, Menu, Textarea } from '@mantine/core'
 import { type EmbeddedFile, parseRef, type UserRecord, type UserRecordKind } from '@rangefoundry/schema'
+import { BarStatus } from '@rangefoundry/ui'
 import { ChevronDown, FolderOpen } from 'lucide-react'
 import {
   type Dispatch,
@@ -73,7 +74,6 @@ import { AppModal } from './app-modal.tsx'
 import { confirmDialog } from './confirm.tsx'
 import { focusBack } from './focus-back.ts'
 import type { ImportEntry, TablesEntry } from './import-entry.tsx'
-import { BarStatus } from './page-bar.tsx'
 import { useReportOptions } from './report-host.ts'
 import { useShortcuts } from './shortcuts.tsx'
 

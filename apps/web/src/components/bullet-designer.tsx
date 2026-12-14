@@ -154,7 +154,7 @@ const StartSearch = memo(function StartSearch({
   const names = useManufacturerNames()
   const { i18n } = useLingui()
   return (
-    // pinned at the top of the Parameters while the fields scroll (globals.css)
+    // pinned at the top of the Parameters while the fields scroll (designers.css)
     <div className="designer-start">
       <RecordSearch<BulletSummary>
         kind="bullets"

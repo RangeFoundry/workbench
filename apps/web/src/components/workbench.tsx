@@ -71,6 +71,7 @@ import { useLoadTabs } from './use-load-tabs.ts'
 import { useLotRows } from './use-lot-rows.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
 import { useWorkbenchState } from './use-workbench-load.ts'
+import { modelFields, powderMoreFields } from './workbench-card-fields.ts'
 import {
   ChargeTargetOpen,
   InputEcho,
@@ -79,7 +80,8 @@ import {
   type ResultState,
   useResult,
 } from './workbench-context.ts'
-import { emptyStep, InputCards, modelFields, powderMoreFields, StartCard } from './workbench-inputs.tsx'
+import { InputCards, StartCard } from './workbench-inputs.tsx'
+import { emptyStep } from './workbench-ladder-inputs.tsx'
 import {
   derived,
   type Outcome,

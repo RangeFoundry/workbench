@@ -157,7 +157,7 @@ export function SafetyDialog() {
   )
 }
 
-/** An amber outline and icon with ink text (`.safety-light` in globals.css), labeled in every bar but a 320 px top bar, screen only. */
+/** An amber outline and icon with ink text (`.safety-light` in page-bar.css), labeled in every bar but a 320 px top bar, screen only. */
 export function SafetyBarButton({ className }: { className?: string }) {
   const { i18n } = useLingui()
   return (

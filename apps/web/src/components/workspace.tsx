@@ -18,7 +18,7 @@ export type WorkspaceHandle = {
   showRange: () => void
 }
 
-/** Below 48em the two are tabs with a readout bar under the inputs; from 48em CSS hides the tab list and shows both panels, side by side from 62em (`globals.css`). */
+/** Below 48em the two are tabs with a readout bar under the inputs; from 48em CSS hides the tab list and shows both panels, side by side from 62em (`workbench.css`). */
 export function Workspace({
   inputs,
   results,

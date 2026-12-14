@@ -1182,7 +1182,7 @@
     --ai-size: 2.75rem;
   }
 
-  /* the card's row: label, minus, the value with its unit, plus; only where the card's row grid sets its columns (globals.css) */
+  /* the card's row: label, minus, the value with its unit, plus; only where the card's row grid sets its columns (workbench-cards.css) */
   @media (width < 48em), (width >= 62em) {
     .workbench .workspace-inputs .mantine-InputWrapper-root:has(> .field-step) {
       grid-template-columns: minmax(0, 1fr) auto calc(var(--value-col) + var(--unit-col)) auto;
@@ -1621,14 +1621,14 @@ html:root {
     padding: 0;
   }
 
-  /* as .page-main in globals.css: a window-high main printed an empty second page after a one-page record */
+  /* as .page-main in records.css: a window-high main printed an empty second page after a one-page record */
   .page-shell .mantine-AppShell-main {
     min-height: 0;
     padding-inline-start: 0;
   }
 }
 
-/* the navigation's lists per section, and its rows as 44 px targets as .drawer-nav in globals.css gives them (WCAG 2.5.5) */
+/* the navigation's lists per section, and its rows as 44 px targets as .drawer-nav in theme.css gives them (WCAG 2.5.5) */
 .nav-section {
   margin: 0;
   padding: 0;

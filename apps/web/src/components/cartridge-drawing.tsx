@@ -241,7 +241,7 @@ function Undrawn({ list, side }: { list: Figure[]; side?: Side | undefined }) {
   )
 }
 
-/** The printed sheet's drawing column (A4, globals.css): its width, and the height the two drawings of a variant share, mm. */
+/** The printed sheet's drawing column (A4, print-sheets.css): its width, and the height the two drawings of a variant share, mm. */
 const printColumn = { width: 72, height: 160 }
 /** Life size, else the largest of these reductions that fits. */
 const reductions = [1, 0.8, 2 / 3, 0.5, 0.4, 1 / 3, 0.25]
@@ -562,7 +562,7 @@ function Outline({
     <figure
       className="drawing-figure"
       data-view={combined ? 'combined' : switchable ? shown : undefined}
-      // the record page's two panels keep the drawing this wide (globals.css)
+      // the record page's two panels keep the drawing this wide (records.css)
       style={{ '--figure-readable': readableWidth(model) } as CSSProperties}
     >
       {switchable && (
@@ -576,7 +576,7 @@ function Outline({
         tallest={tallest}
         linked={linked}
         reserve={reserve}
-        // the designer's figure: its CSS keeps the text 11 px (globals.css)
+        // the designer's figure: its CSS keeps the text 11 px (designers.css)
         readable={switchable}
       />
       {print && (

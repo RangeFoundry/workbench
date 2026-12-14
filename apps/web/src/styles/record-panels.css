@@ -1,0 +1,573 @@
+/* page template: titled panels (panel.tsx, and the class on the lists' table box, the
+   comparison, the designers, the shot groups' side columns and the firearm library), one spacing
+   token, the icon spec strip. Flat on phones and in print; the workbench has none. */
+:root {
+  --panel-gap: var(--space-sm);
+  --panel-pad: var(--space-sm);
+}
+
+:is(#home-tools, #home-library, #home-more, .session-result) {
+  --panel-gap: var(--space-md);
+  --panel-pad: var(--space-md);
+}
+
+.page-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-xs);
+  min-height: var(--size-field);
+}
+
+main .page-panel-head > .page-panel-title {
+  flex: 1 0 auto;
+  margin: 0;
+}
+
+@media screen {
+  @container page (width >= 48em) {
+    :is(.page-panel, .designer .workspace-results, .library-list, .library-editor) {
+      padding: 0 var(--panel-pad) var(--panel-pad);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+    }
+
+    .page-panel.page-panel-flush {
+      padding: 0;
+    }
+
+    main .page-panel table {
+      margin-block: 0;
+    }
+
+    .page-panel > .page-panel-head {
+      margin: 0 calc(-1 * var(--panel-pad)) var(--space-2xs);
+      padding: var(--space-2xs) var(--panel-pad);
+      border-bottom: 1px solid var(--line);
+      border-start-start-radius: var(--radius-card);
+      border-start-end-radius: var(--radius-card);
+      background: var(--surface-alt);
+    }
+
+    .cartridge-record .page-panel > .page-panel-head {
+      padding-block: 0;
+    }
+
+    :is(.designer .workspace-results, .library-list, .library-editor) {
+      padding-top: var(--panel-pad);
+    }
+
+    .page-panel + .page-panel,
+    .burn-overlay + .no-curve {
+      margin-top: var(--panel-gap);
+    }
+  }
+}
+
+@media screen {
+  @container page (width < 48em) {
+    .page-panel {
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+  }
+}
+
+@media print {
+  :is(.page-panel, .designer .workspace-results, .library-list, .library-editor) {
+    padding: 0;
+    border: 0;
+    background: none;
+    break-inside: avoid;
+  }
+
+  .page-panel > .page-panel-head {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
+
+/* the cartridge record: the record's client scope adds no box; the Dimensions panel fills
+   the window's height from 62em, its table the one scroll box, so a filter moves nothing */
+.record-scope {
+  display: contents;
+}
+
+@media screen {
+  main .side-values {
+    width: 100%;
+  }
+}
+
+/* beside the drawing the table is as wide as its content: the drawing keeps the rest, whole */
+@media screen {
+  @container page (width >= 48em) {
+    main .side-values {
+      width: auto;
+    }
+
+    main .side-values :is(th, td) {
+      padding-inline: var(--space-2xs);
+    }
+
+    main .side-values td.num {
+      min-width: 0;
+    }
+
+    main .side-values tbody th {
+      min-width: 2.25rem;
+    }
+  }
+}
+
+/* the cartridge record's link to its bullets, in the fact row: not printed, the sheet keeps the
+   drawings and tables */
+@media print {
+  .cartridge-bullets {
+    display: none;
+  }
+}
+
+/* a record without values: the one line where the panels would be */
+.record-gap {
+  margin: 0 0 var(--space-xs);
+  color: var(--muted);
+}
+
+/* the bullet record's drawing: scaled with its panel, at most as tall as the window leaves room for and 420 px, so its dimension text reads near the page's text size */
+@media screen {
+  .bullet-record .record-figure .drawing.screen-only {
+    width: 100%;
+    height: auto;
+    max-height: min(calc(100svh - 14rem), 420px);
+    margin-inline: auto;
+  }
+}
+
+/* the bullet data: the value column stays close to its label */
+.bullet-record .symbol-table {
+  max-width: 40em;
+}
+
+/* the record's primary action on a phone and tablet, where the bar keeps it behind Page actions */
+.record-phone-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-xs);
+}
+
+/* a designer's "Use in this load": in the drawing's head, over the drawing on a phone */
+.designer-head-action,
+.designer-phone-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.designer-head-action {
+  margin-inline-start: auto;
+}
+
+.designer-phone-action {
+  margin: 0 0 var(--space-xs);
+}
+
+@container page (width < 48em) {
+  .designer-head-action {
+    display: none;
+  }
+}
+
+@container page (width >= 48em) {
+  .designer-phone-action {
+    display: none;
+  }
+}
+
+/* the page's width, as the page bar's: a record in the narrow side pane keeps it too */
+@container page (width >= 75em) {
+  .record-phone-action {
+    display: none;
+  }
+}
+
+@media print {
+  .record-phone-action,
+  .designer-head-action,
+  .designer-phone-action {
+    display: none;
+  }
+}
+
+/* the bullet and powder records' badges: in the strip's right end from 48em, the line under the
+   title below it; never in the bar, where they cut a long name */
+:is(.bullet-record, .record-chart) .page-bar .record-badge {
+  display: none;
+}
+
+.fact-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+@container page (width < 48em) {
+  .fact-tags {
+    display: none;
+  }
+}
+
+@container page (width >= 48em) {
+  :is(.bullet-record, .record-chart) .record-facts {
+    display: none;
+  }
+}
+
+@container page (width < 48em) {
+  :is(.bullet-record, .record-chart) .record-facts {
+    display: block;
+  }
+}
+
+/* a symbol table (FieldPanel): the symbol set off, the unit muted after the value, the search
+   between the panel's title row and the table */
+.symbol-table .field-symbol {
+  width: 3.5rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+main .symbol-table tbody th {
+  font-weight: 400;
+}
+
+.symbol-table td:not(.num) {
+  min-width: 0;
+}
+
+.symbol-table td.num {
+  min-width: 5rem;
+}
+
+.symbol-table .field-unit-cell {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.field-search {
+  margin: var(--space-2xs) 0 var(--space-xs);
+}
+
+.coefficient-table .field-note-cell {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* the bullet record's cartridges: names in columns of 24 px rows, a filter above, the list
+   scrolls inside its panel from 62em */
+.bullet-cartridges ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  column-gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.bullet-cartridges li {
+  display: flex;
+  align-items: center;
+  min-height: 1.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bullet-cartridges .page-panel-head .field-note {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+@media screen {
+  @container page (width >= 62em) {
+    .bullet-cartridges {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      max-height: 16rem;
+    }
+
+    .bullet-cartridges .scroll {
+      position: relative;
+      min-height: 0;
+      overflow: auto;
+    }
+  }
+}
+
+/* touch: one name per 44 px row */
+@media (pointer: coarse) {
+  .bullet-cartridges ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bullet-cartridges li {
+    min-height: 2.75rem;
+  }
+}
+
+/* paper: the names as one run of text, not a grid of links */
+@media print {
+  .bullet-cartridges ul {
+    display: block;
+    font-size: 7pt;
+  }
+
+  .bullet-cartridges li {
+    display: inline;
+    min-height: 0;
+    white-space: normal;
+  }
+
+  .bullet-cartridges li + li::before {
+    content: ", ";
+  }
+
+  .bullet-cartridges a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+main .cartridge-values .dim-value {
+  display: inline-block;
+  min-width: 2.75rem;
+  text-align: right;
+}
+
+/* the tolerance or limit after the value, in a slot of its own width: the decimals line up */
+main .cartridge-values .dim-slot {
+  display: inline-block;
+  width: calc((var(--slot, 4) + 0.5) * 1ch + 0.25rem);
+  padding-left: var(--space-2xs);
+  text-align: left;
+}
+
+main .cartridge-values .clearance {
+  cursor: help;
+}
+
+/* the head of the tolerance column: as narrow as its slot, the words wrap */
+main .cartridge-values th.dim-slot-cell {
+  white-space: normal;
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.2;
+  vertical-align: bottom;
+}
+
+main .cartridge-values td.dim-slot-cell {
+  padding-left: 0;
+}
+
+/* a word per line where the head is longer than its slot: the column keeps the slot's width */
+.dim-slot-head {
+  display: inline-block;
+  width: min-content;
+}
+
+/* the groups are one tbody each (named for a screen reader): a heavier rule above the next group */
+.side-values tbody + tbody > tr:first-child > :is(th, td) {
+  border-top: 2px solid color-mix(in srgb, var(--muted) 55%, var(--line));
+}
+
+/* the linked hover: color only, so nothing reflows; screen only and without transition */
+@media screen {
+  .drawing .hi {
+    display: none;
+  }
+
+  .drawing .hi.is-hi {
+    display: inline;
+  }
+
+  .drawing .hi-line {
+    fill: none;
+    stroke: var(--draw-highlight);
+    stroke-width: 0.1px;
+  }
+
+  .drawing .hi-tips {
+    fill: var(--draw-highlight);
+  }
+
+  .drawing text.is-hi {
+    fill: var(--draw-highlight);
+  }
+
+  .drawing text[data-symbol] {
+    cursor: pointer;
+  }
+
+  main :is(.cartridge-values, .symbol-table) tbody tr.is-hi > :is(th, td) {
+    background: var(--mantine-color-blue-light);
+  }
+
+  :is(.cartridge-values, .symbol-table) tr.is-pin > :first-child {
+    box-shadow: inset 2px 0 0 var(--draw-highlight);
+  }
+}
+
+/* the Trajectory tab: one view, the holds with Print range card, the inputs, the notes,
+   the chart and the table; from 62em the chart takes the height the results column leaves */
+.trajectory-top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+
+.trajectory-top > .readouts {
+  flex: 1;
+  min-width: 0;
+}
+
+.trajectory-top > .range-card-button {
+  flex: none;
+  margin: var(--space-xs) 0 0;
+}
+
+.trajectory-chart {
+  position: relative;
+}
+
+.trajectory-chart > .stale-line {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0 var(--space-2xs);
+  background: var(--page);
+}
+
+@media screen and (width >= 62em) {
+  .workbench .workbench-centre > [role="tabpanel"]:has(> .trajectory-view),
+  .workbench .trajectory-view,
+  .workbench .trajectory-detail,
+  .workbench .trajectory-chart,
+  .workbench .trajectory-view .line-chart,
+  .workbench .trajectory-view .echart {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+
+  .workbench .trajectory-view .echart > [role="img"] {
+    flex: 1 0 auto;
+    height: auto;
+    /* the axis title's length: a lower chart cuts it and squeezes the plot */
+    min-height: 16rem;
+    contain: size;
+  }
+
+  .workbench .trajectory-top > .range-card-button {
+    margin: 0;
+  }
+
+  /* the direction beside its label like the fields */
+  .workbench .trajectory-view .twist-hand {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7.5rem;
+    align-items: center;
+    column-gap: var(--space-xs);
+  }
+
+  .workbench .trajectory-view .twist-hand > .segment-label {
+    margin: 0;
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  /* the table fits the results column: small type, tight cells */
+  .workbench .trajectory-view table {
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .workbench .trajectory-view :is(th, td) {
+    padding: 0 var(--space-2xs);
+    line-height: 1.25;
+  }
+
+  .workbench .trajectory-view caption {
+    padding: 0;
+    font-size: var(--mantine-font-size-xs);
+    line-height: 1.25;
+  }
+}
+
+/* a wide results column: the inputs beside the notes and the chart, the table below, so the tab
+   fits 1920 x 1080 without scrolling */
+@media screen and (width >= 108em) {
+  .workbench .trajectory-view {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-sm);
+  }
+
+  .workbench .trajectory-view > *,
+  .workbench .trajectory-detail > * {
+    grid-column: 1 / -1;
+  }
+
+  .workbench .trajectory-view > .trajectory-top {
+    grid-row: 1;
+  }
+
+  .workbench .trajectory-view > form {
+    grid-row: 2 / 4;
+    grid-column: 1;
+  }
+
+  .workbench .trajectory-detail {
+    display: contents;
+  }
+
+  .workbench .trajectory-detail > .summary {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  .workbench .trajectory-detail > .trajectory-chart {
+    grid-row: 3;
+    grid-column: 2;
+  }
+
+  /* beside the inputs the row is as high as they are */
+  .workbench .trajectory-view .echart > [role="img"] {
+    min-height: 13rem;
+  }
+}
+
+@media screen {
+  @container page (width < 48em) {
+    /* the search on a row of its own, then Source and Sort, which keep their text and wrap */
+    .directory-filters > .directory-search {
+      flex-basis: 100%;
+      max-width: none;
+    }
+
+    .directory-filters > :is(.source-filter, .sort-select) {
+      display: block;
+      flex: 1 1 0;
+      min-width: 7.5rem;
+    }
+  }
+}

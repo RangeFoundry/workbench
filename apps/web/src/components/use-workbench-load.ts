@@ -190,20 +190,10 @@ import { useManufacturers } from './use-manufacturers.ts'
 import { revealInMore, setMoreOpen } from './use-more-fields.ts'
 import { usePowderTab } from './use-powder-tab.ts'
 import { useSpecValues } from './use-spec-values.ts'
+import { cardKeys, firearmMassSpec, requiredModelKeys } from './workbench-card-fields.ts'
 import type { LoadNotesState } from './workbench-context.ts'
-import {
-  type CartridgeChoice,
-  cardKeys,
-  directionOf,
-  emptyStep,
-  firearmMassSpec,
-  ladderSpec,
-  requiredModelKeys,
-  type SeatingSlotName,
-  seatingSlotNames,
-  seatingStepSpec,
-  temperatureStepSpec,
-} from './workbench-inputs.tsx'
+import { type CartridgeChoice, type SeatingSlotName, seatingSlotNames } from './workbench-inputs.tsx'
+import { directionOf, emptyStep, ladderSpec, seatingStepSpec, temperatureStepSpec } from './workbench-ladder-inputs.tsx'
 import {
   atStep,
   needsNetwork,

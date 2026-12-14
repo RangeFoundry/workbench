@@ -464,7 +464,7 @@ function PhotoTool({
           </>
         )}
       </Flex>
-      {/* data-idle: no reserved message room before a photograph (globals.css) */}
+      {/* data-idle: no reserved message room before a photograph (load-sheets.css) */}
       <div style={{ flex: '1 1 100%' }} data-idle={!loaded}>
         <MessageSlot
           label={i18n._({ id: 'bulletPhoto.messages', message: 'Photograph messages' })}
