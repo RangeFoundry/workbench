@@ -11,7 +11,7 @@ import type { LinguiSay } from '../i18n/translate.ts'
 import { download } from '../lib/download.ts'
 import { readouts, statLines } from '../lib/group-readouts.ts'
 import { repositoryUrl } from '../lib/repository-url.ts'
-import type { Frame } from '../lib/target-editor.ts'
+import { type Frame, groupColour } from '../lib/target-editor.ts'
 import { groupStatisticsOf } from '../lib/target-groups.ts'
 import { exportSize, type ViewBox } from '../lib/target-view.ts'
 import { buildTrainingPayload, reencodeCleanPhoto, trainingIssueUrl } from '../lib/training-submission.ts'
@@ -45,7 +45,7 @@ export function StatsBlock({
     const s = groupStatisticsOf(g)
     if (!s.shotCount) return []
     return [
-      { text: g.name, colour: g.colour },
+      { text: g.name, colour: groupColour(g.colour) },
       ...statLines(s, readouts(s, g.distance), system, translator).map((text) => ({ text })),
       ...(score?.(g) ? [{ text: t('Score {score}', { score: score(g) ?? '' }) }] : []),
     ]
