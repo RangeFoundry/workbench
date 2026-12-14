@@ -45,6 +45,15 @@ it('skips a column in a unit it does not know, with a warning', () => {
   expect(r.warnings).toEqual([{ code: 'weatherUnitUnknown', params: { column: 'Wind Speed', unit: 'B' } }])
 })
 
+it('takes inherited object names neither as a column nor as a unit', () => {
+  const r = parseKestrelLog(
+    kestrelMetric.replace('Wind Speed', 'constructor').replace('Meters,mb,', 'Meters,constructor,'),
+  )
+  expect(r.conditions.stationPressure).toBeUndefined()
+  expect(r.conditions.windSpeed).toBeUndefined()
+  expect(r.warnings).toEqual([{ code: 'weatherUnitUnknown', params: { column: 'Station P.', unit: 'constructor' } }])
+})
+
 it('refuses text without a Time header row', () => {
   expect(refusal(() => parseKestrelLog('Shot,Speed\n1,2800'))).toEqual({ code: 'notKestrel', params: {} })
 })

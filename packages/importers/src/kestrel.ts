@@ -79,7 +79,10 @@ const unitConversions: Record<Quantity, Record<string, (x: number) => number>> =
 const isHeaderRow = (cells: string[]) =>
   cells[0]?.toLowerCase() === 'time' && cells.some((c) => columnOf(c) !== undefined)
 
-const columnOf = (name: string): Quantity | undefined => columnNames[name.toLowerCase().replaceAll('.', '').trim()]
+const columnOf = (name: string): Quantity | undefined => {
+  const key = name.toLowerCase().replaceAll('.', '').trim()
+  return Object.hasOwn(columnNames, key) ? columnNames[key] : undefined
+}
 
 /** The value of `label` in the `Device Information:` block (`Model:,5500L`), when not empty. */
 const deviceValue = (rows: string[][], label: string) =>
@@ -91,7 +94,8 @@ function readColumns(header: string[], units: string[], warnings: WeatherDiagnos
     const quantity = columnOf(name)
     if (!quantity) return []
     const unit = units[index] ?? ''
-    const convert = unitConversions[quantity][unit.toLowerCase()]
+    const known = unitConversions[quantity]
+    const convert = Object.hasOwn(known, unit.toLowerCase()) ? known[unit.toLowerCase()] : undefined
     if (!convert) {
       warnings.push({ code: 'weatherUnitUnknown', params: { column: name, unit } })
       return []

@@ -31,13 +31,28 @@ function columnsOf(cells: string[]) {
 export const isShotMarker = (text: string): boolean =>
   splitLines(text).some((l) => columnsOf(splitDelimited(l)) !== undefined)
 
+type Columns = NonNullable<ReturnType<typeof columnsOf>>
+
+interface ShotRow {
+  cells: string[]
+  /** The line of the row. */
+  row: number
+  columns: Columns
+}
+
+/** A string as written: its shot rows are read only when the date option keeps it. */
 interface MarkerString {
+  label: string | undefined
+  date: string | undefined
+  rows: ShotRow[]
+}
+
+/** A string with its shots read. */
+interface ReadString {
   label: string | undefined
   date: string | undefined
   shots: ChronoShot[]
   temperatures: number[]
-  /** Shot rows without a velocity, warned of only for the strings of the date option's day. */
-  skipped: ChronoDiagnostic[]
 }
 
 /** A sighter or a hidden shot is left out of statistics, the tags naming the reason. */
@@ -47,21 +62,21 @@ function excludedBy(tags: string): string | undefined {
 }
 
 /** The mean of the string's temperatures (degrees Celsius) as its conditions. */
-function conditionsOf(s: MarkerString): { airTemperature: QuantityValue } | undefined {
+function conditionsOf(s: ReadString): { airTemperature: QuantityValue } | undefined {
   if (s.temperatures.length === 0) return undefined
   const mean = s.temperatures.reduce((a, b) => a + b, 0) / s.temperatures.length
   return { airTemperature: { value: roundToMillionths(mean) } }
 }
 
-/** The shot of a shot row, or undefined when its velocity cell is empty or 0 (no speed measured). */
-function readShot(
-  cells: string[],
-  columns: NonNullable<ReturnType<typeof columnsOf>>,
-  options: WorkbookOptions,
-  warnings: ChronoDiagnostic[],
-): ChronoShot | undefined {
+/** Whether a shot row's velocity cell is measured: neither empty nor 0. */
+function measured({ cells, columns }: ShotRow): boolean {
   const cell = cells[columns.velocity] ?? ''
-  if (cell === '' || parseNumber(cell) === 0) return undefined
+  return cell !== '' && parseNumber(cell) !== 0
+}
+
+/** The shot of a measured shot row. */
+function readShot({ cells, columns }: ShotRow, options: WorkbookOptions, warnings: ChronoDiagnostic[]): ChronoShot {
+  const cell = cells[columns.velocity] ?? ''
   const unit = resolveUnit(columns.velocityUnit, options, warnings)
   const shot: ChronoShot = { velocity: parseVelocity(cell, columns.velocityUnit, unit) }
   const excluded = excludedBy(cells[columns.tags] ?? '')
@@ -70,7 +85,7 @@ function readShot(
 }
 
 /** A temperature cell in degrees Celsius, or undefined when it is not a number or its unit is neither C nor F. */
-function temperatureOf(cells: string[], columns: NonNullable<ReturnType<typeof columnsOf>>): number | undefined {
+function temperatureOf({ cells, columns }: ShotRow): number | undefined {
   const t = parseNumber(cells[columns.temperature] ?? '')
   if (Number.isNaN(t)) return undefined
   if (columns.temperatureUnit === 'C') return t
@@ -80,42 +95,41 @@ function temperatureOf(cells: string[], columns: NonNullable<ReturnType<typeof c
 /** The date of a string's row, whose first cell is a date such as `Sep 12 2026`; undefined for any other row. */
 const stringDate = (cell: string) => (/^\p{L}+\.? \d{1,2},? \d{4}$/u.test(cell) ? monthNameDate(cell) : undefined)
 
-/** Adds the shot and the temperature of a shot row (line `row`) to `s`; a row without a velocity is skipped with a warning. */
-function addShotRow(
-  s: MarkerString,
-  { cells, row, columns }: { cells: string[]; row: number; columns: NonNullable<ReturnType<typeof columnsOf>> },
-  options: WorkbookOptions,
-  warnings: ChronoDiagnostic[],
-): void {
-  try {
-    const shot = readShot(cells, columns, options, warnings)
-    if (shot) s.shots.push(shot)
-    else s.skipped.push({ code: 'noVelocity', params: { row } })
-  } catch (e) {
-    throw locatedError(e, { row })
+/** The shots and temperatures of a string; a row without a velocity is skipped with a warning. */
+function readString(s: MarkerString, options: WorkbookOptions, warnings: ChronoDiagnostic[]): ReadString {
+  const read: ReadString = { label: s.label, date: s.date, shots: [], temperatures: [] }
+  for (const r of s.rows) {
+    if (!measured(r)) warnings.push({ code: 'noVelocity', params: { row: r.row } })
+    else {
+      try {
+        read.shots.push(readShot(r, options, warnings))
+      } catch (e) {
+        throw locatedError(e, { row: r.row })
+      }
+    }
+    const t = temperatureOf(r)
+    if (t !== undefined) read.temperatures.push(t)
   }
-  const t = temperatureOf(cells, columns)
-  if (t !== undefined) s.temperatures.push(t)
+  return read
 }
 
-/** The strings of the rows, each from its date row on; shot rows start with an empty cell, and those before a column header row are not read. */
-function readStrings(rows: string[][], options: WorkbookOptions, warnings: ChronoDiagnostic[]): MarkerString[] {
+/** The strings of the rows, each from its date row on; shot rows start with an empty cell, and those before a column header row are not kept. */
+function stringsOf(rows: string[][]): MarkerString[] {
   const strings: MarkerString[] = []
   let current: MarkerString | undefined
   let columns: ReturnType<typeof columnsOf>
   rows.forEach((cells, i) => {
     const date = stringDate(cells[0] ?? '')
     if (date) {
-      current = { label: cells[1] || undefined, date, shots: [], temperatures: [], skipped: [] }
+      current = { label: cells[1] || undefined, date, rows: [] }
       strings.push(current)
       columns = undefined
       return
     }
     const header = columnsOf(cells)
     if (header) columns = header
-    else if (current && columns && cells[0] === '' && cells.length > 1) {
-      addShotRow(current, { cells, row: i + 1, columns }, options, warnings)
-    }
+    else if (current && columns && cells[0] === '' && cells.length > 1)
+      current.rows.push({ cells, row: i + 1, columns })
   })
   return strings
 }
@@ -129,12 +143,11 @@ export function parseShotMarker(text: string, options: WorkbookOptions = {}): Ch
   const rows = splitLines(text).map((l) => splitDelimited(l))
   if (!rows.some((cells) => columnsOf(cells))) refuse('notShotMarker')
   const warnings: ChronoDiagnostic[] = []
-  const all = readStrings(rows, options, warnings)
+  const all = stringsOf(rows)
   const onDay = options.date ? all.filter((s) => s.date === options.date) : all
-  warnings.push(...onDay.flatMap((s) => s.skipped))
-  const kept = onDay.filter((s) => s.shots.length > 0)
+  const kept = onDay.map((s) => readString(s, options, warnings)).filter((s) => s.shots.length > 0)
   if (options.date && kept.length === 0) {
-    const dates = all.flatMap((s) => (s.shots.length > 0 && s.date ? [s.date] : []))
+    const dates = all.flatMap((s) => (s.rows.some(measured) && s.date ? [s.date] : []))
     refuse('noStringOnDate', { date: options.date, dates: [...new Set(dates)] })
   }
   const date = commonDate(

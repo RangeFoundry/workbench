@@ -25,6 +25,18 @@ it('reads an XFR export, named by its Notes row', () => {
   expect(r?.stringLabels).toEqual(['Test load D'])
 })
 
+it('keeps a series whose Notes name starts with ----', () => {
+  const r = parseChrono(magnetoSpeedXfr.replace('Notes,Test load D', 'Notes,---- Test load D ----'))
+  expect(r?.stringLabels).toEqual(['---- Test load D ----'])
+  expect(r?.session.strings.map((s) => s.shots.length)).toEqual([2])
+})
+
+it('reads the velocity of a shot row with an empty unit cell from the Speed column, in the unit the caller names', () => {
+  const r = parseChrono(magnetoSpeedV3.replaceAll(', ft/sec', ','), { velocityUnit: 'ft/s' })
+  expect(r?.session.strings[0]?.shots[0]?.velocity).toEqual({ value: 853.44, raw: '2800' })
+  expect(r?.warnings).toEqual([{ code: 'missingUnitNamedByCaller', params: { unit: 'ft/s' } }])
+})
+
 it('names the row of a velocity that is not a number', () => {
   expect(refusal(() => parseChrono(magnetoSpeedXfr.replace('1,850,', '1,85x,')))).toEqual({
     code: 'velocityNotNumber',

@@ -30,6 +30,11 @@ it('keeps the strings of the date option', () => {
   expect(r?.warnings).toEqual([])
 })
 
+it('reads the strings of the date option only, so another day cannot refuse the file', () => {
+  const r = parseChrono(shotMarker.replace(',2810,', ',bad,'), { date: '2026-09-13' })
+  expect(r?.session.strings[0]?.shots).toEqual([{ velocity: { value: 851.916, raw: '2795 fps' } }])
+})
+
 it('reads a temperature column in F as degrees Celsius', () => {
   const r = parseChrono(shotMarker.replaceAll('temp C', 'temp (F)').replace(',X,20,', ',X,68,'), { date: '2026-09-13' })
   expect(r?.session.strings[0]?.conditions).toEqual({ airTemperature: { value: 20 } })
