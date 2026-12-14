@@ -4,7 +4,7 @@ import type { LoadFileFormat } from './load-file-formats.ts'
 const isRow = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 
 /** A bullet file by its `format`, or a record or array of records by the columns only that program's tables have. */
-export function isCsrRecords(text: string) {
+function isCsrRecords(text: string) {
   if (!/^\s*[[{]/.test(text) || !/"(?:pname|cipname)"|"ChamberSimReloaded bullets"/.test(text)) return false
   let json: unknown
   try {

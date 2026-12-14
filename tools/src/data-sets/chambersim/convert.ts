@@ -1,3 +1,4 @@
+import { chamberSimBulletFields } from '@rangefoundry/importers'
 import {
   type Bullet,
   checkedAgainstBullet,
@@ -8,7 +9,7 @@ import {
   type SourceRecord,
   type SourceReference,
 } from '@rangefoundry/schema'
-import { chamberSimBulletFields } from '@rangefoundry/importers'
+import { conversions } from '@rangefoundry/units'
 import { z } from 'zod'
 import type { Projectile, Propellant, SourceData } from './source-schema.ts'
 
@@ -66,7 +67,7 @@ const repository = 'https://github.com/Schildkroet/ChamberSim-Reloaded'
 const license = 'CC-BY-SA-4.0'
 const removalContact = 'https://github.com/RangeFoundry/workbench/issues'
 /** Grams per grain. */
-export const grain = 0.06479891
+export const grain = conversions.gr.factor / conversions.g.factor
 
 /** Rounds a converted value to 9 decimals: the factors and the source values are exact well within them, so this only drops binary noise. */
 const exact = (x: number) => Number(x.toFixed(9))

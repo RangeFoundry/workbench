@@ -28,6 +28,26 @@ export interface ChamberSimProjectile {
   descr?: string | undefined
 }
 
+const baseOf = (p: ChamberSimProjectile): Bullet['base'] =>
+  p.gtailtype === 2
+    ? {
+        type: 'boat-tail',
+        ...(p.gtaildiaB && { diameter: { value: p.gtaildiaB } }),
+        ...(p.gtailh && { length: { value: p.gtailh } }),
+      }
+    : undefined
+
+const coefficientsOf = (p: ChamberSimProjectile) =>
+  (['G1', 'G7'] as const).flatMap((dragModel) => {
+    const value = dragModel === 'G1' ? p.g1bc : p.g7bc
+    return value && value > 0 ? [{ dragModel, value }] : []
+  })
+
+function noteOf(p: ChamberSimProjectile) {
+  if (p.gtailtype !== 1) return p.descr
+  return p.descr ? `${p.descr}; hollow base` : 'Hollow base'
+}
+
 /**
  * The bullet fields of a ChamberSim Reloaded projectile record, in stored units: a boat tail
  * (`gtailtype` 2) as the base, a hollow base (1) in the note, `gmaterial` `lead` as a lead core,
@@ -39,26 +59,16 @@ export function chamberSimBulletFields(
   Bullet,
   'caliber' | 'diameter' | 'mass' | 'length' | 'base' | 'construction' | 'ballisticCoefficients' | 'note'
 > {
-  const base: Bullet['base'] =
-    p.gtailtype === 2
-      ? {
-          type: 'boat-tail',
-          ...(p.gtaildiaB && { diameter: { value: p.gtaildiaB } }),
-          ...(p.gtailh && { length: { value: p.gtailh } }),
-        }
-      : undefined
-  const coefficients = (['G1', 'G7'] as const).flatMap((dragModel) => {
-    const value = dragModel === 'G1' ? p.g1bc : p.g7bc
-    return value && value > 0 ? [{ dragModel, value }] : []
-  })
-  const note = p.gtailtype === 1 ? (p.descr ? `${p.descr}; hollow base` : 'Hollow base') : p.descr
+  const base = baseOf(p)
+  const coefficients = coefficientsOf(p)
+  const note = noteOf(p)
   return {
     ...(p.caliber && { caliber: p.caliber }),
     diameter: { value: p.gdia },
     mass: { value: exact(p.gmass * grain) },
     length: { value: p.glen },
     ...(base && { base }),
-    ...(p.gmaterial && { construction: { raw: p.gmaterial, core: { material: 'lead' as const } } }),
+    ...(p.gmaterial === 'lead' && { construction: { raw: p.gmaterial, core: { material: 'lead' as const } } }),
     ...(coefficients.length > 0 && { ballisticCoefficients: coefficients }),
     ...(note && { note }),
   }
@@ -66,16 +76,40 @@ export function chamberSimBulletFields(
 
 type Table = 'projectile' | 'propellant' | 'caliber'
 type Row = Record<string, unknown>
+type Values = Record<string, string | number>
+/** Where a read lists the columns it does not read and its warnings. */
+type Sink = { unmapped: Set<string>; warnings: LoadDiagnostic[] }
 
-/** The columns each table reads, and those it needs to make a record. Every other column with a value is listed as not read. */
-const read: Record<Table, { texts: string[]; numbers: string[]; needed: string[] }> = {
+const isText = (v: unknown) => typeof v === 'string' && v.trim() !== ''
+const isPositive = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > 0
+const isBoatTail = (_: unknown, r: Row) => r['gtailtype'] === 2
+
+/** The test each column a table reads must pass; a column without one, or with a value that fails it, is listed as not read. */
+const columns: Record<Table, Record<string, (v: unknown, r: Row) => boolean>> = {
   projectile: {
-    texts: ['mname', 'pname', 'lotid', 'caliber', 'gmaterial', 'descr'],
-    numbers: ['gdia', 'glen', 'gmass', 'gtailtype', 'gtaildiaB', 'gtailh', 'g1bc', 'g7bc'],
-    needed: ['pname', 'gdia', 'glen', 'gmass'],
+    mname: isText,
+    pname: isText,
+    lotid: isText,
+    caliber: isText,
+    descr: isText,
+    gmaterial: (v) => v === 'lead',
+    gdia: isPositive,
+    glen: isPositive,
+    gmass: isPositive,
+    g1bc: isPositive,
+    g7bc: isPositive,
+    gtailtype: (v) => v === 1 || v === 2,
+    gtaildiaB: (v, r) => isBoatTail(v, r) && isPositive(v),
+    gtailh: (v, r) => isBoatTail(v, r) && isPositive(v),
   },
-  propellant: { texts: ['mname', 'pname', 'lotid', 'descr'], numbers: ['pcd'], needed: ['pname'] },
-  caliber: { texts: ['cipname'], numbers: ['L3', 'c_Z', 'c_Q', 'Pmax'], needed: ['cipname'] },
+  propellant: { mname: isText, pname: isText, lotid: isText, descr: isText, pcd: isPositive },
+  caliber: { cipname: isText, L3: isPositive, c_Z: isPositive, c_Q: isPositive, Pmax: isPositive },
+}
+/** The columns a table needs to make a record. */
+const needed: Record<Table, string[]> = {
+  projectile: ['pname', 'gdia', 'glen', 'gmass'],
+  propellant: ['pname'],
+  caliber: ['cipname'],
 }
 
 const isRow = (x: unknown): x is Row => typeof x === 'object' && x !== null && !Array.isArray(x)
@@ -91,37 +125,40 @@ function tableOf(r: Row): Table | undefined {
 /** A column that holds nothing: absent, empty text, or 0, which the program writes for an empty number. */
 const empty = (v: unknown) => v === undefined || v === null || v === '' || v === 0
 
-/** The values of `r` its table reads, each of the right type; undefined, with a warning, when a needed one is missing or not above 0. */
-function valuesOf(r: Row, table: Table, at: string, unmapped: Set<string>, warnings: LoadDiagnostic[]) {
-  const { texts, numbers, needed } = read[table]
-  const values: Record<string, string | number> = {}
-  for (const [column, v] of Object.entries(r)) {
-    const isText = texts.includes(column) && typeof v === 'string' && v.trim() !== ''
-    const isNumber = numbers.includes(column) && typeof v === 'number' && Number.isFinite(v) && v > 0
-    if (isText) values[column] = v.trim()
-    else if (isNumber) values[column] = v
-    else if (!empty(v)) unmapped.add(`${table}.${column}`)
-  }
-  const missing = needed.find((column) => values[column] === undefined)
-  if (missing === undefined) return values
-  const label = typeof values['pname'] === 'string' ? values['pname'] : (values['cipname'] ?? '')
-  warnings.push({ code: 'recordNotRead', params: { at, label: String(label).slice(0, 200), field: missing } })
-  return undefined
+/** The value of a column its table reads and its test passes, a text trimmed; undefined otherwise. */
+function columnValue(r: Row, table: Table, column: string, v: unknown) {
+  const tests = columns[table]
+  const passes = Object.hasOwn(tests, column) && tests[column]?.(v, r) === true
+  if (passes && typeof v === 'string') return v.trim()
+  return passes && typeof v === 'number' ? v : undefined
 }
 
-const text = (v: Record<string, string | number>, column: string) =>
-  typeof v[column] === 'string' ? clip(v[column]) : undefined
-const number = (v: Record<string, string | number>, column: string) =>
-  typeof v[column] === 'number' ? v[column] : undefined
+/** The values of `r` its table reads; undefined, with a warning, when a needed one is missing. */
+function valuesOf(r: Row, table: Table, at: string, { unmapped, warnings }: Sink): Values | undefined {
+  const values: Values = {}
+  for (const [column, v] of Object.entries(r)) {
+    const value = columnValue(r, table, column, v)
+    if (value !== undefined) values[column] = value
+    else if (!empty(v)) unmapped.add(`${table}.${column}`)
+  }
+  const missing = needed[table].find((column) => values[column] === undefined)
+  const label = String(values['pname'] ?? values['cipname'] ?? '').slice(0, 200)
+  if (missing !== undefined) warnings.push({ code: 'recordNotRead', params: { at, label, field: missing } })
+  return missing === undefined ? values : undefined
+}
+
+const text = (v: Values, column: string, max?: number) =>
+  typeof v[column] === 'string' ? clip(v[column], max) : undefined
+const number = (v: Values, column: string) => (typeof v[column] === 'number' ? v[column] : undefined)
 
 /** The name and lot of a record, the lot in brackets: maker, name and lot tell records apart in the program. */
-const withLot = (name: string, v: Record<string, string | number>) => {
+const withLot = (name: string, v: Values) => {
   const lot = text(v, 'lotid')
   return clip(lot ? `${name} (${lot})` : name) ?? ''
 }
 
 /** The bullet of a projectile record, after its maker's candidate when the record or the file names one. */
-function bulletOf(v: Record<string, string | number>, maker: string | undefined): Candidate[] {
+function bulletOf(v: Values, maker: string | undefined): Candidate[] {
   const name = withLot(text(v, 'pname') ?? '', v)
   const makerName = text(v, 'mname') ?? maker
   const m = makerName ? makerOf(makerName) : undefined
@@ -136,7 +173,7 @@ function bulletOf(v: Record<string, string | number>, maker: string | undefined)
     gmaterial: text(v, 'gmaterial'),
     g1bc: number(v, 'g1bc'),
     g7bc: number(v, 'g7bc'),
-    descr: clip(text(v, 'descr'), 2000),
+    descr: text(v, 'descr', 2000),
   })
   const data = { origin: 'user' as const, ...(m && { manufacturer: m.ref }), overrides: { name, ...fields } }
   const bullet: Candidate = { kind: 'bullet', ...named('bullet', name, data) }
@@ -144,16 +181,16 @@ function bulletOf(v: Record<string, string | number>, maker: string | undefined)
 }
 
 /** The powder of a propellant record: maker, name and lot in its name, the bulk density from kg/m3 to g/cm3. */
-function powderOf(v: Record<string, string | number>): Candidate {
+function powderOf(v: Values): Candidate {
   const name = withLot([text(v, 'mname'), text(v, 'pname')].filter(Boolean).join(' '), v)
   const pcd = number(v, 'pcd')
-  const note = clip(text(v, 'descr'), 2000)
+  const note = text(v, 'descr', 2000)
   const draft = { ...(pcd && { bulkDensity: { value: exact(pcd / 1000) } }), ...(note && { note }) }
   return { kind: 'powder', ...named('powder', name, { origin: 'user' as const, draft }) }
 }
 
 /** The cartridge of a caliber record with the values the load reader also takes: case length, groove diameter, bore area, maximum pressure. */
-function cartridgeOf(v: Record<string, string | number>): Candidate {
+function cartridgeOf(v: Values): Candidate {
   const name = text(v, 'cipname') ?? ''
   const spec = (
     column: string,
@@ -174,23 +211,24 @@ function cartridgeOf(v: Record<string, string | number>): Candidate {
   return { kind: 'cartridge', ...named('cartridge', name, data) }
 }
 
+/** The bullets of a bullet file and the maker its header names; the other header keys with a value are listed as not read. */
+function bulletFileRows(file: Row, { unmapped, warnings }: Sink) {
+  const { format, version, manufacturer, bullets, ...rest } = file
+  if (version !== bulletFileVersion)
+    warnings.push({
+      code: 'otherFormat',
+      params: { format: String(version).slice(0, 20), expected: String(bulletFileVersion) },
+    })
+  const maker = isText(manufacturer) ? clip(String(manufacturer).trim()) : undefined
+  for (const [key, v] of Object.entries({ ...rest, ...(!maker && { manufacturer }) })) if (!empty(v)) unmapped.add(key)
+  return { rows: Array.isArray(bullets) ? bullets : [], prefix: 'bullets', maker }
+}
+
 /** The records of the file and the maker its header names: a bullet file's `bullets`, or the record or array of records itself. */
-function rowsOf(json: unknown, warnings: LoadDiagnostic[], unmapped: Set<string>) {
-  if (isRow(json) && json['format'] === bulletFileFormat) {
-    const { format, version, manufacturer, bullets, source, date, ...rest } = json
-    if (version !== bulletFileVersion)
-      warnings.push({
-        code: 'otherFormat',
-        params: { format: String(version).slice(0, 20), expected: String(bulletFileVersion) },
-      })
-    for (const [key, v] of Object.entries({ source, date, ...rest })) if (!empty(v)) unmapped.add(key)
-    if (!Array.isArray(bullets)) refuseFile('noRecords')
-    const maker = typeof manufacturer === 'string' ? clip(manufacturer.trim()) : undefined
-    return { rows: bullets, prefix: 'bullets', maker }
-  }
+function rowsOf(json: unknown, sink: Sink): { rows: unknown[]; prefix: string; maker: string | undefined } {
+  if (isRow(json) && json['format'] === bulletFileFormat) return bulletFileRows(json, sink)
   if (Array.isArray(json)) return { rows: json, prefix: 'records', maker: undefined }
-  if (isRow(json)) return { rows: [json], prefix: 'records', maker: undefined }
-  return refuseFile('noRecords')
+  return { rows: isRow(json) ? [json] : [], prefix: 'records', maker: undefined }
 }
 
 /**
@@ -211,27 +249,30 @@ export function readCsrRecords(json: string): GrtLoadRead {
   } catch {
     refuseFile('noRecords')
   }
-  const warnings: LoadDiagnostic[] = []
-  const unmapped = new Set<string>()
-  const { rows, prefix, maker } = rowsOf(parsed, warnings, unmapped)
+  const sink: Sink = { unmapped: new Set<string>(), warnings: [] }
+  const { rows, prefix, maker } = rowsOf(parsed, sink)
+  if (rows.length === 0) refuseFile('noRecords')
+  const make: Record<Table, (v: Values) => Candidate[]> = {
+    projectile: (v) => bulletOf(v, maker),
+    propellant: (v) => [powderOf(v)],
+    caliber: (v) => [cartridgeOf(v)],
+  }
   const candidates: Candidate[] = []
   const seen = new Set<string>()
   rows.forEach((row: unknown, index) => {
     const at = `${prefix}.${index}`
-    const table = isRow(row) ? (prefix === 'bullets' ? 'projectile' : tableOf(row)) : undefined
+    const table = isRow(row) && (prefix === 'bullets' ? 'projectile' : tableOf(row))
     if (!isRow(row) || !table) {
-      warnings.push({ code: 'recordNotRead', params: { at, label: '', field: 'table' } })
+      sink.warnings.push({ code: 'recordOfNoTable', params: { at } })
       return
     }
-    const v = valuesOf(row, table, at, unmapped, warnings)
+    const v = valuesOf(row, table, at, sink)
     if (!v) return
-    const made = table === 'projectile' ? bulletOf(v, maker) : [table === 'propellant' ? powderOf(v) : cartridgeOf(v)]
-    for (const c of made) {
+    for (const c of make[table](v)) {
       if (seen.has(c.key)) continue
       seen.add(c.key)
       candidates.push(c)
     }
   })
-  if (candidates.length === 0 && rows.length === 0) refuseFile('noRecords')
-  return { candidates, unmapped: [...unmapped], warnings }
+  return { candidates, unmapped: [...sink.unmapped], warnings: sink.warnings }
 }

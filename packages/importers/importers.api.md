@@ -247,7 +247,7 @@ export interface KindSuggestion {
 }
 
 // @public
-export type LoadDiagnostic = ReaderDiagnostic<'notPercentEncoded' | 'notConverted' | 'shotshell' | 'shotWithoutVelocity' | 'chargeWithoutShots' | 'shotsBeyondLimit' | 'chargeWithoutMass' | 'chargesBeyondLimit' | 'otherFormat' | 'unknownFormat' | 'recordNotRead'>;
+export type LoadDiagnostic = ReaderDiagnostic<'notPercentEncoded' | 'notConverted' | 'shotshell' | 'shotWithoutVelocity' | 'chargeWithoutShots' | 'shotsBeyondLimit' | 'chargeWithoutMass' | 'chargesBeyondLimit' | 'otherFormat' | 'unknownFormat' | 'recordNotRead' | 'recordOfNoTable'>;
 
 // @public
 export function parseChrono(input: string | Workbook, options: ParseChronoOptions, format: ChronoFormatId): ChronoImport;

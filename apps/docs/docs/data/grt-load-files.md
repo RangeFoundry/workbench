@@ -126,5 +126,6 @@ A JSON file, told by its content: a bullet file has `format` `ChamberSimReloaded
 Rules:
 
 - A projectile without a name or without a diameter, length and mass above 0, a propellant without a name, a caliber without `cipname` and a record of no known table are not read, each with a warning that names its place in the file. The other records are read.
+- `gtaildiaB` and `gtailh` are read for a boat tail only. For another base, a `gtailtype` other than 0, 1 and 2, a `gmaterial` other than `lead`, and a bullet file `manufacturer` that is no text, the value is listed as not read.
 - Every other column with a value is listed as not read, among them the propellant's burn values (`Ba`, `Qex`, `k`, `a0`, `a1`, `z1`, `z2`, `pc`, `pt`, `tcc`, `tch`) for the reason given for load files above, the bullet's start pressure and friction, the other C.I.P. dimensions of a caliber and its case capacity, and the bullet file's `source` and `date`.
 - Ids come from the content, so importing a file again adds nothing.

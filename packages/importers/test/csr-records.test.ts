@@ -42,6 +42,7 @@ const bulletFile = {
       glen: 17.5,
       gmass: 158,
       gtailtype: 1,
+      gtailh: 3,
       gmaterial: 'lead',
     },
     { pname: 'No length', gdia: 7.21, glen: 0, gmass: 140 },
@@ -49,8 +50,8 @@ const bulletFile = {
 }
 
 describe('readCsrRecords: bullet files', () => {
-  it('reads each bullet after its maker, in stored units, and skips a bullet without a length', () => {
-    const { records, unmapped, warnings } = read(bulletFile)
+  it('reads each bullet after its maker, in stored units', () => {
+    const { records } = read(bulletFile)
     for (const r of records) expect(userRecord.safeParse(r).success, r.kind).toBe(true)
     expect(records.map((r) => [r.kind, r.name])).toEqual([
       ['manufacturer', 'Inventa Arms'],
@@ -58,7 +59,7 @@ describe('readCsrRecords: bullet files', () => {
       ['manufacturer', 'Leadworks'],
       ['bullet', 'Cast HB .358 158 gr (B2)'],
     ])
-    const [inventa, match, leadworks, cast] = records as Extract<UserRecord, { kind: 'bullet' }>[]
+    const [inventa, match] = records as Extract<UserRecord, { kind: 'bullet' }>[]
     expect(match?.data).toEqual({
       origin: 'user',
       manufacturer: `user:${inventa?.id}`,
@@ -72,6 +73,13 @@ describe('readCsrRecords: bullet files', () => {
         ballisticCoefficients: [{ dragModel: 'G1', value: 0.6 }],
       },
     })
+  })
+})
+
+describe('readCsrRecords: bullet files, columns not read', () => {
+  it('reads a hollow-base lead bullet, skips a bullet without a length and lists the columns not read', () => {
+    const { records, unmapped, warnings } = read(bulletFile)
+    const [, , leadworks, cast] = records as Extract<UserRecord, { kind: 'bullet' }>[]
     expect(cast?.data).toEqual({
       origin: 'user',
       manufacturer: `user:${leadworks?.id}`,
@@ -87,7 +95,25 @@ describe('readCsrRecords: bullet files', () => {
     expect(warnings).toEqual([
       { code: 'recordNotRead', params: { at: 'bullets.2', label: 'No length', field: 'glen' } },
     ])
-    expect(sorted(unmapped)).toEqual(['date', 'projectile.gpressure', 'projectile.gtaildiaA', 'source'])
+    expect(sorted(unmapped)).toEqual([
+      'date',
+      'projectile.gpressure',
+      'projectile.gtaildiaA',
+      'projectile.gtailh',
+      'source',
+    ])
+  })
+
+  it('reads only lead as a bullet material and keeps a long description', () => {
+    const descr = 'x'.repeat(500)
+    const { records, unmapped } = read({
+      ...bulletFile,
+      bullets: [{ ...bulletFile.bullets[0], gmaterial: 'copper', descr }],
+    })
+    const bullet = records.find((r): r is Extract<UserRecord, { kind: 'bullet' }> => r.kind === 'bullet')
+    expect(bullet?.data.overrides?.construction).toBeUndefined()
+    expect(bullet?.data.overrides?.note).toBe(descr)
+    expect(unmapped).toContain('projectile.gmaterial')
   })
 
   it('gives the same ids on a second read and warns on another version', () => {
@@ -99,27 +125,54 @@ describe('readCsrRecords: bullet files', () => {
   })
 })
 
+/** An invented propellant and caliber record of the program's export. */
+const propellant = {
+  mname: 'Testpowder Co',
+  pname: 'TP 20',
+  lotid: '2026-03',
+  Ba: 0.61,
+  Qex: 3900,
+  k: 1.23,
+  a0: 1.1,
+  z1: 0.4,
+  z2: 0.8,
+  pc: 1600,
+  pcd: 905,
+  pt: 21,
+  tcc: 0,
+  descr: 'Invented for a test',
+}
+const caliber = { cipname: '7.1 x 48 Testcal', L3: 48, c_Z: 7.24, c_Q: 40.1, Pmax: 4000, V: 52.5, R1: 11.9 }
+
 describe('readCsrRecords: database record exports', () => {
   it('reads a propellant and a caliber record into a powder and a cartridge, listing the columns not read', () => {
-    const propellant = {
-      mname: 'Testpowder Co',
-      pname: 'TP 20',
-      lotid: '2026-03',
-      Ba: 0.61,
-      Qex: 3900,
-      k: 1.23,
-      a0: 1.1,
-      z1: 0.4,
-      z2: 0.8,
-      pc: 1600,
-      pcd: 905,
-      pt: 21,
-      tcc: 0,
-      descr: 'Invented for a test',
-    }
-    const caliber = { cipname: '7.1 x 48 Testcal', L3: 48, c_Z: 7.24, c_Q: 40.1, Pmax: 4000, V: 52.5, R1: 11.9 }
     const { records, unmapped, warnings } = read([propellant, caliber, { name: 'other' }])
     for (const r of records) expect(userRecord.safeParse(r).success, r.kind).toBe(true)
+    expect(records.map((r) => [r.kind, r.name])).toEqual([
+      ['powder', 'Testpowder Co TP 20 (2026-03)'],
+      ['cartridge', '7.1 x 48 Testcal'],
+    ])
+    expect(sorted(unmapped)).toEqual(
+      sorted([
+        'propellant.Ba',
+        'propellant.Qex',
+        'propellant.k',
+        'propellant.a0',
+        'propellant.z1',
+        'propellant.z2',
+        'propellant.pc',
+        'propellant.pt',
+        'caliber.V',
+        'caliber.R1',
+      ]),
+    )
+    expect(warnings).toEqual([{ code: 'recordOfNoTable', params: { at: 'records.2' } }])
+  })
+})
+
+describe('readCsrRecords: database record values', () => {
+  it('converts the values of a propellant and a caliber record', () => {
+    const { records } = read([propellant, caliber])
     expect(records.map((r) => [r.kind, r.name, r.data])).toEqual([
       [
         'powder',
@@ -143,23 +196,10 @@ describe('readCsrRecords: database record exports', () => {
         },
       ],
     ])
-    expect(sorted(unmapped)).toEqual(
-      sorted([
-        'propellant.Ba',
-        'propellant.Qex',
-        'propellant.k',
-        'propellant.a0',
-        'propellant.z1',
-        'propellant.z2',
-        'propellant.pc',
-        'propellant.pt',
-        'caliber.V',
-        'caliber.R1',
-      ]),
-    )
-    expect(warnings).toEqual([{ code: 'recordNotRead', params: { at: 'records.2', label: '', field: 'table' } }])
   })
+})
 
+describe('readCsrRecords: single records and refused files', () => {
   it('reads one projectile record as a bullet without a maker record when it names none', () => {
     const { records } = read({ pname: 'Plain .224 55 gr', gdia: 5.69, glen: 18.5, gmass: 55 })
     expect(records.map((r) => r.kind)).toEqual(['bullet'])

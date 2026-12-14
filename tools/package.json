@@ -29,6 +29,7 @@
   "devDependencies": {
     "@rangefoundry/svg-drawings": "workspace:*",
     "@rangefoundry/importers": "workspace:*",
+    "@rangefoundry/units": "workspace:*",
     "@rangefoundry/web": "workspace:*",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",

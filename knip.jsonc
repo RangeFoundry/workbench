@@ -113,7 +113,7 @@
     },
     "tools": {
       // their sources and exports are read by path in the tests, declared so the CI plan tests tools when they change
-      "ignoreDependencies": ["@rangefoundry/svg-drawings", "@rangefoundry/importers", "@rangefoundry/web"],
+      "ignoreDependencies": ["@rangefoundry/svg-drawings", "@rangefoundry/web"],
       "ignoreBinaries": [
         // installed in the dev container and the CI image, not from npm
         "oasdiff",
