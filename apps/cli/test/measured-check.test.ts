@@ -39,11 +39,10 @@ describe('measured check', () => {
     )
     const result = runMeasuredCheck(folder, recordRoots, fixed)
     expect(result.overall).toEqual({
-      loads: 3,
-      velocity: { rows: 2, median: 10, p90: 18, bias: -10 },
+      rows: { inSplit: 3, used: 2, notUsed: { unknownPowder: 1 } },
+      velocity: { median: 10, p90: 18, bias: -10 },
       pressure: { rows: 1, median: 20, p90: 20, bias: 20 },
     })
     expect(Object.keys(result.byPowder)).toEqual(['Nobody N1', 'fixture-powder-fp40'])
-    expect(result.refused).toEqual({ unknownPowder: 1 })
   })
 })

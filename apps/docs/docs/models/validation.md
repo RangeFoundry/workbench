@@ -80,8 +80,8 @@ The check scores the model on loads measured outside the maker tables: the 29 lo
 
 - Rows: every load, all three splits, since the loads are outside the split's rows. `map.json` names the catalog cartridge and powder of each; a name it does not map is counted as unknown.
 - Each load gets a stand-in bullet record with the printed diameter, mass and length, a boat tail where the file says so, and a monolithic structure for the copper and brass bullet lines it names, else cup and core. A cartridge whose catalog record has no capacity takes ChamberSim Reloaded's case volume `V` from `map.json`.
-- Velocities are compared as printed; the Beschussamt load was measured at 2.5 m, which a stand-in without drag cannot correct. Pressures are taken as transducer pressures.
-- Result: overall and per powder, the rows, the median and P90 of the absolute error and its mean as bias, in percent, for velocity and pressure, and the rows the model refused by reason. It names no load.
+- Velocities are compared as printed; the Beschussamt load was measured at 2.5 m, which a stand-in without drag cannot correct. Pressures are taken as transducer pressures. The proof house's `case_scale` of 1.0054 is not applied: its load runs on the catalog capacity.
+- Result: overall and per powder, the rows used and refused by reason, and the median and P90 of the absolute error with the mean signed error as bias, in percent, for velocity and pressure. It names no load. A record or stand-in the loader rejects stops the check.
 
 ```sh
 pnpm run build
