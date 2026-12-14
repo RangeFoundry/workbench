@@ -48,6 +48,12 @@ function noteOf(p: ChamberSimProjectile) {
   return p.descr ? `${p.descr}; hollow base` : 'Hollow base'
 }
 
+/** The bullet fields {@link chamberSimBulletFields} fills. */
+export type ChamberSimBulletFields = Pick<
+  Bullet,
+  'caliber' | 'diameter' | 'mass' | 'length' | 'base' | 'construction' | 'ballisticCoefficients' | 'note'
+>
+
 /**
  * The bullet fields of a ChamberSim Reloaded projectile record, in stored units: a boat tail
  * (`gtailtype` 2) as the base, a hollow base (1) in the note, `gmaterial` `lead` as a lead core,
@@ -55,10 +61,7 @@ function noteOf(p: ChamberSimProjectile) {
  */
 export function chamberSimBulletFields(
   p: ChamberSimProjectile,
-): Pick<
-  Bullet,
-  'caliber' | 'diameter' | 'mass' | 'length' | 'base' | 'construction' | 'ballisticCoefficients' | 'note'
-> {
+): ChamberSimBulletFields {
   const base = baseOf(p)
   const coefficients = coefficientsOf(p)
   const note = noteOf(p)

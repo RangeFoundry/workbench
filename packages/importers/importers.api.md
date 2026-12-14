@@ -43,7 +43,10 @@ export type Candidate = UserRecord extends infer R ? R extends UserRecord ? Omit
 } : never : never;
 
 // @public
-export function chamberSimBulletFields(p: ChamberSimProjectile): Pick<Bullet, 'caliber' | 'diameter' | 'mass' | 'length' | 'base' | 'construction' | 'ballisticCoefficients' | 'note'>;
+export type ChamberSimBulletFields = Pick<Bullet, 'caliber' | 'diameter' | 'mass' | 'length' | 'base' | 'construction' | 'ballisticCoefficients' | 'note'>;
+
+// @public
+export function chamberSimBulletFields(p: ChamberSimProjectile): ChamberSimBulletFields;
 
 // @public
 export interface ChamberSimProjectile {
