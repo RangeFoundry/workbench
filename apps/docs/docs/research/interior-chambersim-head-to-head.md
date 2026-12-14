@@ -83,4 +83,4 @@ public. CSR's measured loads (CC BY-SA 4.0, https://github.com/Schildkroet/Chamb
 
 ## Confidence
 
-medium: the pressure gap is large and one-sided, but it rests on 12 measured pressures of 8 powders, 9 of them one maker's, with inputs (case volume, bullet length, construction) mapped by hand.
+medium: the pressure gap is large and one-sided, but it rests on 12 measured pressures of 7 powders, 10 of them one maker's, with inputs (case volume, bullet length, construction) mapped by hand.
