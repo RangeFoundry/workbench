@@ -2,6 +2,7 @@
   "id": "csr-vectan-ba9",
   "manufacturer": "vectan",
   "name": "Ba9",
+  "propellantBase": "single",
   "sourceModel": {
     "model": "chambersim-records",
     "burnRate": 2.6537,
@@ -32,9 +33,9 @@
     "sources": [
       {
         "source": "chambersim-reloaded-project-database",
-        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
-        "retrieved": "2026-12-03",
-        "fields": ["sourceModel"],
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/721b2d55e03eb46077e19fc033bc4a30ec683c04/data",
+        "retrieved": "2026-12-14",
+        "fields": ["propellantBase", "sourceModel"],
         "note": "Vectan reloading catalogue (Nobel Sport), handgun tables (read by OCR, scripts/data/loaddata/vectan_extract.py)"
       }
     ]

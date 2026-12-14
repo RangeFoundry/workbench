@@ -5,6 +5,9 @@
   "bulkDensity": {
     "value": 0.55
   },
+  "heatOfExplosion": {
+    "value": 4100000
+  },
   "scope": ["shotgun"],
   "sourceModel": {
     "model": "chambersim-records",
@@ -33,9 +36,9 @@
     "sources": [
       {
         "source": "chambersim-reloaded-project-database",
-        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
-        "retrieved": "2026-12-03",
-        "fields": ["bulkDensity", "scope", "sourceModel"],
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/721b2d55e03eb46077e19fc033bc4a30ec683c04/data",
+        "retrieved": "2026-12-14",
+        "fields": ["bulkDensity", "heatOfExplosion", "scope", "sourceModel"],
         "note": "Vihtavuori reloading data shotgun 12/76, lead and steel shot (2020; scripts/data/loaddata/vv_shot_extract.py, analysis/fit_vv_shot.py)"
       }
     ]
