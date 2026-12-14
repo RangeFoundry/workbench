@@ -178,8 +178,8 @@ jobs:
       - if: matrix.e2eUnit
         run: pnpm --filter @rangefoundry/e2e run test:unit
 
-  # The docs image as compose.yaml builds it. Its build runs the docs site build, which no other job of a pull
-  # request runs: the e2e jobs build the site without the docs, and pages.yml builds them on main.
+  # The docs image as compose.yaml builds it. Its build runs the docs site build, which no other job of this
+  # workflow runs: the e2e jobs build the site without the docs, and pages.yml, which gates no merge, builds them.
   docs:
     needs: changes
     # a failed `changes` job leaves the outputs empty, so the job runs

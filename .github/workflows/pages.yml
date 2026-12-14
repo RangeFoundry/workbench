@@ -1,57 +1,40 @@
 name: Pages
 
-# One build of the web app at the site root, with the docs below `docs/`, from main: every push to main deploys it.
+# Newest release at the site root, main under /next/; a pull request only builds: apps/docs/docs/release.md#pages-site
 # The repository's Pages source must be "GitHub Actions" and the `github-pages` environment must accept main.
 on:
-  push:
-    branches: [main]
+  pull_request:
+  # The called workflow builds main and a release tag it looks up itself, and reads nothing of the Release run.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Release]
+    types: [completed]
   workflow_dispatch:
 
 permissions: {}
 
+# A deploy is never canceled: a newer run waits, and a newer waiting run replaces an older one.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  pages:
     if: github.repository == 'RangeFoundry/workbench'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      pages: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # no package cache: this job builds what is deployed (zizmor cache-poisoning)
-      - uses: ./.github/actions/pnpm
-      - run: pnpm run build
-      - id: pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - run: pnpm run pages:build
-        env:
-          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          PAGES_URL: ${{ steps.pages.outputs.origin }}
-          NEXT_PUBLIC_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
-          # the docs navbar's repository widget reads stars, forks and the release at build time
-          GITHUB_TOKEN: ${{ github.token }}
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: pages
-
-  # its own job: the artifact list can miss an artifact uploaded a second earlier, and a rerun of deploy alone reuses it
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+    permissions: { contents: read, pages: write, id-token: write }
+    uses: LandinHaus/workflows/.github/workflows/pages.yml@db4b2647d511053449ccfcd35be74de9ea030713 # v0.6.0
+    with:
+      include-prereleases: true
+      # Runs on the release tag too, so only files every release has; pnpm next to Node for tools/src/executable.ts
+      build-command: |
+        export PNPM_HOME="$RUNNER_TEMP/pnpm"
+        export PATH="$PNPM_HOME/bin:$PATH"
+        npm ci --prefix .github/pnpm --ignore-scripts --no-audit --no-fund
+        mkdir -p "$PNPM_HOME/bin"
+        ln -sf "$PWD/.github/pnpm/node_modules/@pnpm/exe.linux-${RUNNER_ARCH,,}/pnpm" "$PNPM_HOME/bin/pnpm"
+        pnpm runtime set node "$(cat .nvmrc)" -g
+        node --version
+        pnpm install --frozen-lockfile --ignore-scripts
+        pnpm run build
+        PAGES_URL=https://rangefoundry.github.io NEXT_PUBLIC_REPOSITORY_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+          pnpm run pages:build
+      output: pages
