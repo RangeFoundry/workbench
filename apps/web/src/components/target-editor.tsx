@@ -1000,7 +1000,7 @@ function GroupPanel({ ed }: { ed: Ed }) {
           <div className="group-list">
             {sheet.groups.map((g) => (
               <Radio.Card key={g.id} value={g.id} className="group-item" withBorder={false}>
-                <span className="swatch" style={{ background: g.colour }} aria-hidden="true" />
+                <span className="swatch" style={{ background: groupColour(g.colour) }} aria-hidden="true" />
                 <span className="group-name">{g.name}</span>
                 <span className="group-count">
                   {plainNumber(g.shots.filter((s) => !s.excluded).length)}
@@ -2623,7 +2623,7 @@ function BottomSheet({ ed }: { ed: Ed }) {
         aria-controls={`${uid}-sheet`}
         onClick={() => setSheetOpen((o) => !o)}
       >
-        {group && <span className="swatch" style={{ background: group.colour }} aria-hidden="true" />}
+        {group && <span className="swatch" style={{ background: groupColour(group.colour) }} aria-hidden="true" />}
         <span className="strip-text">{summaryLine}</span>
         {sheetOpen ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronUp size={16} aria-hidden="true" />}
         <span className="visually-hidden">
