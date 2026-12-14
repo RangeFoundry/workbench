@@ -42,7 +42,7 @@ export const isMagnetoSpeed = (text: string): boolean => splitLines(text).some((
  */
 export function parseMagnetoSpeed(text: string, options: ChronoParserOptions = {}): ChronoImport {
   const rows = splitLines(text).map((l) => splitDelimited(l))
-  if (!rows.some(isSeriesRow)) refuse('notMagnetoSpeed', { cells: ['Series', 'Shots:'] })
+  if (!rows.some(isSeriesRow)) refuse('notMagnetoSpeed', { names: ['Series', 'Shots:'] })
   const warnings: ChronoDiagnostic[] = []
   const series: Series[] = []
   let current: Series | undefined

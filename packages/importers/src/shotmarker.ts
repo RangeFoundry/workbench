@@ -36,7 +36,7 @@ interface MarkerString {
   date: string | undefined
   shots: ChronoShot[]
   temperatures: number[]
-  /** Shot rows without a velocity, warned of only when the string is kept. */
+  /** Shot rows without a velocity, warned of only for the strings of the date option's day. */
   skipped: ChronoDiagnostic[]
 }
 
@@ -129,12 +129,14 @@ export function parseShotMarker(text: string, options: WorkbookOptions = {}): Ch
   const rows = splitLines(text).map((l) => splitDelimited(l))
   if (!rows.some((cells) => columnsOf(cells))) refuse('notShotMarker')
   const warnings: ChronoDiagnostic[] = []
-  const read = readStrings(rows, options, warnings).filter((s) => s.shots.length > 0)
-  const kept = options.date ? read.filter((s) => s.date === options.date) : read
+  const all = readStrings(rows, options, warnings)
+  const onDay = options.date ? all.filter((s) => s.date === options.date) : all
+  warnings.push(...onDay.flatMap((s) => s.skipped))
+  const kept = onDay.filter((s) => s.shots.length > 0)
   if (options.date && kept.length === 0) {
-    refuse('noStringOnDate', { date: options.date, dates: [...new Set(read.flatMap((s) => s.date ?? []))] })
+    const dates = all.flatMap((s) => (s.shots.length > 0 && s.date ? [s.date] : []))
+    refuse('noStringOnDate', { date: options.date, dates: [...new Set(dates)] })
   }
-  warnings.push(...kept.flatMap((s) => s.skipped))
   const date = commonDate(
     kept.map((s) => s.date),
     undefined,

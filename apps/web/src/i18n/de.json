@@ -2123,7 +2123,7 @@
   "no velocity; skipped": "keine Geschwindigkeit; übersprungen",
   "not a ShotView CSV: no \"#\" header row with a velocity unit": "keine ShotView-CSV: keine Kopfzeile „#“ mit einer Geschwindigkeitseinheit",
   "not a LabRadar CSV: no header row naming a velocity column from {columns}": "keine LabRadar-CSV: keine Kopfzeile mit einer Geschwindigkeitsspalte aus {columns}",
-  "not a MagnetoSpeed CSV: no row starting with {cells}": "keine MagnetoSpeed-CSV: keine Zeile, die mit {cells} beginnt",
+  "not a MagnetoSpeed CSV: no row holds {names}": "keine MagnetoSpeed-CSV: keine Zeile enthält {names}",
   "not a ProChrono CSV: no \"{header}\" header row": "keine ProChrono-CSV: keine Kopfzeile „{header}“",
   "not an Athlon Rangecraft export: no \"{header}\" header row with a velocity unit": "kein Athlon-Rangecraft-Export: keine Kopfzeile „{header}“ mit einer Geschwindigkeitseinheit",
   "not a ShotMarker CSV: no column header row with \"tags\" and a velocity column": "keine ShotMarker-CSV: keine Spaltenkopfzeile mit „tags“ und einer Geschwindigkeitsspalte",

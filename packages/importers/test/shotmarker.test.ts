@@ -42,6 +42,12 @@ it('skips a shot without a velocity with a warning naming its row', () => {
   expect(parseChrono(shotMarker.replace(',2810,', ',,'), { date: '2026-09-13' })?.warnings).toEqual([])
 })
 
+it('warns of each shot row of a string without any velocity', () => {
+  const r = parseChrono(shotMarker.replace(',2795,', ',,'))
+  expect(r?.stringLabels).toEqual(['Test string A'])
+  expect(r?.warnings).toEqual([{ code: 'noVelocity', params: { row: 12 } }])
+})
+
 it('refuses a date option no string has', () => {
   expect(refusal(() => parseChrono(shotMarker, { date: '2026-09-14' }))).toEqual({
     code: 'noStringOnDate',

@@ -41,7 +41,7 @@ const chronoMessages: Record<ChronoDiagnostic['code'], Message> = {
   stringReturns: msg('string "{label}" returns after another string; read as a new string'),
   notShotView: msg('not a ShotView CSV: no "#" header row with a velocity unit'),
   notLabRadar: msg('not a LabRadar CSV: no header row naming a velocity column from {columns}'),
-  notMagnetoSpeed: msg('not a MagnetoSpeed CSV: no row starting with {cells}'),
+  notMagnetoSpeed: msg('not a MagnetoSpeed CSV: no row holds {names}'),
   notProChrono: msg('not a ProChrono CSV: no "{header}" header row'),
   notRangecraft: msg('not an Athlon Rangecraft export: no "{header}" header row with a velocity unit'),
   notShotMarker: msg('not a ShotMarker CSV: no column header row with "tags" and a velocity column'),

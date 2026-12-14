@@ -42,6 +42,6 @@ it('refuses a shot row with an empty velocity cell', () => {
 it('refuses text without a series row', () => {
   expect(refusal(() => parseChrono('Shot,Speed\n1,2800', {}, 'magnetospeed-csv'))).toEqual({
     code: 'notMagnetoSpeed',
-    params: { cells: ['Series', 'Shots:'] },
+    params: { names: ['Series', 'Shots:'] },
   })
 })
