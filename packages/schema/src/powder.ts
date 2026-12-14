@@ -208,7 +208,7 @@ const powderParser = z
     grainDimensions: powderGrainDimensions.optional(),
     bulkDensity: quantity('density').optional(),
     heatOfExplosion: quantity('specificEnergy', z.number().positive())
-      .describe('Heat of explosion as the safety data sheet states it; `raw` keeps a printed J/g.')
+      .describe('Heat of explosion or energy content as the maker publishes it (safety data sheet, data sheet or brochure); `raw` keeps a printed J/g.')
       .optional(),
     composition: powderComposition.optional(),
     transport: powderTransport.optional(),
