@@ -61,8 +61,8 @@
 }
 
 .next-steps li[data-next] > span[aria-hidden] {
-  border-color: var(--link);
-  color: var(--link);
+  border-color: var(--accent-hover);
+  color: var(--accent-hover);
 }
 
 .next-steps-value {
@@ -98,8 +98,8 @@
 
 /* the card of the next open step before the first result (checklist) */
 .workbench .panel[data-next] {
-  border-color: var(--link);
-  box-shadow: 0 0 0 1px var(--link);
+  border-color: var(--accent-hover);
+  box-shadow: 0 0 0 1px var(--accent-hover);
 }
 
 /* 75em to 108em: the sidebar is a rail on the workbench and the input columns narrower, so
@@ -232,7 +232,7 @@
   margin-right: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: var(--surface);
+  background: var(--surface-alt);
   overflow: hidden;
 }
 
@@ -257,7 +257,7 @@
   height: 6rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 .playback-curve-path {
@@ -274,7 +274,7 @@
 
 .playback-curve-dot {
   fill: var(--series-2);
-  stroke: var(--page);
+  stroke: var(--surface);
   stroke-width: 2px;
 }
 
@@ -289,7 +289,7 @@
   padding: var(--space-xs) var(--space-sm);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 .playback-metrics dt {
@@ -472,7 +472,7 @@
 
 /* inside the row, which clips what lies beyond it */
 .play-time input:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
 
@@ -529,7 +529,7 @@
   left: -7px;
   width: 12px;
   height: 12px;
-  border: 2px solid var(--page);
+  border: 2px solid var(--surface);
   border-radius: 50%;
   background: var(--gas);
 }
@@ -545,7 +545,7 @@
   margin: 0;
   padding: var(--space-2xs) var(--space-2xs);
   border: 1px solid var(--line);
-  background: var(--page);
+  background: var(--surface);
   font-size: var(--mantine-font-size-xs);
   line-height: 1.3;
   white-space: nowrap;
@@ -723,7 +723,7 @@
   margin: 0;
   padding: var(--space-2xs);
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 .segmented-row label {
@@ -754,7 +754,7 @@
 }
 
 .segmented-row label:has(input:checked) {
-  background: var(--page);
+  background: var(--surface);
   box-shadow: 0 0 0 1px var(--line);
   color: var(--ink);
 }
@@ -762,7 +762,7 @@
 /* outside the segment, as Mantine's SegmentedControl draws it: inside, it merged with the
    selected segment's edge */
 .segmented-row label:has(input:focus-visible) {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -877,7 +877,7 @@
     height: var(--field-height);
     padding: 0;
     border: 0;
-    background: var(--surface);
+    background: var(--surface-alt);
   }
 
   .workbench .workspace-inputs .segmented-row label {
@@ -1152,7 +1152,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-default);
-  background: var(--surface-alt);
+  background: var(--surface);
 }
 
 .readout-bar > span {
@@ -1168,7 +1168,7 @@
 }
 
 .readout-bar[data-level="over"] > span {
-  background: var(--error-text);
+  background: var(--danger);
 }
 
 /* a key readout's change against the baseline, its tint fading once */
@@ -1509,7 +1509,7 @@
     padding: var(--space-xs) var(--space-sm);
     border: 1px solid var(--line);
     border-radius: var(--radius-card);
-    background: var(--surface);
+    background: var(--surface-alt);
   }
 
   /* the peak pressure's value keeps its width and 0.5 rem before the range, in any font: the
@@ -1559,7 +1559,7 @@
   }
 
   .workbench .readouts.readout-keys .readout-limits {
-    color: var(--link);
+    color: var(--accent-hover);
     font-size: var(--mantine-font-size-xs);
     text-decoration: underline;
     text-underline-offset: 2px;
@@ -1576,7 +1576,7 @@
     padding: var(--space-xs) var(--space-sm);
     border: 1px solid var(--line);
     border-radius: var(--radius-card);
-    background: var(--surface);
+    background: var(--surface-alt);
   }
 
   /* a row too narrow for its label and value (text spacing) puts the value on a second line */
@@ -1631,7 +1631,7 @@
     padding: var(--space-xs) var(--space-sm);
     border: 1px solid var(--line);
     border-radius: var(--radius-card);
-    background: var(--surface);
+    background: var(--surface-alt);
   }
 
   .workbench .burn-figure h3 {
@@ -1679,7 +1679,7 @@
     padding: 0 var(--space-xs);
     border: 1px solid var(--line);
     border-radius: var(--radius-card);
-    background: var(--surface);
+    background: var(--surface-alt);
   }
 
   .workbench .result-tablist {
@@ -1694,7 +1694,7 @@
     padding: var(--space-sm) var(--space-md);
     border: 1px solid var(--line);
     border-radius: var(--radius-card);
-    background: var(--surface);
+    background: var(--surface-alt);
   }
 
   .workbench .chart-controls {
@@ -1746,13 +1746,13 @@
   padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-default);
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 .workbench .ladder-cells > .ladder-cell {
   padding: 0 var(--space-sm);
   border: 0;
-  border-inline-start: 1px solid var(--page);
+  border-inline-start: 1px solid var(--surface);
   background: none;
   color: var(--ink);
 }
@@ -1780,7 +1780,7 @@
 }
 
 .workbench .ladder-cells > .ladder-cell:has(input:focus-visible) {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
 

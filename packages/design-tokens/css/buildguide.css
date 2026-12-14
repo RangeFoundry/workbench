@@ -3,7 +3,7 @@
    Taken from Brand's docusaurus/brand.css. */
 :root .ag-guide {
   --ag-font: var(--font-family-system);
-  --ag-page: var(--page);
+  --ag-page: var(--surface);
   --ag-ink: var(--ink);
   --ag-muted: var(--muted);
   --ag-text: var(--ink);
@@ -16,7 +16,7 @@
   --ag-swatch-line: var(--control-line);
   --ag-control-ink: var(--ink);
   --ag-control-hover: var(--surface-alt);
-  --ag-surface: var(--surface);
+  --ag-surface: var(--surface-alt);
   --ag-surface-soft: var(--surface-alt);
   --ag-surface-head: var(--surface-alt);
   --ag-surface-chip: var(--surface-alt);

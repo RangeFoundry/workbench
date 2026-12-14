@@ -351,7 +351,7 @@
 }
 
 .ladder-cell:has(input:focus-visible) {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -546,7 +546,7 @@
 }
 
 .powder-open {
-  color: var(--link);
+  color: var(--accent-hover);
   text-align: left;
 }
 
@@ -697,11 +697,11 @@
   margin: var(--space-xs) 0 0;
 }
 
-/* the input groups as fixed cards: a tinted heading row with icon and title, then the fields */
+/* the input groups as fixed cards: a heading row with icon and title, then the fields */
 .workbench .panel {
   --paper-radius: var(--radius-card);
   margin-bottom: var(--space-sm);
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 .workbench .panel-head {
@@ -710,10 +710,9 @@
   gap: var(--space-xs);
   margin: 0;
   padding: var(--space-xs) var(--space-sm);
-  border-bottom: 1px solid var(--hair);
+  border-bottom: 1px solid var(--line);
   border-start-start-radius: var(--radius-card);
   border-start-end-radius: var(--radius-card);
-  background: var(--surface-alt);
   font-size: var(--mantine-font-size-sm);
   font-weight: 600;
 }
@@ -932,7 +931,7 @@
 .legend-line {
   display: inline-block;
   width: 1rem;
-  border-top: 3px solid var(--link);
+  border-top: 3px solid var(--accent-hover);
 }
 
 .measurements-chart {
@@ -1050,7 +1049,7 @@
   grid-template-columns: minmax(0, 1fr);
   margin-bottom: var(--space-xs);
   padding: var(--space-xs);
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 /* the defaults in use keep a box of two lines with the buttons in a column at its end, so a changed count moves no row */
@@ -1092,7 +1091,7 @@
   vertical-align: top;
   border: 0;
   background: none;
-  color: var(--link);
+  color: var(--accent-hover);
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 0.15em;
@@ -1527,7 +1526,7 @@
     margin: 0;
     padding: var(--space-2xs) 0;
     border-top: 1px solid var(--line);
-    background: var(--page);
+    background: var(--surface);
   }
 
   .workbench .run-bar > button {

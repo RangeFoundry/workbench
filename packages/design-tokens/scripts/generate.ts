@@ -21,30 +21,29 @@ const source = new URL('tokens/resolver.json', root)
 const darkScheme = ':root[data-mantine-color-scheme="dark"], :root[data-theme="dark"]'
 const systemScheme = ':root:not([data-mantine-color-scheme], [data-theme])'
 
-/** WCAG 2.2 pairs, checked in each scheme: text at 4.5:1, and at 3:1 (`largeText`) the control edges and the accent as a focus ring and a checked fill, which axe does not see. */
+/** WCAG 2.2 pairs, checked in each scheme: text at 4.5:1 (links take the ink), and at 3:1 (`largeText`) the control edges, the focus ring and the accent as a checked fill, which axe does not see. */
 const contrastPairs = [
   ...[
-    ['ink', 'page'],
     ['ink', 'surface'],
     ['ink', 'surface-alt'],
     ['ink', 'accent-tint'],
-    ['muted', 'page'],
     ['muted', 'surface'],
     ['muted', 'surface-alt'],
-    ['link', 'page'],
-    ['link', 'surface'],
-    ['link', 'surface-alt'],
+    ['accent-hover', 'surface'],
+    ['accent-hover', 'surface-alt'],
     ['on-accent', 'accent'],
     ['on-accent', 'accent-hover'],
     ['warn-text', 'warn-fill'],
-    ['error-text', 'page'],
-    ['error-text', 'surface'],
+    ['danger', 'surface'],
+    ['danger', 'surface-alt'],
   ].map(([fg, bg]) => ({ foreground: `color.${fg}`, background: `color.${bg}` })),
   ...[
-    ['control-line', 'page'],
     ['control-line', 'surface'],
-    ['accent', 'page'],
+    ['control-line', 'surface-alt'],
+    ['focus', 'surface'],
+    ['focus', 'surface-alt'],
     ['accent', 'surface'],
+    ['accent', 'surface-alt'],
   ].map(([fg, bg]) => ({ foreground: `color.${fg}`, background: `color.${bg}`, largeText: true })),
 ]
 
@@ -75,17 +74,39 @@ function lintEveryContext(): Plugin {
   }
 }
 
-/** The hex of an sRGB color token, which must equal its `hex`: the contrast lint reads the components, the outputs the hex. */
+/** The sRGB channels, 0 to 1, of an OKLCH color, by the matrices of https://bottosson.github.io/posts/oklab/. */
+function oklchToSrgb(lightness: number, chroma: number, hue: number): number[] {
+  const a = chroma * Math.cos((hue * Math.PI) / 180)
+  const b = chroma * Math.sin((hue * Math.PI) / 180)
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map((linear) => {
+    const c = Math.min(1, Math.max(0, linear))
+    return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055
+  })
+}
+
+/** The hex of an sRGB or OKLCH color token, which must equal its `hex`: the contrast lint reads the components, the outputs the hex. */
 function colorHex(token: TokenNormalized & { $type: 'color' }): string {
   const { colorSpace, components, hex } = token.$value
-  const fromComponents = `#${components
+  const channels = components.map(Number)
+  if (colorSpace !== 'srgb' && colorSpace !== 'oklch')
+    throw new Error(`${token.id}: color space ${colorSpace} is neither srgb nor oklch`)
+  const [lightness = 0, chroma = 0, hue = 0] = channels
+  const srgb = colorSpace === 'oklch' ? oklchToSrgb(lightness, chroma, hue) : channels
+  const fromComponents = `#${srgb
     .map((c) =>
-      Math.round(Number(c) * 255)
+      Math.round(c * 255)
         .toString(16)
         .padStart(2, '0'),
     )
     .join('')}`
-  if (colorSpace !== 'srgb' || hex !== fromComponents)
+  if (hex !== fromComponents)
     throw new Error(`${token.id}: hex ${hex} is not its ${colorSpace} components (${fromComponents})`)
   return hex
 }
@@ -163,17 +184,17 @@ function mantineTheme(tokens: TokenNormalizedSet, colors: Colors) {
 
 /** By the token role each takes; the input edges and fills and the table borders read Mantine's gray and dark shades, which mix control edges and separators, so `ui` sets those. */
 const mantineRoles = {
-  '--mantine-color-body': 'page',
+  '--mantine-color-body': 'surface',
   '--mantine-color-text': 'ink',
   '--mantine-color-bright': 'ink',
   '--mantine-color-dimmed': 'muted',
   '--mantine-color-placeholder': 'muted',
-  '--mantine-color-anchor': 'link',
-  '--mantine-color-default': 'page',
+  '--mantine-color-anchor': 'ink',
+  '--mantine-color-default': 'surface',
   '--mantine-color-default-hover': 'surface-alt',
   '--mantine-color-default-color': 'ink',
   '--mantine-color-default-border': 'control-line',
-  '--mantine-color-error': 'error-text',
+  '--mantine-color-error': 'danger',
   '--mantine-primary-color-contrast': 'on-accent',
   // the theme's primary shade already gives the accent per scheme, but that of the dark scheme also in print
   '--mantine-color-blue-filled': 'accent',
@@ -242,7 +263,7 @@ function moduleOutput(): Plugin {
 const cssOutput = css({
   filename: 'css/tokens.css',
   legacyHex: true,
-  // the colors keep Brand's names (--page, --ink); every other token is named by its id (--space-md)
+  // the colors keep Brand's names (--surface, --ink); every other token is named by its id (--space-md)
   variableName: (token) => `--${token.id.replace(/^color\./, '').replaceAll('.', '-')}`,
   permutations: [
     {

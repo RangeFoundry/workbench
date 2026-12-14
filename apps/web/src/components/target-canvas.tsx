@@ -20,6 +20,7 @@ import {
   ellipsePoints,
   extremePairIndices,
   type Frame,
+  groupColour,
   screenNudge,
   shotExtentCorners,
   targetToView,
@@ -482,7 +483,7 @@ function overlayOf(g: TargetSheet['groups'][number], scene: LabelScene, ctx: Ove
     <g
       key={g.id}
       className="group-overlays"
-      style={{ color: g.colour }}
+      style={{ color: groupColour(g.colour) }}
       data-dim={(active !== undefined && g.id !== active) || undefined}
       aria-hidden="true"
     >
@@ -862,7 +863,7 @@ export function TargetCanvas({
               cy={p.y}
               r={shotR(s)}
               className="shot-mark"
-              style={{ color: g.colour }}
+              style={{ color: groupColour(g.colour) }}
               data-excluded={s.excluded || undefined}
             />
           )
@@ -920,7 +921,7 @@ export function TargetCanvas({
             return (
               <g
                 key={g.id}
-                style={{ color: g.colour }}
+                style={{ color: groupColour(g.colour) }}
                 data-dim={(active !== undefined && g.id !== active) || undefined}
               >
                 {g.aim && (

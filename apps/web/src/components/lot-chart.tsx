@@ -11,7 +11,7 @@ const theme = chartColors({
   line: '--series-1',
   muted: '--muted',
   border: '--line',
-  bg: '--page',
+  bg: '--surface',
   fg: '--ink',
 })
 

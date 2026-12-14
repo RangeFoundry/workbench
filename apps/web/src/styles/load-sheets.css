@@ -503,7 +503,7 @@
 
 .message[data-severity="error"] {
   --message-bg: var(--error-fill);
-  --message-fg: var(--error-text);
+  --message-fg: var(--danger);
 }
 
 .message-label {
@@ -637,18 +637,18 @@
   padding: var(--space-md);
   border: 1px dashed var(--control-line);
   border-radius: var(--radius-card);
-  background: var(--surface);
+  background: var(--surface-alt);
   text-align: center;
   cursor: pointer;
 }
 
 .drop-zone:hover,
 .drop-zone[data-over] {
-  border-color: var(--link);
+  border-color: var(--accent-hover);
 }
 
 .drop-zone:has(input:focus-visible) {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -717,7 +717,7 @@
 
 .drop-zone-action {
   margin-inline-start: auto;
-  color: var(--link);
+  color: var(--accent-hover);
   font-size: var(--mantine-font-size-sm);
   font-weight: 600;
 }
@@ -830,7 +830,7 @@ main .session-shots th:nth-child(-n + 2) {
 }
 
 main .session-shots tbody tr:nth-child(odd) > td {
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 .session-string {

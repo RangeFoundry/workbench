@@ -42,7 +42,7 @@ import {
   scoreGroupOnFace,
   shownFaces,
 } from '../lib/ring-scoring.ts'
-import { type Frame, targetToView, viewToTarget } from '../lib/target-editor.ts'
+import { type Frame, groupColour, targetToView, viewToTarget } from '../lib/target-editor.ts'
 import type { Point } from '../lib/target-geometry.ts'
 import { controlSize } from '../lib/theme.ts'
 import { mmLength, type UnitSystem } from '../lib/units.ts'
@@ -333,7 +333,7 @@ function GroupRings({
   const path = (pts: Point[]) => `M${pts.map((q) => `${v(q).x} ${v(q).y}`).join('L')}Z`
   const inner = f.innerTen
   return (
-    <g className="face-rings" style={{ color: g.colour }}>
+    <g className="face-rings" style={{ color: groupColour(g.colour) }}>
       {shownFaces(f, r.alignment).map((a) => (
         <g key={`${a.centre.x} ${a.centre.y}`}>
           {!sheet.photo && <path className="face-black" d={path(ringPath(a, f.blackDiameter.value))} />}

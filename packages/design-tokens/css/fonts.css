@@ -1,0 +1,16 @@
+/* Albert Sans, the face of --font-family-ui, from fonts/: Brand's @font-face rules with the paths of this package */
+@font-face {
+  font-family: "Albert Sans";
+  src: url("../fonts/albert-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albert Sans";
+  src: url("../fonts/albert-sans-latin-wght-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
