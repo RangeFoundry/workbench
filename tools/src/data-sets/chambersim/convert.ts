@@ -8,6 +8,7 @@ import {
   type SourceRecord,
   type SourceReference,
 } from '@rangefoundry/schema'
+import { chamberSimBulletFields } from '@rangefoundry/importers'
 import { z } from 'zod'
 import type { Projectile, Propellant, SourceData } from './source-schema.ts'
 
@@ -134,44 +135,24 @@ export function convert(
   const bullet = (p: Projectile): FileRecord<Bullet> => {
     const manufacturer = makerId(p.mname)
     const estimated = (pattern: RegExp) => p.descr !== undefined && pattern.test(p.descr)
-    const base: Bullet['base'] =
-      p.gtailtype === 2
-        ? {
-            type: 'boat-tail',
-            ...(p.gtaildiaB !== undefined && { diameter: { value: p.gtaildiaB } }),
-            ...(p.gtailh !== undefined && { length: { value: p.gtailh } }),
-          }
-        : undefined
-    const coefficients = [
-      ...(p.g1bc === undefined ? [] : [{ dragModel: 'G1' as const, value: p.g1bc }]),
-      ...(p.g7bc === undefined ? [] : [{ dragModel: 'G7' as const, value: p.g7bc }]),
-    ]
+    const fields = chamberSimBulletFields(p)
     const computed = [
       ...(estimated(lengthEstimated) ? ['length'] : []),
-      ...(base && estimated(tailEstimated) ? ['base'] : []),
+      ...(fields.base && estimated(tailEstimated) ? ['base'] : []),
     ]
     const published = [
       'diameter',
       'mass',
       'length',
-      ...(base ? ['base'] : []),
-      ...(p.gmaterial ? ['construction'] : []),
-      ...(coefficients.length > 0 ? ['ballisticCoefficients'] : []),
+      ...(fields.base ? ['base'] : []),
+      ...(fields.construction ? ['construction'] : []),
+      ...(fields.ballisticCoefficients ? ['ballisticCoefficients'] : []),
     ].filter((f) => !computed.includes(f))
-    const hollow = p.gtailtype === 1
-    const note = hollow ? (p.descr ? `${p.descr}; hollow base` : 'Hollow base') : p.descr
     return {
       id: ids('bullets', projectileKey(p), slugId(projectileKey(p), makers)),
       manufacturer,
       name: p.pname,
-      caliber: p.caliber,
-      diameter: { value: p.gdia },
-      mass: { value: exact(p.gmass * grain) },
-      length: { value: p.glen },
-      ...(base && { base }),
-      ...(p.gmaterial && { construction: { raw: p.gmaterial, core: { material: 'lead' } } }),
-      ...(coefficients.length > 0 && { ballisticCoefficients: coefficients }),
-      ...(note && { note }),
+      ...fields,
       nameOnly: true,
       provenance: {
         kind: 'published',

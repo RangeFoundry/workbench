@@ -1,14 +1,14 @@
 ---
 
 title: Load file import
-description: How the web app reads load files of other programs (GRT .grtload, ChamberSim Reloaded .csrload) into a load, the cartridge, bullet and powder it names and its measurement series, with the field mapping.
+description: How the web app reads load files of other programs (GRT .grtload, ChamberSim Reloaded .csrload) into a load, the cartridge, bullet and powder it names and its measurement series, and ChamberSim Reloaded bullet files and record exports into bullets, powders and cartridges, with the field mapping.
 ---
 
 # Load file import
 
 The web app reads a load file of another program into user records: the load, and the cartridge, bullet and powder it names. The file is read in the browser and never uploaded. Imported values are your inputs as the other program held them; results of this app stay simulations.
 
-Code: `packages/importers/src/grtload.ts` (reader and mapping), `packages/importers/src/csrload.ts` (the ChamberSim Reloaded format and its measurements), `apps/web/src/lib/load-file-formats.ts` (the format entries), `apps/web/src/lib/grt-load-file.ts` (schema check).
+Code: `packages/importers/src/grtload.ts` (reader and mapping), `packages/importers/src/csrload.ts` (the ChamberSim Reloaded format and its measurements), `packages/importers/src/csr-records.ts` (ChamberSim Reloaded bullet files and record exports), `apps/web/src/lib/load-file-formats.ts` (the format entries), `apps/web/src/lib/grt-load-file.ts` (schema check).
 
 ## How to import
 
@@ -98,3 +98,33 @@ Rules of the measurements:
 Not read, listed on the card when they hold a value, in addition to the GRT list: the primer and the additional start pressure of the `caliber` section, and the section `physical`, the values of the program's own powder model. They are not this app's powder parameters and are never converted.
 
 Shotshell parts: the reader is not checked on them; a section it does not know is listed as not read.
+
+## ChamberSim Reloaded bullet files and record exports (`.csrbullets`, `.json`)
+
+A JSON file, told by its content: a bullet file has `format` `ChamberSimReloaded bullets`; a record export of the program's database is one record, or an array of records, of its projectiles, propellants or calibers table. A record's table is told by its columns: `cipname` a caliber, `Ba` or `Qex` a propellant, `gdia` or `gmass` a projectile. The reader is written for bullet file version `1`; another version is read with a warning. Numbers are in the units of the database columns, an empty text or a 0 holds nothing.
+
+| Column                               | Record and field                                                          | Conversion     |
+| ------------------------------------ | ------------------------------------------------------------------------- | -------------- |
+| bullet file `manufacturer`           | user manufacturer of each bullet without its own `mname`                  |                |
+| projectile `pname`, `lotid`          | bullet name, the lot in brackets                                          |                |
+| projectile `mname`                   | user manufacturer of the bullet                                           |                |
+| projectile `caliber`                 | bullet `caliber`                                                          | as written     |
+| projectile `gdia`, `glen`            | bullet `diameter`, `length`                                               | mm             |
+| projectile `gmass`                   | bullet `mass`                                                             | grain to g     |
+| projectile `gtailtype` 2             | bullet `base` boat tail, `gtaildiaB` and `gtailh` its diameter and length | mm             |
+| projectile `gtailtype` 1             | "hollow base" in the bullet `note`                                        |                |
+| projectile `gmaterial` `lead`        | bullet `construction` with a lead core                                    |                |
+| projectile `g1bc`, `g7bc`            | bullet `ballisticCoefficients` G1, G7                                     | none           |
+| projectile, propellant `descr`       | bullet or powder `note`                                                   |                |
+| propellant `mname`, `pname`, `lotid` | powder name, maker and product joined, the lot in brackets                |                |
+| propellant `pcd`                     | powder `bulkDensity`                                                      | kg/m3 to g/cm3 |
+| caliber `cipname`                    | cartridge name                                                            |                |
+| caliber `L3`                         | cartridge value `L3`, cartridge side                                      | mm             |
+| caliber `c_Z`, `c_Q`                 | cartridge values `Z` and `Q`, chamber side                                | mm, mm2        |
+| caliber `Pmax`                       | cartridge value `Pmax`                                                    | bar            |
+
+Rules:
+
+- A projectile without a name or without a diameter, length and mass above 0, a propellant without a name, a caliber without `cipname` and a record of no known table are not read, each with a warning that names its place in the file. The other records are read.
+- Every other column with a value is listed as not read, among them the propellant's burn values (`Ba`, `Qex`, `k`, `a0`, `a1`, `z1`, `z2`, `pc`, `pt`, `tcc`, `tch`) for the reason given for load files above, the bullet's start pressure and friction, the other C.I.P. dimensions of a caliber and its case capacity, and the bullet file's `source` and `date`.
+- Ids come from the content, so importing a file again adds nothing.

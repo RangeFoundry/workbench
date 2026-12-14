@@ -76,6 +76,7 @@ export type LoadDiagnostic = ReaderDiagnostic<
   | 'chargesBeyondLimit'
   | 'otherFormat'
   | 'unknownFormat'
+  | 'recordNotRead'
 >
 
 /** The record candidates of one load file, the fields it did not read and its warnings. */
@@ -202,7 +203,7 @@ function cartridgeOf(r: Read, name: string): Candidate {
 }
 
 /** The candidate of a bullet's maker named `name` and the reference to it. */
-function makerOf(name: string) {
+export function makerOf(name: string): { candidate: Candidate; ref: `user:${string}` } {
   const key = `manufacturer|${keyText(name)}`
   const candidate: Candidate = { kind: 'manufacturer', key, name, data: { origin: 'user' } }
   return { candidate, ref: `user:${idOfKey(key)}` as const }

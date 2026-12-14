@@ -4,6 +4,7 @@
 
 ```ts
 
+import type { Bullet } from '@rangefoundry/schema';
 import type { ChronoSession } from '@rangefoundry/schema';
 import type { ChronoShot } from '@rangefoundry/schema';
 import type { Diagnostic } from '@rangefoundry/statistics';
@@ -40,6 +41,35 @@ export interface BuiltRecords {
 export type Candidate = UserRecord extends infer R ? R extends UserRecord ? Omit<R, 'id' | 'saved'> & {
     key: string;
 } : never : never;
+
+// @public
+export function chamberSimBulletFields(p: ChamberSimProjectile): Pick<Bullet, 'caliber' | 'diameter' | 'mass' | 'length' | 'base' | 'construction' | 'ballisticCoefficients' | 'note'>;
+
+// @public
+export interface ChamberSimProjectile {
+    // (undocumented)
+    caliber?: string | undefined;
+    // (undocumented)
+    descr?: string | undefined;
+    // (undocumented)
+    g1bc?: number | undefined;
+    // (undocumented)
+    g7bc?: number | undefined;
+    // (undocumented)
+    gdia: number;
+    // (undocumented)
+    glen: number;
+    // (undocumented)
+    gmass: number;
+    // (undocumented)
+    gmaterial?: string | undefined;
+    // (undocumented)
+    gtaildiaB?: number | undefined;
+    // (undocumented)
+    gtailh?: number | undefined;
+    // (undocumented)
+    gtailtype?: number | undefined;
+}
 
 // @public
 export type ChronoDiagnostic = ReaderDiagnostic<'sha256Malformed' | 'outsideRange' | 'noShots' | 'unitDiffersFromCaller' | 'unknownUnit' | 'missingUnit' | 'unknownUnitNamedByCaller' | 'missingUnitNamedByCaller' | 'velocityNotNumber' | 'velocityNotPositive' | 'skipRowsNotWhole' | 'skipRowsWithHeaderText' | 'columnBelowOne' | 'emptyHeaderText' | 'noHeaderRow' | 'commaMaySplit' | 'commaMayCutVelocity' | 'cellCountDiffers' | 'moreCellsThanHeader' | 'moreCellsThanHeaderComma' | 'unitCellDiffersFromHeader' | 'coldBoreUnknown' | 'noVelocity' | 'stringReturns' | 'notShotView' | 'notLabRadar' | 'notMagnetoSpeed' | 'notProChrono' | 'notRangecraft' | 'notShotMarker' | 'footerDateUnknown' | 'footerDateMissing' | 'noShotViewHeader' | 'statisticNotNumber' | 'statisticDiffers' | 'footerStatisticsMissing' | 'dateFromOption' | 'noShotRows' | 'noStringOnDate' | 'severalDays' | 'notSessionJson' | 'versionUnsupported' | 'memberNotPositive' | 'memberNotText' | 'memberNotObject' | 'memberNotDeviceKind' | 'velocityRequired' | 'memberNotBoolean' | 'excludedNotText' | 'noStrings' | 'noStringShots' | 'memberNotDate' | 'notTemplate' | 'needsColumnMapping' | 'readsText' | 'readsWorkbooks'>;
@@ -145,7 +175,7 @@ export interface FieldSpec {
 export const fieldSpecs: Record<TableKind, FieldSpec[]>;
 
 // @public
-export type FileDiagnostic = ReaderDiagnostic<'utf16OddBytes' | 'notUnicodeText' | 'cellBeyondColumnIV' | 'cellOutOfOrder' | 'tooManyCells' | 'tooMuchCellText' | 'zipDirectoryMalformed' | 'zip64' | 'zipNoEnd' | 'zipSplit' | 'zipDirectoryOutside' | 'partTwice' | 'partsDifferInCase' | 'partEncrypted' | 'partMethod' | 'partTooLarge' | 'partsTooLarge' | 'partCompressedTooLarge' | 'partNoLocalHeader' | 'partDataOutside' | 'partStoredSize' | 'partCorrupt' | 'partInflatesMore' | 'partInflatesLess' | 'partCrc' | 'relationshipLeaves' | 'sharedStringOutOfRange' | 'cellRefMalformed' | 'partMissing' | 'notUtf8' | 'xmlElementsExceeded' | 'xmlCharactersExceeded' | 'relationshipTwice' | 'sheetNoRelationship' | 'sheetPartAgain' | 'noDecompressionStream' | 'noWorkbookPart' | 'unknownEntity' | 'notXmlChar' | 'bareAmpersand' | 'xmlBudgetSpent' | 'unclosedProcessingInstruction' | 'unclosedComment' | 'unclosedCdata' | 'duplicateAttribute' | 'tooManyAttributes' | 'malformedTag' | 'malformedTagNamed' | 'textOutsideRoot' | 'encodingNotRead' | 'endTagMismatch' | 'nestTooDeep' | 'secondRoot' | 'doctype' | 'markupDeclaration' | 'unclosedElement' | 'noRoot' | 'rootNotLoad' | 'noLoad' | 'cfbSectorOutsideChain' | 'cfbTooShort' | 'cfbEndsBefore' | 'cfbByteOrder' | 'cfbVersion' | 'cfbMiniLayout' | 'cfbSectorOutside' | 'cfbFatListed' | 'cfbChainLoops' | 'cfbNoFatEntry' | 'cfbNoMiniFatEntry' | 'cfbChainEnds' | 'cfbStreamTooLarge' | 'cfbStreamPastEnd' | 'cfbNoMiniStream' | 'cfbMiniSectorOutside' | 'cfbNoRoot' | 'cfbEntryRepeated' | 'cfbRootTooLarge' | 'xlsPhoneticNegative' | 'xlsStringMalformed' | 'xlsRecordPastEnd' | 'xlsSubstreamsOverlap' | 'xlsRecordShort' | 'xlsNotBiff8' | 'xlsNoWorkbookEof' | 'xlsEncrypted' | 'xlsFormulaNoString' | 'xlsNumberNotFinite' | 'xlsUnknownErrorCode' | 'xlsCellsMismatch' | 'xlsUnknownValueType' | 'xlsWorksheetNoEof' | 'xlsWorksheetNoBof' | 'xlsWorksheetSameStart' | 'xlsNoWorkbookStream' | 'xlsSharedStringsEnd'>;
+export type FileDiagnostic = ReaderDiagnostic<'utf16OddBytes' | 'notUnicodeText' | 'cellBeyondColumnIV' | 'cellOutOfOrder' | 'tooManyCells' | 'tooMuchCellText' | 'zipDirectoryMalformed' | 'zip64' | 'zipNoEnd' | 'zipSplit' | 'zipDirectoryOutside' | 'partTwice' | 'partsDifferInCase' | 'partEncrypted' | 'partMethod' | 'partTooLarge' | 'partsTooLarge' | 'partCompressedTooLarge' | 'partNoLocalHeader' | 'partDataOutside' | 'partStoredSize' | 'partCorrupt' | 'partInflatesMore' | 'partInflatesLess' | 'partCrc' | 'relationshipLeaves' | 'sharedStringOutOfRange' | 'cellRefMalformed' | 'partMissing' | 'notUtf8' | 'xmlElementsExceeded' | 'xmlCharactersExceeded' | 'relationshipTwice' | 'sheetNoRelationship' | 'sheetPartAgain' | 'noDecompressionStream' | 'noWorkbookPart' | 'unknownEntity' | 'notXmlChar' | 'bareAmpersand' | 'xmlBudgetSpent' | 'unclosedProcessingInstruction' | 'unclosedComment' | 'unclosedCdata' | 'duplicateAttribute' | 'tooManyAttributes' | 'malformedTag' | 'malformedTagNamed' | 'textOutsideRoot' | 'encodingNotRead' | 'endTagMismatch' | 'nestTooDeep' | 'secondRoot' | 'doctype' | 'markupDeclaration' | 'unclosedElement' | 'noRoot' | 'rootNotLoad' | 'noLoad' | 'noRecords' | 'cfbSectorOutsideChain' | 'cfbTooShort' | 'cfbEndsBefore' | 'cfbByteOrder' | 'cfbVersion' | 'cfbMiniLayout' | 'cfbSectorOutside' | 'cfbFatListed' | 'cfbChainLoops' | 'cfbNoFatEntry' | 'cfbNoMiniFatEntry' | 'cfbChainEnds' | 'cfbStreamTooLarge' | 'cfbStreamPastEnd' | 'cfbNoMiniStream' | 'cfbMiniSectorOutside' | 'cfbNoRoot' | 'cfbEntryRepeated' | 'cfbRootTooLarge' | 'xlsPhoneticNegative' | 'xlsStringMalformed' | 'xlsRecordPastEnd' | 'xlsSubstreamsOverlap' | 'xlsRecordShort' | 'xlsNotBiff8' | 'xlsNoWorkbookEof' | 'xlsEncrypted' | 'xlsFormulaNoString' | 'xlsNumberNotFinite' | 'xlsUnknownErrorCode' | 'xlsCellsMismatch' | 'xlsUnknownValueType' | 'xlsWorksheetNoEof' | 'xlsWorksheetNoBof' | 'xlsWorksheetSameStart' | 'xlsNoWorkbookStream' | 'xlsSharedStringsEnd'>;
 
 // @public
 export const formatMinutes: (seconds: number) => string;
@@ -217,7 +247,7 @@ export interface KindSuggestion {
 }
 
 // @public
-export type LoadDiagnostic = ReaderDiagnostic<'notPercentEncoded' | 'notConverted' | 'shotshell' | 'shotWithoutVelocity' | 'chargeWithoutShots' | 'shotsBeyondLimit' | 'chargeWithoutMass' | 'chargesBeyondLimit' | 'otherFormat' | 'unknownFormat'>;
+export type LoadDiagnostic = ReaderDiagnostic<'notPercentEncoded' | 'notConverted' | 'shotshell' | 'shotWithoutVelocity' | 'chargeWithoutShots' | 'shotsBeyondLimit' | 'chargeWithoutMass' | 'chargesBeyondLimit' | 'otherFormat' | 'unknownFormat' | 'recordNotRead'>;
 
 // @public
 export function parseChrono(input: string | Workbook, options: ParseChronoOptions, format: ChronoFormatId): ChronoImport;
@@ -300,6 +330,9 @@ export type PressureUnit = 'bar' | 'mbar' | 'MPa' | 'kPa' | 'Pa' | 'psi' | 'kpsi
 
 // @public
 export function readCsrLoad(xml: string): GrtLoadRead;
+
+// @public
+export function readCsrRecords(json: string): GrtLoadRead;
 
 // @public
 export type ReaderDiagnostic<Code extends string> = Diagnostic<Code, Readonly<Record<string, string | number | readonly string[]>>>;
