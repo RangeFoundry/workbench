@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { interior, lbPerSqInToKgPerSqM, standardAtmosphere, trajectory } from '@rangefoundry/ballistics'
-import type { PublishedLoads } from '@rangefoundry/schema'
+import type { Bullet, PublishedLoads } from '@rangefoundry/schema'
 import { describe, expect, it, vi } from 'vitest'
 import { compare, verify } from '../src/commands.ts'
 import { Refusal, UsageError } from '../src/errors.ts'
@@ -252,6 +252,36 @@ describe('rowsFromPublished on a bullet without a record', () => {
 /** The G1 diameter of the cartridge `id`. */
 const cartridgeG1 = (own: typeof records, id: string) =>
   own.cartridges.get(id)?.values.find((x) => x.symbol === 'G1')?.value
+
+/** 30 bullet records of a structure with the length `factor` m / d2 (mm, g, mm). */
+const typed = (structure: 'cup-and-core' | 'monolithic', factor: number) =>
+  Array.from({ length: 30 }, (_bullet, i) => {
+    const [mass, diameter] = [6 + (i % 6), 6.5 + (i % 5) * 0.4]
+    return {
+      ...(records.bullets.values().next().value as Bullet),
+      id: `typed-${structure}-${i}`,
+      mass: { value: mass },
+      diameter: { value: diameter },
+      length: { value: (factor * mass) / diameter ** 2 },
+      construction: { raw: structure, structure },
+    }
+  })
+
+describe('the stand-in length by construction class', () => {
+  it('gives a stand-in of a printed copper bullet the length of the monolithic bullet records', () => {
+    const length = lengthModel([...typed('cup-and-core', 30), ...typed('monolithic', 37.5)])
+    expect(length?.(9.72, 7.82)).toBeCloseTo(4.7684, 3)
+    expect(length?.(9.72, 7.82, 'monolithic')).toBeCloseTo(5.9605, 3)
+    const { rows } = rowsFromPublished([
+      table('308-match', [
+        load('a', [charge('single', 2, { velocity: v(800) })], {
+          bullet: { printed: 'Barnes TSX BT', mass: figure(9.72, 'g') },
+        }),
+      ]),
+    ])
+    expect(rows[0]?.bullet).toBe('stand-in-308-match-9720mg-monolithic')
+  })
+})
 
 describe('the inputs published rows do not carry', () => {
   const base: Row = {

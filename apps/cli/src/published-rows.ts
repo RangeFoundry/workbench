@@ -21,7 +21,7 @@ export interface PublishedRows {
 const id = (ref: string) => parseRef(ref)?.id ?? ref
 
 /** What sets the length of a bullet of a mass and diameter: a copper or brass bullet is longer than a jacketed lead-core one, a lead bullet (cast, swaged or plated) shorter. */
-export const lengthClasses = ['jacketed', 'monolithic', 'lead'] as const
+const lengthClasses = ['jacketed', 'monolithic', 'lead'] as const
 
 /** One of {@link lengthClasses}. */
 export type LengthClass = (typeof lengthClasses)[number]
@@ -33,7 +33,7 @@ const leadNames =
   /\((?:l|p)\)|\b(?:cast|lead|blei|l(?:rn|swc|fn|wc|fp|tc|c|cn)\w*|w(?:fn|ln)\w*|swc|wadcutter|hard[\s-]?cast|coated|rainier|rain|berry'?s?|acme)\b/
 
 /** The {@link LengthClass} the words of a printed bullet name, product abbreviations included: `jacketed` for a text that names neither a copper or brass bullet nor a lead one. */
-export function printedLengthClass(text: string | undefined): LengthClass {
+function printedLengthClass(text: string | undefined): LengthClass {
   const lower = (text ?? '').toLowerCase()
   const structure = printedConstruction(lower)
   if (structure === 'monolithic' || monolithicNames.test(lower)) return 'monolithic'
@@ -134,29 +134,37 @@ function fileRows(file: PublishedLoads, cartridge: string, skip: (reason: SkipRe
 const cartridgeValue = (c: Cartridge | undefined, symbol: string) =>
   c?.values.find((v) => v.symbol === symbol && v.side === 'cartridge')?.value
 
-/** The solution of the normal equations of the rows `x` and the values `y`, by Gauss-Jordan elimination with pivoting; undefined for a singular system. */
-function leastSquares(x: readonly (readonly number[])[], y: readonly number[]): number[] | undefined {
-  const n = x[0]?.length ?? 0
-  const m = Array.from({ length: n }, (_, i) => [
-    ...Array.from({ length: n }, (_, j) => x.reduce((sum, row) => sum + (row[i] ?? 0) * (row[j] ?? 0), 0)),
-    x.reduce((sum, row, k) => sum + (row[i] ?? 0) * (y[k] ?? 0), 0),
+/** The cell `i` of a matrix row, 0 outside it. */
+const cell = (row: readonly number[] | undefined, i: number) => row?.[i] ?? 0
+
+/** The normal equations of the rows `x` and the values `y`: one row per term, its right-hand side last. */
+function normalEquations(x: readonly (readonly number[])[], y: readonly number[]): number[][] {
+  const terms = Array.from({ length: x[0]?.length ?? 0 }, (_term, i) => i)
+  return terms.map((i) => [
+    ...terms.map((j) => x.reduce((sum, row) => sum + cell(row, i) * cell(row, j), 0)),
+    x.reduce((sum, row, k) => sum + cell(row, i) * cell(y, k), 0),
   ])
+}
+
+/** The least-squares solution for the rows `x` and the values `y`, by Gauss-Jordan elimination with pivoting on their {@link normalEquations}; undefined for a singular system. */
+function leastSquares(x: readonly (readonly number[])[], y: readonly number[]): number[] | undefined {
+  const m = normalEquations(x, y)
+  const n = m.length
   for (let i = 0; i < n; i++) {
-    const pivot = m
-      .slice(i)
-      .reduce((best, row, k) => (Math.abs(row[i] ?? 0) > Math.abs(m[best]?.[i] ?? 0) ? i + k : best), i)
-    const top = m[pivot]
-    if (!top || Math.abs(top[i] ?? 0) < 1e-9) return undefined
+    const pivot = m.reduce(
+      (best, row, k) => (k > i && Math.abs(cell(row, i)) > Math.abs(cell(m[best], i)) ? k : best),
+      i,
+    )
+    const top = m[pivot] ?? []
+    if (Math.abs(cell(top, i)) < 1e-9) return undefined
     m[pivot] = m[i] ?? top
     m[i] = top
-    for (let k = 0; k < n; k++) {
-      const row = m[k]
-      if (k === i || !row) continue
-      const f = (row[i] ?? 0) / (top[i] ?? 1)
-      m[k] = row.map((value, j) => value - f * (top[j] ?? 0))
+    for (const [k, row] of m.entries()) {
+      const f = cell(row, i) / cell(top, i)
+      if (k !== i) m[k] = row.map((value, j) => value - f * cell(top, j))
     }
   }
-  return m.map((row, i) => (row[n] ?? 0) / (row[i] ?? 1))
+  return m.map((row, i) => cell(row, n) / cell(row, i))
 }
 
 /** Fewest bullets with a structure and a length a {@link LengthClass} needs for a fit of its own. */
@@ -165,7 +173,7 @@ const classMinimum = 30
 /** A short, wide bullet as handgun cartridges take them, whose nose is blunter than a rifle bullet's of the same class: 8.8 mm and wider with less than 0.14 g per mm2 of its diameter squared. */
 const short = (mass: number, diameter: number) => (diameter >= 8.8 && mass / diameter ** 2 < 0.14 ? 1 : 0)
 
-/** The bullet length (mm) for a mass (g), a diameter (mm) and a {@link LengthClass}: the log-linear least-squares fit ln L = a + b ln m + c ln d + e [short] over the bullet records of that class with a length, a class by the record's structure; a class with fewer than {@link classMinimum} such records, and every class without a structure among the records, takes the fit ln L = a + b ln m + c ln d over every bullet record with a length; undefined with fewer than 3 such records or a singular system. */
+/** The bullet length (mm) for a mass (g), a diameter (mm) and a {@link LengthClass}: the log-linear least-squares fit ln L = a + b ln m + c ln d + e [short] over the bullet records of that class with a length, a class by the record's structure and without the short term where its bullets are all short or all not; a class with fewer than {@link classMinimum} such records, and every class without a structure among the records, takes the fit ln L = a + b ln m + c ln d over every bullet record with a length; undefined with fewer than 3 such records or a singular system. */
 export function lengthModel(
   bullets: Iterable<Bullet>,
 ): ((mass: number, diameter: number, lengthClass?: LengthClass) => number) | undefined {
@@ -190,13 +198,16 @@ export function lengthModel(
   const own = new Map(
     lengthClasses.flatMap((name): [LengthClass, number[]][] => {
       const members = points.filter((p) => p.lengthClass === name)
+      if (members.length < classMinimum) return []
+      const terms = members.map((p) => [1, Math.log(p.mass), Math.log(p.diameter), short(p.mass, p.diameter)])
+      const y = members.map((p) => p.y)
+      // a class whose bullets are all short or all not has no short term
       const fit =
-        members.length >= classMinimum
-          ? leastSquares(
-              members.map((p) => [1, Math.log(p.mass), Math.log(p.diameter), short(p.mass, p.diameter)]),
-              members.map((p) => p.y),
-            )
-          : undefined
+        leastSquares(terms, y) ??
+        leastSquares(
+          terms.map((t) => t.slice(0, 3)),
+          y,
+        )
       return fit ? [[name, fit]] : []
     }),
   )
