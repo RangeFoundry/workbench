@@ -218,7 +218,7 @@ export function stripFigureOf(ok: Extract<Outcome, { kind: 'ok' }>) {
 export const singleCharge = (ok: Extract<Outcome, { kind: 'ok' }> | undefined) =>
   ok !== undefined && ok.ladder.kind !== 'charge'
 
-/** What a result's derived values and flag read; the Powders tab builds it per powder. */
+/** What a result's derived values and flag read; the powder comparison builds it per powder. */
 type Shown = Pick<
   Extract<Outcome, { kind: 'ok' }>,
   'body' | 'load' | 'bulkDensity' | 'resistanceMissing' | 'castHardness'

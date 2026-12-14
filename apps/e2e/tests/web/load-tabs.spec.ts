@@ -132,22 +132,11 @@ for (const [width, height] of [
     await openSavedLoad(page)
     const phone = page.locator('.workspace-tablist').getByRole('tab', { name: 'Results', exact: true })
     if (width < 768) await phone.click()
-    const names = [
-      width < 768 ? 'Chart' : 'Results',
-      ...(width < 768 ? [] : ['Cartridge']),
-      'Ladder',
-      'Trajectory',
-      'Chrono',
-      'Groups',
-      'Notes',
-      'Barrel',
-      'Powders',
-    ]
+    const names = [width < 768 ? 'Chart' : 'Results', 'Ladder & Chrono', 'Trajectory', 'Groups', 'Notes']
     const resultTab = (name: string) => page.getByRole('tab', { name, exact: true })
     for (const name of names) await expect(resultTab(name)).toBeInViewport()
-    // before the first run the tabs without a result wait; the others open
-    for (const name of ['Ladder', 'Barrel', 'Powders']) await expect(resultTab(name)).toBeDisabled()
-    for (const name of ['Trajectory', 'Chrono', 'Groups', 'Notes']) {
+    // every tab opens before the first run too
+    for (const name of names) {
       await resultTab(name).click()
       await expect(page.getByRole('tabpanel', { name, exact: true })).toBeVisible()
     }

@@ -221,7 +221,7 @@ import {
   warningsText,
   withoutColdPeak,
 } from './workbench-outcome.ts'
-import { type ResultTab, resultTabs } from './workbench-results.tsx'
+import { linkedTab, type ResultTab } from './workbench-results.tsx'
 import type { WorkspaceHandle } from './workspace.tsx'
 
 loadEnglish(englishMessages)
@@ -2562,17 +2562,17 @@ export function useWorkbenchState() {
       )
 
   const noCartridge = noneChosen(cartridge, cartridgeDesign)
-  /** Why no run can start: no cartridge, what the cartridge lacks for the powder in use, a bullet without a length, a refused typed spec or field value, else a powder without burn values (not for a Powders tab row, `as`). */
+  /** Why no run can start: no cartridge, what the cartridge lacks for the powder in use, a bullet without a length, a refused typed spec or field value, else a powder without burn values (not for a powder comparison row, `as`). */
   const refusal = (as: { powder: Powder } | undefined): LinguiSay | undefined =>
     (noCartridge ? (t: Translator['t']) => t('Choose the cartridge.') : undefined) ??
     cartridgeRefusal(cartridgeNeededFor(as?.powder ?? chosenPowder)) ??
     (lengthNeeded ? (t: Translator['t']) => t(lengthNeededMessage) : undefined) ??
     specError() ??
-    // the charge target and the Powders tab send no step count: only the barrel blocks them
+    // the charge target and the powder comparison send no step count: only the barrel blocks them
     (seatedNow.current.barrelInvalid ? blockedInput()?.say : undefined) ??
     fieldRefusal(as) ??
     (as || !burnless ? undefined : burnlessText(burnless))
-  /** Taken once, not from this render: a run pressed after a seated volume was written and before it was drawn sends it (#870) and its seating (#938, #970); the Powders tab's rows (`as`) read their batch's start render, so a batch simulates one load. */
+  /** Taken once, not from this render: a run pressed after a seated volume was written and before it was drawn sends it (#870) and its seating (#938, #970); the powder comparison's rows (`as`) read their batch's start render, so a batch simulates one load. */
   const runValues = (as: unknown): RunValues =>
     as
       ? { seated, fields, previewed }
@@ -2652,7 +2652,7 @@ export function useWorkbenchState() {
   }
   const inputsBlocked = () => blockedInput() !== undefined
 
-  /** The first load field with a value its rule refuses, in the values a run of `as` sends (a Powders tab batch's start render). */
+  /** The first load field with a value its rule refuses, in the values a run of `as` sends (a powder comparison batch's start render). */
   function fieldRefusal(as: unknown): LinguiSay | undefined {
     const values = runValues(as).fields
     const refused = interiorFields.find(
@@ -2678,9 +2678,9 @@ export function useWorkbenchState() {
     return
   }
 
-  /** The `POST /interior` body the Run and the charge target share, so both simulate one load; `as`: a Powders tab run, whose rows `recordInputs` keys. */
+  /** The `POST /interior` body the Run and the charge target share, so both simulate one load; `as`: a powder comparison run, whose rows `recordInputs` keys. */
   function loadRequest(as?: { powder: Powder; charge?: number }) {
-    // every path that simulates (Run, auto-run, the charge target, the Powders tab) refuses it
+    // every path that simulates (Run, auto-run, the charge target, the powder comparison) refuses it
     const refused = refusal(as)
     if (refused) throw new WordedError(refused)
     const chosen = as?.powder ?? chosenPowder
@@ -2698,7 +2698,7 @@ export function useWorkbenchState() {
       bulletLength,
       volumeFraction: seating.volumeFraction,
       pressureLimit: yourPmax,
-      // the powder chosen for a Powders tab run brings its own
+      // the powder chosen for a powder comparison run brings its own
       bulkDensity: typedDensityOf(spec.typed, as),
       // the engraving ramp starts at the seated bullet's jump, current as the form's values are
       jump: now.seated.jump,
@@ -3123,7 +3123,7 @@ export function useWorkbenchState() {
     const link = linkedLoad(query)
     setDropped(droppedIds(query))
     // a link with `tab` opens that result tab (the Trajectory tab's inputs follow under `tab.`)
-    const linked = resultTabs.find(([v]) => v === query.get('tab'))?.[0]
+    const linked = linkedTab(query.get('tab'))
     if (linked) {
       setTab(linked)
       setSeen((s) => new Set([...s, linked]))

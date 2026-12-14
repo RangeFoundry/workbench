@@ -5,7 +5,7 @@ import Link from '@/platform/link.tsx'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import { quickCartridges } from '../lib/examples.ts'
 import { workbenchHref } from '../lib/query.ts'
-import { moreTools, moreToolsTitle, myRecords, myRecordsTitle, type PageEntry, sections } from '../lib/sections.ts'
+import { moreTools, moreToolsTitle, type PageEntry, sections } from '../lib/sections.ts'
 import { controlSize } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/home.json' with { type: 'json' }
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
@@ -43,6 +43,14 @@ const abouts: Record<(typeof sections)[number]['pages'][number]['href'], Message
     id: 'home.about.database',
     message: 'The published records, each with its source, and your own beside them.',
   },
+  '/loads': /*i18n*/ {
+    id: 'home.about.locker',
+    message: 'Your saved loads and firearms, kept in this browser and in files.',
+  },
+  '/targets': /*i18n*/ {
+    id: 'home.about.rangeCompetition',
+    message: 'Target faces, disciplines and federations, with your shooting log and competition events.',
+  },
 }
 
 /** A list's record count, in the language shown. */
@@ -65,7 +73,7 @@ function CardTitle({ href, label, icon }: { href: string; label: string; icon: s
   )
 }
 
-/** `counts` holds the record count of each list the build reads, by route; the firearms are the viewer's own. */
+/** `counts` holds the record count of each list the build reads, by route; a tab of the viewer's own records says it is in this browser. */
 export function Home({ counts }: { counts: Record<string, ReactNode> }) {
   const { i18n } = useLingui()
   const [tools, library] = sections
@@ -116,7 +124,7 @@ export function Home({ counts }: { counts: Record<string, ReactNode> }) {
               <p>{i18n._(abouts[p.href])}</p>
               <ul className="home-tabs">
                 {p.tabs
-                  .filter((tab) => tab.href === '/firearms' || tab.href === '/cases' || counts[tab.href] !== undefined)
+                  .filter((tab) => tab.own || counts[tab.href] !== undefined)
                   .map((tab) => (
                     <li key={tab.href}>
                       <Link href={tab.href}>{i18n._(tab.label)}</Link>{' '}
@@ -133,7 +141,6 @@ export function Home({ counts }: { counts: Record<string, ReactNode> }) {
         </ul>
       </Panel>
       <PageList id="home-more" title={i18n._(moreToolsTitle)} pages={moreTools} />
-      <PageList id="home-mine" title={i18n._(myRecordsTitle)} pages={myRecords} />
     </>
   )
 }

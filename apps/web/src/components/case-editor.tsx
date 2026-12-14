@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react'
-import { ActionIcon, Anchor, Group, NativeSelect, SimpleGrid, Text, Textarea, TextInput } from '@mantine/core'
+import { ActionIcon, Anchor, Button, Group, NativeSelect, SimpleGrid, Text, Textarea, TextInput } from '@mantine/core'
 import { type Case, caseMaterials } from '@rangefoundry/schema'
 import { X } from 'lucide-react'
 import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from 'react'
@@ -57,6 +57,7 @@ export function CaseEditor({
   cartridgeName,
   patch,
   setCapacity,
+  onClose,
 }: {
   data: Case
   /** The measured water capacity, m3, apart from the record because it is a record of its own. */
@@ -68,6 +69,7 @@ export function CaseEditor({
   cartridgeName: (ref: string | undefined) => string | undefined
   patch: (p: Partial<Case>) => void
   setCapacity: (m3: number | undefined) => void
+  onClose: () => void
 }) {
   const { i18n } = useLingui()
   const names = useManufacturerNames()
@@ -100,6 +102,9 @@ export function CaseEditor({
             </ActionIcon>
           </Group>
         )}
+        <Button variant="default" size={controlSize.row.button} ml="auto" onClick={onClose}>
+          {i18n._({ id: 'caseEditor.close', message: 'Close' })}
+        </Button>
       </Group>
       {capacityGuide && (
         <p className="note">

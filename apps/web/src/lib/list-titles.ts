@@ -14,5 +14,5 @@ export const listTitles = {
   disciplines: /*i18n*/ { id: 'page.disciplines', message: 'Disciplines' },
   federations: /*i18n*/ { id: 'page.federations', message: 'Federations' },
   firearms: /*i18n*/ { id: 'page.firearms', message: 'Firearms' },
-  caseGroup: /*i18n*/ { id: 'page.casesEditor', message: 'Brass group' },
+  loads: /*i18n*/ { id: 'page.loads', message: 'Saved loads' },
 }

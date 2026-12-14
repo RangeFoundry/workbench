@@ -731,7 +731,7 @@ msgid "powderTune.addString"
 msgstr "Add a string"
 
 msgid "powderTune.emptyPrompt"
-msgstr "Add a string, or open this page from the Chrono tab of a load with chronograph strings mapped to charges."
+msgstr "Add a string, or open this page from the Ladder & Chrono tab of a load with chronograph strings mapped to charges."
 
 msgid "powderDesigner.addOneIngredient"
 msgstr "Add at least one ingredient."
@@ -1194,9 +1194,6 @@ msgstr "Brass case {name}"
 
 msgid "states.unavailable.case"
 msgstr "Brass data is unavailable right now."
-
-msgid "page.casesEditor"
-msgstr "Brass group"
 
 msgid "cases.filtered"
 msgstr "Brass, {filters}"
@@ -1757,7 +1754,7 @@ msgid "caseEditor.cartridgeFirst"
 msgstr "Choose a cartridge first"
 
 msgid "powderTune.chooseLoad"
-msgstr "Choose a load; it opens in the workbench, where the link in its Chrono tab fits the powder."
+msgstr "Choose a load; it opens in the workbench, where the link in its Ladder & Chrono tab fits the powder."
 
 msgid "bulletPhoto.chooseHelp"
 msgstr "Choose a photograph of the bullet beside a ruler, or try the sample. It is never uploaded."
@@ -1898,6 +1895,9 @@ msgid "trajectoryInput.windFromHelp"
 msgstr "Clockwise from the line of fire: 0 head wind, 90 from the right."
 
 msgid "appModal.close"
+msgstr "Close"
+
+msgid "caseEditor.close"
 msgstr "Close"
 
 msgid "safetyDialog.close"
@@ -4064,6 +4064,9 @@ msgstr "Loads"
 msgid "continueStrip.empty"
 msgstr "Loads you save show here."
 
+msgid "nav.locker"
+msgstr "Locker"
+
 msgid "disciplines.firearm.longGun"
 msgstr "Long gun"
 
@@ -4490,9 +4493,6 @@ msgstr "Muzzle velocity, {unit}"
 msgid "sections.myLocker"
 msgstr "My Locker"
 
-msgid "sections.myRecords"
-msgstr "My records"
-
 msgid "targetEditor.compassN"
 msgstr "N"
 
@@ -4791,7 +4791,7 @@ msgid "states.noMatch.firearms"
 msgstr "No firearms match these filters."
 
 msgid "powderTune.noFit"
-msgstr "No fit: open this page from a saved load's Chrono tab."
+msgstr "No fit: open this page from a saved load's Ladder & Chrono tab."
 
 msgid "powderCompare.noModel"
 msgstr "No fitted model parameters"
@@ -5199,10 +5199,13 @@ msgid "home.open.groups"
 msgstr "Open shot groups"
 
 msgid "powderTune.openMeasurements"
-msgstr "Open the Chrono tab"
+msgstr "Open the Ladder & Chrono tab"
+
+msgid "lockerLoads.workbench"
+msgstr "Open the workbench"
 
 msgid "powderTune.openLoadInWorkbench"
-msgstr "Open this load in the workbench and follow the link in its Chrono tab to fit a powder."
+msgstr "Open this load in the workbench and follow the link in its Ladder & Chrono tab to fit a powder."
 
 msgid "values.openMeplat"
 msgstr "open-meplat"
@@ -5810,6 +5813,9 @@ msgstr "Range"
 msgid "workspace.range"
 msgstr "Range"
 
+msgid "sections.rangeCompetition"
+msgstr "Range & Competition"
+
 msgid "logSummary.rangeDaysPerMonth"
 msgstr "Range days per month"
 
@@ -6349,6 +6355,9 @@ msgstr "Saved as {name}. The workbench Powder search lists it."
 
 msgid "targetEditor.savedBrowser"
 msgstr "Saved in this browser."
+
+msgid "page.loads"
+msgstr "Saved loads"
 
 msgid "firearms.column.notesHelp"
 msgstr "Saved loads of another cartridge, or no saved load."
@@ -7083,6 +7092,9 @@ msgstr "Target data is unavailable right now."
 
 msgid "page.targetsDesigner"
 msgstr "Target designer"
+
+msgid "home.about.rangeCompetition"
+msgstr "Target faces, disciplines and federations, with your shooting log and competition events."
 
 msgid "movingTarget.length"
 msgstr "Target length"
@@ -8164,6 +8176,9 @@ msgstr "Yes"
 msgid "values.yesTitle"
 msgstr "Yes"
 
+msgid "cases.own"
+msgstr "Your brass groups"
+
 msgid "settingsSections.yourData"
 msgstr "Your data"
 
@@ -8175,6 +8190,9 @@ msgstr "Your own value: no source or method stated."
 
 msgid "cartridgeDesigner.pmax"
 msgstr "Your Pmax"
+
+msgid "home.about.locker"
+msgstr "Your saved loads and firearms, kept in this browser and in files."
 
 msgid "pageError.kept"
 msgstr "Your saved records stay in this browser. Reload the page; if the error comes back, report an issue with the message below."

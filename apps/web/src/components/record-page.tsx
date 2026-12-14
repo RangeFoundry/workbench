@@ -6,7 +6,7 @@ import Link from '@/platform/link.tsx'
 import { useAddress } from '@/platform/page-host.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { listHref } from '../lib/list-return.ts'
-import { databaseTabs } from '../lib/sections.ts'
+import { libraryTabs } from '../lib/sections.ts'
 import { type LinguiWording, sayLingui } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/record-page.json' with { type: 'json' }
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
@@ -24,13 +24,13 @@ function BackToList() {
   const { i18n } = useLingui()
   const [list, setList] = useState<{
     href: string
-    label: (typeof databaseTabs)[number]['label']
+    label: (typeof libraryTabs)[number]['label']
   }>()
   const address = useAddress()
   // read after mounting: the prerendered page knows no search
   useEffect(() => {
     const route = routeOf(address.pathname())
-    const tab = databaseTabs.find((x) => route.startsWith(`${x.href}/`))
+    const tab = libraryTabs.find((x) => route.startsWith(`${x.href}/`))
     setList(tab && { href: listHref(tab.href), label: tab.label })
   }, [address])
   if (!list) return null

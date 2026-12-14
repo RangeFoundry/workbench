@@ -1,9 +1,10 @@
 import { useLingui } from '@lingui/react'
-import { Button } from '@mantine/core'
-import { toSi } from '@rangefoundry/schema'
+import { Button, Title } from '@mantine/core'
+import { toSi, type UserCaseRecord } from '@rangefoundry/schema'
 import { Plus } from 'lucide-react'
-import { useDeferredValue, useMemo } from 'react'
-import Link from '@/platform/link.tsx'
+import { useCallback, useDeferredValue, useMemo, useState } from 'react'
+import { useRouter } from '@/platform/navigation.ts'
+import { storedRecord } from '@/platform/user-store.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { type CaseRow, caseMatches, userCaseRows } from '../lib/case-rows.ts'
 import { listTitles } from '../lib/list-titles.ts'
@@ -14,15 +15,17 @@ import { countOrigins, inOrigins, onlyText, originNames, readOrigins, userRecord
 import { controlSize } from '../lib/theme.ts'
 import { formatQuantity, waterVolume } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/case-list.json' with { type: 'json' }
+import { useCaseGroup } from './case-group-editor.tsx'
 import { DirectoryPage } from './directory-page.tsx'
 import { type DirectoryColumn, DirectoryTable, useListState } from './directory-table.tsx'
+import { LibraryCard } from './library-card.tsx'
 import { DeleteRow, sourceColumn, UserRecordsFailed, useUserRecords } from './list-sources.tsx'
 import { EmptyList, EmptyNote } from './states.tsx'
 import { UnitsIconButton, useUnits } from './units-settings.tsx'
 
 loadEnglish(englishMessages)
 
-/** The user's groups are Mine rows, opened in the case group editor, whose cartridge names come from `cartridgeNames` by cartridge id. */
+/** The user's groups are Mine rows, opened in the case group editor beside the list of them, whose cartridge names come from `cartridgeNames` by cartridge id. */
 export function CaseList({
   rows: catalogue,
   cartridgeNames,
@@ -32,7 +35,23 @@ export function CaseList({
 }) {
   const { i18n } = useLingui()
   const { system } = useUnits()
-  const [records, removeRow, read, failed, retry] = useUserRecords()
+  const router = useRouter()
+  /** Counts the editor's writes, so the browser's groups are read again. */
+  const [writes, setWrites] = useState(0)
+  const group = useCaseGroup(useCallback(() => setWrites((n) => n + 1), []))
+  const [records, removeRecord, read, failed, retry] = useUserRecords(writes)
+  const removeRow = async (rowId: string, name: string) => {
+    await removeRecord(rowId, name)
+    const id = userRecordId(rowId)
+    if (id && !(await storedRecord(id).catch(() => true))) group.forget(id)
+  }
+  const groups = records.filter((r): r is UserCaseRecord => r.kind === 'case')
+  const openRow = (r: CaseRow) => {
+    // the open group's own card: the editor is ahead of the list, which a later write reads again
+    if (group.editing && userRecordId(r.id) === group.openId) return
+    const record = groups.find((g) => g.id === userRecordId(r.id))
+    if (record) group.open(record)
+  }
   // the browser's groups first: a few rows would sit unseen behind the catalogue's
   const rows = useMemo(
     () => [...userCaseRows(records, new Map(Object.entries(cartridgeNames))), ...catalogue],
@@ -41,6 +60,7 @@ export function CaseList({
   const [state, set, clear] = useListState()
   const filters = useDeferredValue(state)
   const counts = useMemo(() => countOrigins(rows), [rows])
+  const own = rows.filter((r) => r.origin === 'user')
   const shown = useMemo(
     () => rows.filter((r) => inOrigins(r, filters.sources) && caseMatches(r, filters.query)),
     [rows, filters],
@@ -116,11 +136,42 @@ export function CaseList({
       total={rows.length}
       actions={
         <>
-          <Button component={Link} href="/cases/editor" leftSection={<Plus aria-hidden="true" />}>
-            {i18n._({ id: 'cases.new', message: 'New brass group' })}
-          </Button>
+          {group.actions}
           <UnitsIconButton />
         </>
+      }
+      editing={
+        group.editing && (
+          <div className="library" data-editing>
+            <section aria-labelledby="library-list" className="library-list">
+              <Title order={2} id="library-list" className="visually-hidden">
+                {i18n._({ id: 'cases.own', message: 'Your brass groups' })}
+              </Title>
+              {own.length > 0 ? (
+                <ul>
+                  {own.map((r) => (
+                    <LibraryCard
+                      key={r.id}
+                      name={r.name}
+                      lines={[r.cartridgeName, kebabValue(i18n, r.material)]}
+                      current={userRecordId(r.id) === group.openId}
+                      onOpen={() => openRow(r)}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <EmptyNote
+                  icon={<Plus size={24} aria-hidden="true" />}
+                  title={i18n._({ id: 'cases.noneOwn', message: 'No brass groups of your own yet' })}
+                />
+              )}
+            </section>
+            <div>
+              {group.notice}
+              {group.editor}
+            </div>
+          </div>
+        )
       }
       state={state}
       set={set}
@@ -130,15 +181,15 @@ export function CaseList({
       table={
         <>
           {failed !== undefined && <UserRecordsFailed error={failed} onRetry={retry} />}
+          {group.notice}
           <DirectoryTable
             rows={shown}
             columns={columns}
             link="name"
             href={(r) =>
-              r.origin === 'user'
-                ? `/cases/editor?record=${encodeURIComponent(userRecordId(r.id) ?? r.id)}`
-                : `/cases/${r.id}`
+              r.origin === 'user' ? `/cases?record=${encodeURIComponent(userRecordId(r.id) ?? r.id)}` : `/cases/${r.id}`
             }
+            onOpen={(r) => (r.origin === 'user' ? openRow(r) : router.push(`/cases/${r.id}`))}
             facts={facts}
             label={productLabel}
             caption={
@@ -172,7 +223,7 @@ export function CaseList({
                     message: 'A brass group keeps the cases you measured, with their water capacity, in this browser.',
                   })}
                   action={
-                    <Button component={Link} href="/cases/editor" variant="default" size={controlSize.row.button}>
+                    <Button variant="default" size={controlSize.row.button} onClick={group.start}>
                       {i18n._({ id: 'cases.new', message: 'New brass group' })}
                     </Button>
                   }

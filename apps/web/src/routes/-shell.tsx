@@ -151,9 +151,13 @@ function NavLink({
   )
 }
 
-/** The rail's pages: the five places, with Session summary one click away beside Range. */
-const railPages = places.flatMap((p) => (p.href === '/range' ? [p, sections[0].pages[1]] : [p]))
+/** The rail's pages: the five places, with Session summary one click away beside Range, then My Locker. */
+const railPages = [
+  ...places.flatMap((p) => (p.href === '/range' ? [p, sections[0].pages[1]] : [p])),
+  sections[1].pages[1],
+]
 const railHrefs = railPages.map((p) => p.href)
+const rangePage = sections[1].pages[2]
 
 /** Metric or US units in one click; a metric preset other than the common one stays as it is. */
 function UnitsSwitch() {
@@ -239,7 +243,7 @@ function Navigation({
   )
 }
 
-/** More: the tools under no section, in a menu beside the rail or below the item in the drawer. */
+/** More: Range & Competition, then the tools under no section, in a menu beside the rail or below the item in the drawer. */
 function MoreTools({ route }: { route: string }) {
   const { i18n } = useLingui()
   const wide = useMediaQuery('(width >= 48em)')
@@ -256,6 +260,14 @@ function MoreTools({ route }: { route: string }) {
         </button>
       </Menu.Target>
       <Menu.Dropdown>
+        <Menu.Item
+          component={Link}
+          href={rangePage.href}
+          aria-current={pageCoversRoute(rangePage.href, route) ? 'page' : undefined}
+        >
+          {i18n._(rangePage.label)}
+        </Menu.Item>
+        <Menu.Divider />
         {moreTools
           .filter((p) => p.href !== '/range')
           .map((p) => (

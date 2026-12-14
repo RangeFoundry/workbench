@@ -125,8 +125,7 @@ it('renders the discipline list: one row per discipline linking its page, no fed
   expect(out).toContain(`${records.length} disciplines`)
   expect(out).toContain(`href="/disciplines/${pistol.id}"`)
   expect(out).not.toContain('href="/federations"')
-  // under the Database tab bar, the Disciplines tab selected
-  expect(out).toMatch(/role="tablist"[^>]*aria-label="Database"/)
+  // the Disciplines tab selected
   expect(out).toMatch(/aria-selected="true"[^>]*>(?:<[^>]+>)*Disciplines/)
 })
 
@@ -180,7 +179,6 @@ it('counts per federation its disciplines and renders the list with the tabs and
   expect(out).not.toContain('Federations, ')
   expect(out).toContain('href="/federations/dsb"')
   expect(out).not.toContain('href="/disciplines"')
-  expect(out).toMatch(/role="tablist"[^>]*aria-label="Database"/)
   expect(out).toMatch(/aria-selected="true"[^>]*>(?:<[^>]+>)*Federations/)
   // the homepage link: the host as its name, no new window, no referrer
   expect(out).toMatch(/<a href="https:\/\/www\.dsb\.de\/"[^>]*rel="noopener noreferrer"[^>]*>dsb\.de<\/a>/)

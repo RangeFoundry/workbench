@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as GroupsRouteImport } from './routes/groups'
+import { Route as LoadsRouteImport } from './routes/loads'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as RangeRouteImport } from './routes/range'
 import { Route as SessionRouteImport } from './routes/session'
@@ -62,6 +63,11 @@ const EventsRoute = EventsRouteImport.update({
 const GroupsRoute = GroupsRouteImport.update({
   id: '/groups',
   path: '/groups',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoadsRoute = LoadsRouteImport.update({
+  id: '/loads',
+  path: '/loads',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OfflineRoute = OfflineRouteImport.update({
@@ -220,6 +226,7 @@ export interface FileRoutesByFullPath {
   '/$': typeof SplatRoute
   '/events': typeof EventsRoute
   '/groups': typeof GroupsRoute
+  '/loads': typeof LoadsRoute
   '/offline': typeof OfflineRoute
   '/range': typeof RangeRoute
   '/session': typeof SessionRoute
@@ -256,6 +263,7 @@ export interface FileRoutesByTo {
   '/$': typeof SplatRoute
   '/events': typeof EventsRoute
   '/groups': typeof GroupsRoute
+  '/loads': typeof LoadsRoute
   '/offline': typeof OfflineRoute
   '/range': typeof RangeRoute
   '/session': typeof SessionRoute
@@ -293,6 +301,7 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/events': typeof EventsRoute
   '/groups': typeof GroupsRoute
+  '/loads': typeof LoadsRoute
   '/offline': typeof OfflineRoute
   '/range': typeof RangeRoute
   '/session': typeof SessionRoute
@@ -331,6 +340,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/events'
     | '/groups'
+    | '/loads'
     | '/offline'
     | '/range'
     | '/session'
@@ -367,6 +377,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/events'
     | '/groups'
+    | '/loads'
     | '/offline'
     | '/range'
     | '/session'
@@ -403,6 +414,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/events'
     | '/groups'
+    | '/loads'
     | '/offline'
     | '/range'
     | '/session'
@@ -440,6 +452,7 @@ export interface RootRouteChildren {
   SplatRoute: typeof SplatRoute
   EventsRoute: typeof EventsRoute
   GroupsRoute: typeof GroupsRoute
+  LoadsRoute: typeof LoadsRoute
   OfflineRoute: typeof OfflineRoute
   RangeRoute: typeof RangeRoute
   SessionRoute: typeof SessionRoute
@@ -500,6 +513,13 @@ declare module '@tanstack/react-router' {
       path: '/groups'
       fullPath: '/groups'
       preLoaderRoute: typeof GroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/loads': {
+      id: '/loads'
+      path: '/loads'
+      fullPath: '/loads'
+      preLoaderRoute: typeof LoadsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/offline': {
@@ -720,6 +740,7 @@ const rootRouteChildren: RootRouteChildren = {
   SplatRoute: SplatRoute,
   EventsRoute: EventsRoute,
   GroupsRoute: GroupsRoute,
+  LoadsRoute: LoadsRoute,
   OfflineRoute: OfflineRoute,
   RangeRoute: RangeRoute,
   SessionRoute: SessionRoute,

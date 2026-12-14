@@ -550,7 +550,6 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
       active: tb.key === active,
       unsaved: tb.key === active ? unsaved : tb.unsaved,
       outcome: tb.key === active ? load.outcome : tb.outcome,
-      records: tb.key === active ? load.ladderRecords : (tb.data?.ladderRecords ?? []),
     })),
     close,
     move,

@@ -1,4 +1,4 @@
-/** Requests of the Powders tab through `apiFetch`: powder records and summaries, runs. */
+/** Requests of the powder comparison through `apiFetch`: powder records and summaries, runs. */
 
 import type { Powder } from '@rangefoundry/schema'
 import { anySignal } from './any-signal.ts'

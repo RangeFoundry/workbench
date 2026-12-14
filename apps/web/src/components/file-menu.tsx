@@ -746,7 +746,7 @@ function ImportReport({ report, onClose, onReplace }: { report: Report; onClose:
       {report.skipped.length > 0 && (
         <p>
           {t(
-            'Open or paste what Save or Copy JSON wrote. Import takes what Export all wrote. A chronograph file belongs to a load: add it in the Chrono tab of the workbench.',
+            'Open or paste what Save or Copy JSON wrote. Import takes what Export all wrote. A chronograph file belongs to a load: add it in the Ladder & Chrono tab of the workbench.',
           )}
         </p>
       )}
@@ -875,6 +875,13 @@ function unsavedState(
 /** The chosen folder where the browser allows writing to it. */
 const allowedFolder = (f: { handle: FileSystemDirectoryHandle; allowed: boolean } | undefined) =>
   f?.allowed ? f.handle : undefined
+
+/** The menu's shortcuts: with no record open, Save is not its own; in a side pane neither is Open, which the page around it takes. */
+const menuShortcuts = (
+  idle: boolean | undefined,
+  hosted: boolean,
+  { save, saveAs, open }: Record<'save' | 'saveAs' | 'open', () => void>,
+) => ({ ...(!idle && { save, saveAs }), ...(!(idle && hosted) && { open }) })
 
 /** Open lists the browser's records, a file, Import, Paste JSON and the page's starting points; Save's menu Save as, share link, JSON, Export all and the workspace folder. */
 function FileMenuOf<K extends UserRecordKind>({
@@ -1010,11 +1017,13 @@ function FileMenuOf<K extends UserRecordKind>({
     save: () => run(msg('Save failed: {error}'), () => save(false)),
     openFile: () => act(msg('Open failed: {error}'), open)(),
   }
-  useShortcuts({
-    save: commands.save,
-    saveAs: () => act(saveAsWords(savesInBrowser).failed, () => save(true))(),
-    open: commands.openFile,
-  })
+  useShortcuts(
+    menuShortcuts(idle, hosted, {
+      save: commands.save,
+      saveAs: () => act(saveAsWords(savesInBrowser).failed, () => save(true))(),
+      open: commands.openFile,
+    }),
+  )
   const keyNow = (d: unknown) => keyOf(d, nameKey ?? '')
   // the draft is written on every change and again when it is restored (use-load-tabs.ts): that is its autosave time
   const [changedAt, setChangedAt] = useState(() => new Date().toISOString())

@@ -17,6 +17,7 @@ import { useRouter } from '../platform/navigation.ts'
 import { PageHostProvider, type UsedKind } from '../platform/page-host.tsx'
 import { pageAt } from '../routes/-pages.tsx'
 import { focusBack } from './focus-back.ts'
+import { routeOf } from './use-route.ts'
 
 /** The record, list, session or groups page that an app link of the workbench opens beside it, drawn in place: `onClickCapture` goes on the element whose links open it, `pane` after it. */
 export function useSidePane(onUse: (kind: UsedKind, id: string) => void, enabled: boolean) {
@@ -59,7 +60,8 @@ export function useSidePane(onUse: (kind: UsedKind, id: string) => void, enabled
       if (link.hasAttribute('download') || link.origin !== window.location.origin) return
       if (!link.pathname.startsWith(basePath)) return
       const to = link.pathname.slice(basePath.length) + link.search
-      if (!pageAt(to)) return
+      // a link to the page itself, such as a list's own record (`/cases?record=`), stays in the page
+      if (!pageAt(to) || routeOf(pathOf(to)) === routeOf(window.location.pathname.slice(basePath.length))) return
       // before the link's own handler, which leaves a prevented click alone
       event.preventDefault()
       opener.current = link

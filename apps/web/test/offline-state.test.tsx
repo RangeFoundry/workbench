@@ -33,8 +33,8 @@ it('the offline state has its page h1 and a title below it, Retry and links to t
     'href="/session/"',
     'href="/groups/"',
     'href="/range/"',
+    'href="/loads/"',
     'href="/firearms/"',
-    'href="/cases/editor/"',
   ])
 })
 
@@ -48,5 +48,7 @@ it('the not-found state has its page h1, offers Search and links every page of t
     'href="/session/"',
     'href="/groups/"',
     'href="/cartridges/"',
+    'href="/loads/"',
+    'href="/targets/"',
   ])
 })

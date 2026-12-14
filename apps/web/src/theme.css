@@ -61,19 +61,6 @@
   font-size: var(--mantine-font-size-lg);
   font-weight: 600;
 }
-/* My Locker: a rule and its name before the user's own lists */
-.library-tabs-group {
-  display: flex;
-  align-items: center;
-  margin-inline-start: var(--space-sm);
-  padding-inline: var(--space-sm) var(--space-2xs);
-  border-inline-start: 1px solid var(--line);
-  color: var(--muted);
-  font-size: var(--mantine-font-size-xs);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 /* one row that scrolls sideways where it is wider than the page: the current tab stays in view (use-tab-in-view.ts) */
 :is(.library-tabs, .settings-dialog) .mantine-Tabs-list[data-orientation="horizontal"] {
   flex-wrap: nowrap;

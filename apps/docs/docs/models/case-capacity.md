@@ -149,7 +149,7 @@ Code: `apps/web/src/lib/bullet-below-mouth.ts`, `belowMouth`, `lessBullet`.
 
 ### Bullet without a length
 
-A bullet without a length, in its record or typed, takes no estimate of its length. Run, auto-run, the charge target and the Powders tab refuse the load with one message on the Bullet card's Length field, which asks for a measured length, and the Checklist keeps the bullet step open. The seating, the chamber volume, the bullet travel and the bore resistance all wait for that length.
+A bullet without a length, in its record or typed, takes no estimate of its length. Run, auto-run, the charge target and the powder comparison refuse the load with one message on the Bullet card's Length field, which asks for a measured length, and the Checklist keeps the bullet step open. The seating, the chamber volume, the bullet travel and the bore resistance all wait for that length.
 
 A length from the mass and an effective density of the construction class was tried and is not used: the 90th percentile of its relative error over the bullet records with a maker-published length is 9.3 % for cast, 18.4 % for monolithic, 21.4 % for jacketed and 33.2 % for bullets of unknown construction.
 
@@ -157,7 +157,7 @@ Code: `apps/web/src/lib/interior-input.ts`, `lengthNeededKey`.
 
 ### Cartridge without a capacity
 
-A cartridge record without a capacity record, with no brass record that states one and no measured capacity, takes no estimate of its case volume: the outline of the CIP sheet gives the outside of the case, and a volume from it less an assumed wall would likely be too large, which lowers the pressure. Unless a usable case volume is typed, Run, auto-run, the charge target and the Powders tab refuse the load with one message on the Cartridge card's case capacity field, which asks for the case capacity, and the Checklist keeps the cartridge step open.
+A cartridge record without a capacity record, with no brass record that states one and no measured capacity, takes no estimate of its case volume: the outline of the CIP sheet gives the outside of the case, and a volume from it less an assumed wall would likely be too large, which lowers the pressure. Unless a usable case volume is typed, Run, auto-run, the charge target and the powder comparison refuse the load with one message on the Cartridge card's case capacity field, which asks for the case capacity, and the Checklist keeps the cartridge step open.
 
 Code: `apps/web/src/lib/interior-input.ts`, `cartridgeNeededKey`.
 
