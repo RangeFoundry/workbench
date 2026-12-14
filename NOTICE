@@ -145,9 +145,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-The web app serves the Inter typeface (https://github.com/rsms/inter),
+The web app serves the Inter typeface (https://github.com/rsms/inter) in its drawings,
 Copyright (c) 2016 The Inter Project Authors, from apps/web/src/platform/fonts/ under the
 SIL Open Font License, Version 1.1; the license text is in apps/web/src/platform/fonts/OFL.txt.
+
+---
+
+The web app and the docs site serve the Albert Sans typeface (https://github.com/usted/Albert-Sans),
+Copyright 2021 The Albert Sans Project Authors, from packages/design-tokens/fonts/ under the
+SIL Open Font License, Version 1.1; the license text is in packages/design-tokens/fonts/OFL.txt.
 
 ---
 
@@ -195,7 +201,6 @@ the package declares. Written by `node tools/src/licences.ts --write`.
 @floating-ui/react-dom 2.1.9 MIT
 @floating-ui/react 0.27.20 MIT
 @floating-ui/utils 0.2.12 MIT
-@fontsource-variable/inter 5.3.1 OFL-1.1
 @lingui/core 6.12.0 MIT
 @lingui/message-utils 6.12.0 MIT
 @lingui/react 6.12.0 MIT

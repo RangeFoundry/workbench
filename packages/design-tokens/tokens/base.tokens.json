@@ -42,7 +42,7 @@
     "family": {
       "$type": "fontFamily",
       "ui": {
-        "$value": ["Inter Variable", "system-ui", "sans-serif"]
+        "$value": ["Albert Sans", "system-ui", "sans-serif"]
       },
       "system": {
         "$value": ["system-ui", "sans-serif"]

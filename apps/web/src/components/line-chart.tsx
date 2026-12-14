@@ -7,8 +7,8 @@ import { axisText, chartColors, chartTooltip, EChart, hovered, tickStep } from '
 const tokens = chartColors({
   muted: '--muted',
   border: '--line',
-  link: '--link',
-  bg: '--page',
+  accent: '--accent-hover',
+  bg: '--surface',
   fg: '--ink',
 })
 
@@ -154,9 +154,9 @@ export function LineChart({
           type: 'line',
           name: yLabel,
           symbol: points ? 'circle' : 'none',
-          lineStyle: { color: tokens.link, width: 2 },
-          itemStyle: { color: tokens.link },
-          emphasis: hovered(tokens.link),
+          lineStyle: { color: tokens.accent, width: 2 },
+          itemStyle: { color: tokens.accent },
+          emphasis: hovered(tokens.accent),
           data: x.map((v, i) => [v, y[i]]),
           markLine: {
             silent: true,

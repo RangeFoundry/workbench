@@ -83,8 +83,8 @@ const theme: ChartTheme = chartColors({
   foreground: '--ink',
   muted: '--muted',
   border: '--line',
-  warning: '--error-text',
-  background: '--page',
+  warning: '--danger',
+  background: '--surface',
 })
 
 /** The trace on the selected step's clock, moved by the curve fit's start shift. */

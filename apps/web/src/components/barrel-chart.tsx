@@ -13,7 +13,7 @@ const theme = chartColors({
   energy: '--series-3',
   muted: '--muted',
   border: '--line',
-  bg: '--page',
+  bg: '--surface',
   fg: '--ink',
 })
 

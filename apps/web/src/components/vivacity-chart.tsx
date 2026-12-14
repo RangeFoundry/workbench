@@ -12,7 +12,7 @@ type Tokens = Record<'muted' | 'border' | 'bg' | 'fg' | `${number}`, string>
 const tokens: Tokens = chartColors({
   muted: '--muted',
   border: '--line',
-  bg: '--page',
+  bg: '--surface',
   fg: '--ink',
   ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((k) => [k, `--series-${k}`])),
 })

@@ -11,42 +11,38 @@ export interface Colors {
         readonly "accent": "#4dabf7";
         readonly "accent-hover": "#74c0fc";
         readonly "accent-tint": "#172a40";
-        readonly "control-line": "#6e7789";
-        readonly "error-text": "#ff8f80";
-        readonly "ink": "#e8ebf1";
-        readonly "line": "#29303b";
-        readonly "link": "#74c0fc";
-        readonly "link-hover": "#d0ebff";
-        readonly "muted": "#a3abbb";
-        readonly "on-accent": "#10121b";
-        readonly "page": "#0d1016";
+        readonly "control-line": "#6f7275";
+        readonly "danger": "#ff987e";
+        readonly "focus": "#4dabf7";
+        readonly "ink": "#f2f2ef";
+        readonly "line": "#2e3133";
+        readonly "muted": "#b5b8ba";
+        readonly "on-accent": "#121416";
         readonly "select": "#fab005";
-        readonly "surface": "#151a22";
-        readonly "surface-alt": "#1b212b";
+        readonly "surface": "#121416";
+        readonly "surface-alt": "#1b1d1f";
         readonly "warn-border": "#6b5a12";
-        readonly "warn-fill": "#2a1f0d";
-        readonly "warn-text": "#f3b75c";
+        readonly "warn-fill": "#1a1a12";
+        readonly "warn-text": "#f5c518";
     };
     // (undocumented)
     readonly "light": {
         readonly "accent": "#1971c2";
         readonly "accent-hover": "#1864ab";
         readonly "accent-tint": "#e7f5ff";
-        readonly "control-line": "#868c99";
-        readonly "error-text": "#b42318";
-        readonly "ink": "#141922";
-        readonly "line": "#e2e5ea";
-        readonly "link": "#1864ab";
-        readonly "link-hover": "#141922";
-        readonly "muted": "#596172";
+        readonly "control-line": "#7e8084";
+        readonly "danger": "#af2d18";
+        readonly "focus": "#17181a";
+        readonly "ink": "#17181a";
+        readonly "line": "#d5d8da";
+        readonly "muted": "#535659";
         readonly "on-accent": "#ffffff";
-        readonly "page": "#f6f7f9";
         readonly "select": "#fab005";
-        readonly "surface": "#ffffff";
-        readonly "surface-alt": "#f1f3f6";
+        readonly "surface": "#f6f5f3";
+        readonly "surface-alt": "#ecebe9";
         readonly "warn-border": "#e0b84a";
-        readonly "warn-fill": "#fff3df";
-        readonly "warn-text": "#8a4f00";
+        readonly "warn-fill": "#fff6db";
+        readonly "warn-text": "#7a4f00";
     };
 }
 
@@ -57,17 +53,17 @@ export const colors: Colors;
 export interface CssVariables {
     // (undocumented)
     readonly "dark": {
-        readonly "--mantine-color-body": "var(--page)";
+        readonly "--mantine-color-body": "var(--surface)";
         readonly "--mantine-color-text": "var(--ink)";
         readonly "--mantine-color-bright": "var(--ink)";
         readonly "--mantine-color-dimmed": "var(--muted)";
         readonly "--mantine-color-placeholder": "var(--muted)";
-        readonly "--mantine-color-anchor": "var(--link)";
-        readonly "--mantine-color-default": "var(--page)";
+        readonly "--mantine-color-anchor": "var(--ink)";
+        readonly "--mantine-color-default": "var(--surface)";
         readonly "--mantine-color-default-hover": "var(--surface-alt)";
         readonly "--mantine-color-default-color": "var(--ink)";
         readonly "--mantine-color-default-border": "var(--control-line)";
-        readonly "--mantine-color-error": "var(--error-text)";
+        readonly "--mantine-color-error": "var(--danger)";
         readonly "--mantine-primary-color-contrast": "var(--on-accent)";
         readonly "--mantine-color-blue-filled": "var(--accent)";
         readonly "--mantine-color-blue-filled-hover": "var(--accent-hover)";
@@ -75,17 +71,17 @@ export interface CssVariables {
     };
     // (undocumented)
     readonly "light": {
-        readonly "--mantine-color-body": "var(--page)";
+        readonly "--mantine-color-body": "var(--surface)";
         readonly "--mantine-color-text": "var(--ink)";
         readonly "--mantine-color-bright": "var(--ink)";
         readonly "--mantine-color-dimmed": "var(--muted)";
         readonly "--mantine-color-placeholder": "var(--muted)";
-        readonly "--mantine-color-anchor": "var(--link)";
-        readonly "--mantine-color-default": "var(--page)";
+        readonly "--mantine-color-anchor": "var(--ink)";
+        readonly "--mantine-color-default": "var(--surface)";
         readonly "--mantine-color-default-hover": "var(--surface-alt)";
         readonly "--mantine-color-default-color": "var(--ink)";
         readonly "--mantine-color-default-border": "var(--control-line)";
-        readonly "--mantine-color-error": "var(--error-text)";
+        readonly "--mantine-color-error": "var(--danger)";
         readonly "--mantine-primary-color-contrast": "var(--on-accent)";
         readonly "--mantine-color-blue-filled": "var(--accent)";
         readonly "--mantine-color-blue-filled-hover": "var(--accent-hover)";
@@ -101,9 +97,9 @@ export const cssVariables: CssVariables;
 // @public
 export interface Theme {
     // (undocumented)
-    readonly "black": "#10121b";
+    readonly "black": "#121416";
     // (undocumented)
-    readonly "fontFamily": "\"Inter Variable\", system-ui, sans-serif";
+    readonly "fontFamily": "\"Albert Sans\", system-ui, sans-serif";
     // (undocumented)
     readonly "fontSizes": {
         readonly "xs": "0.75rem";
@@ -114,7 +110,7 @@ export interface Theme {
     };
     // (undocumented)
     readonly "headings": {
-        readonly "fontFamily": "\"Inter Variable\", system-ui, sans-serif";
+        readonly "fontFamily": "\"Albert Sans\", system-ui, sans-serif";
         readonly "sizes": {
             readonly "h1": {
                 readonly "fontSize": "1.25rem";

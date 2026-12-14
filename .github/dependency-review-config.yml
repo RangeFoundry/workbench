@@ -20,7 +20,6 @@ allow-licenses:
   - LGPL-3.0-or-later
 allow-dependencies-licenses:
   - pkg:npm/caniuse-lite # CC-BY-4.0, a browser-support data table without code
-  - pkg:npm/@fontsource-variable/inter # OFL-1.1, the font files of the interface's typeface
   # the dependency graph reads these as AND or with an extra license; their package.json says otherwise
   - pkg:npm/json-schema # (AFL-2.1 OR BSD-3-Clause), read as AND
   - pkg:npm/path-is-inside # (WTFPL OR MIT), read as AND

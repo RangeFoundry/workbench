@@ -51,6 +51,8 @@ const components = {
     },
   },
   Table: { defaultProps: { verticalSpacing: '0.25rem', horizontalSpacing: '0.5rem' } },
+  // Links take the text color, so the underline marks them, also on hover.
+  Anchor: { defaultProps: { underline: 'always' } },
 } satisfies MantineThemeComponents
 
 /** The theme whose number inputs write the decimal mark `mark` (they read both marks). */

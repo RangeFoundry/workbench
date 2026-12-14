@@ -1110,9 +1110,6 @@ importers:
 
   packages/ui:
     dependencies:
-      '@fontsource-variable/inter':
-        specifier: 5.3.1
-        version: 5.3.1
       '@rangefoundry/design-tokens':
         specifier: workspace:*
         version: link:../design-tokens
@@ -2782,9 +2779,6 @@ packages:
     resolution: {integrity: sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA==}
     peerDependencies:
       vue: '>=3.3.0'
-
-  '@fontsource-variable/inter@5.3.1':
-    resolution: {integrity: sha512-McJ04rv2/XRd98ijTMKdCTKTDn3DLEiKQ3ZwZ2/DZ+SZPLDVyBkmECYEOV322SwIljiiUzis+IZ6NxZ7+bUPQQ==}
 
   '@gerrit0/mini-shiki@3.23.0':
     resolution: {integrity: sha512-bEMORlG0cqdjVyCEuU0cDQbORWX+kYCeo0kV1lbxF5bt4r7SID2l9bqsxJEM0zndaxpOUT7riCyIVEuqq/Ynxg==}
@@ -12209,8 +12203,6 @@ snapshots:
       '@floating-ui/dom': 1.8.0
       '@floating-ui/utils': 0.2.12
       vue: 3.5.46(typescript@6.0.3)
-
-  '@fontsource-variable/inter@5.3.1': {}
 
   '@gerrit0/mini-shiki@3.23.0':
     dependencies:

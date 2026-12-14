@@ -267,7 +267,7 @@ function ReadNote({ c }: { c: Exclude<CardView, { header: string[] }> }) {
   if ('refusal' in c)
     return (
       <>
-        <Text size="sm" c="var(--error-text)" className="import-refusal">
+        <Text size="sm" c="var(--danger)" className="import-refusal">
           {c.format === undefined
             ? tableReadText(c.refusal, t, i18n)
             : t('{format}: {reason}', {
@@ -380,13 +380,13 @@ export function FileCard({ e, shared, actions }: { e: Entry; shared: string; act
           </Button>
         </Group>
         {e.failure && (
-          <Text size="sm" c="var(--error-text)">
+          <Text size="sm" c="var(--danger)">
             {translateMessage(e.failure, i18n)}
           </Text>
         )}
         {c && !('header' in c) && <ReadNote c={c} />}
         {table?.noKind && !e.kind && (
-          <Text size="sm" c="var(--error-text)">
+          <Text size="sm" c="var(--danger)">
             {kindRefusalText(t)}
           </Text>
         )}

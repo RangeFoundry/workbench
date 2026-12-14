@@ -653,7 +653,7 @@ export function Conditions({
         {field('pressure', t('Air pressure ({unit})', { unit: system.airPressure.symbol }))}
         {field('wind', t('Wind speed ({unit})', { unit: system.windSpeed.symbol }))}
         {error && (
-          <Text size="sm" c="var(--error-text)" role="alert">
+          <Text size="sm" c="var(--danger)" role="alert">
             {error}
           </Text>
         )}

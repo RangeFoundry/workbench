@@ -2,7 +2,7 @@
    data-theme on <html>; :root[data-theme] outranks Infima's html[data-theme="dark"] in any load order, and :root alone
    holds the mapping when no script sets data-theme. The primary shades mix the accent with Docusaurus's steps (10, 15
    and 30 %), so they follow the scheme. Taken from Brand's docusaurus/brand.css, with two local changes: the bare :root
-   selector and the active breadcrumb, tab, pill and page number on --link. */
+   selector and the active breadcrumb, tab, pill and page number on --accent-hover. */
 :root,
 :root[data-theme] {
   --ifm-font-family-base: var(--font-family-ui);
@@ -13,17 +13,17 @@
   --ifm-color-primary-light: color-mix(in srgb, var(--accent), #fff 10%);
   --ifm-color-primary-lighter: color-mix(in srgb, var(--accent), #fff 15%);
   --ifm-color-primary-lightest: color-mix(in srgb, var(--accent), #fff 30%);
-  --ifm-background-color: var(--page);
-  --ifm-background-surface-color: var(--surface);
+  --ifm-background-color: var(--surface);
+  --ifm-background-surface-color: var(--surface-alt);
   --ifm-color-content: var(--ink);
   --ifm-color-content-secondary: var(--muted);
   --ifm-font-color-base: var(--ink);
   --ifm-font-color-secondary: var(--muted);
   --ifm-heading-color: var(--ink);
-  --ifm-link-color: var(--link);
-  --ifm-link-hover-color: var(--link-hover);
-  --ifm-color-emphasis-0: var(--page);
-  --ifm-color-emphasis-100: var(--surface);
+  --ifm-link-color: var(--ink);
+  --ifm-link-hover-color: var(--ink);
+  --ifm-color-emphasis-0: var(--surface);
+  --ifm-color-emphasis-100: var(--surface-alt);
   --ifm-color-emphasis-200: var(--surface-alt);
   --ifm-color-emphasis-300: var(--line);
   --ifm-color-emphasis-400: color-mix(in srgb, var(--line), var(--control-line));
@@ -36,28 +36,28 @@
   --ifm-hover-overlay: var(--surface-alt);
   --ifm-toc-border-color: var(--line);
   --ifm-table-border-color: var(--line);
-  --ifm-table-stripe-background: var(--surface);
+  --ifm-table-stripe-background: var(--surface-alt);
   --ifm-code-background: var(--surface-alt);
   --ifm-pre-background: var(--surface-alt);
   --ifm-pre-color: var(--ink);
-  --ifm-navbar-background-color: var(--page);
+  --ifm-navbar-background-color: var(--surface);
   --ifm-navbar-link-color: var(--muted);
   --ifm-navbar-link-hover-color: var(--ink);
   --ifm-navbar-link-active-color: var(--ink);
   --ifm-navbar-shadow: none;
   --ifm-menu-color: var(--ink);
-  --ifm-menu-color-active: var(--link);
+  --ifm-menu-color-active: var(--accent-hover);
   /* these four sit on the hover overlay (the tab while hovered), where the light accent falls under 4.5:1 */
-  --ifm-breadcrumb-color-active: var(--link);
-  --ifm-tabs-color-active: var(--link);
-  --ifm-pills-color-active: var(--link);
-  --ifm-pagination-color-active: var(--link);
-  --ifm-footer-background-color: var(--page);
+  --ifm-breadcrumb-color-active: var(--accent-hover);
+  --ifm-tabs-color-active: var(--accent-hover);
+  --ifm-pills-color-active: var(--accent-hover);
+  --ifm-pagination-color-active: var(--accent-hover);
+  --ifm-footer-background-color: var(--surface);
   --ifm-footer-color: var(--ink);
   --ifm-footer-link-color: var(--ink);
-  --ifm-footer-link-hover-color: var(--link);
+  --ifm-footer-link-hover-color: var(--ink);
   --ifm-footer-title-color: var(--ink);
-  --pf-background: var(--page);
+  --pf-background: var(--surface);
   --pf-text: var(--ink);
   --pf-text-secondary: var(--muted);
   --pf-text-muted: var(--muted);
@@ -69,6 +69,11 @@
   --pf-skeleton: var(--surface-alt);
   --pf-skeleton-shine: var(--surface);
   --pf-font: var(--ifm-font-family-base);
+}
+
+/* links take the text color, so a link in running text keeps its underline */
+.markdown a {
+  text-decoration: underline;
 }
 
 /* Infima's unmapped dark values in print, at its light ones (apps/docs/scripts/print-colors.test.mts) */
