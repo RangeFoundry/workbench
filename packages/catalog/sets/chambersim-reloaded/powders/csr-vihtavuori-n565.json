@@ -5,6 +5,9 @@
   "bulkDensity": {
     "value": 0.96
   },
+  "heatOfExplosion": {
+    "value": 4000000
+  },
   "sourceModel": {
     "model": "chambersim-records",
     "burnRate": 0.5031,
@@ -34,7 +37,7 @@
         "source": "chambersim-reloaded-project-database",
         "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
         "retrieved": "2026-12-03",
-        "fields": ["bulkDensity", "sourceModel"],
+        "fields": ["bulkDensity", "heatOfExplosion", "sourceModel"],
         "note": "Vihtavuori's published powder data (energy content, bulk density) and load tables (scripts/data/loaddata)"
       }
     ]

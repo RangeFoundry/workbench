@@ -24,8 +24,30 @@
     "Vihtavuori": "vihtavuori",
     "Winchester": "winchester"
   },
-  "bulkDensityGuides": {
-    "Lovex": "kg/m3: Shooters World, Reloading Guide",
-    "Vihtavuori": "pcd (bulk density) as published by Vihtavuori"
+  "published": {
+    "Lovex": [
+      {
+        "phrase": "kg/m3: Shooters World, Reloading Guide",
+        "fields": ["bulkDensity"]
+      }
+    ],
+    "ReloadSwiss": [
+      {
+        "phrase": "Type (single-base), explosion heat Qex and bulk density pcd from the manufacturer's data sheet",
+        "fields": ["bulkDensity", "heatOfExplosion", "propellantBase"]
+      }
+    ],
+    "Vectan": [
+      {
+        "phrase": "the maker states single-base",
+        "fields": ["propellantBase"]
+      }
+    ],
+    "Vihtavuori": [
+      {
+        "phrase": "Qex (energy content) and pcd (bulk density) as published by Vihtavuori",
+        "fields": ["bulkDensity", "heatOfExplosion"]
+      }
+    ]
   }
 }
