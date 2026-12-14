@@ -5,8 +5,8 @@ import { readShotRows, workbookFooterStarts } from './shot-rows.ts'
 import { warnStatistics } from './statistics.ts'
 import {
   bracketed,
-  isoDate,
   joinQuotedLines,
+  monthNameDate,
   parseNumber,
   splitDelimited,
   splitLines,
@@ -27,29 +27,6 @@ export const isShotViewHeader = (cells: string[]): boolean =>
 /** Index of the `#` header row whose second cell names the velocity unit in brackets, or -1. */
 export function shotViewHeaderIndex(lines: string[]): number {
   return lines.findIndex((line) => isShotViewHeader(splitDelimited(line)))
-}
-
-const months: Record<string, number> = {}
-for (const names of [
-  'january february march april may june july august september october november december',
-  'januar februar m\u00E4rz april mai juni juli august september oktober november dezember',
-]) {
-  names.split(' ').forEach((name, i) => {
-    months[name] = i + 1
-  })
-}
-
-/** Footer dates such as `April 6, 2026 at 1:36 PM` or `8. Februar 2026 um 10:08`; English and German month names only. */
-function footerDate(text: string): string | undefined {
-  const words =
-    text
-      .replace(/\d{1,2}:\d{2}(:\d{2})?/g, ' ')
-      .toLowerCase()
-      .match(/\p{L}+|\d+/gu) ?? []
-  const month = words.map((w) => months[w]).find((m) => m !== undefined)
-  const year = words.find((w) => /^\d{4}$/.test(w))
-  const day = words.find((w) => /^\d{1,2}$/.test(w))
-  return month && year && day ? isoDate(Number(year), month, Number(day)) : undefined
 }
 
 const footerLabels: [string[], string[], string[]] = [
@@ -99,7 +76,7 @@ function dateFromFooter(footer: string[][], warnings: ChronoDiagnostic[]): strin
   const dash = footer.findLastIndex((cells) => cells[0] === '-')
   const text = dash < 0 ? undefined : footer[dash + 1]?.[1]
   if (!text) return undefined
-  const date = footerDate(text)
+  const date = monthNameDate(text)
   if (!date) warnings.push({ code: 'footerDateUnknown', params: { text } })
   return date
 }
@@ -136,7 +113,7 @@ export function parseShotViewWorkbook(book: Workbook, options: WorkbookOptions =
     }
     const after = sheet.rows.slice(h + 1)
     const dateRow = after.find((cells) => dateLabels.includes((cells[0] ?? '').toUpperCase()))
-    const date = footerDate(dateRow?.[1] ?? '')
+    const date = monthNameDate(dateRow?.[1] ?? '')
     const dateWarning: ChronoDiagnostic = !dateRow
       ? { code: 'footerDateMissing', params: { worksheet: n } }
       : { code: 'footerDateUnknown', params: { worksheet: n, text: dateRow[1] ?? '' } }

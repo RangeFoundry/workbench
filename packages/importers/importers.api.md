@@ -42,13 +42,13 @@ export type Candidate = UserRecord extends infer R ? R extends UserRecord ? Omit
 } : never : never;
 
 // @public
-export type ChronoDiagnostic = ReaderDiagnostic<'sha256Malformed' | 'outsideRange' | 'noShots' | 'unitDiffersFromCaller' | 'unknownUnit' | 'missingUnit' | 'unknownUnitNamedByCaller' | 'missingUnitNamedByCaller' | 'velocityNotNumber' | 'velocityNotPositive' | 'skipRowsNotWhole' | 'skipRowsWithHeaderText' | 'columnBelowOne' | 'emptyHeaderText' | 'noHeaderRow' | 'commaMaySplit' | 'commaMayCutVelocity' | 'cellCountDiffers' | 'moreCellsThanHeader' | 'moreCellsThanHeaderComma' | 'unitCellDiffersFromHeader' | 'coldBoreUnknown' | 'noVelocity' | 'stringReturns' | 'notShotView' | 'notLabRadar' | 'footerDateUnknown' | 'footerDateMissing' | 'noShotViewHeader' | 'statisticNotNumber' | 'statisticDiffers' | 'footerStatisticsMissing' | 'dateFromOption' | 'noShotRows' | 'noStringOnDate' | 'severalDays' | 'notSessionJson' | 'versionUnsupported' | 'memberNotPositive' | 'memberNotText' | 'memberNotObject' | 'memberNotDeviceKind' | 'velocityRequired' | 'memberNotBoolean' | 'excludedNotText' | 'noStrings' | 'noStringShots' | 'memberNotDate' | 'notTemplate' | 'needsColumnMapping' | 'readsText' | 'readsWorkbooks'>;
+export type ChronoDiagnostic = ReaderDiagnostic<'sha256Malformed' | 'outsideRange' | 'noShots' | 'unitDiffersFromCaller' | 'unknownUnit' | 'missingUnit' | 'unknownUnitNamedByCaller' | 'missingUnitNamedByCaller' | 'velocityNotNumber' | 'velocityNotPositive' | 'skipRowsNotWhole' | 'skipRowsWithHeaderText' | 'columnBelowOne' | 'emptyHeaderText' | 'noHeaderRow' | 'commaMaySplit' | 'commaMayCutVelocity' | 'cellCountDiffers' | 'moreCellsThanHeader' | 'moreCellsThanHeaderComma' | 'unitCellDiffersFromHeader' | 'coldBoreUnknown' | 'noVelocity' | 'stringReturns' | 'notShotView' | 'notLabRadar' | 'notMagnetoSpeed' | 'notProChrono' | 'notRangecraft' | 'notShotMarker' | 'footerDateUnknown' | 'footerDateMissing' | 'noShotViewHeader' | 'statisticNotNumber' | 'statisticDiffers' | 'footerStatisticsMissing' | 'dateFromOption' | 'noShotRows' | 'noStringOnDate' | 'severalDays' | 'notSessionJson' | 'versionUnsupported' | 'memberNotPositive' | 'memberNotText' | 'memberNotObject' | 'memberNotDeviceKind' | 'velocityRequired' | 'memberNotBoolean' | 'excludedNotText' | 'noStrings' | 'noStringShots' | 'memberNotDate' | 'notTemplate' | 'needsColumnMapping' | 'readsText' | 'readsWorkbooks'>;
 
 // @public
 export type ChronoFormat = TextChronoFormat | WorkbookChronoFormat;
 
 // @public
-export type ChronoFormatId = 'rangefoundry-json' | 'shotview-csv' | 'shotview-xlsx' | 'rangefoundry-csv' | 'labradar-csv' | 'delimited';
+export type ChronoFormatId = 'rangefoundry-json' | 'shotview-csv' | 'shotview-xlsx' | 'rangefoundry-csv' | 'labradar-csv' | 'magnetospeed-csv' | 'prochrono-csv' | 'rangecraft-csv' | 'rangecraft-xlsx' | 'shotmarker-csv' | 'delimited';
 
 // @public
 export const chronoFormats: readonly ChronoFormat[];
@@ -172,6 +172,25 @@ export function isRangeFoundryJson(text: string): boolean;
 export function isWorkbook(bytes: Uint8Array): boolean;
 
 // @public
+export interface KestrelLog {
+    conditions: WeatherConditions;
+    date?: string;
+    // (undocumented)
+    device: {
+        manufacturerName: 'Kestrel';
+        model?: string;
+        serial?: string;
+        firmware?: string;
+    };
+    readings: {
+        time: string;
+        conditions: WeatherConditions;
+    }[];
+    // (undocumented)
+    warnings: WeatherDiagnostic[];
+}
+
+// @public
 export type KindDiagnostic = Diagnostic<'noKind', {
     readonly scores: readonly KindScore[];
     readonly floor: number;
@@ -213,6 +232,9 @@ export interface ParseChronoOptions extends ChronoParserOptions, Partial<Omit<De
 
 // @public
 export function parseDelimited(text: string, options: DelimitedOptions): ChronoImport;
+
+// @public
+export function parseKestrelLog(text: string): KestrelLog;
 
 // @public
 export function parsePressureHistory(text: string, options: PressureHistoryOptions): PressureHistoryImport;
@@ -284,9 +306,9 @@ export type ReaderDiagnostic<Code extends string> = Diagnostic<Code, Readonly<Re
 
 // @public
 export class ReaderError extends Error {
-    constructor(diagnostic: ChronoDiagnostic | PressureDiagnostic | FileDiagnostic, options?: ErrorOptions);
+    constructor(diagnostic: ChronoDiagnostic | PressureDiagnostic | WeatherDiagnostic | FileDiagnostic, options?: ErrorOptions);
     // (undocumented)
-    readonly diagnostic: ChronoDiagnostic | PressureDiagnostic | FileDiagnostic;
+    readonly diagnostic: ChronoDiagnostic | PressureDiagnostic | WeatherDiagnostic | FileDiagnostic;
 }
 
 // @public
@@ -354,6 +376,7 @@ export interface SessionCandidate {
         note?: string | undefined;
         bulletMass?: QuantityValue | undefined;
         sourceFile?: string | undefined;
+        conditions?: ChronoSession['strings'][number]['conditions'];
     }[];
 }
 
@@ -440,6 +463,21 @@ export type TimeUnit = 's' | 'ms' | 'us';
 export type VelocityUnit = 'ft/s' | 'm/s' | 'km/h' | 'mph';
 
 // @public
+export interface WeatherConditions {
+    // (undocumented)
+    airTemperature?: QuantityValue;
+    // (undocumented)
+    relativeHumidity?: QuantityValue;
+    // (undocumented)
+    stationPressure?: QuantityValue;
+    // (undocumented)
+    windSpeed?: QuantityValue;
+}
+
+// @public
+export type WeatherDiagnostic = ReaderDiagnostic<'notKestrel' | 'weatherUnitUnknown' | 'weatherValueNotNumber' | 'noReadings'>;
+
+// @public
 export interface Workbook {
     // (undocumented)
     worksheets: Worksheet[];
@@ -457,7 +495,7 @@ export interface WorkbookChronoFormat {
 }
 
 // @public
-export type WorkbookFormatId = 'shotview-xlsx';
+export type WorkbookFormatId = 'shotview-xlsx' | 'rangecraft-xlsx';
 
 // @public
 export interface WorkbookOptions extends ChronoParserOptions {
