@@ -165,27 +165,6 @@ describe('readCsrLoad: formats, and shots without a velocity', () => {
     expect(none.records.some((r) => r.kind === 'load')).toBe(true)
   })
 
-  it('reads a format 2 series: ignored shots and series excluded, its temperature and humidity as conditions', () => {
-    const appendix =
-      '<Measurement title="Day%201" temperature="-4.5" airpressure="0.981" humidity="62">' +
-      '<charge name="A" value="0.002"><shot velocity="700"/><shot velocity="650" ignored="true"/></charge></Measurement>' +
-      '<Measurement ignored="true" humidity="140"><charge name="B" value="0.002"><shot velocity="710"/></charge></Measurement>'
-    const { records, warnings, unmapped } = read(csrFile({ format: '2', appendix }))
-    const [day, off] = records.filter((r) => r.kind === 'session')
-    expect(day?.data.conditions).toEqual({ airTemperature: { value: -4.5 }, relativeHumidity: { value: 62 } })
-    expect(day?.data.strings[0]?.shots).toEqual([
-      { velocity: { value: 700 } },
-      { velocity: { value: 650 }, excluded: true },
-    ])
-    expect(off?.data.conditions).toBeUndefined()
-    expect(off?.data.strings[0]?.shots).toEqual([{ velocity: { value: 710 }, excluded: true }])
-    expect(unmapped).toContain('appendix.Measurement.airpressure')
-    expect(unmapped).not.toContain('appendix.Measurement.ignored')
-    expect(unmapped).toContain('appendix.Measurement.humidity')
-    expect(warnings).toEqual([])
-    for (const r of records) expect(userRecord.safeParse(r).success, r.kind).toBe(true)
-  })
-
   it('skips shots and charges without a velocity and a series without one, with warnings', () => {
     const appendix =
       '<Measurement><charge name="Empty" value="0.002"><shot velocity="0"/></charge>' +
@@ -206,6 +185,29 @@ describe('readCsrLoad: formats, and shots without a velocity', () => {
       { code: 'chargeWithoutShots', params: { at, label: 'X' } },
     ])
     expect(unmapped).toContain('appendix.Measurement.charge.extra')
+  })
+})
+
+describe('readCsrLoad: format 2 series', () => {
+  it('reads a format 2 series: ignored shots and series excluded, its temperature and humidity as conditions', () => {
+    const appendix =
+      '<Measurement title="Day%201" temperature="-4.5" airpressure="0.981" humidity="62">' +
+      '<charge name="A" value="0.002"><shot velocity="700"/><shot velocity="650" ignored="true"/></charge></Measurement>' +
+      '<Measurement ignored="true" humidity="140"><charge name="B" value="0.002"><shot velocity="710"/></charge></Measurement>'
+    const { records, warnings, unmapped } = read(csrFile({ format: '2', appendix }))
+    const [day, off] = records.filter((r) => r.kind === 'session')
+    expect(day?.data.conditions).toEqual({ airTemperature: { value: -4.5 }, relativeHumidity: { value: 62 } })
+    expect(day?.data.strings[0]?.shots).toEqual([
+      { velocity: { value: 700 } },
+      { velocity: { value: 650 }, excluded: true },
+    ])
+    expect(off?.data.conditions).toBeUndefined()
+    expect(off?.data.strings[0]?.shots).toEqual([{ velocity: { value: 710 }, excluded: true }])
+    expect(unmapped).toContain('appendix.Measurement.airpressure')
+    expect(unmapped).not.toContain('appendix.Measurement.ignored')
+    expect(unmapped).toContain('appendix.Measurement.humidity')
+    expect(warnings).toEqual([])
+    for (const r of records) expect(userRecord.safeParse(r).success, r.kind).toBe(true)
   })
 })
 

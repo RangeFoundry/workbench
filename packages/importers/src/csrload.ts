@@ -37,8 +37,11 @@ function unreadAttributes(e: XmlElement, at: string, unmapped: Set<string>) {
 
 const isIgnored = (e: XmlElement) => e.attributes['ignored']?.trim() === 'true'
 
+/** Where a read lists the parts it does not read and its warnings. */
+type Sink = { unmapped: Set<string>; warnings: LoadDiagnostic[] }
+
 /** The shots of a charge with a velocity above 0, in m/s, a shot the file leaves out of its statistics excluded; each other shot gives a warning. */
-function shotsOf(c: XmlElement, at: string, unmapped: Set<string>, warnings: LoadDiagnostic[], ignored: boolean) {
+function shotsOf(c: XmlElement, at: string, { unmapped, warnings }: Sink, ignored: boolean) {
   const shots: ShotString['shots'] = []
   for (const s of elements(c)) {
     if (s.name !== 'shot') {
@@ -55,15 +58,10 @@ function shotsOf(c: XmlElement, at: string, unmapped: Set<string>, warnings: Loa
 }
 
 /** Velocities in m/s, the charge from kg to g; undefined, with a warning, when no shot has a velocity. */
-function stringOf(
-  c: XmlElement,
-  at: string,
-  unmapped: Set<string>,
-  warnings: LoadDiagnostic[],
-  ignored: boolean,
-): ShotString | undefined {
+function stringOf(c: XmlElement, at: string, sink: Sink, ignored: boolean): ShotString | undefined {
+  const { unmapped, warnings } = sink
   unreadAttributes(c, at, unmapped)
-  const shots = shotsOf(c, at, unmapped, warnings, ignored)
+  const shots = shotsOf(c, at, sink, ignored)
   const label = clip(unescaped(c.attributes['name'] ?? '', `${at}.name`, warnings))
   const labelText = label ?? ''
   if (shots.length === 0) {
@@ -94,36 +92,34 @@ function chargeGrams(c: XmlElement): number | undefined {
 }
 
 /** The value of attribute `name` of `e` when it is a number from `min` to `max`; another value is listed as not read. */
-function within(e: XmlElement, name: string, [min, max]: [number, number], at: string, unmapped: Set<string>) {
+function within(e: XmlElement, name: string, [min, max]: [number, number], notRead: (name: string) => void) {
   const text = (e.attributes[name] ?? '').trim()
   const x = readDecimal(text)
-  if (Number.isFinite(x) && x >= min && x <= max) return { value: x }
-  if (text !== '') unmapped.add(`${at}.${name}`)
-  return undefined
+  const valid = Number.isFinite(x) && x >= min && x <= max
+  if (!valid && text !== '') notRead(name)
+  return valid ? { value: x } : undefined
 }
 
 /** The weather of a series in the units the file and the session share, degrees Celsius and percent; the air pressure is not read, as the file does not say whether it is the station's. */
 function conditionsOf(m: XmlElement, at: string, unmapped: Set<string>) {
-  const airTemperature = within(m, 'temperature', [-273.15, Number.MAX_VALUE], at, unmapped)
-  const relativeHumidity = within(m, 'humidity', [0, 100], at, unmapped)
+  const notRead = (name: string) => unmapped.add(`${at}.${name}`)
+  const airTemperature = within(m, 'temperature', [-273.15, Number.MAX_VALUE], notRead)
+  const relativeHumidity = within(m, 'humidity', [0, 100], notRead)
   return airTemperature || relativeHumidity
     ? { conditions: { ...(airTemperature && { airTemperature }), ...(relativeHumidity && { relativeHumidity }) } }
     : {}
 }
 
 /** Each measurement series of the appendix as a session candidate whose strings name the load. */
-function sessionsOf(
-  appendix: XmlElement | undefined,
-  load: Candidate,
-  { unmapped, warnings }: { unmapped: Set<string>; warnings: LoadDiagnostic[] },
-): Candidate[] {
+function sessionsOf(appendix: XmlElement | undefined, load: Candidate, sink: Sink): Candidate[] {
+  const { unmapped, warnings } = sink
   const sessions: Candidate[] = []
   const seen = new Map<string, number>()
   for (const m of appendix ? elements(appendix).filter((e) => e.name === 'Measurement') : []) {
     const at = 'appendix.Measurement'
     unreadAttributes(m, at, unmapped)
     const strings = elements(m).flatMap((c) => {
-      if (c.name === 'charge') return stringOf(c, `${at}.charge`, unmapped, warnings, isIgnored(m)) ?? []
+      if (c.name === 'charge') return stringOf(c, `${at}.charge`, sink, isIgnored(m)) ?? []
       unmapped.add(`${at}.${c.name}`)
       return []
     })
