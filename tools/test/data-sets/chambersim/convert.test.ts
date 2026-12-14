@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { convert } from '../../../src/data-sets/chambersim/convert.ts'
+import { convert, makerMap } from '../../../src/data-sets/chambersim/convert.ts'
 import { main, readDataFolder, readMakers } from '../../../src/data-sets/chambersim/run.ts'
 import { parseSource } from '../../../src/data-sets/chambersim/source-schema.ts'
 
@@ -209,6 +209,7 @@ describe('convert', () => {
         manufacturer: 'vihtavuori',
         name: 'Test N1',
         bulkDensity: { value: 0.91 },
+        heatOfExplosion: { value: 3750000 },
         sourceModel: {
           model: 'chambersim-records',
           burnRate: 1.2345,
@@ -221,7 +222,7 @@ describe('convert', () => {
         },
         note: 'Burn rate Ba fitted to 20 loads. Qex (energy content) and pcd (bulk density) as published by Vihtavuori; not published and therefore only typical values: k, material density, form function.',
         provenance: published(
-          cite(['bulkDensity', 'sourceModel'], {
+          cite(['bulkDensity', 'heatOfExplosion', 'sourceModel'], {
             note: "Test fit to the maker's published load data",
           }),
         ),
@@ -247,6 +248,23 @@ describe('convert', () => {
       committed: '2026-11-23',
       counts: { manufacturers: 1, bullets: 10, powders: 2 },
     })
+  })
+
+  it('gives a powder the base a phrase of its maker names, and refuses a base phrase without one', () => {
+    const files = readDataFolder(fixture)
+    const records = JSON.parse(files.propellants.get('vihtavuori.json') ?? '[]')
+    records[0].descr += ' The maker states double-base.'
+    const propellants = new Map(files.propellants).set('vihtavuori.json', JSON.stringify(records))
+    const phrase = { phrase: 'maker states double-base', fields: ['propellantBase'] }
+    const makers = makerMap.parse({ ...readMakers(), published: { Vihtavuori: [phrase] } })
+    const n1 = convert(parseSource({ ...files, propellants }), at, makers).powders.find((p) => p.name === 'Test N1')
+    expect(n1).toMatchObject({
+      propellantBase: 'double',
+      provenance: { sources: [{ fields: ['propellantBase', 'sourceModel'] }] },
+    })
+    expect(n1).not.toHaveProperty('heatOfExplosion')
+    const noBase = { phrase: 'as published by Vihtavuori', fields: ['propellantBase'] }
+    expect(makerMap.safeParse({ ...readMakers(), published: { Vihtavuori: [noBase] } }).success).toBe(false)
   })
 
   it('stops when two source names give one id', () => {
