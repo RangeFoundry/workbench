@@ -134,7 +134,7 @@ export function withoutTrailingCommas(text: string): string {
 /** Seconds as minutes with up to two decimals, `90.5 min`. */
 export const formatMinutes = (seconds: number) => `${Number((seconds / 60).toFixed(2))} min`
 
-export function isoDate(year: number, month: number, day: number): string | undefined {
+function isoDate(year: number, month: number, day: number): string | undefined {
   const d = new Date(Date.UTC(year, month - 1, day))
   if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) {
     return undefined

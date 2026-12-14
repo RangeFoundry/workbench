@@ -36,6 +36,8 @@ interface MarkerString {
   date: string | undefined
   shots: ChronoShot[]
   temperatures: number[]
+  /** Shot rows without a velocity, warned of only when the string is kept. */
+  skipped: ChronoDiagnostic[]
 }
 
 /** A sighter or a hidden shot is left out of statistics, the tags naming the reason. */
@@ -88,7 +90,7 @@ function addShotRow(
   try {
     const shot = readShot(cells, columns, options, warnings)
     if (shot) s.shots.push(shot)
-    else warnings.push({ code: 'noVelocity', params: { row } })
+    else s.skipped.push({ code: 'noVelocity', params: { row } })
   } catch (e) {
     throw locatedError(e, { row })
   }
@@ -104,7 +106,7 @@ function readStrings(rows: string[][], options: WorkbookOptions, warnings: Chron
   rows.forEach((cells, i) => {
     const date = stringDate(cells[0] ?? '')
     if (date) {
-      current = { label: cells[1] || undefined, date, shots: [], temperatures: [] }
+      current = { label: cells[1] || undefined, date, shots: [], temperatures: [], skipped: [] }
       strings.push(current)
       columns = undefined
       return
@@ -132,6 +134,7 @@ export function parseShotMarker(text: string, options: WorkbookOptions = {}): Ch
   if (options.date && kept.length === 0) {
     refuse('noStringOnDate', { date: options.date, dates: [...new Set(read.flatMap((s) => s.date ?? []))] })
   }
+  warnings.push(...kept.flatMap((s) => s.skipped))
   const date = commonDate(
     kept.map((s) => s.date),
     undefined,

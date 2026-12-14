@@ -32,9 +32,16 @@ it('names the row of a velocity that is not a number', () => {
   })
 })
 
+it('refuses a shot row with an empty velocity cell', () => {
+  expect(refusal(() => parseChrono(magnetoSpeedV3.replace(' 1, 2, 2810,', ' 1, 2, ,')))).toEqual({
+    code: 'velocityNotNumber',
+    params: { cell: '', row: 8 },
+  })
+})
+
 it('refuses text without a series row', () => {
   expect(refusal(() => parseChrono('Shot,Speed\n1,2800', {}, 'magnetospeed-csv'))).toEqual({
     code: 'notMagnetoSpeed',
-    params: {},
+    params: { cells: ['Series', 'Shots:'] },
   })
 })

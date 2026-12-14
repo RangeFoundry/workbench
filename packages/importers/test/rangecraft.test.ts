@@ -38,9 +38,14 @@ it('reads a workbook into one string per worksheet with a header row', () => {
   ])
 })
 
+it('takes the date option as the session date of a workbook', () => {
+  const r = parseChrono({ worksheets: [{ name: 'Session', rows }] }, { date: '2026-11-08' })
+  expect(r?.session.date).toBe('2026-11-08')
+})
+
 it('refuses text without a SHOT # header row', () => {
   expect(refusal(() => parseChrono('Shot,Speed\n1,2800', {}, 'rangecraft-csv'))).toEqual({
     code: 'notRangecraft',
-    params: {},
+    params: { header: 'SHOT #' },
   })
 })

@@ -33,6 +33,6 @@ it('leaves a date that is not year-first to the user', () => {
 it('refuses text without a Shot List header row', () => {
   expect(refusal(() => parseChrono('Shot,Speed\n1,2800', {}, 'prochrono-csv'))).toEqual({
     code: 'notProChrono',
-    params: {},
+    params: { header: 'Shot List' },
   })
 })

@@ -22,7 +22,8 @@ function readSeriesRow(
 ): void {
   if (cells[0] === 'Notes' && cells[1]) s.label = cells[1]
   if (!/^\d+$/.test(cells[0] ?? '')) return
-  const [velocity = '', unitText] = cells.filter(Boolean).slice(-2)
+  const end = cells.findLastIndex(Boolean)
+  const [velocity = '', unitText] = cells.slice(end - 1, end + 1)
   try {
     const unit = resolveUnit(unitText, options, warnings)
     s.shots.push({ velocity: parseVelocity(velocity, unitText, unit) })
@@ -41,7 +42,7 @@ export const isMagnetoSpeed = (text: string): boolean => splitLines(text).some((
  */
 export function parseMagnetoSpeed(text: string, options: ChronoParserOptions = {}): ChronoImport {
   const rows = splitLines(text).map((l) => splitDelimited(l))
-  if (!rows.some(isSeriesRow)) refuse('notMagnetoSpeed')
+  if (!rows.some(isSeriesRow)) refuse('notMagnetoSpeed', { cells: ['Series', 'Shots:'] })
   const warnings: ChronoDiagnostic[] = []
   const series: Series[] = []
   let current: Series | undefined

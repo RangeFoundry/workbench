@@ -37,7 +37,7 @@ export const isProChrono = (text: string): boolean => splitLines(text).some((l) 
  */
 export function parseProChrono(text: string, options: ChronoParserOptions = {}): ChronoImport {
   const lines = splitLines(text)
-  if (!lines.some((l) => isHeaderRow(splitDelimited(l)))) refuse('notProChrono')
+  if (!lines.some((l) => isHeaderRow(splitDelimited(l)))) refuse('notProChrono', { header: 'Shot List' })
   const warnings: ChronoDiagnostic[] = []
   const unit = resolveUnit(undefined, options, warnings)
   const strings: ProChronoString[] = []

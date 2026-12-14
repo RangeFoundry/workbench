@@ -39,6 +39,7 @@ it('skips a shot without a velocity with a warning naming its row', () => {
   const r = parseChrono(shotMarker.replace(',2810,', ',,'), { date: '2026-09-12' })
   expect(r?.session.strings[0]?.shots).toHaveLength(2)
   expect(r?.warnings).toEqual([{ code: 'noVelocity', params: { row: 8 } }])
+  expect(parseChrono(shotMarker.replace(',2810,', ',,'), { date: '2026-09-13' })?.warnings).toEqual([])
 })
 
 it('refuses a date option no string has', () => {

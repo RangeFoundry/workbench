@@ -73,6 +73,7 @@ function stringsOf(fileName: string, data: ChronoImport): SessionRecord['data'][
       ...(sourceFile && { sourceFile }),
       ...(s.bulletMass && { bulletMass: { value: s.bulletMass.value } }),
       ...(note && { note }),
+      ...(s.conditions && { conditions: s.conditions }),
       shots: s.shots.map((shot) => ({ ...shot })),
     }
   })

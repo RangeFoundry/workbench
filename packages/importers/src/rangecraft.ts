@@ -50,6 +50,7 @@ function rangecraftImport(
     strings: { shots: WorksheetString['shots']; bulletMass?: QuantityValue }[]
     labels: string[]
     flags: string[]
+    date?: string
   },
   warnings: ChronoDiagnostic[],
   options: ChronoParserOptions,
@@ -57,6 +58,7 @@ function rangecraftImport(
   return buildChronoImport(
     format,
     {
+      ...(read.date ? { date: read.date } : {}),
       device: { kind: 'doppler-radar', manufacturerName: 'Athlon', model: 'Rangecraft' },
       strings: read.strings,
       ...(read.flags.length > 0 ? { note: `Rangecraft bore flags: ${read.flags.join('; ')}` } : {}),
@@ -69,7 +71,7 @@ function rangecraftImport(
 /** Parses a Rangecraft session saved as CSV into one string, labeled by its `Session notes` row; velocity unit from the header brackets. */
 export function parseRangecraft(text: string, options: ChronoParserOptions = {}): ChronoImport {
   const rows = splitLines(text).map((l) => (l.trim() ? splitDelimited(l) : []))
-  if (!rows.some(isRangecraftHeader)) refuse('notRangecraft')
+  if (!rows.some(isRangecraftHeader)) refuse('notRangecraft', { header: 'SHOT #' })
   const warnings: ChronoDiagnostic[] = []
   const s = readSession(rows, options, warnings)
   const read = s
@@ -90,6 +92,6 @@ export function parseRangecraftWorkbook(book: Workbook, options: WorkbookOptions
       ? [{ position: k + 1, read: (w: ChronoDiagnostic[]) => readSession(sheet.rows, options, w) }]
       : [],
   )
-  if (found.length === 0) refuse('notRangecraft')
+  if (found.length === 0) refuse('notRangecraft', { header: 'SHOT #' })
   return rangecraftImport('rangecraft-xlsx', collectWorksheetStrings(found, options, warnings), warnings, options)
 }
