@@ -1195,9 +1195,6 @@ msgstr "Brass case {name}"
 msgid "states.unavailable.case"
 msgstr "Brass data is unavailable right now."
 
-msgid "page.casesEditor"
-msgstr "Brass group"
-
 msgid "cases.filtered"
 msgstr "Brass, {filters}"
 
@@ -1898,6 +1895,9 @@ msgid "trajectoryInput.windFromHelp"
 msgstr "Clockwise from the line of fire: 0 head wind, 90 from the right."
 
 msgid "appModal.close"
+msgstr "Close"
+
+msgid "caseEditor.close"
 msgstr "Close"
 
 msgid "safetyDialog.close"
@@ -4064,6 +4064,9 @@ msgstr "Loads"
 msgid "continueStrip.empty"
 msgstr "Loads you save show here."
 
+msgid "nav.locker"
+msgstr "Locker"
+
 msgid "disciplines.firearm.longGun"
 msgstr "Long gun"
 
@@ -4489,9 +4492,6 @@ msgstr "Muzzle velocity, {unit}"
 
 msgid "sections.myLocker"
 msgstr "My Locker"
-
-msgid "sections.myRecords"
-msgstr "My records"
 
 msgid "targetEditor.compassN"
 msgstr "N"
@@ -5201,6 +5201,9 @@ msgstr "Open shot groups"
 msgid "powderTune.openMeasurements"
 msgstr "Open the Ladder & Chrono tab"
 
+msgid "lockerLoads.workbench"
+msgstr "Open the workbench"
+
 msgid "powderTune.openLoadInWorkbench"
 msgstr "Open this load in the workbench and follow the link in its Ladder & Chrono tab to fit a powder."
 
@@ -5810,6 +5813,9 @@ msgstr "Range"
 msgid "workspace.range"
 msgstr "Range"
 
+msgid "sections.rangeCompetition"
+msgstr "Range & Competition"
+
 msgid "logSummary.rangeDaysPerMonth"
 msgstr "Range days per month"
 
@@ -6349,6 +6355,9 @@ msgstr "Saved as {name}. The workbench Powder search lists it."
 
 msgid "targetEditor.savedBrowser"
 msgstr "Saved in this browser."
+
+msgid "page.loads"
+msgstr "Saved loads"
 
 msgid "firearms.column.notesHelp"
 msgstr "Saved loads of another cartridge, or no saved load."
@@ -7083,6 +7092,9 @@ msgstr "Target data is unavailable right now."
 
 msgid "page.targetsDesigner"
 msgstr "Target designer"
+
+msgid "home.about.rangeCompetition"
+msgstr "Target faces, disciplines and federations, with your shooting log and competition events."
 
 msgid "movingTarget.length"
 msgstr "Target length"
@@ -8164,6 +8176,9 @@ msgstr "Yes"
 msgid "values.yesTitle"
 msgstr "Yes"
 
+msgid "cases.own"
+msgstr "Your brass groups"
+
 msgid "settingsSections.yourData"
 msgstr "Your data"
 
@@ -8175,6 +8190,9 @@ msgstr "Your own value: no source or method stated."
 
 msgid "cartridgeDesigner.pmax"
 msgstr "Your Pmax"
+
+msgid "home.about.locker"
+msgstr "Your saved loads and firearms, kept in this browser and in files."
 
 msgid "pageError.kept"
 msgstr "Your saved records stay in this browser. Reload the page; if the error comes back, report an issue with the message below."

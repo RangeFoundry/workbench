@@ -16,13 +16,12 @@ const none = () => () => {}
 
 const offlineTitle = /*i18n*/ { id: 'page.offline', message: 'Offline' }
 
-const [tools] = sections
-// the tools, Range mode and the pages of the user's own records (firearms, a case group) open offline
+const [tools, library] = sections
+// the tools, Range mode and My Locker, the user's own records, open offline
 const offlineLinks: PageLinks = [
   ...tools.pages,
   { href: '/range', label: /*i18n*/ { id: 'page.range', message: 'Range mode' } },
-  { href: '/firearms', label: /*i18n*/ { id: 'page.firearms', message: 'Firearms' } },
-  { href: '/cases/editor', label: /*i18n*/ { id: 'page.casesEditor', message: 'Brass group' } },
+  ...library.pages[1].tabs,
 ]
 
 /** Served at the address of a page never stored on this device, so the address and Retry name that page; at its own address it names none. */

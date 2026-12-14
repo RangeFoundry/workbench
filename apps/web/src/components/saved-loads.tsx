@@ -1,7 +1,8 @@
 import { Button, Drawer, Text, TextInput } from '@mantine/core'
 import { parseRef } from '@rangefoundry/schema'
 import { Check, Copy, Download, Pencil, Printer, Trash } from 'lucide-react'
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { type MouseEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import Link from '@/platform/link.tsx'
 import { deleteRecord, storedRecord, storedRecords } from '@/platform/user-store.ts'
 import { useTranslation } from '../i18n/language.ts'
 import { fixedNumber } from '../i18n/number.ts'
@@ -109,27 +110,40 @@ const megabytes = (bytes: number) =>
 /** The field that replaces the button that was pressed takes the focus the button had. */
 const focusField = (field: HTMLInputElement | null) => field?.focus()
 
-/** States whether the browser keeps the records, with the reminder to export. */
-export function SavedLoads({
-  opened,
-  onClose,
-  tick,
-  openIds,
-  onOpen,
-  onDeleted,
-  onRenamed,
-  onStored,
-  reminder,
-  system,
-  onScan,
+/** A load's name, which opens it: a link to `href`, else a button; marked while the load is open in a tab. */
+function OpenLoad({
+  name,
+  open,
+  href,
+  onClick,
 }: {
-  opened: boolean
-  onClose: () => void
+  name: string
+  open: boolean
+  href?: string | undefined
+  onClick: (click: MouseEvent) => void
+}) {
+  const { t } = useTranslation()
+  const look = {
+    variant: 'subtle',
+    size: controlSize.row.button,
+    className: 'saved-open',
+    'aria-current': open || undefined,
+    leftSection: open && <Check size={14} aria-hidden="true" />,
+    title: open ? t('Open in a tab') : undefined,
+    children: name,
+  } as const
+  return href ? (
+    <Button {...look} component={Link} href={href} onClick={onClick} />
+  ) : (
+    <Button {...look} onClick={onClick} />
+  )
+}
+
+interface SavedLoadsProps {
   /** Counts the writes to the store, so the list reads it again. */
   tick: number
   /** Ids of the loads open in tabs. */
   openIds: string[]
-  onOpen: (record: LoadRecord) => void
   onDeleted: (id: string) => void
   /** A load was renamed in the store: the tab that holds it takes the name. */
   onRenamed: (id: string, name: string) => void
@@ -138,8 +152,60 @@ export function SavedLoads({
   reminder?: string | undefined
   /** The units the box label prints in. */
   system: UnitSystem
-  /** Opens the dialog that reads a box label. */
-  onScan: () => void
+  /** Opens the dialog that reads a box label; none, no Scan box label. */
+  onScan?: (() => void) | undefined
+}
+
+/** The workbench's drawer of the saved loads; a load opens in a tab of it. */
+export function SavedLoads({
+  opened,
+  onClose,
+  onOpen,
+  ...list
+}: SavedLoadsProps & { opened: boolean; onClose: () => void; onOpen: (record: LoadRecord) => void }) {
+  const { t } = useTranslation()
+  return (
+    <Drawer.Root opened={opened} onClose={onClose} size="sm" position="left">
+      <Drawer.Overlay />
+      <Drawer.Content>
+        {/* a div: a second <header> beside the site header would be another banner landmark */}
+        <Drawer.Header component="div">
+          <Drawer.Title>{t('Saved loads')}</Drawer.Title>
+          <Drawer.CloseButton aria-label={t('Close saved loads')} />
+        </Drawer.Header>
+        <Drawer.Body>
+          <SavedLoadsList
+            {...list}
+            active={opened}
+            onOpen={(r) => {
+              onOpen(r)
+              onClose()
+            }}
+          />
+        </Drawer.Body>
+      </Drawer.Content>
+    </Drawer.Root>
+  )
+}
+
+/** The saved loads with their actions; states whether the browser keeps the records, with the reminder to export. `href` makes each load a link that `onOpen` hears the click of. */
+export function SavedLoadsList({
+  active,
+  tick,
+  openIds,
+  href,
+  onOpen,
+  onDeleted,
+  onRenamed,
+  onStored,
+  reminder,
+  system,
+  onScan,
+}: SavedLoadsProps & {
+  /** Reads the store while true. */
+  active: boolean
+  href?: string | undefined
+  onOpen: (record: LoadRecord, click: MouseEvent) => void
 }) {
   const [records, setRecords] = useState<LoadRecord[]>([])
   /** The store has answered once: until then no empty state. */
@@ -157,12 +223,12 @@ export function SavedLoads({
   })
   /** The load whose name is edited in its row, with the text. */
   const [renaming, setRenaming] = useState<{ id: string; text: string }>()
-  const storage = useStorage(opened)
+  const storage = useStorage(active)
   const install = useInstallNotice()
   /** The box label being printed, a portal of `body`. */
   const [label, setLabel] = useState<ReactNode>()
   useEffect(() => {
-    if (!opened) return
+    if (!active) return
     storedRecords()
       .then(({ records }) => {
         setRecords(records.filter((r): r is LoadRecord => r.kind === 'load'))
@@ -174,7 +240,7 @@ export function SavedLoads({
         })
       })
       .catch(() => setShown({ say: (t) => t('The saved loads could not be read from this browser.') }))
-  }, [opened, tick])
+  }, [active, tick])
 
   async function exportOne(r: LoadRecord) {
     setMessage()
@@ -260,171 +326,148 @@ export function SavedLoads({
   return (
     <>
       {label}
-      <Drawer.Root opened={opened} onClose={onClose} size="sm" position="left">
-        <Drawer.Overlay />
-        <Drawer.Content>
-          {/* a div: a second <header> beside the site header would be another banner landmark */}
-          <Drawer.Header component="div">
-            <Drawer.Title>{t('Saved loads')}</Drawer.Title>
-            <Drawer.CloseButton aria-label={t('Close saved loads')} />
-          </Drawer.Header>
-          <Drawer.Body>
-            <TextInput
-              aria-label={t('Search saved loads')}
-              placeholder={t('Name or lot')}
-              value={query}
-              onChange={(e) => setQuery(e.currentTarget.value)}
-              disabled={records.length === 0}
-              mb="sm"
-            />
-            <div className="saved-loads">
-              {groups.map((g) => (
-                <section key={g.key} aria-label={g.title}>
-                  <Text fw={600} size="sm">
-                    {g.title}
-                  </Text>
-                  <ul>
-                    {g.records.map((r) => (
-                      <li key={r.id}>
-                        {renaming?.id === r.id ? (
-                          <input
-                            className="saved-rename"
-                            aria-label={t('Name of {name}', { name: r.name })}
-                            maxLength={200}
-                            ref={focusField}
-                            value={renaming.text}
-                            onFocus={(e) => e.currentTarget.select()}
-                            onChange={(e) => setRenaming({ id: r.id, text: e.currentTarget.value })}
-                            onBlur={(e) => rename(r, e.currentTarget.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') void rename(r, renaming.text)
-                              else if (e.key === 'Escape') {
-                                // the drawer stays open
-                                e.stopPropagation()
-                                stopEdit()
-                              }
-                            }}
-                          />
-                        ) : (
-                          <Button
-                            variant="subtle"
-                            size={controlSize.row.button}
-                            className="saved-open"
-                            aria-current={openIds.includes(r.id) || undefined}
-                            leftSection={openIds.includes(r.id) && <Check size={14} aria-hidden="true" />}
-                            title={openIds.includes(r.id) ? t('Open in a tab') : undefined}
-                            onClick={() => {
-                              onOpen(r)
-                              onClose()
-                            }}
-                          >
-                            {r.name}
-                          </Button>
-                        )}
-                        <span className="file-reason saved-use">{usageText(r.id)}</span>
-                        <span className="file-reason">{dateTimeText(new Date(r.saved))}</span>
-                        <span className="saved-actions">
-                          <Button
-                            size={controlSize.row.button}
-                            variant="default"
-                            leftSection={<Pencil size={14} aria-hidden="true" />}
-                            aria-label={t('Rename {name}', { name: r.name })}
-                            onClick={() => edit(r.id, r.name)}
-                          >
-                            {t('Rename')}
-                          </Button>
-                          <Button
-                            size={controlSize.row.button}
-                            variant="default"
-                            leftSection={<Copy size={14} aria-hidden="true" />}
-                            aria-label={t('Duplicate {name}', { name: r.name })}
-                            onClick={() => duplicate(r)}
-                          >
-                            {t('Duplicate')}
-                          </Button>
-                          <Button
-                            size={controlSize.row.button}
-                            variant="default"
-                            leftSection={<Download size={14} aria-hidden="true" />}
-                            aria-label={t('Export {name}', { name: r.name })}
-                            title={t('Export to a file')}
-                            onClick={() => exportOne(r)}
-                          >
-                            {t('Export')}
-                          </Button>
-                          <Button
-                            size={controlSize.row.button}
-                            variant="default"
-                            leftSection={<Printer size={14} aria-hidden="true" />}
-                            aria-label={t('Box label of {name}', { name: r.name })}
-                            title={t('Print a box label')}
-                            onClick={() =>
-                              // a plain import(): the label and its QR code stay out of the workbench's weight
-                              import('./box-label.tsx')
-                                .then((m) => m.printBoxLabel(r, system, setLabel))
-                                .catch((e) => setMessage((t) => t('Print failed: {error}', { error: errorText(e) })))
-                            }
-                          >
-                            {t('Box label')}
-                          </Button>
-                          <Button
-                            size={controlSize.row.button}
-                            variant="default"
-                            color="red"
-                            leftSection={<Trash size={14} aria-hidden="true" />}
-                            aria-label={t('Delete {name}', { name: r.name })}
-                            onClick={() => remove(r)}
-                          >
-                            {t('Delete')}
-                          </Button>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+      <TextInput
+        aria-label={t('Search saved loads')}
+        placeholder={t('Name or lot')}
+        value={query}
+        onChange={(e) => setQuery(e.currentTarget.value)}
+        disabled={records.length === 0}
+        mb="sm"
+      />
+      <div className="saved-loads">
+        {groups.map((g) => (
+          <section key={g.key} aria-label={g.title}>
+            <Text fw={600} size="sm">
+              {g.title}
+            </Text>
+            <ul>
+              {g.records.map((r) => (
+                <li key={r.id}>
+                  {renaming?.id === r.id ? (
+                    <input
+                      className="saved-rename"
+                      aria-label={t('Name of {name}', { name: r.name })}
+                      maxLength={200}
+                      ref={focusField}
+                      value={renaming.text}
+                      onFocus={(e) => e.currentTarget.select()}
+                      onChange={(e) => setRenaming({ id: r.id, text: e.currentTarget.value })}
+                      onBlur={(e) => rename(r, e.currentTarget.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') void rename(r, renaming.text)
+                        else if (e.key === 'Escape') {
+                          // the drawer stays open
+                          e.stopPropagation()
+                          stopEdit()
+                        }
+                      }}
+                    />
+                  ) : (
+                    <OpenLoad name={r.name} open={openIds.includes(r.id)} href={href} onClick={(e) => onOpen(r, e)} />
+                  )}
+                  <span className="file-reason saved-use">{usageText(r.id)}</span>
+                  <span className="file-reason">{dateTimeText(new Date(r.saved))}</span>
+                  <span className="saved-actions">
+                    <Button
+                      size={controlSize.row.button}
+                      variant="default"
+                      leftSection={<Pencil size={14} aria-hidden="true" />}
+                      aria-label={t('Rename {name}', { name: r.name })}
+                      onClick={() => edit(r.id, r.name)}
+                    >
+                      {t('Rename')}
+                    </Button>
+                    <Button
+                      size={controlSize.row.button}
+                      variant="default"
+                      leftSection={<Copy size={14} aria-hidden="true" />}
+                      aria-label={t('Duplicate {name}', { name: r.name })}
+                      onClick={() => duplicate(r)}
+                    >
+                      {t('Duplicate')}
+                    </Button>
+                    <Button
+                      size={controlSize.row.button}
+                      variant="default"
+                      leftSection={<Download size={14} aria-hidden="true" />}
+                      aria-label={t('Export {name}', { name: r.name })}
+                      title={t('Export to a file')}
+                      onClick={() => exportOne(r)}
+                    >
+                      {t('Export')}
+                    </Button>
+                    <Button
+                      size={controlSize.row.button}
+                      variant="default"
+                      leftSection={<Printer size={14} aria-hidden="true" />}
+                      aria-label={t('Box label of {name}', { name: r.name })}
+                      title={t('Print a box label')}
+                      onClick={() =>
+                        // a plain import(): the label and its QR code stay out of the workbench's weight
+                        import('./box-label.tsx')
+                          .then((m) => m.printBoxLabel(r, system, setLabel))
+                          .catch((e) => setMessage((t) => t('Print failed: {error}', { error: errorText(e) })))
+                      }
+                    >
+                      {t('Box label')}
+                    </Button>
+                    <Button
+                      size={controlSize.row.button}
+                      variant="default"
+                      color="red"
+                      leftSection={<Trash size={14} aria-hidden="true" />}
+                      aria-label={t('Delete {name}', { name: r.name })}
+                      onClick={() => remove(r)}
+                    >
+                      {t('Delete')}
+                    </Button>
+                  </span>
+                </li>
               ))}
-              {read && groups.length === 0 && (
-                <Text size="sm" c="dimmed">
-                  {records.length === 0
-                    ? t('No saved loads yet. Save one on the workbench with Save or {keys}.', {
-                        keys: shortcutLabel('save'),
-                      })
-                    : t('No match.')}
-                </Text>
-              )}
-            </div>
-            <Button
-              variant="default"
-              size={controlSize.row.button}
-              disabled={records.length === 0}
-              onClick={() =>
-                // a plain import(): the CSV code stays out of the workbench's weight
-                import('../lib/records-csv.ts')
-                  .then((m) => m.saveLoadsCsv())
-                  .catch((e) => setMessage((t) => t('Export failed: {error}', { error: errorText(e) })))
-              }
-            >
-              {t('Export CSV')}
-            </Button>
-            <Button variant="default" size={controlSize.row.button} ml="xs" onClick={onScan}>
-              {t('Scan box label')}
-            </Button>
-            {install.due && <InstallNotice onDismiss={install.dismiss} />}
-            <div className="saved-storage" role="status">
-              {shown && <p>{shown.say(t)}</p>}
-              {storage.persisted !== undefined && (
-                <p>
-                  {storage.persisted
-                    ? t('Persistent storage: granted.')
-                    : t('Persistent storage: not granted, the browser may clear the saved loads.')}
-                </p>
-              )}
-              {storage.used !== undefined && <p>{t('Storage used: {size}.', { size: megabytes(storage.used) })}</p>}
-              {reminder && <p data-due>{t('{reminder} Export all (Save options) keeps a copy.', { reminder })}</p>}
-            </div>
-          </Drawer.Body>
-        </Drawer.Content>
-      </Drawer.Root>
+            </ul>
+          </section>
+        ))}
+        {read && groups.length === 0 && (
+          <Text size="sm" c="dimmed">
+            {records.length === 0
+              ? t('No saved loads yet. Save one on the workbench with Save or {keys}.', {
+                  keys: shortcutLabel('save'),
+                })
+              : t('No match.')}
+          </Text>
+        )}
+      </div>
+      <Button
+        variant="default"
+        size={controlSize.row.button}
+        disabled={records.length === 0}
+        onClick={() =>
+          // a plain import(): the CSV code stays out of the workbench's weight
+          import('../lib/records-csv.ts')
+            .then((m) => m.saveLoadsCsv())
+            .catch((e) => setMessage((t) => t('Export failed: {error}', { error: errorText(e) })))
+        }
+      >
+        {t('Export CSV')}
+      </Button>
+      {onScan && (
+        <Button variant="default" size={controlSize.row.button} ml="xs" onClick={onScan}>
+          {t('Scan box label')}
+        </Button>
+      )}
+      {install.due && <InstallNotice onDismiss={install.dismiss} />}
+      <div className="saved-storage" role="status">
+        {shown && <p>{shown.say(t)}</p>}
+        {storage.persisted !== undefined && (
+          <p>
+            {storage.persisted
+              ? t('Persistent storage: granted.')
+              : t('Persistent storage: not granted, the browser may clear the saved loads.')}
+          </p>
+        )}
+        {storage.used !== undefined && <p>{t('Storage used: {size}.', { size: megabytes(storage.used) })}</p>}
+        {reminder && <p data-due>{t('{reminder} Export all (Save options) keeps a copy.', { reminder })}</p>}
+      </div>
     </>
   )
 }

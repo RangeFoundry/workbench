@@ -1,30 +1,9 @@
 import { globSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { routeOf } from '../src/components/use-route.ts'
-import { databaseTabs, isToolRoute, libraryOf, pageCoversRoute, sections, toolRoutes } from '../src/lib/sections.ts'
+import { isToolRoute, libraryOf, libraryTabs, pageCoversRoute, sections, toolRoutes } from '../src/lib/sections.ts'
 
 const hrefs: string[] = sections.flatMap((s) => s.pages.map((p) => p.href))
-
-it('lists the two groups in order: tools, then the library; four pages in all', () => {
-  expect(sections[0].pages.map((p) => p.href)).toEqual(['/workbench', '/session', '/groups'])
-  expect(databaseTabs.map((t) => t.href)).toEqual([
-    '/cartridges',
-    '/bullets',
-    '/powders',
-    '/primers',
-    '/targets',
-    '/disciplines',
-    '/federations',
-    '/firearms',
-    '/cases',
-    '/firearms/log',
-    '/events',
-  ])
-  // the Database opens on its first tab, where the tab bar starts
-  expect(sections[1].pages.map((p) => p.href)).toEqual(['/cartridges'])
-  // Settings is a dialog, no page
-  expect(hrefs).not.toContain('/settings')
-})
 
 // the route files without the record (`$id`), splat, root and `-` files
 const routes = globSync('**/*.tsx', { cwd: new URL('../src/routes', import.meta.url) })
@@ -32,7 +11,7 @@ const routes = globSync('**/*.tsx', { cwd: new URL('../src/routes', import.meta.
   .map((f) => `/${f.replace(/(\/?index)?\.tsx$/, '')}`)
   .filter((r) => r !== '/')
 
-const listed = new Set([...hrefs, ...databaseTabs.map((t) => t.href)])
+const listed = new Set([...hrefs, ...libraryTabs.map((t) => t.href)])
 
 it('holds every static page route as a page or a tab, and each is covered by one page', () => {
   expect(new Set(routes.filter((r) => listed.has(r)))).toEqual(listed)
@@ -45,24 +24,23 @@ it('marks no page current on the offline page, which answers for any page not st
   expect(pageCoversRoute('/workbench', '/workbench')).toBe(true)
 })
 
-it('marks Database current on the federation pages and the burn-rate overlay it links to', () => {
-  expect(hrefs.filter((h) => pageCoversRoute(h, '/federations/dsb'))).toEqual(['/cartridges'])
+it('marks the page of its tab current on a record and an overlay under it', () => {
+  expect(hrefs.filter((h) => pageCoversRoute(h, '/federations/dsb'))).toEqual(['/targets'])
   expect(hrefs.filter((h) => pageCoversRoute(h, '/powders/burn-rates'))).toEqual(['/cartridges'])
+  expect(hrefs.filter((h) => pageCoversRoute(h, '/cases/editor'))).toEqual(['/cartridges'])
+  expect(hrefs.filter((h) => pageCoversRoute(h, '/'))).toEqual([])
 })
 
-it('marks the Database current on the firearms and the case group editor', () => {
-  for (const r of ['/firearms', '/cases/editor', '/cases/some-id'])
-    expect(
-      hrefs.filter((h) => pageCoversRoute(h, r)),
-      r,
-    ).toEqual(['/cartridges'])
-  expect(hrefs.filter((h) => pageCoversRoute(h, '/'))).toEqual([])
+it('marks Range & Competition current on the shooting log, the nearer tab than the firearms of My Locker', () => {
+  expect(hrefs.filter((h) => pageCoversRoute(h, '/firearms/log'))).toEqual(['/targets'])
+  expect(hrefs.filter((h) => pageCoversRoute(h, '/firearms'))).toEqual(['/loads'])
 })
 
 it('shows a tab bar on the route of a tab only, not on a record or a designer under it', () => {
   expect(libraryOf('/bullets')?.href).toBe('/cartridges')
-  expect(libraryOf('/firearms')?.href).toBe('/cartridges')
-  expect(libraryOf('/federations')?.href).toBe('/cartridges')
+  expect(libraryOf('/cases')?.href).toBe('/cartridges')
+  expect(libraryOf('/firearms')?.href).toBe('/loads')
+  expect(libraryOf('/firearms/log')?.href).toBe('/targets')
   for (const r of ['/cases/editor', '/bullets/designer', '/cartridges/308-win', '/federations/dsb', '/workbench', '/'])
     expect(libraryOf(r), r).toBeUndefined()
 })
@@ -76,11 +54,16 @@ it('marks Session summary current on Range mode, which it links to and which lin
   expect(hrefs.filter((h) => pageCoversRoute(h, '/range'))).toEqual(['/session'])
 })
 
-it('covers each designer by the Database, not by a link of its own', () => {
-  for (const list of ['/bullets', '/cartridges', '/targets', '/powders']) {
+it('covers each designer by the library page of its list, not by a link of its own', () => {
+  for (const [list, page] of [
+    ['/bullets', '/cartridges'],
+    ['/cartridges', '/cartridges'],
+    ['/targets', '/targets'],
+    ['/powders', '/cartridges'],
+  ]) {
     expect(routes).toContain(`${list}/designer`)
     expect(hrefs).not.toContain(`${list}/designer`)
-    expect(pageCoversRoute('/cartridges', `${list}/designer`)).toBe(true)
+    expect(hrefs.filter((h) => pageCoversRoute(h, `${list}/designer`))).toEqual([page])
   }
   expect(pageCoversRoute('/cartridges', '/bulletsx')).toBe(false)
 })

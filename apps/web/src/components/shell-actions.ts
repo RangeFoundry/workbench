@@ -3,7 +3,7 @@ import { useMantineColorScheme } from '@mantine/core'
 import { useContext } from 'react'
 import { useRouter } from '@/platform/navigation.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
-import { moreTools, myRecords, sections } from '../lib/sections.ts'
+import { moreTools, sections } from '../lib/sections.ts'
 import { shortcutLabel } from '../lib/shortcuts.ts'
 import englishMessages from '../locales/en/components/shell-actions.json' with { type: 'json' }
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
@@ -28,15 +28,11 @@ export function useShellActions(): { pages: Command[]; commands: Command[] } {
   return {
     pages: [
       { href: '/', label: /*i18n*/ { id: 'shellActions.home', message: 'Home' } },
-      // the pages, and each tab of the Library pages by its own name (Powders, Firearms…)
+      // the pages, and each tab of the Library pages by its own name (Powders, Saved loads…)
       ...sections.flatMap((s) => s.pages.flatMap((p) => [p, ...('tabs' in p ? p.tabs : [])])),
-      // every other page: the tools a list or record also opens, and the user's own records
+      // every other page: the tools a list or record also opens
       ...moreTools,
-      ...myRecords,
-    ]
-      // a list that is a Database tab and one of the own records counts once
-      .filter((x, i, all) => all.findIndex((y) => y.label.id === x.label.id) === i)
-      .map((x) => ({ label: i18n._(x.label), run: () => router.push(x.href) })),
+    ].map((x) => ({ label: i18n._(x.label), run: () => router.push(x.href) })),
     commands: [
       { label: i18n._({ id: 'shell.settings', message: 'Settings' }), run: () => openSettings() },
       {

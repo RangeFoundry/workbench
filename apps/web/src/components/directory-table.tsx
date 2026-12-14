@@ -699,7 +699,8 @@ function DirectoryRow<T extends { id: string }>({
 
 /** A plain click opens the row in the page; a modified one keeps the link's own behavior. */
 function openInPage(e: ReactMouseEvent<HTMLAnchorElement>, open: () => void) {
-  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  // the side pane took the click first
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   e.preventDefault()
   open()
 }

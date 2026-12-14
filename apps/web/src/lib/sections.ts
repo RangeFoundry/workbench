@@ -4,8 +4,8 @@ import type { MessageDescriptor } from '@lingui/core'
 interface LibraryTab {
   href: string
   label: MessageDescriptor
-  /** Listed under My Locker: the user's own records, kept in this browser. */
-  locker?: true
+  /** Holds the user's own records, kept in this browser: Home lists it even without a record count. */
+  own?: true
 }
 
 /** A page of the sidebar, drawer, search and home cards. */
@@ -22,8 +22,8 @@ export interface PageEntry {
   covers?: readonly string[]
 }
 
-/** The lists of the Database: the catalogue first, then My Locker, the user's own records. */
-export const databaseTabs: readonly LibraryTab[] = [
+/** The Database: the published reloading components, each list with the user's own beside them. */
+const databaseTabs: readonly LibraryTab[] = [
   {
     href: '/cartridges',
     label: /*i18n*/ { id: 'page.cartridges', message: 'Cartridges' },
@@ -41,6 +41,29 @@ export const databaseTabs: readonly LibraryTab[] = [
     label: /*i18n*/ { id: 'page.primers', message: 'Primers' },
   },
   {
+    href: '/cases',
+    label: /*i18n*/ { id: 'page.cases', message: 'Brass' },
+    own: true,
+  },
+]
+
+/** My Locker: the user's own loads and firearms, kept in this browser. */
+const lockerTabs: readonly LibraryTab[] = [
+  {
+    href: '/loads',
+    label: /*i18n*/ { id: 'page.loads', message: 'Saved loads' },
+    own: true,
+  },
+  {
+    href: '/firearms',
+    label: /*i18n*/ { id: 'page.firearms', message: 'Firearms' },
+    own: true,
+  },
+]
+
+/** Range & Competition: target faces, rulebooks and the user's range and match records. */
+const rangeTabs: readonly LibraryTab[] = [
+  {
     href: '/targets',
     label: /*i18n*/ { id: 'page.targets', message: 'Targets' },
   },
@@ -53,29 +76,16 @@ export const databaseTabs: readonly LibraryTab[] = [
     label: /*i18n*/ { id: 'page.federations', message: 'Federations' },
   },
   {
-    href: '/firearms',
-    label: /*i18n*/ { id: 'page.firearms', message: 'Firearms' },
-    locker: true,
-  },
-  {
-    href: '/cases',
-    label: /*i18n*/ { id: 'page.cases', message: 'Brass' },
-    locker: true,
-  },
-  {
     href: '/firearms/log',
     label: /*i18n*/ { id: 'page.firearmsLog', message: 'Shooting log' },
-    locker: true,
+    own: true,
   },
   {
     href: '/events',
     label: /*i18n*/ { id: 'page.events', message: 'Competition events' },
-    locker: true,
+    own: true,
   },
 ]
-
-/** The title of the Database tabs of the user's own records. */
-export const lockerTitle = /*i18n*/ { id: 'sections.myLocker', message: 'My Locker' }
 
 /** Information architecture (two groups, tools first): the sidebar, drawer, search, home cards and not-found page read it, each loading its English (`locales/en/lib/sections.json`), as the e2e specs import this module outside the app. */
 export const sections = [
@@ -105,13 +115,26 @@ export const sections = [
   },
   {
     title: /*i18n*/ { id: 'sections.library', message: 'Library' },
+    // each page opens on its first tab, where its tab bar starts
     pages: [
       {
-        // the first tab, where the tab bar starts
         href: '/cartridges',
         label: /*i18n*/ { id: 'sections.database', message: 'Database' },
         icon: 'database',
         tabs: databaseTabs,
+      },
+      {
+        href: '/loads',
+        label: /*i18n*/ { id: 'sections.myLocker', message: 'My Locker' },
+        short: /*i18n*/ { id: 'nav.locker', message: 'Locker' },
+        icon: 'locker',
+        tabs: lockerTabs,
+      },
+      {
+        href: '/targets',
+        label: /*i18n*/ { id: 'sections.rangeCompetition', message: 'Range & Competition' },
+        icon: 'competition',
+        tabs: rangeTabs,
       },
     ],
   },
@@ -155,35 +178,13 @@ export const moreTools: readonly PageEntry[] = [
     label: /*i18n*/ { id: 'page.targetsDesigner', message: 'Target designer' },
     icon: '/groups',
   },
-  {
-    href: '/cases/editor',
-    label: /*i18n*/ { id: 'page.casesEditor', message: 'Brass group' },
-    icon: 'database',
-  },
 ]
 
-/** The user's own records, kept in this browser. */
-export const myRecords: readonly PageEntry[] = [
-  {
-    href: '/firearms',
-    label: /*i18n*/ { id: 'page.firearms', message: 'Firearms' },
-    icon: '/firearms',
-  },
-  {
-    href: '/firearms/log',
-    label: /*i18n*/ { id: 'page.firearmsLog', message: 'Shooting log' },
-    icon: '/firearms',
-  },
-  {
-    href: '/events',
-    label: /*i18n*/ { id: 'page.events', message: 'Competition events' },
-    icon: '/groups',
-  },
-]
-
-/** The titles of Home's lists of `moreTools` and `myRecords`. */
+/** The title of Home's list of `moreTools`. */
 export const moreToolsTitle = /*i18n*/ { id: 'sections.moreTools', message: 'More tools' }
-export const myRecordsTitle = /*i18n*/ { id: 'sections.myRecords', message: 'My records' }
+
+/** The tabs of every library page, in the order of the pages. */
+export const libraryTabs = sections[1].pages.flatMap((p): readonly LibraryTab[] => p.tabs)
 
 /** Tool pages: no reading measure on their text; every other page is a document page. */
 export const toolRoutes = [
@@ -215,11 +216,21 @@ export const places: readonly PageEntry[] = [
 // the places first: in a phone's foot bar Range covers the session summary
 const pages = [...places, ...sections.flatMap((s): readonly PageEntry[] => s.pages)]
 
-/** Pages without a sidebar link of their own count under their tab; the offline page answers for any page, so it belongs to none. */
-export const pageCoversRoute = (href: string, route: string) => {
+const rootsOf = (href: string) => {
   const page = pages.find((p) => p.href === href)
-  const roots = [href, ...(page?.tabs?.map((t) => t.href) ?? []), ...(page?.covers ?? [])]
-  return route !== '/offline' && roots.some((r) => route === r || route.startsWith(`${r}/`))
+  return [href, ...(page?.tabs?.map((t) => t.href) ?? []), ...(page?.covers ?? [])]
+}
+
+/** The length of the longest root of the page `href` that `route` is or lies under; -1 for none. */
+const depth = (href: string, route: string) =>
+  Math.max(-1, ...rootsOf(href).flatMap((r) => (route === r || route.startsWith(`${r}/`) ? [r.length] : [])))
+
+/** Pages without a sidebar link of their own count under their tab, the nearest of the library pages' (`/firearms/log` under Range & Competition, not under My Locker's `/firearms`); the offline page answers for any page, so it belongs to none. */
+export const pageCoversRoute = (href: string, route: string) => {
+  const own = depth(href, route)
+  return (
+    route !== '/offline' && own >= 0 && !sections[1].pages.some((p) => p.href !== href && depth(p.href, route) > own)
+  )
 }
 
 /** The listed page whose tab bar shows on `route` (a tab's own route, no page under it), if any. */

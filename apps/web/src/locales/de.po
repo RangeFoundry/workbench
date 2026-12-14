@@ -1591,10 +1591,6 @@ msgstr "Messinghülse {name}"
 msgid "states.unavailable.case"
 msgstr "Die Hülsendaten sind gerade nicht verfügbar."
 
-# en: "Brass group"
-msgid "page.casesEditor"
-msgstr "Hülsengruppe"
-
 # en: "Brass, {filters}"
 msgid "cases.filtered"
 msgstr "Hülsen, {filters}"
@@ -2529,6 +2525,10 @@ msgstr "Im Uhrzeigersinn von der Schussrichtung: 0 Gegenwind, 90 von rechts."
 
 # en: "Close"
 msgid "appModal.close"
+msgstr "Schließen"
+
+# en: "Close"
+msgid "caseEditor.close"
 msgstr "Schließen"
 
 # en: "Close"
@@ -5416,6 +5416,10 @@ msgstr "Laborierungen"
 msgid "continueStrip.empty"
 msgstr "Gespeicherte Laborierungen erscheinen hier."
 
+# en: "Locker"
+msgid "nav.locker"
+msgstr "Spind"
+
 # en: "Long gun"
 msgid "disciplines.firearm.longGun"
 msgstr "Langwaffe"
@@ -5983,10 +5987,6 @@ msgstr "Mündungsgeschwindigkeit, {unit}"
 # en: "My Locker"
 msgid "sections.myLocker"
 msgstr "Mein Spind"
-
-# en: "My records"
-msgid "sections.myRecords"
-msgstr "Meine Datensätze"
 
 # en: "N"
 msgid "targetEditor.compassN"
@@ -6932,6 +6932,10 @@ msgstr "Schussbilder öffnen"
 msgid "powderTune.openMeasurements"
 msgstr "Tab Leiter & Chrono öffnen"
 
+# en: "Open the workbench"
+msgid "lockerLoads.workbench"
+msgstr "Werkbank öffnen"
+
 # en: "Open this load in the workbench and follow the link in its Ladder & Chrono tab to fit a powder."
 msgid "powderTune.openLoadInWorkbench"
 msgstr "Öffnen Sie diese Laborierung in der Werkbank und folgen Sie dem Link in ihrem Tab Leiter & Chrono, um ein Treibladungspulver anzupassen."
@@ -7744,6 +7748,10 @@ msgstr "Stand"
 msgid "workspace.range"
 msgstr "Stand"
 
+# en: "Range & Competition"
+msgid "sections.rangeCompetition"
+msgstr "Stand & Wettkampf"
+
 # en: "Range days per month"
 msgid "logSummary.rangeDaysPerMonth"
 msgstr "Schießtage je Monat"
@@ -8463,6 +8471,10 @@ msgstr "Gespeichert als {name}. Die Treibladungspulver-Suche der Werkbank zeigt 
 # en: "Saved in this browser."
 msgid "targetEditor.savedBrowser"
 msgstr "In diesem Browser gespeichert."
+
+# en: "Saved loads"
+msgid "page.loads"
+msgstr "Gespeicherte Laborierungen"
 
 # en: "Saved loads of another cartridge, or no saved load."
 msgid "firearms.column.notesHelp"
@@ -9441,6 +9453,10 @@ msgstr "Die Scheibendaten sind gerade nicht verfügbar."
 # en: "Target designer"
 msgid "page.targetsDesigner"
 msgstr "Scheiben-Editor"
+
+# en: "Target faces, disciplines and federations, with your shooting log and competition events."
+msgid "home.about.rangeCompetition"
+msgstr "Scheiben, Disziplinen und Verbände, mit Ihrem Schießbuch und Ihren Wettkämpfen."
 
 # en: "Target length"
 msgid "movingTarget.length"
@@ -10882,6 +10898,10 @@ msgstr "Ja"
 msgid "values.yesTitle"
 msgstr "Ja"
 
+# en: "Your brass groups"
+msgid "cases.own"
+msgstr "Ihre Hülsengruppen"
+
 # en: "Your data"
 msgid "settingsSections.yourData"
 msgstr "Ihre Daten"
@@ -10897,6 +10917,10 @@ msgstr "Ihr eigener Wert: keine Quelle oder Methode angegeben."
 # en: "Your Pmax"
 msgid "cartridgeDesigner.pmax"
 msgstr "Ihr Pmax"
+
+# en: "Your saved loads and firearms, kept in this browser and in files."
+msgid "home.about.locker"
+msgstr "Ihre gespeicherten Laborierungen und Schusswaffen, in diesem Browser und in Dateien gespeichert."
 
 # en: "Your saved records stay in this browser. Reload the page; if the error comes back, report an issue with the message below."
 msgid "pageError.kept"

@@ -7,8 +7,8 @@ const pages = sections
   .map(({ href, label }) => ({ href, label: label.message }))
 // a tool page and a data page: the links all come from `sections`, the lists below check every one
 const visited = pages.filter(({ href }) => href === '/workbench' || href === '/cartridges')
-// the rail's pages: the five places, Session summary beside Range, each by its one-word label
-const rail = ['Home', 'Workbench', 'Range', 'Session', 'Groups', 'Database']
+// the rail's pages: the five places, Session summary beside Range, then My Locker, each by its one-word label
+const rail = ['Home', 'Workbench', 'Range', 'Session', 'Groups', 'Database', 'Locker']
 // the value the web app was built with: set, the shell shows Report an issue
 const repository = process.env.NEXT_PUBLIC_REPOSITORY_URL?.trim()
 
@@ -23,7 +23,7 @@ test('at 1280 px a tool page and a data page are one sidebar click from a record
   }
 })
 
-test('at 1280 px the rail holds the five places and Session summary, each marking only its own pages', async ({
+test('at 1280 px the rail holds the five places, Session summary and My Locker, each marking only its own pages', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
@@ -35,15 +35,23 @@ test('at 1280 px the rail holds the five places and Session summary, each markin
   for (const [path, item] of [
     ['/range', 'Range mode'],
     ['/session', 'Session summary'],
-    ['/firearms', 'Database'],
-    ['/firearms/log', 'Database'],
-    ['/events', 'Database'],
+    ['/cases', 'Database'],
+    ['/loads', 'My Locker'],
+    ['/firearms', 'My Locker'],
   ] as const) {
     await gotoHydrated(page, path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(current).toHaveCount(1)
     await expect(current).toHaveAccessibleName(item)
   }
+  // Range & Competition is under More: its pages mark no rail item, the shooting log not My Locker's firearms
+  for (const path of ['/firearms/log', '/events']) {
+    await gotoHydrated(page, path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(current).toHaveCount(0)
+  }
+  await nav.getByRole('button', { name: 'More tools' }).click()
+  await expect(page.getByRole('menuitem', { name: 'Range & Competition' })).toHaveAttribute('aria-current', 'page')
 })
 
 test('at 1280 px Search and Settings in the sidebar show their names, as a label or as a tooltip on focus', async ({
@@ -65,7 +73,7 @@ test('at 390 px a bar at the foot holds the five places, 44 px high, the workben
   await gotoHydrated(page, '/bullets')
   const bar = page.getByRole('navigation', { name: 'Sections' })
   const links = bar.getByRole('link')
-  await expect(links).toHaveText(rail.filter((name) => name !== 'Session'))
+  await expect(links).toHaveText(rail.filter((name) => name !== 'Session' && name !== 'Locker'))
   await expect(bar.locator('[aria-current="page"]')).toHaveText('Database')
   for (const box of await links.evaluateAll((r) => r.map((e) => e.getBoundingClientRect())))
     expect(box.height).toBeGreaterThanOrEqual(44)
@@ -131,7 +139,7 @@ test('a cartridge, after a search, and a report are two clicks from the home pag
   await expect(page).toHaveURL(exported('/cartridges/308-win'))
 })
 
-test('the Database tabs follow the tabs pattern, open on Cartridges, group My Locker and carry the search to the next kind', async ({
+test('the Database tabs follow the tabs pattern, open on Cartridges and carry the search to the next kind', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
@@ -139,20 +147,7 @@ test('the Database tabs follow the tabs pattern, open on Cartridges, group My Lo
   await followNav(page, 'Database')
   await expect(page).toHaveURL(exported('/cartridges'))
   const tabs = page.getByRole('tablist', { name: 'Database' })
-  await expect(tabs.getByRole('tab')).toHaveText([
-    'Cartridges',
-    'Bullets',
-    'Powders',
-    'Primers',
-    'Targets',
-    'Disciplines',
-    'Federations',
-    'Firearms',
-    'Brass',
-    'Shooting log',
-    'Competition events',
-  ])
-  await expect(tabs.getByText('My Locker')).toBeVisible()
+  await expect(tabs.getByRole('tab')).toHaveText(['Cartridges', 'Bullets', 'Powders', 'Primers', 'Brass'])
   await expect(tabs.getByRole('tab', { selected: true })).toHaveText('Cartridges')
   await page.getByRole('searchbox', { name: 'Search' }).fill('win')
   // the arrow key moves the focus only: Enter opens the tab
@@ -167,6 +162,30 @@ test('the Database tabs follow the tabs pattern, open on Cartridges, group My Lo
   await expect(page.getByRole('navigation', { name: 'Main' }).locator('[aria-current="page"]')).toHaveAccessibleName(
     'Database',
   )
+})
+
+test('My Locker holds the saved loads and the firearms, Range & Competition the range and match pages', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await gotoHydrated(page, '/')
+  await followNav(page, 'My Locker')
+  await expect(page).toHaveURL(exported('/loads'))
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Saved loads')
+  await expect(page.getByRole('tablist', { name: 'My Locker' }).getByRole('tab')).toHaveText([
+    'Saved loads',
+    'Firearms',
+  ])
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'More tools' }).click()
+  await page.getByRole('menuitem', { name: 'Range & Competition' }).click()
+  await expect(page).toHaveURL(exported('/targets'))
+  await expect(page.getByRole('tablist', { name: 'Range & Competition' }).getByRole('tab')).toHaveText([
+    'Targets',
+    'Disciplines',
+    'Federations',
+    'Shooting log',
+    'Competition events',
+  ])
 })
 
 test('Report an issue opens a dialog whose link is a new issue of the repository', async ({ page }) => {

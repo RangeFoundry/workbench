@@ -30,7 +30,7 @@ import {
   reportTypes,
   reportUrl,
 } from '../lib/report-issue.ts'
-import { databaseTabs, type PageEntry, sections } from '../lib/sections.ts'
+import { libraryTabs, type PageEntry, sections } from '../lib/sections.ts'
 import { presetNames } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/report-issue.json' with { type: 'json' }
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
@@ -43,10 +43,10 @@ loadEnglish(englishMessages, sectionsEnglish)
 
 const label = /*i18n*/ { id: 'reportIssue.title', message: 'Report an issue' }
 
-/** The title of a page of the sidebar or the Database tabs. */
+/** The title of a page of the sidebar or of a library page's tabs. */
 function pageLabel(href: string): MessageDescriptor {
   const pages: readonly { href: string; label: MessageDescriptor }[] = [
-    ...databaseTabs,
+    ...libraryTabs,
     ...sections.flatMap((s): readonly PageEntry[] => s.pages),
   ]
   const page = pages.find((p) => p.href === href)
