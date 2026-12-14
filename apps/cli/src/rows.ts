@@ -90,7 +90,7 @@ const reportLimit = 10
 const cellPattern = /(?:"((?:[^"]|"")*)"|([^,"\r\n]*))(,|\r?\n|$)/y
 
 /** The fields of the CSV records of `text`: commas, double-quoted fields, LF or CRLF; blank lines are skipped. */
-function records(text: string, name: string): { fields: string[]; line: number }[] {
+export function csvRecords(text: string, name: string): { fields: string[]; line: number }[] {
   const out: { fields: string[]; line: number }[] = []
   let fields: string[] = []
   let line = 1
@@ -201,7 +201,7 @@ function headerOf(fields: string[]): Column[] | string {
 
 /** The rows of one CSV file's text; a `DataError` lists each problem as file, line and reason. */
 export function parseRows(text: string, name: string): Row[] {
-  const [head, ...body] = records(text.replace(/^\uFEFF/, ''), name)
+  const [head, ...body] = csvRecords(text.replace(/^\uFEFF/, ''), name)
   if (!head) throw new DataError(`${name}: the file is empty`)
   const header = headerOf(head.fields)
   if (typeof header === 'string') throw new DataError(`${name}:${head.line}: ${header}`)

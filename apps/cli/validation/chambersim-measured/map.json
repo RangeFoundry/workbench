@@ -1,0 +1,43 @@
+{
+  "source": {
+    "title": "ChamberSim Reloaded project database, data/measurements and data/calibers",
+    "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/721b2d55e03eb46077e19fc033bc4a30ec683c04/data",
+    "license": "CC-BY-SA-4.0"
+  },
+  "files": ["beschussamt_loads.csv", "deva_loads.csv", "proofhouse_loads.csv", "own_chrono_loads.csv"],
+  "cartridges": {
+    ".458 SOCOM": "458-socom",
+    "9 mm Luger": "9-mm-luger",
+    "223 Rem.": "223-rem",
+    "40 S.& W.": "40-s-w",
+    "308 Win.": "308-win",
+    "6.5 x 55 SE": "6-5-x-55-se",
+    "8 x 57 IS": "8-x-57-is",
+    "9.3 x 62": "9-3-x-62",
+    "222 Rem.": "222-rem",
+    "45-70 Govt.": "45-70-govt",
+    "357 Magnum": "357-magnum"
+  },
+  "powders": {
+    "vihtavuori n110": "vihtavuori-n110",
+    "vihtavuori n120": "vihtavuori-n120",
+    "vihtavuori n133": "vihtavuori-n133",
+    "vihtavuori n135": "vihtavuori-n135",
+    "vihtavuori n140": "vihtavuori-n140",
+    "vihtavuori n320": "vihtavuori-n320",
+    "vihtavuori n340": "vihtavuori-n340",
+    "reloadswiss rs20": "reload-swiss-rs20",
+    "reloadswiss rs30": "reload-swiss-rs30",
+    "reloadswiss rs40": "reload-swiss-rs40",
+    "reloadswiss rs60": "reload-swiss-rs60",
+    "vectan sp10": "vectan-sp-10"
+  },
+  "caseVolumeGrains": {
+    "458-socom": 61.1,
+    "6-5-x-55-se": 58.7,
+    "8-x-57-is": 62.9,
+    "9-3-x-62": 75.6,
+    "222-rem": 28,
+    "45-70-govt": 76.4
+  }
+}

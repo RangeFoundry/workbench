@@ -74,6 +74,20 @@ pnpm run build
 node apps/cli/scripts/noise-floor.mts --rows <rows> --records <records>
 ```
 
+### Measured outside check
+
+The check scores the model on loads measured outside the maker tables: the 29 loads of ChamberSim Reloaded's `data/measurements/` (CC BY-SA 4.0, `apps/cli/validation/chambersim-measured/`), from the Beschussamt München, the DEVA test lab, a national proof house and that project's chronograph; 12 have a peak pressure. No fit reads them.
+
+- Rows: every load, all three splits, since the loads are outside the split's rows. `map.json` names the catalog cartridge and powder of each; a name it does not map is counted as unknown.
+- Each load gets a stand-in bullet record with the printed diameter, mass and length, a boat tail where the file says so, and a monolithic structure for the copper and brass bullet lines it names, else cup and core. A cartridge whose catalog record has no capacity takes ChamberSim Reloaded's case volume `V` from `map.json`.
+- Velocities are compared as printed; the Beschussamt load was measured at 2.5 m, which a stand-in without drag cannot correct. Pressures are taken as transducer pressures.
+- Result: overall and per powder, the rows, the median and P90 of the absolute error and its mean as bias, in percent, for velocity and pressure, and the rows the model refused by reason. It names no load.
+
+```sh
+pnpm run build
+node apps/cli/scripts/measured-check.mts [--records <records>]
+```
+
 ### Variant harness
 
 The harness scores variants of one part of the interior model under one protocol, and keeps a search log of every variant it ran.
