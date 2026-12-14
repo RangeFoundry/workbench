@@ -47,6 +47,8 @@ export function CaseList({
   }
   const groups = records.filter((r): r is UserCaseRecord => r.kind === 'case')
   const openRow = (r: CaseRow) => {
+    // the open group's own card: the editor is ahead of the list, which a later write reads again
+    if (group.editing && userRecordId(r.id) === group.openId) return
     const record = groups.find((g) => g.id === userRecordId(r.id))
     if (record) group.open(record)
   }
@@ -164,7 +166,10 @@ export function CaseList({
                 />
               )}
             </section>
-            {group.editor}
+            <div>
+              {group.notice}
+              {group.editor}
+            </div>
           </div>
         )
       }
@@ -176,6 +181,7 @@ export function CaseList({
       table={
         <>
           {failed !== undefined && <UserRecordsFailed error={failed} onRetry={retry} />}
+          {group.notice}
           <DirectoryTable
             rows={shown}
             columns={columns}

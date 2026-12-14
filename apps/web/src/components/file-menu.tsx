@@ -1010,10 +1010,11 @@ function FileMenuOf<K extends UserRecordKind>({
     save: () => run(msg('Save failed: {error}'), () => save(false)),
     openFile: () => act(msg('Open failed: {error}'), open)(),
   }
+  // with no record open, Save is not this menu's; in a side pane neither is Open, which the page around it takes
   useShortcuts({
-    save: commands.save,
-    saveAs: () => act(saveAsWords(savesInBrowser).failed, () => save(true))(),
-    open: commands.openFile,
+    save: idle ? null : commands.save,
+    saveAs: idle ? null : () => act(saveAsWords(savesInBrowser).failed, () => save(true))(),
+    open: idle && hosted ? null : commands.openFile,
   })
   const keyNow = (d: unknown) => keyOf(d, nameKey ?? '')
   // the draft is written on every change and again when it is restored (use-load-tabs.ts): that is its autosave time

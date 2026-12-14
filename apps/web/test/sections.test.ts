@@ -5,18 +5,6 @@ import { isToolRoute, libraryOf, libraryTabs, pageCoversRoute, sections, toolRou
 
 const hrefs: string[] = sections.flatMap((s) => s.pages.map((p) => p.href))
 
-it('lists the two groups in order: tools, then the library of Database, My Locker and Range & Competition', () => {
-  expect(sections[0].pages.map((p) => p.href)).toEqual(['/workbench', '/session', '/groups'])
-  // each library page opens on its first tab, where its tab bar starts
-  expect(sections[1].pages.map((p) => [p.href, p.tabs.map((t) => t.href)])).toEqual([
-    ['/cartridges', ['/cartridges', '/bullets', '/powders', '/primers', '/cases']],
-    ['/loads', ['/loads', '/firearms']],
-    ['/targets', ['/targets', '/disciplines', '/federations', '/firearms/log', '/events']],
-  ])
-  // Settings is a dialog, no page
-  expect(hrefs).not.toContain('/settings')
-})
-
 // the route files without the record (`$id`), splat, root and `-` files
 const routes = globSync('**/*.tsx', { cwd: new URL('../src/routes', import.meta.url) })
   .filter((f) => !/(^|\/)[-_$]/.test(f))

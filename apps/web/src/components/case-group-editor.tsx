@@ -62,13 +62,15 @@ export function useCaseGroup(onWritten: () => void): {
   /** The id of the group shown. */
   openId: string
   open: (record: UserCaseRecord) => void
-  /** Closes the editor once its last change is written. */
+  /** Closes the editor once its last change is written, after asking about one the browser does not keep. */
   close: () => void
   /** Starts a new group. */
   start: () => void
   /** The group `id` left the browser: an editor open on it closes, its unwritten change dropped. */
   forget: (id: string) => void
   actions: ReactNode
+  /** Why the group, or the one a link named, could not be opened or kept. */
+  notice: ReactNode
   editor: ReactNode
 } {
   const { i18n } = useLingui()
@@ -165,8 +167,11 @@ export function useCaseGroup(onWritten: () => void): {
     [capacity],
   )
 
-  const close = () => {
-    void flush()
+  const close = async () => {
+    const blank = blankCaseGroup()
+    if (!(await menu.current?.startNew(blank))) return
+    flush()
+    show(newId(), blank, undefined, false)
     setEditing(false)
   }
   const start = async () => {
@@ -180,7 +185,7 @@ export function useCaseGroup(onWritten: () => void): {
     editing,
     openId: recordId,
     open: (record) => void menu.current?.open(record),
-    close,
+    close: () => void close(),
     start: () => void start(),
     forget: (id) => {
       if (id !== recordId) return
@@ -209,23 +214,21 @@ export function useCaseGroup(onWritten: () => void): {
         />
       </>
     ),
+    notice: failure && <ErrorNote>{i18n._(failure)}</ErrorNote>,
     editor: editing && (
-      <>
-        {failure && <ErrorNote>{i18n._(failure)}</ErrorNote>}
-        <CaseEditor
-          key={generation}
-          data={data}
-          capacity={capacity}
-          system={system}
-          nameLeft={nameLeft}
-          setNameLeft={setNameLeft}
-          setCartridgeNames={setCartridgeNames}
-          cartridgeName={cartridgeName}
-          patch={patch}
-          setCapacity={changeCapacity}
-          onClose={close}
-        />
-      </>
+      <CaseEditor
+        key={generation}
+        data={data}
+        capacity={capacity}
+        system={system}
+        nameLeft={nameLeft}
+        setNameLeft={setNameLeft}
+        setCartridgeNames={setCartridgeNames}
+        cartridgeName={cartridgeName}
+        patch={patch}
+        setCapacity={changeCapacity}
+        onClose={() => void close()}
+      />
     ),
   }
 }

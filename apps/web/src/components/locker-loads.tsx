@@ -12,7 +12,7 @@ import { UnitsIconButton, useUnits } from './units-settings.tsx'
 
 loadEnglish(englishMessages)
 
-/** My Locker's saved loads: a load opens in a tab of the workbench. */
+/** My Locker's saved loads: a load opens in a tab of the workbench, whose Save options also export them all. */
 export function LockerLoads() {
   const { i18n } = useLingui()
   const { system } = useUnits()
@@ -49,8 +49,10 @@ export function LockerLoads() {
         onOpen={(r, click) => openOnWorkbench(r.id, click)}
         onDeleted={(id) => setOpenIds((ids) => ids.filter((x) => x !== id))}
         onRenamed={() => {}}
-        onStored={() => setTick((n) => n + 1)}
-        reminder={reminder.text}
+        onStored={() => {
+          reminder.changed()
+          setTick((n) => n + 1)
+        }}
         system={system}
       />
     </>
