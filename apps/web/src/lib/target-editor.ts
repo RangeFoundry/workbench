@@ -137,7 +137,7 @@ const retiredColours: Record<string, string> = {
 }
 
 /** A stored group color as drawn and chosen: a retired series color as its successor. */
-export const groupColour = (colour: string) => retiredColours[colour] ?? colour
+export const groupColour = (colour: string) => retiredColours[colour.toLowerCase()] ?? colour
 
 export function newGroup(sheet: TargetSheet, id: string, distance: number, i18n: I18n): ShotGroup {
   const n = sheet.groups.length + 1
