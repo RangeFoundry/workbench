@@ -75,37 +75,6 @@
   outline-offset: 2px;
 }
 
-/* The page bar: title, status and actions on one line, the actions wrapping under the title when narrow */
-.ui-page-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs) var(--space-sm);
-  min-height: var(--size-control);
-  padding-block: var(--space-xs);
-  margin-block-end: var(--space-md);
-  border-block-end: 1px solid var(--line);
-}
-
-.ui-page-bar h1 {
-  margin: 0;
-  font-size: var(--font-heading-h1-size);
-  font-weight: var(--font-heading-h1-weight);
-  line-height: var(--font-heading-h1-line-height);
-}
-
-.ui-page-bar-status {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-}
-
-.ui-page-bar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  margin-inline-start: auto;
-}
-
 /* The desktop rail from 48em: full-height elevated surface holding brand, scrollable navigation and utility footer */
 .ui-rail {
   display: flex;

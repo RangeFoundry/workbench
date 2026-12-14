@@ -592,7 +592,7 @@ export function PowderDesigner() {
       <PropertyGrid
         title={i18n._({ id: 'powderDesigner.parameters', message: 'Parameters' })}
         head={
-          // pinned at the top of the Parameters while the fields scroll (globals.css)
+          // pinned at the top of the Parameters while the fields scroll (designers.css)
           <div className="designer-start">
             <RecordSearch<PowderSummary>
               kind="powders"

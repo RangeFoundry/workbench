@@ -1,0 +1,1015 @@
+/* directory lists (directory-table.tsx): one filter row, the table as the page's only scroll
+   box from 62em with a sticky header, fixed row heights for the windowed rows, the whole row as its
+   link, two-line rows below 48em */
+.directory-filters > .directory-search {
+  flex: 1 1 8rem;
+  max-width: 22rem;
+}
+
+/* the source filter keeps its width in the filter row whatever it names */
+.directory-filters > .source-filter {
+  flex: none;
+}
+
+/* a long list of options scrolls inside the popover */
+.facet-options {
+  max-height: min(20rem, 60vh);
+  overflow-y: auto;
+}
+
+/* the scope the page was opened with (a cartridge's fit, a federation), as a chip with its remove button */
+.scope-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2xs);
+  max-width: 100%;
+  padding: 0 var(--space-2xs) 0 var(--space-xs);
+  border: 1px solid var(--link);
+  background: color-mix(in srgb, var(--link) 8%, var(--page));
+  color: var(--ink);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.scope-chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* a source choice or a phone's sort that is set: the link color's border over a tint */
+.directory-filters > .source-filter[data-set] {
+  border-color: var(--link);
+  background: color-mix(in srgb, var(--link) 8%, var(--page));
+}
+
+/* the Sort of a phone and of a tablet's list box that hides columns */
+.directory-filters > .sort-select {
+  display: none;
+}
+
+.source-badge {
+  flex: none;
+}
+
+.source-badge abbr {
+  text-decoration: none;
+  cursor: help;
+}
+
+/* the list skeleton (ListLoading): rows in the table's frame, under a filter row of the real metrics */
+.directory-scroll:has(.list-skeleton-row) {
+  overflow: hidden;
+}
+
+.list-skeleton-head {
+  height: var(--size-control);
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 55%, var(--line));
+  background: var(--surface);
+}
+
+.list-skeleton-row {
+  display: flex;
+  align-items: center;
+  height: 2rem;
+  padding: 0 var(--space-xs);
+  border-bottom: 1px solid var(--line);
+}
+
+/* the rows picked for Compare, also those a filter hides: "2 selected (max 4)" and Clear in the
+   bar's status line after the count, one line whatever is picked */
+.selection-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  vertical-align: middle;
+}
+
+.selection-summary > * {
+  flex: none;
+}
+
+/* the status line clips: the focus ring stays inside the button */
+.clear-picks:focus-visible,
+.hidden-picks:focus-visible {
+  outline-offset: -2px;
+}
+
+/* the phone's short forms of "2 hidden" and, beside it, "3 selected (max 4)" */
+.hidden-picks-count,
+.selection-count-short {
+  display: none;
+}
+
+.hidden-picks-title {
+  margin: 0 0 var(--space-xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.hidden-picks-list {
+  display: grid;
+  row-gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hidden-picks-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  min-height: 1.5rem;
+}
+
+.hidden-picks-list > li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hidden-picks-list > li > button {
+  flex: none;
+}
+
+/* Compare keeps the width of its widest label ("Compare 4"): the stacked labels share one cell */
+.compare-label {
+  display: inline-grid;
+}
+
+.compare-label > span {
+  grid-area: 1 / 1;
+}
+
+.compare-label > span + span {
+  visibility: hidden;
+}
+
+/* a phone's status line is 244 px wide at 320 px and 314 px at 390 px: while rows are picked, the
+   summary has it and the count steps aside, still read by screen readers; Clear is its icon */
+@media screen {
+  @container page (width < 48em) {
+    .clear-picks .clear-picks-text {
+      display: none;
+    }
+
+    /* "2 hidden" is its icon and count, the words still read */
+    .hidden-picks .hidden-picks-count {
+      display: inline;
+    }
+
+    /* beside "2 hidden" the count drops "(max 4)", so Clear still fits at 320 px in German */
+    .selection-summary:has(.hidden-picks) .selection-count-short {
+      display: inline;
+    }
+
+    .hidden-picks .hidden-picks-text,
+    .selection-summary:has(.hidden-picks) .selection-count-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    /* the line has the height of Clear (a 24 px target) also without picks, so a pick moves nothing */
+    .page-bar-status:has(> .selection-summary) {
+      display: flex;
+      align-items: center;
+      min-height: 1.5rem;
+    }
+
+    .page-bar-status :is(.clear-picks, .hidden-picks) {
+      height: 1.5rem;
+      min-height: 0;
+    }
+
+    /* after the count (margin from the rule of the status line's parts), which steps aside */
+    .page-bar-status > .bar-count + .selection-summary {
+      margin-inline-start: 0;
+    }
+
+    .page-bar-status:has(> .selection-summary[data-picked]) > .bar-count {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}
+
+.directory-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--mantine-font-size-sm);
+}
+
+@media screen {
+  .directory-table caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.directory-table col {
+  width: var(--w, auto);
+}
+
+.directory-table :is(th, td) {
+  overflow: hidden;
+  padding: 0 var(--space-xs);
+  border-width: 0 0 1px;
+  border-style: solid;
+  border-color: var(--line);
+  vertical-align: middle;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.directory-table :is(th, td).num {
+  text-align: right;
+}
+
+/* the head: 12 px labels over a muted unit line, top-aligned so the labels of a row of heads
+   share a baseline; the sort mark shows on the sorted column and while a head is pointed at, its
+   room is always kept */
+.directory-table thead :is(th, td) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: var(--size-control);
+  padding-block: var(--space-2xs);
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 55%, var(--line));
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 1.25;
+  vertical-align: top;
+  white-space: normal;
+}
+
+.directory-table thead th[aria-sort] {
+  color: var(--ink);
+}
+
+.directory-table .sort-button {
+  min-height: 24px;
+  align-items: flex-end;
+  gap: var(--space-2xs);
+  font-weight: inherit;
+  text-align: inherit;
+}
+
+.directory-table .sort-button:hover {
+  color: var(--ink);
+}
+
+.directory-table .th-label {
+  display: block;
+}
+
+.directory-table .th-unit {
+  display: block;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.directory-table .sort-mark {
+  display: inline-flex;
+  align-items: center;
+  height: 1.25em;
+  opacity: 0.4;
+}
+
+.directory-table th:hover .sort-mark,
+.directory-table .sort-button:focus-visible .sort-mark {
+  opacity: 0.6;
+}
+
+.directory-table th .sort-mark[data-dir] {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.directory-table th.num .sort-button {
+  position: relative;
+  justify-content: flex-end;
+  text-align: right;
+}
+
+/* the sorted column: a link-colored rule under its head and a faint tint down the column */
+@media screen {
+  .directory-table thead th[aria-sort] {
+    box-shadow: inset 0 -2px 0 var(--link);
+  }
+
+  .directory-table col[data-sorted] {
+    background: color-mix(in srgb, var(--ink) 3%, var(--page));
+  }
+}
+
+/* a head with help: underlined only on hover or focus, never resting dotted noise (#207 S30) */
+.directory-table th[data-help]:is(:hover, :focus-within) .th-text {
+  text-decoration: underline color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 3px;
+}
+
+/* the first text column after numbers keeps its distance from their right edge */
+.directory-table .num + :is(th, td):not(.num, .filler) {
+  padding-left: var(--space-lg);
+}
+
+/* a numeric head ends where its numbers end: the mark sits left of the label, out of the flow */
+.directory-table th.num .sort-mark {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  margin-right: var(--space-2xs);
+}
+
+.directory-table tr[data-row] {
+  position: relative;
+  height: 2rem;
+}
+
+.directory-table tr[data-row]:hover {
+  background: var(--surface-alt);
+}
+
+/* the name is the row's link: regular in the text color (bold on every row marks nothing), the link
+   color and an underline while the row is pointed at or focused, so 500 rows are not 500 blue
+   underlines. A block, so a long name ends in its own cell and its box does not lie over the next
+   cell's text */
+.directory-table td.name-cell a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  font-weight: 400;
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+
+.directory-table tr[data-row]:hover td.name-cell a,
+.directory-table td.name-cell a:focus-visible {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+/* a value equal to the row above's (a manufacturer's run of rows) steps back */
+.directory-table td.repeat {
+  color: var(--muted);
+}
+
+/* a note on a value (the caliber's diameter, the other BC) is underlined while pointed at only */
+.directory-table .field-note {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  text-decoration: none;
+}
+
+.directory-table .field-note:is(:hover, :focus-visible) {
+  text-decoration: underline var(--muted);
+}
+
+/* a row menu held at the box's right edge while the table scrolls sideways (the firearm table),
+   with the row's background and a rule on its left */
+.directory-table :is(th, td).sticky-end {
+  position: sticky;
+  right: 0;
+  background: var(--surface);
+  box-shadow: inset 1px 0 0 var(--line);
+}
+
+.directory-table thead :is(th, td).sticky-end {
+  z-index: 2;
+  background: var(--surface-alt);
+}
+
+.directory-table tr[data-row]:hover > td.sticky-end {
+  background: var(--surface-alt);
+}
+
+/* a group of rows ends: the heavier rule of the record's tables (the browser's own rows end before
+   the catalogue's) */
+.directory-table tr[data-break] > td {
+  border-top: 2px solid color-mix(in srgb, var(--muted) 55%, var(--line));
+}
+
+@media screen {
+  /* mixed with the table's surface, not the grey page, so links and muted text keep 4.5:1 under the pointer */
+  .directory-table tr[data-picked] {
+    background: color-mix(in srgb, var(--link) 12%, var(--surface));
+  }
+
+  .directory-table tr[data-picked]:hover {
+    background: color-mix(in srgb, var(--link) 18%, var(--surface));
+  }
+
+  .directory-table .select-cell input {
+    accent-color: var(--link);
+  }
+}
+
+/* the powder list's burn rate: mean, muted interval and the log-scale bar in one cell; the
+   header's ticks above the bars */
+.rate-cell {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr auto;
+  gap: var(--space-xs);
+  align-items: center;
+}
+
+.rate-cell .rate-mean {
+  font-weight: 600;
+}
+
+/* the interval ends at its high value, so the decimals of every row line up */
+.rate-cell .rate-interval {
+  text-align: right;
+}
+
+/* the powder list's training rows: the count, then its cartridges and the day in a muted line */
+.fit-rows {
+  display: grid;
+  justify-items: end;
+  line-height: 1.25;
+}
+
+.directory-table th .th-end {
+  float: right;
+  margin-top: var(--space-2xs);
+}
+
+.rate-ticks text {
+  fill: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+}
+
+/* the name column takes the width the others leave, also in a wide window, so the value columns
+   stay together at the table's end and no empty band is left beside them */
+.directory-scroll {
+  container-type: inline-size;
+  max-width: 100%;
+  /* a row focused from below does not stop under the sticky head (2.5rem) */
+  scroll-padding-top: 2.5rem;
+}
+
+/* tablets scroll wide tables inside their own box so the page stays free of horizontal overflow */
+@media screen {
+  @container page (width >= 48em) and (width < 75em) {
+    .directory-scroll {
+      overflow-x: auto;
+    }
+
+    .directory-scroll .directory-table thead :is(th, td) {
+      top: 0;
+    }
+  }
+}
+
+.directory-table col.filler {
+  width: 0;
+}
+
+.directory-table :is(th, td).filler {
+  padding: 0;
+}
+
+/* the list's width, which the filter row's Sort and the table's columns both follow */
+.directory {
+  container: directory / inline-size;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* the bullet list's maker in the name cell, only where its own column is hidden on a tablet */
+.name-maker {
+  display: none;
+  color: var(--muted);
+}
+
+/* a tablet's list box: the columns of a wide box and the burn rate's scale give their room to the
+   name, which a 768 px window left none, and the Sort shows to sort by the hidden columns; a print
+   keeps every column */
+
+@media screen {
+  @container directory (width < 70rem) {
+    .directory-table .wide-only {
+      display: none;
+    }
+
+    .directory-table .name-maker {
+      display: inline;
+    }
+
+    .directory:has(.wide-only) > .directory-filters > .sort-select {
+      display: block;
+    }
+  }
+
+  @container (width < 60rem) {
+    .directory-table {
+      --rate-scale: 0px;
+    }
+
+    .directory-table :is(.rate-ticks, .rate-cell svg) {
+      display: none;
+    }
+  }
+}
+
+@media print {
+  .directory-table .filler {
+    display: none;
+  }
+}
+
+/* nothing matches: the note sits centered in the visible scroll frame, not across overflowed columns */
+.directory-empty {
+  position: sticky;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  width: 100cqi;
+  padding-top: 12vh; /* off-scale: a third of the frame, not a gap */
+}
+
+/* the name's link covers the row */
+.directory-table td.name-cell a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.directory-table td.name-cell a:focus-visible {
+  outline: none;
+}
+
+.directory-table td.name-cell a:focus-visible::after {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+
+/* a row with a menu held at the box's edge: the sticky cell lies over the link's box, so the
+   focused row's cells draw the ring instead, the menu cell its right end beside its rule */
+@media screen {
+  @container page (width >= 48em) {
+    .directory-table tr[data-row]:has(> td.sticky-end):has(td.name-cell a:focus-visible) > td:not(.filler) {
+      box-shadow:
+        inset 0 2px 0 var(--link),
+        inset 0 -2px 0 var(--link);
+    }
+
+    .directory-table tr[data-row]:has(> td.sticky-end):has(td.name-cell a:focus-visible) > td:first-child {
+      box-shadow:
+        inset 2px 0 0 var(--link),
+        inset 0 2px 0 var(--link),
+        inset 0 -2px 0 var(--link);
+    }
+
+    .directory-table tr[data-row]:has(> td.sticky-end):has(td.name-cell a:focus-visible) > td.sticky-end {
+      box-shadow:
+        inset -2px 0 0 var(--link),
+        inset 0 2px 0 var(--link),
+        inset 0 -2px 0 var(--link),
+        inset 1px 0 0 var(--line);
+    }
+
+    .directory-table tr[data-row]:has(> td.sticky-end) td.name-cell a:focus-visible::after {
+      outline: none;
+    }
+  }
+}
+
+/* forced colors drop the cells' shadows that ring a focused row: the link's outline marks it */
+@media (forced-colors: active) {
+  .directory-table tr[data-row]:has(> td.sticky-end) td.name-cell a:focus-visible::after {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+.directory-table .missing {
+  color: var(--muted);
+}
+
+.directory-table .facts,
+.directory-table .phone-action {
+  display: none;
+}
+
+@media screen {
+  @container page (width >= 62em) {
+    .page-shell[data-frame] .directory {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .page-shell[data-frame] .directory-scroll {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    /* the burn-rate overlay: the powders without a curve scroll below the chart */
+    .page-shell[data-frame] .no-curve {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: auto;
+    }
+  }
+}
+
+/* cartridge and powder directories: muted aliases in the name, a row action above the
+   row's link, pills with their line sample, the lists of powders without a curve */
+.directory-table td .row-action {
+  position: relative;
+  z-index: 1;
+}
+
+/* desktop row Use button stays 24 px tall so the 32 px row keeps its height */
+.directory-table td[data-col="use"] {
+  padding-block: 0;
+}
+
+.directory-table td[data-col="use"] .row-action {
+  height: 1.5rem;
+  min-height: 1.5rem;
+}
+
+/* an unchecked row box has the field border (3:1): the native one is nearly invisible in dark */
+.directory-table td .row-action input:not(:checked, :disabled) {
+  box-sizing: border-box;
+  border: 1px solid var(--control-line);
+  background: var(--page);
+  appearance: none;
+}
+
+.inline-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-md);
+  padding: 0;
+  list-style: none;
+  line-height: 1.5rem;
+}
+
+/* 24 px link targets (WCAG 2.5.8) */
+.inline-list a {
+  display: inline-block;
+  min-height: 1.5rem;
+}
+
+.values-details > summary {
+  cursor: pointer;
+}
+
+.truing-session {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xs);
+  padding-block: var(--space-xs);
+}
+
+.truing-fields,
+.truing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.truing-table td {
+  padding: 0 var(--space-2xs) var(--space-2xs) 0;
+}
+
+/* phones scroll the page: the header sticks under the top bar */
+@media screen and (width < 62em) {
+  .directory-table thead :is(th, td) {
+    top: var(--app-shell-header-offset, 0rem);
+  }
+
+  /* the page scrolls: a row focused from below stops under the app header and the head (2.5rem) */
+  html:has(.directory-scroll) {
+    scroll-padding-top: calc(var(--app-shell-header-offset, 0rem) + 2.5rem);
+  }
+}
+
+/* a list page without the window-high frame scrolls the page at every width: the header sticks
+   under the top bar there too */
+@media screen and (width >= 62em) {
+  .page-shell:not([data-frame]) .directory-table thead :is(th, td) {
+    top: var(--app-shell-header-offset, 0rem);
+  }
+
+  html:has(.page-shell:not([data-frame]) .directory-scroll) {
+    scroll-padding-top: calc(var(--app-shell-header-offset, 0rem) + 2.5rem);
+  }
+}
+
+/* the firearm library's table scrolls sideways in its own box from 48em: its head sticks in that
+   box, at its top */
+@media screen {
+  @container page (width >= 48em) {
+    .library > .directory > .directory-scroll .directory-table thead :is(th, td) {
+      top: 0;
+    }
+  }
+}
+
+@media screen {
+  @container page (width < 48em) {
+    .directory-table :is(th, td, col):not(.name-cell, .select-cell, .empty-cell) {
+      display: none;
+    }
+
+    /* a phone's one column: no header over the no-match note */
+    .directory-table:has(.empty-cell) thead {
+      display: none;
+    }
+
+    /* one height for every row, as the windowed rows need: the name on one line, the facts on two
+       at most */
+    .directory-table tr[data-row] {
+      height: 4rem;
+    }
+
+    /* a phone row names the maker in its facts line */
+    .directory-table .name-maker {
+      display: none;
+    }
+
+    .directory-table td.name-cell > * {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .directory-table .facts {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      color: var(--muted);
+      font-size: var(--mantine-font-size-xs);
+      line-height: 1.25;
+      white-space: normal;
+    }
+
+    /* a Mine row's Delete, at the end of the row: the Source column is hidden here */
+    .directory-table td.name-cell[data-action] {
+      padding-right: calc(var(--size-control) + var(--space-xs));
+    }
+
+    .directory-table td.name-cell > .phone-action {
+      position: absolute;
+      top: 50%;
+      right: 0.25rem;
+      z-index: 1;
+      display: block;
+      overflow: visible;
+      transform: translateY(-50%);
+    }
+  }
+}
+
+@media print {
+  .directory-filters {
+    display: none;
+  }
+
+  .directory .print-only {
+    display: block;
+  }
+
+  /* the screen widths add up to more than a page: the columns follow their content, the name keeps
+     a column of its own */
+  .directory-table {
+    table-layout: auto;
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .directory-table col {
+    width: auto;
+  }
+
+  .directory-table td.name-cell {
+    min-width: 8rem;
+  }
+
+  .directory-table td.num {
+    white-space: nowrap;
+  }
+
+  .directory-table tr[data-row] {
+    height: auto;
+  }
+
+  .directory-table :is(th, td) {
+    padding: 0.1rem var(--space-2xs);
+    white-space: normal;
+  }
+
+  .directory-table td.name-cell a::after {
+    content: none;
+  }
+}
+
+/* row selection of the bullet list: a narrow checkbox column above the row's link, on
+   phones too, not printed */
+.directory-table col.select-cell {
+  width: 2.5rem;
+}
+
+.directory-table .select-cell {
+  text-align: center;
+  user-select: none;
+}
+
+/* before hydration the cell swallows clicks (directory-table.tsx): the row link beneath would open
+   the record, and a tick on an unfiltered server row would be replayed on a row the filters hide */
+.directory-table .select-cell[data-booting] {
+  position: relative;
+}
+
+.directory-table .select-cell[data-booting]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+/* 24 px (WCAG 2.5.8): the row's link covers the row, so a smaller box would sit inside its target */
+.directory-table .select-cell input {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  vertical-align: middle;
+}
+
+@media print {
+  .directory-table .select-cell,
+  .page-bar .selection-summary {
+    display: none;
+  }
+}
+
+/* bullets side by side: the drawings in one panel at one scale, standing on their bases, then the
+   data table with a column per bullet. A phone scrolls the panels sideways, not the page */
+.compare-view {
+  /* rows below the drawings at 1280 x 800: bar, the drawings panel's head and names, the table's head */
+  --drawing-chrome: 30rem; /* compareDrawingPx in lib/bullet-compare.ts */
+  min-width: 0;
+}
+
+.bullet-compare {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* the visually hidden marks are absolute: positioned here, the box clips them */
+.bullet-compare .scroll {
+  position: relative;
+}
+
+.compare-drawings {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), minmax(9rem, 1fr));
+  align-items: end;
+  gap: var(--space-md);
+}
+
+.compare-drawings figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  min-width: 0;
+}
+
+.compare-drawings .drawing {
+  margin: 0;
+}
+
+.compare-drawings figcaption {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+main .compare-table {
+  min-width: calc(17rem + var(--n, 2) * 9rem);
+}
+
+.compare-table thead th {
+  vertical-align: top;
+}
+
+.compare-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.compare-table td[data-mark] {
+  font-weight: 600;
+}
+
+/* the mark has a slot of its own, so the values end on one edge */
+.compare-table .diff-mark {
+  display: inline-block;
+  width: 1.25em;
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+  text-align: right;
+}
+
+.compare-legend {
+  margin: var(--space-2xs) 0 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* a value's difference to the first bullet's, muted after it */
+.compare-delta {
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+/* paper prints the hidden notes of a table (`.field-table td .visually-hidden`), not this name:
+   the legend says what the brackets hold */
+@media print {
+  .field-table td .delta-name {
+    display: none;
+  }
+}
+
+/* a column's Use in workbench: a small link under the name */
+.compare-workbench {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-top: var(--space-2xs);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+  overflow-wrap: normal;
+}
+
+/* the drawings below the table */
+.bullet-compare #compare-drawings,
+.bullet-compare > section + section {
+  margin-top: var(--panel-gap);
+}
+
+/* the quantity stays beside the symbol while a phone scrolls the bullets */
+@media screen and (width < 48em) {
+  main .compare-table {
+    min-width: calc(10rem + var(--n, 2) * 8rem);
+  }
+
+  .compare-table :is(tbody th[scope="row"], thead th:nth-child(2)) {
+    position: sticky;
+    left: 2.5rem;
+    z-index: 1;
+    width: 7.5rem;
+    background: var(--page);
+  }
+}
+
+@media print {
+  main .compare-table {
+    min-width: 0;
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .compare-drawings .drawing-print {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+.record-variants {
+  margin-bottom: var(--space-xs);
+}
+
+@media screen {
+  .cartridge-record .drawing-figure figcaption {
+    color: var(--muted);
+    font-size: var(--mantine-font-size-xs);
+  }
+}

@@ -1,9 +1,8 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { Anchor, Button, NumberInput, Paper, SegmentedControl, Switch, Text } from '@mantine/core'
+import { Anchor, Button, Paper, SegmentedControl, Switch } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
-import { boreArea, cylinderGapDischarge } from '@rangefoundry/ballistics'
-import { type Bullet, shotgunOnly, toSi } from '@rangefoundry/schema'
+import { type Bullet, toSi } from '@rangefoundry/schema'
 import { ChevronDown } from 'lucide-react'
 import {
   type MouseEvent,
@@ -17,14 +16,9 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { basePath } from '@/platform/build-env.ts'
-import dynamic from '@/platform/dynamic.tsx'
 import Link from '@/platform/link.tsx'
 import { useTranslation } from '../i18n/language.ts'
-import { loadEnglish } from '../i18n/lingui.ts'
-import { type Message, msg, type Translator } from '../i18n/translate.ts'
-import { apiFetch } from '../lib/api-fetch.ts'
-import type { BulletSummary, CartridgeSummary, PowderSummary } from '../lib/api-types.ts'
+import { type Message, msg } from '../i18n/translate.ts'
 import {
   bandCount,
   baseDimensionKeys,
@@ -33,48 +27,26 @@ import {
   hollowBased,
   recordBulletValues,
 } from '../lib/bullet.ts'
-import { fitOf, summaryFitSource } from '../lib/bullet-fit.ts'
-import type { BulletRow } from '../lib/bullet-rows.ts'
-import { findBullets } from '../lib/bullet-search.ts'
-import type { CartridgeRow } from '../lib/cartridge-rows.ts'
-import { bulletIncomplete, completeFirst, powderIncomplete } from '../lib/complete-records.ts'
 import { heldRefusalText, translateMessage } from '../lib/core-messages.ts'
-import { checkedBullet, sourceText, useDataSets } from '../lib/data-sets.ts'
-import { dayText } from '../lib/dates.ts'
+import { checkedBullet } from '../lib/data-sets.ts'
 import { capacityGuide } from '../lib/docs-url.ts'
 import { quickCartridges } from '../lib/examples.ts'
 import { fieldError } from '../lib/field-error.ts'
-import { type FieldSpec, type FieldValue, siValues, specText } from '../lib/field-spec.ts'
-import { type Cylinder, type FirearmRow, gunPicker, landsFor } from '../lib/firearm.ts'
+import { siValues } from '../lib/field-spec.ts'
+import { landsFor } from '../lib/firearm.ts'
 import { type FollowKey, followKeys } from '../lib/input-defaults.ts'
 import { bulletFields, burnFormError, interiorFields, lengthNeededMessage, specFields } from '../lib/interior-input.ts'
-import { hasSensitivity } from '../lib/interior-request.ts'
-import { productLabel } from '../lib/manufacturers.ts'
 import { newerFit } from '../lib/powder-designs.ts'
-import { loadFitMark, recordMark } from '../lib/powder-record.ts'
 import { printedValue } from '../lib/print-format.ts'
 import { resetsToDefault } from '../lib/record-changes.ts'
 import { constructionRows, structureText } from '../lib/record-fields.ts'
 import { type SpecKey, typedCaseLength } from '../lib/record-specs.ts'
-import {
-  type LadderDirection,
-  ladderKinds,
-  ladderValues,
-  maxLadderSteps,
-  runKindOf,
-  stepsError,
-  temperatureLadderBlockReason,
-} from '../lib/seating-ladder.ts'
 import { shortcutAriaKeys, shortcutLabel } from '../lib/shortcuts.ts'
-import { userBulletRows, userRecordId } from '../lib/sources.ts'
-import { cartridgeOptionText } from '../lib/standards.ts'
 import { controlSize } from '../lib/theme.ts'
 import { travelCause } from '../lib/travel-cause.ts'
-import { fixedFieldText, formatQuantity, inchText, lengthText, type UnitSystem } from '../lib/units.ts'
+import { fixedFieldText, inchText, lengthText, type UnitSystem } from '../lib/units.ts'
 import { catalogueRef, userRef } from '../lib/variants.ts'
 import type { InputPanel } from '../lib/workbench.ts'
-import { type DefaultKey, defaultSource } from '../lib/workbench-defaults.ts'
-import englishMessages from '../locales/en/components/workbench-inputs.json' with { type: 'json' }
 import { BaseFormField } from './bullet-base.tsx'
 import { loadUndo, offerUndo } from './confirm.tsx'
 import { Noted } from './field-table.tsx'
@@ -83,107 +55,51 @@ import { NavIcon } from './nav-icons.tsx'
 import { type FieldHint, HintIcon, NumberField } from './number-field.tsx'
 import { PowderCompareDrawer } from './powder-compare-drawer.tsx'
 import { PrimerChoice } from './primer-choice.tsx'
-import { RecordSearch, useChooser } from './record-search.tsx'
-import { SegmentedRow } from './segmented-row.tsx'
 import { SettingsDialog } from './settings-dialog.ts'
 import { RecordSourceMark } from './source-mark.tsx'
 import { untypedLines } from './untyped-values.tsx'
 import { useRunShown } from './use-auto-run.ts'
-import { useCompleteOnly } from './use-complete-only.ts'
 import { type DragModel, useDragModel } from './use-drag-model.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
 import { setMoreOpen, useExpertMode, useMoreOpen } from './use-more-fields.ts'
+import {
+  burnFormFields,
+  burnFormKeys,
+  burnRateFields,
+  cardKeys,
+  cartridgeMoreFields,
+  firearmMassSpec,
+  firearmMoreFields,
+  gasFields,
+  modelFields,
+  panelFields,
+  powderMoreFields,
+} from './workbench-card-fields.ts'
 import { useLoad, useResult } from './workbench-context.ts'
+import {
+  brassMark,
+  changeAction,
+  fieldPlaceholder,
+  gapReliefPeak,
+  type LoadValues,
+  leakAreaMark,
+  loadFieldMark,
+  missingValueMark,
+  refusedAt,
+  seatingAction,
+  seatingFlag,
+  valueWithUnit,
+} from './workbench-field-marks.ts'
 import { CartridgeFigure } from './workbench-figure.tsx'
-import { isPreviewKey, notReached, type Outcome } from './workbench-outcome.ts'
-import { FindCharge, refusalOf } from './workbench-readouts.tsx'
-
-loadEnglish(englishMessages)
-
-/** Interior fields of each panel that always show, in reading order. */
-const panelFields: Record<InputPanel, readonly string[]> = {
-  cartridge: ['volume'],
-  bullet: ['bulletMass'],
-  powder: ['propellantTemperature'],
-  firearm: ['twist'],
-}
-/** The Gun card's values few loads change, under its More. */
-const firearmMoreFields = ['travel', 'throatWear'] as const
-/** The Cartridge card's bore values, under its More. */
-const cartridgeMoreFields = ['boreDiameter', 'boreArea'] as const
-/** The Powder card's model parameters, under its More. */
-export const modelFields = [
-  'propellantEnergy',
-  'gamma',
-  'density',
-  'covolume',
-  'vivacity',
-  'exponent',
-  'referencePressure',
-  'ignitionPressure',
-  'startPressure',
-  'sebert',
-  'formA',
-  'formM',
-  'formQ',
-  'formZ1',
-] as const
-/** The model parameters by group, as the Powder card's More heads them. */
-const gasFields = ['propellantEnergy', 'gamma', 'density', 'covolume', 'sebert']
-const burnRateFields = ['vivacity', 'exponent', 'referencePressure', 'ignitionPressure']
-const burnFormFields = ['formA', 'formM', 'formQ', 'formZ1']
-/** The Powder card's optional leak and bore resistance fields, under its More. */
-export const powderMoreFields = ['leakArea', 'boreFriction', 'engravingPressure', 'engravingLength'] as const
-/** Model parameters a run needs (the burn form and the Sébert factor are optional). */
-export const requiredModelKeys: readonly string[] = modelFields.filter((k) =>
-  interiorFields.some((f) => f.key === k && 'required' in f && f.required),
-)
-/** The two-stage burn form fields, checked together. */
-const burnFormKeys = ['formA', 'formM', 'formQ', 'formZ1']
-const stepSize = /*i18n*/ { id: 'workbenchInputs.stepSize', message: 'Step size' }
-
-/** Ladder step size; the charge field is the first step. */
-export const ladderSpec = {
-  key: 'ladderStep',
-  label: stepSize,
-  quantity: 'charge',
-  required: true,
-  min: 0,
-} as const satisfies FieldSpec
-
-/** Seating ladder step size, a length; the seating field is the first step. */
-export const seatingStepSpec = {
-  key: 'seatStep',
-  label: stepSize,
-  quantity: 'length',
-  required: true,
-  min: 0,
-} as const satisfies FieldSpec
-
-/** Temperature ladder step size, a difference of temperatures; the Powder temperature field is the first step. */
-export const temperatureStepSpec = {
-  key: 'tempStep',
-  label: stepSize,
-  quantity: 'temperatureDifference',
-  required: true,
-  min: 0,
-} as const satisfies FieldSpec
-
-/** A link's or file's direction; anything else is up. */
-export const directionOf = (v: string | null): LadderDirection => (v === 'down' || v === 'around' ? v : 'up')
-export const emptyStep: FieldValue = { text: '', si: undefined }
-/** The Gun card's gun weight: not an interior input, it only feeds the free recoil readout. */
-export const firearmMassSpec = {
-  key: 'firearmMass',
-  label: /*i18n*/ { id: 'workbenchInputs.firearmMass', message: 'Gun weight' },
-  help: /*i18n*/ {
-    id: 'workbenchInputs.firearmMassHelp',
-    message: 'With scope and attachments; used only for free recoil.',
-  },
-  quantity: 'firearmMass',
-  positive: true,
-  min: 0,
-} as const satisfies FieldSpec
+import {
+  DirectionChoice,
+  emptyStep,
+  LadderInputs,
+  LadderKindChoice,
+  LadderPreview,
+} from './workbench-ladder-inputs.tsx'
+import { BulletPicker, CartridgePicker, GunPicker, PowderPicker } from './workbench-pickers.tsx'
+import { FindCharge } from './workbench-readouts.tsx'
 
 /** One flow in this order, the DOM's order too, so Tab follows the screen; below 75em the cartridge figure ends it, from 75em it is the result tab Cartridge (`FigureTab`). */
 const panelOrder: Block[] = ['cartridge', 'firearm', 'bullet', 'length', 'powder', 'charge']
@@ -243,193 +159,6 @@ function constructionCell(c: Bullet['construction'], i18n: I18n) {
   const text = constructionRows(c, i18n)[0]?.text
   const short = c?.structure && structureText(c.structure, i18n)
   return short && short !== text ? <Noted value={short} notes={[text as string]} inline /> : text
-}
-
-/** The Powder card's charge ladder: the step count, and with more than one the step size and direction. */
-const directions = [
-  { value: 'up', label: msg('Up') },
-  { value: 'down', label: msg('Down') },
-  { value: 'around', label: msg('Around') },
-] as const
-
-/** The step size of a ladder: its field, spec and value follow the kind of ladder. */
-function StepSizeField() {
-  const {
-    system,
-    ladderSteps,
-    ladder,
-    ladderError,
-    ladderKind,
-    seatStep,
-    tempStep,
-    markChanged,
-    setLadderError,
-    stepError,
-    setLadder,
-    setSeatStep,
-    setTempStep,
-  } = useLoad()
-  const spec =
-    ladderKind === 'seating' ? seatingStepSpec : ladderKind === 'temperature' ? temperatureStepSpec : ladderSpec
-  const value =
-    ladderKind === 'seating' ? seatStep.seatStep : ladderKind === 'temperature' ? tempStep.tempStep : ladder.ladderStep
-  const setValue = (v: FieldValue) => {
-    if (ladderKind === 'seating') setSeatStep({ seatStep: v })
-    else if (ladderKind === 'temperature') setTempStep({ tempStep: v })
-    else setLadder({ ladderStep: v })
-  }
-  return (
-    <NumberField
-      spec={spec}
-      system={system}
-      value={value}
-      // one step has no size; the line under the row says when it applies
-      disabled={ladderSteps < 2}
-      // shown once a run or blur found one, and gone as soon as the cause is fixed
-      error={ladderError && stepError}
-      onBlur={() => setLadderError(stepError())}
-      onChange={(v) => {
-        markChanged()
-        setValue(v)
-        if (ladderError) setLadderError(undefined)
-      }}
-    />
-  )
-}
-
-/** The ladder's step count: a number sets the count at once, so Enter runs it. */
-function StepCountInput() {
-  const { direction, ladderSteps, stepsDraft, markChanged, setLadderSteps, setLadderError, setStepsDraft } = useLoad()
-  const { t } = useTranslation()
-  const around = direction === 'around'
-  // an empty field is wrong once left; a number out of range at once
-  const [left, setLeft] = useState(false)
-  const draftError =
-    stepsDraft === undefined || (stepsDraft === '' && !left) ? undefined : stepsError(stepsDraft, around)
-  return (
-    <NumberInput
-      className="ladder-steps"
-      label={stepsLabel(around, t)}
-      labelProps={{ title: around ? t('The charge is the middle step.') : t('The charge is step 1.') }}
-      hideControls
-      allowDecimal={false}
-      // a count out of range stays as typed with its message: no silent clamp
-      clampBehavior="none"
-      value={stepsDraft ?? (around ? (ladderSteps - 1) / 2 : ladderSteps)}
-      error={draftError?.(t)}
-      onChange={(v) => {
-        setStepsDraft(v)
-        setLeft(false)
-        if (typeof v !== 'number' || stepsError(v, around)) return
-        markChanged()
-        setLadderSteps(around ? 2 * v + 1 : v)
-        setLadderError(undefined)
-      }}
-      onBlur={() => {
-        setLeft(true)
-        if (stepsDraft !== undefined && !stepsError(stepsDraft, around)) setStepsDraft(undefined)
-      }}
-    />
-  )
-}
-
-/** The reason a ladder kind cannot be chosen now, if any. */
-function ladderKindReason(
-  k: (typeof ladderKinds)[number],
-  ladderKind: string,
-  powderLabel: string | undefined,
-  sensitive: boolean,
-  seatingBlock: string | undefined,
-  t: Translator['t'],
-) {
-  if (k.value === ladderKind) return
-  if (k.value === 'temperature') return temperatureLadderBlockReason(powderLabel, sensitive)?.(t)
-  return k.value === 'seating' ? seatingBlock : undefined
-}
-
-/** The ladder kind (charge, seating, temperature), above the steps and their size. */
-function LadderKindChoice() {
-  const { ladderKind, seatingBlock, powderLabel, powder, setLadderKind, markChanged, setLadderError } = useLoad()
-  const id = useId()
-  const { t } = useTranslation()
-  return (
-    <SegmentedRow
-      legend={t('Ladder')}
-      name={`${id}-kind`}
-      value={ladderKind}
-      segments={ladderKinds.map((k) => ({
-        value: k.value,
-        label: t(k.label),
-        reason: ladderKindReason(k, ladderKind, powderLabel, hasSensitivity(powder), seatingBlock, t),
-      }))}
-      onChange={(v) => {
-        markChanged()
-        setLadderKind(runKindOf(v))
-        setLadderError(undefined)
-      }}
-    />
-  )
-}
-
-/** The ladder's direction from the charge, beside its steps: it changes which charges run. */
-function DirectionChoice() {
-  const { direction, ladderSteps, markChanged, setLadderSteps, setDirection, setStepsDraft } = useLoad()
-  const id = useId()
-  const { t } = useTranslation()
-  return (
-    <SegmentedRow
-      legend={t('Direction')}
-      name={`${id}-direction`}
-      value={direction}
-      segments={directions.map((d) => ({ value: d.value, label: t(d.label) }))}
-      onChange={(next) => {
-        markChanged()
-        // around the charge needs an odd count of charges
-        if (next === 'around' && ladderSteps % 2 === 0) setLadderSteps(ladderSteps + 1)
-        // a typed count belongs to the old direction's way of counting
-        setStepsDraft(undefined)
-        setDirection(next)
-      }}
-    />
-  )
-}
-
-/** The count's label with the range it takes, so it shows before a wrong count does. */
-const stepsLabel = (around: boolean, t: Translator['t']) =>
-  around
-    ? t('Steps each side ({min} to {max})', { min: 0, max: (maxLadderSteps - 1) / 2 })
-    : t('Ladder steps ({min} to {max})', { min: 1, max: maxLadderSteps })
-
-function LadderInputs() {
-  return (
-    <>
-      {/* the state is the number of charges; around the charge the field counts the steps per side */}
-      <StepCountInput />
-      <StepSizeField />
-    </>
-  )
-}
-
-/** Under the ladder row: at one step when the step size applies, else the charges a charge ladder runs, lowest to highest ("40.0 to 41.2 gr in 5 steps"). */
-function LadderPreview() {
-  const { fields, ladder, ladderSteps, ladderKind, direction, system } = useLoad()
-  const { t } = useTranslation()
-  if (ladderSteps < 2) return <p className="ladder-preview wide">{t('Step size: with 2 or more steps.')}</p>
-  const start = fields.charge?.si
-  const step = ladder.ladderStep?.si
-  if (ladderKind !== 'charge') return null
-  // a step size being typed keeps the row, so its message moves no card
-  if (start === undefined || !step) return <p className="ladder-preview wide">{'\u00a0'}</p>
-  const values = ladderValues(start, step, ladderSteps, direction)
-  return (
-    <p className="ladder-preview wide">
-      {t('{from} to {to} in {count} steps', {
-        from: valueWithUnit('charge', system, Math.min(...values)),
-        to: valueWithUnit('charge', system, Math.max(...values)),
-        count: ladderSteps,
-      })}
-    </p>
-  )
 }
 
 /** What a run still needs, in the order of the cards; `next` is the first open step. */
@@ -500,34 +229,6 @@ export function StartCard({ onAct, onOpen }: { onAct?: () => void; onOpen: () =>
       </div>
     </Paper>
   )
-}
-
-/** The chosen cartridge's name as its pick and its card's head show it. */
-function useCartridgeName() {
-  const { cartridge, cartridgeDesign } = useLoad()
-  const { t } = useTranslation()
-  return cartridge?.name ?? (cartridgeDesign ? t('{name} (your design)', { name: cartridgeDesign.name }) : undefined)
-}
-
-/** The chosen bullet's name as its pick and its card's head show it. */
-function useBulletName() {
-  const { bulletLabel, bulletDesign, linkedBullet } = useLoad()
-  const { t } = useTranslation()
-  if (bulletLabel) return bulletLabel
-  if (bulletDesign) return t('{name} (your design)', { name: bulletDesign.name })
-  return linkedBullet?.name ? t('{name} (from the link)', { name: linkedBullet.name }) : undefined
-}
-
-/** The chosen powder's name, or what stands for it, as its pick and its card's head show it. */
-function usePowderName() {
-  const { fields, powderLabel, linkedPowder, powderDesign } = useLoad()
-  const { t } = useTranslation()
-  if (powderDesign) return t('{name} (your design)', { name: powderDesign.name })
-  if (powderLabel) return powderLabel
-  if (linkedPowder?.name) return t('{name} (from the link)', { name: linkedPowder.name })
-  return requiredModelKeys.every((k) => fields[k]?.si !== undefined)
-    ? t('Typed model parameters, no powder record')
-    : undefined
 }
 
 /** The source mark of the catalogue bullet or powder chosen; none for a design, whose name says so. */
@@ -917,259 +618,6 @@ function SeatingSlot({ name }: { name: SeatingSlotName }) {
   return <div ref={slotRefs[name]} className="seating-slot wide" />
 }
 
-type LoadValues = ReturnType<typeof useLoad>
-type InteriorSpec = (typeof interiorFields)[number]
-
-/** What an empty field stands for: its record or rule value, else "not set". */
-function fieldPlaceholder(
-  key: string,
-  quantity: InteriorSpec['quantity'],
-  fromRecord: number | undefined,
-  boreDiameter: number | undefined,
-  bore: {
-    cartridgeBoreArea: LoadValues['cartridgeBoreArea']
-    grooveDiameter: LoadValues['grooveDiameter']
-  },
-  t: Translator['t'],
-) {
-  if (key === 'boreArea' && boreDiameter)
-    return (s: UnitSystem) =>
-      formatQuantity(
-        'area',
-        s,
-        boreArea({
-          area: bore.cartridgeBoreArea,
-          boreDiameter: boreDiameter ?? 0,
-          grooveDiameter: bore.grooveDiameter,
-        }),
-      )
-  if (key === 'sebert') return t('not set')
-  if (key.startsWith('form')) return t('constant')
-  if (fromRecord !== undefined) return (s: UnitSystem) => formatQuantity(quantity, s, fromRecord)
-  return t('not set')
-}
-
-/** The note of a field that holds a Settings or cited default. */
-function defaultMark(key: string, defaults: LoadValues['defaults'], t: Translator['t']) {
-  return t('Default: {source}.', { source: defaultSource(key as DefaultKey, defaults, t) })
-}
-
-/** A value of a field with its unit, as a mark or an action text names it. */
-const valueWithUnit = (quantity: FieldSpec['quantity'], s: UnitSystem, si: number) =>
-  [formatQuantity(quantity, s, si), s[quantity].symbol].filter(Boolean).join(' ')
-
-/** The restore action of a field changed over its record's value or its default: that value comes back. */
-function changeAction(
-  spec: Pick<FieldSpec, 'key' | 'label' | 'quantity'>,
-  from: number | undefined,
-  resetKeys: LoadValues['resetKeys'],
-  t: Translator['t'],
-  i18n: I18n,
-  toDefault = false,
-) {
-  if (from === undefined) return
-  return {
-    kind: 'restore' as const,
-    text: (s: UnitSystem) => {
-      const fill = {
-        label: specText(spec.label, i18n),
-        value: valueWithUnit(spec.quantity, s, from),
-      }
-      return toDefault
-        ? t('Reset {label} to the default {value}', fill)
-        : t('Reset {label} to the record value {value}', fill)
-    },
-    onClick: () => resetKeys([spec.key]),
-  }
-}
-
-type LoadFieldMarkArgs = {
-  key: string
-  spec: InteriorSpec
-  fields: LoadValues['fields']
-  defaulted: LoadValues['defaulted']
-  defaults: LoadValues['defaults']
-  given: ReturnType<LoadValues['defaultOf']>
-  fromRecord: number | undefined
-  powder: LoadValues['powder']
-  powderDesign: LoadValues['powderDesign']
-  origin: LoadValues['origin']
-  /** The record's value or the default where the user changed it. */
-  changed: number | undefined
-  /** `changed` is a default, not a record's value. */
-  toDefault: boolean
-  i18n: I18n
-}
-
-/** The mark of a field in the units it shows: where its value comes from. */
-function loadFieldMark(
-  s: UnitSystem,
-  {
-    key,
-    spec,
-    fields,
-    defaulted,
-    defaults,
-    given,
-    fromRecord,
-    powder,
-    powderDesign,
-    origin,
-    changed,
-    toDefault,
-    i18n,
-  }: LoadFieldMarkArgs,
-  t: Translator['t'],
-) {
-  // a default that follows the load (`input-defaults.ts`) says where its value comes from now
-  if (given?.fromFirearm)
-    return given.record === undefined
-      ? t('From {source}.', { source: given.source })
-      : t('From {source}. The cartridge record gives {value}.', {
-          source: given.source,
-          value: valueWithUnit(spec.quantity, s, given.record),
-        })
-  if (given) return t('Default: {source}.', { source: given.source })
-  if (defaulted.has(key)) return defaultMark(key, defaults, t)
-  if (fromRecord !== undefined)
-    return fields[key]?.si === undefined
-      ? t("From the powder record's bore-resistance law. A typed value replaces it.")
-      : t('Typed. The powder record gives {value} {unit}.', {
-          value: formatQuantity(spec.quantity, s, fromRecord),
-          unit: s[spec.quantity].symbol,
-        })
-  return (
-    (powder &&
-      origin &&
-      recordMark(
-        powder,
-        origin,
-        key,
-        fields[key]?.si,
-        (si) => valueWithUnit(spec.quantity, s, si),
-        powderDesign ? 'user design' : 'record',
-        i18n,
-        loadFitMark(powderDesign, origin, siValues(fields), s, dayText, i18n),
-      )) ||
-    (changed === undefined
-      ? undefined
-      : toDefault
-        ? t('Changed from the default {value}.', {
-            value: valueWithUnit(spec.quantity, s, changed),
-          })
-        : t('Changed from the record value {value}.', {
-            value: valueWithUnit(spec.quantity, s, changed),
-          }))
-  )
-}
-
-/** The shown run's peak pressure travel, m, where its cylinder gap leak opened before it: the peak holds the gap's relief. */
-function gapReliefPeak(outcome: Outcome | undefined) {
-  if (outcome?.kind !== 'ok' || !outcome.printed.gapLeak) return
-  const opens = outcome.load.leakage?.area[0]?.travel
-  const peak = outcome.body.result.maxPressureTravel
-  return opens !== undefined && opens < peak ? peak : undefined
-}
-
-/** The leak area at a revolver: the firearm's cylinder gap leaks from where the bullet leaves the cylinder, a typed constant area from travel 0 instead. */
-function leakAreaMark(
-  s: UnitSystem,
-  o: {
-    typed: boolean
-    gun: { revolver: boolean; cylinder?: Cylinder | undefined } | undefined
-    seated: LoadValues['seated']
-    /** The Travel to the muzzle field, m. */
-    travel: number | undefined
-    /** The shown run's peak pressure travel, m, when its gap leak opened before it. */
-    reliefPeak: number | undefined
-  },
-  t: Translator['t'],
-) {
-  const { typed, gun, seated, travel, reliefPeak } = o
-  if (!gun?.revolver) return
-  const gap = gun.cylinder?.gap
-  if (typed)
-    return gap
-      ? t(
-          'A constant leak area leaks from the start of travel, before the bullet leaves the cylinder, and replaces the cylinder gap of the firearm: the simulated pressure can come out too low. Empty the field to take the cylinder gap of the firearm.',
-        )
-      : t(
-          'A constant leak area leaks from the start of travel, before the bullet leaves the cylinder: the simulated pressure can come out too low. Enter the cylinder gap in the firearm and empty this field to leak from where the bullet leaves the cylinder.',
-        )
-  if (!gap) return
-  const c = seated.cylinder
-  if (!c)
-    return t(
-      'The cylinder gap of the firearm leaks only with a bullet seated in the Cartridge card; without one, no leak.',
-    )
-  const gapText = valueWithUnit('length', s, c.gap)
-  // as `cylinderGapLeakage`: no leak unless the base crosses the whole gap before the muzzle
-  if (travel !== undefined && !(c.exit + c.gap < travel))
-    return t(
-      'The bullet base does not cross the cylinder gap of the firearm {gap} before the muzzle at this travel: no leak.',
-      { gap: gapText },
-    )
-  const leak = t(
-    'From the cylinder gap of the firearm {gap}: pi × bore diameter × gap, opening as the bullet base leaves the cylinder at {exit} of travel, discharge coefficient {cd}.',
-    { gap: gapText, exit: valueWithUnit('length', s, c.exit), cd: cylinderGapDischarge },
-  )
-  if (reliefPeak === undefined) return leak
-  const relief = t(
-    'The gap opened before the simulated peak pressure at {peak} of travel, so the peak includes its relief. The cylinder face is taken at the larger of cartridge L6 and the COAL: a longer cylinder opens the gap later and keeps the peak higher.',
-    { peak: valueWithUnit('length', s, reliefPeak) },
-  )
-  return `${leak} ${relief}`
-}
-
-/** The flag of a field that holds the seated bullet's value. */
-function seatingFlag(
-  key: string,
-  seated: LoadValues['seated'],
-  previewed: LoadValues['previewed'],
-  fields: LoadValues['fields'],
-  sources: LoadValues['seatedSources'],
-  t: Translator['t'],
-) {
-  if (!isPreviewKey(key) || seated[key] === undefined || previewed[key] === undefined) return
-  if (fields[key]?.si !== previewed[key]) return
-  return {
-    kind: 'seating' as const,
-    text: t('{source} A typed value replaces it; an emptied field follows it again.', {
-      source: sources[key] ?? t('Approximate, from the seated bullet in the Cartridge card.'),
-    }),
-  }
-}
-
-/** The action of a field that holds another value than the seated bullet's: use it again. */
-function seatingAction(
-  key: string,
-  spec: InteriorSpec,
-  seated: LoadValues['seated'],
-  previewed: LoadValues['previewed'],
-  fields: LoadValues['fields'],
-  resetKeys: LoadValues['resetKeys'],
-  t: Translator['t'],
-  i18n: I18n,
-) {
-  if (!isPreviewKey(key) || seated[key] === undefined || fields[key]?.si === previewed[key]) return
-  return {
-    kind: 'restore' as const,
-    text: (s: UnitSystem) =>
-      t('Use seating: {label} {value} {unit} from the seated bullet, and follow it again', {
-        label: specText(spec.label, i18n),
-        value: formatQuantity(spec.quantity, s, seated[key] as number),
-        unit: s[spec.quantity].symbol,
-      }),
-    onClick: () => resetKeys([key]),
-  }
-}
-
-/** The sentence of a run the model refused, at the field it names; an edit since (`changed`) leaves it to the next run. */
-function refusedAt(outcome: Outcome | undefined, changed: boolean, key: string, t: Translator['t'], i18n: I18n) {
-  const refused = changed ? undefined : refusalOf(outcome, t, i18n)
-  return refused?.field === key ? refused.line : undefined
-}
-
 /** The notes of the shown result about one input, as its hint. */
 function useFieldHint(field: string): FieldHint | undefined {
   const notes = useResult().resultNotes?.filter((n) => n.field === field) ?? []
@@ -1493,17 +941,6 @@ function SpecValueField({ name: key }: { name: SpecKey }) {
   )
 }
 
-/** The case length's mark while it holds the chosen brass's trim length, with the sheet's L3. */
-function brassMark(key: SpecKey, brass: LoadValues['caseLengthBrass'], s: UnitSystem, t: Translator['t']) {
-  if (key !== 'caseLength' || !brass) return
-  return brass.cip === undefined
-    ? t('Trim length of your brass group {name}.', { name: brass.name })
-    : t('Trim length of your brass group {name}. The CIP L3 is {value}.', {
-        name: brass.name,
-        value: valueWithUnit('length', s, toSi('length', brass.cip)),
-      })
-}
-
 /** The spec rows of a card once its record is chosen, or while a value is typed. */
 function SpecValueFields({ keys, chosen }: { keys: readonly SpecKey[]; chosen: boolean }) {
   const { typedSpecFields } = useLoad()
@@ -1710,258 +1147,6 @@ function CardBody({ panel }: { panel: InputPanel }) {
   )
 }
 
-// one module for every chooser, so their shared dialog is one chunk
-const BulletSearchDialog = dynamic(() => import('./record-choosers.tsx').then((m) => m.BulletSearchDialog))
-
-const PowderChooser = dynamic(() => import('./record-choosers.tsx').then((m) => m.PowderChooser))
-
-const CartridgeChooser = dynamic(() => import('./record-choosers.tsx').then((m) => m.CartridgeChooser))
-
-const FirearmChooser = dynamic(() => import('./record-choosers.tsx').then((m) => m.FirearmChooser))
-
-/** The Bullet card's picker: the inline quick search, and a button that opens the search dialog. */
-function BulletPicker({ names }: { names: ReturnType<typeof useManufacturerNames> }) {
-  const { designs, bulletParams, bulletSize, pickBullet, pickDesign, readDesigns, cartridge, system } = useLoad()
-  const { t } = useTranslation()
-  const name = useBulletName()
-  const dialog = useChooser()
-  const [completeOnly] = useCompleteOnly()
-  const { listed } = useDataSets()
-  const designRows = useMemo(() => userBulletRows(designs), [designs])
-  const fit = useMemo(() => (bulletParams ? fitOf(cartridge) : undefined), [bulletParams, cartridge])
-  // the card's field and the dialog rank the same way; the list lasts while its inputs do
-  const find = useMemo(
-    () => (text: string, limit: number) => findBullets(designRows, text, limit, fit),
-    [designRows, fit],
-  )
-  return (
-    <>
-      <RecordSearch<BulletRow>
-        size={controlSize.row.input}
-        chevron
-        kind="bullets"
-        label={t('Search bullets by manufacturer and name')}
-        chosen={name ?? t('Search bullets')}
-        describe={(b) =>
-          b.origin === 'user'
-            ? t('{name} (your design)', { name: b.name })
-            : missingMark(productLabel(b as BulletSummary, names), bulletIncomplete(b), t)
-        }
-        detail={(b) => (b.origin === 'user' ? undefined : sourceText(bulletSize(b as BulletSummary), b, listed))}
-        arrange={(items) => completeFirst(items, bulletIncomplete, completeOnly)}
-        onSelect={(b) => {
-          const design = userRecordId(b.id)
-          if (design) pickDesign(design)
-          else pickBullet(b.id)
-        }}
-        noneText={t('No bullet found')}
-        unreachableText={t(notReached)}
-        find={find}
-        browse={{
-          label: t('Browse bullets'),
-          onOpen: (typed) => {
-            readDesigns()
-            dialog.open(typed)
-          },
-        }}
-      />
-      <BulletSearchDialog
-        opened={dialog.opened}
-        onClose={dialog.close}
-        text={dialog.text}
-        designs={designRows}
-        fit={fit}
-        fitName={cartridge?.name}
-        system={system}
-        onChoose={(row) => {
-          const design = userRecordId(row.id)
-          if (design) pickDesign(design)
-          else pickBullet(row.id)
-          dialog.close()
-        }}
-      />
-    </>
-  )
-}
-
-/** The cartridge search: the browser's cartridge designs in the same list, first. */
-function CartridgePicker() {
-  const {
-    cartridge,
-    cartridgeDesign,
-    cartridgeDesigns,
-    pickCartridgeDesign,
-    searchKey,
-    pickCartridge,
-    readDesigns,
-    system,
-  } = useLoad()
-  const { t } = useTranslation()
-  const name = useCartridgeName()
-  const dialog = useChooser()
-  const choose = (c: CartridgeRow) => {
-    const design = userRecordId(c.id)
-    if (design) pickCartridgeDesign(design)
-    else pickCartridge({ id: c.id, name: c.name, ...summaryFitSource(c) })
-  }
-  return (
-    <>
-      <RecordSearch<CartridgeSummary>
-        size={controlSize.row.input}
-        chevron
-        key={searchKey}
-        kind="cartridges"
-        name="cartridge-search"
-        label={t('Search cartridges by name')}
-        picked={!!(cartridge || cartridgeDesign)}
-        chosen={name ?? t('Search cartridges')}
-        describe={cartridgeOptionText}
-        onSelect={choose}
-        extra={cartridgeDesigns.map((d) => ({
-          id: d.id,
-          label: t('{name} (your design)', { name: d.name }),
-        }))}
-        onExtra={pickCartridgeDesign}
-        noneText={t('No cartridge found')}
-        none={
-          <div className="search-next">
-            <Button
-              variant="subtle"
-              size={controlSize.row.button}
-              onClick={(e) => {
-                readDesigns()
-                // the button goes with the query the dialog clears: focus returns to the field
-                dialog.open('', e.currentTarget.closest('.search')?.querySelector('input') ?? undefined)
-              }}
-            >
-              {t('Browse all cartridges')}
-            </Button>
-            <Button component={Link} href="/cartridges/designer" variant="subtle" size={controlSize.row.button}>
-              {t('Design a cartridge')}
-            </Button>
-          </div>
-        }
-        unreachableText={t(notReached)}
-        browse={{
-          label: t('Browse cartridges'),
-          onOpen: (typed) => {
-            readDesigns()
-            dialog.open(typed)
-          },
-        }}
-      />
-      <CartridgeChooser
-        opened={dialog.opened}
-        onClose={dialog.close}
-        text={dialog.text}
-        designs={cartridgeDesigns}
-        system={system}
-        onChoose={(c) => {
-          choose(c)
-          dialog.close()
-        }}
-      />
-    </>
-  )
-}
-
-/** The mark of a value a name-only bullet record lacks and nobody typed: a field to type. */
-const missingValueMark = (record: { nameOnly?: true | undefined } | undefined, empty: boolean, t: Translator['t']) =>
-  record?.nameOnly === true && empty ? t('Not in this record, which only names the bullet: type the value.') : undefined
-
-/** A chooser entry's name with the mark of a record that misses values. */
-const missingMark = (name: string, incomplete: boolean, t: Translator['t']) =>
-  incomplete ? t('{name} (values missing)', { name }) : name
-
-/** A powder entry's name with the mark of a powder without a burn model. */
-const noBurnMark = (name: string, incomplete: boolean, t: Translator['t']) =>
-  incomplete ? t('{name} (no burn model)', { name }) : name
-
-/** True once the API answers that the catalogue holds no powder; false while it asks or cannot tell. */
-export function useNoCataloguePowders(): boolean {
-  const [none, setNone] = useState(false)
-  useEffect(() => {
-    const ask = new AbortController()
-    // no `q`: both APIs refuse an empty one
-    apiFetch('powders?limit=1', { signal: ask.signal })
-      .then((res) => (res.ok ? (res.json() as Promise<{ total: number }>) : undefined))
-      .then((list) => setNone(list?.total === 0))
-      .catch(() => setNone(false))
-    return () => ask.abort()
-  }, [])
-  return none
-}
-
-/** What the powder field says when the catalogue has no powder: where a powder comes from instead. */
-function NoCataloguePowders() {
-  const { t } = useTranslation()
-  return (
-    <Text size="xs" c="dimmed">
-      {t(
-        'The catalogue has no powders. Choose one of your powder designs, make one in the powder designer, import a table of your powders with Import, or type the model values of your powder.',
-      )}
-    </Text>
-  )
-}
-
-/** The powder search, with the chosen powder, the link's name or the typed parameters as its text. */
-function PowderPicker({ names }: { names: ReturnType<typeof useManufacturerNames> }) {
-  const { pickPowder, powderDesigns, pickPowderDesign, readDesigns, system } = useLoad()
-  const { t } = useTranslation()
-  const name = usePowderName()
-  const dialog = useChooser()
-  const noCatalogue = useNoCataloguePowders()
-  const [completeOnly] = useCompleteOnly()
-  const { listed } = useDataSets()
-  return (
-    <>
-      <RecordSearch<PowderSummary>
-        size={controlSize.row.input}
-        chevron
-        kind="powders"
-        label={t('Search powders by manufacturer and name')}
-        chosen={name ?? t('Search powders')}
-        describe={(p) =>
-          shotgunOnly(p)
-            ? t('{name} (not a metallic-cartridge powder)', { name: productLabel(p, names) })
-            : noBurnMark(sourceText(productLabel(p, names), p, listed), powderIncomplete(p), t)
-        }
-        arrange={(items) => completeFirst(items, powderIncomplete, completeOnly)}
-        unavailable={shotgunOnly}
-        onSelect={(p) => pickPowder(p.id)}
-        // the browser's powder designs in the same list, first
-        extra={powderDesigns.map((d) => ({
-          id: d.id,
-          label: t('{name} (your design)', { name: d.name }),
-        }))}
-        onExtra={pickPowderDesign}
-        noneText={t('No powder found')}
-        unreachableText={t(notReached)}
-        browse={{
-          label: t('Browse powders'),
-          onOpen: (typed) => {
-            readDesigns()
-            dialog.open(typed)
-          },
-        }}
-      />
-      {noCatalogue && <NoCataloguePowders />}
-      <PowderChooser
-        opened={dialog.opened}
-        onClose={dialog.close}
-        text={dialog.text}
-        designs={powderDesigns}
-        system={system}
-        onChoose={(p) => {
-          if (p.origin === 'user') pickPowderDesign(p.id)
-          else pickPowder(p.id)
-          dialog.close()
-        }}
-      />
-    </>
-  )
-}
-
 /** The note on a load or link whose firearm this browser does not hold. */
 function GoneFirearmNote() {
   const { firearmGone } = useLoad()
@@ -1971,75 +1156,6 @@ function GoneFirearmNote() {
       {firearmGone && t('The chosen firearm is no longer in this browser; its values stay.')}
     </p>
   )
-}
-
-/** The Gun card's picker: the library's firearms, in the field and the dialog. */
-function GunPicker() {
-  const { pickFirearm, firearm, firearms, readDesigns, system } = useLoad()
-  const { t } = useTranslation()
-  const dialog = useChooser()
-  const { rows, placeholder } = useMemo(() => gunPicker(firearms, t), [firearms, t])
-  const find = useMemo(
-    () => async (text: string, limit: number) => {
-      const { firearmKeys, listMatches } = await import('../lib/record-choosers.ts')
-      return listMatches(rows, text, limit, firearmKeys)
-    },
-    [rows],
-  )
-  const chosen = rows.find((r) => r.id === firearm)
-  return (
-    <>
-      <RecordSearch<FirearmRow>
-        size={controlSize.row.input}
-        chevron
-        label={t('Firearm from your library')}
-        picked={!!chosen}
-        chosen={chosen?.name ?? placeholder}
-        describe={(f) => f.name}
-        onSelect={(f) => pickFirearm(f.id)}
-        noneText={t('No firearm found')}
-        unreachableText={t(notReached)}
-        find={find}
-        browse={{
-          label: t('Browse firearms'),
-          onOpen: (typed) => {
-            readDesigns()
-            dialog.open(typed)
-          },
-        }}
-        clear={{ label: t('Clear the firearm'), onClear: () => pickFirearm(null) }}
-        // an empty library: the list offers the way to fill it, in a new tab beside the load
-        {...(firearms.length === 0 && {
-          extra: [{ id: 'add', label: t('Add a firearm (opens a new tab)') }],
-          onExtra: () => {
-            window.open(`${basePath}/firearms/`, '_blank', 'noopener')
-            // back in this tab, the library holds the firearm added there
-            window.addEventListener('focus', () => void readDesigns(), { once: true })
-          },
-        })}
-      />
-      <FirearmChooser
-        opened={dialog.opened}
-        onClose={dialog.close}
-        text={dialog.text}
-        catalogue={rows}
-        add={firearms.length === 0}
-        system={system}
-        onChoose={(f) => {
-          pickFirearm(f.id)
-          dialog.close()
-        }}
-      />
-    </>
-  )
-}
-
-/** The values of each card a record gives and the user may change. */
-export const cardKeys: Record<InputPanel, readonly string[]> = {
-  cartridge: [...panelFields.cartridge, ...cartridgeMoreFields, 'pmax', 'caseLength'],
-  bullet: ['bulletMass', ...bulletFields.map((s) => s.key)],
-  powder: [...modelFields, ...powderMoreFields, 'bulkDensity'],
-  firearm: ['twist', 'firearmMass'],
 }
 
 /** The note that a record pick replaced the card's changed values. */

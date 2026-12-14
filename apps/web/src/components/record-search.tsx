@@ -315,7 +315,7 @@ export function RecordSearch<T extends { id: string }>({
             }}
           />
         </Combobox.Target>
-        {/* a border and a shadow: the list stands apart from the page under it (globals.css) */}
+        {/* a border and a shadow: the list stands apart from the page under it (designers.css) */}
         <Combobox.Dropdown className="record-search-list" hidden={items.length === 0 && local.length === 0}>
           <Combobox.Options aria-label={t('Matches')} mah={280} style={{ overflowY: 'auto' }}>
             {local.map((e) => (

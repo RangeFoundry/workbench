@@ -484,7 +484,7 @@ export function Readouts({
   const fillTitle = t(
     "Load ratio: the charge's bulk volume over the free volume behind the bullet; above 100 % the charge is compressed.",
   )
-  // the chart's key of that quantity before the label (globals.css)
+  // the chart's key of that quantity before the label (workbench-results.css)
   const key = (q: 'pressure' | 'velocity' | 'energy') => <span className="series-key" data-q={q} aria-hidden="true" />
   const limits = ofMax?.limit.pressure && <PeakLimits ok={ok} system={system} printed={printed} ofMax={ofMax} />
   const big = (value: string, unit: string) => (

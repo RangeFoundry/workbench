@@ -1,0 +1,1425 @@
+/* shot groups: one editor on /groups and in the workbench tab
+   Groups; a toolbar, a status line of fixed height, the canvas and side panels as a property grid */
+.groups-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+@media screen {
+  @container page (width >= 62em) {
+    .page-shell[data-frame] .groups-page {
+      flex: 1 1 0;
+    }
+  }
+}
+
+/* below the window frame the page has no height to give: the editor takes most of the window */
+@media screen {
+  @container page (width < 62em) {
+    .groups-page .target-editor:not([data-phone]) .target-body {
+      min-height: min(75svh, 40rem);
+    }
+  }
+}
+
+.target-editor {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-height: 0;
+  container-type: inline-size;
+}
+
+.target-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+/* under the page bar as the other pages' first row; the overlay count badge stays inside */
+.groups-page .target-toolbar {
+  padding-top: var(--space-xs);
+}
+
+.target-toolbar .toolbar-gap {
+  width: 0.25rem;
+}
+
+.target-toolbar .sheet-select {
+  width: 9.5rem;
+}
+
+/* a narrow editor keeps the edit modes' text and drops their icons, so the three fit one row at 320 px */
+@container (width < 24rem) {
+  .target-toolbar .mode-switch svg {
+    display: none;
+  }
+}
+
+.target-toolbar .icon-slot {
+  display: inline-flex;
+  font-size: 16px;
+}
+
+.target-toolbar .icon-slot svg {
+  width: 16px;
+  height: 16px;
+}
+
+.overlay-legend {
+  margin-bottom: var(--space-2xs);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.tool-indicator {
+  display: inline-flex;
+}
+
+/* the toolbar's popovers (Photo, Calibrate, Overlays) */
+.toolbar-pop {
+  width: 19rem;
+  max-width: calc(100vw - 2rem);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.toolbar-pop .prop-head {
+  margin: 0 0 var(--space-2xs);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.toolbar-pop .note {
+  margin: 0 0 var(--space-xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.toolbar-pop .overlay-list + .prop-grid {
+  margin-top: var(--space-xs);
+}
+
+/* the tool hint and the last message on the canvas: top right, clear of the statistics box
+   (top left), the notes (bottom left) and the zoom buttons (bottom right) */
+:is(.target-status, .target-help) {
+  position: absolute;
+  z-index: 2;
+  top: 0.25rem;
+  right: 0.25rem;
+  max-width: calc(100% - 0.5rem);
+  margin: 0;
+  padding: var(--space-2xs) var(--space-xs);
+  overflow: hidden;
+  background: var(--page);
+  color: var(--ink);
+  font-size: var(--mantine-font-size-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.target-help {
+  color: var(--muted);
+}
+
+.target-status:empty {
+  padding: 0;
+}
+
+/* an empty sheet: the two ways to start, in the middle of the drawn target */
+.target-stage .canvas-start {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+  width: min(22rem, calc(100% - 1rem));
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--line);
+  background: var(--page);
+  font-size: var(--mantine-font-size-sm);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.canvas-start p {
+  margin: 0;
+}
+
+.target-body {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 1fr) 14.5rem;
+  gap: var(--space-xs);
+  min-height: 0;
+}
+
+/* the right column holds the shot table with its score column (about 280 px) */
+.target-editor[data-wide] .target-body {
+  grid-template-columns: 17rem minmax(0, 1fr) 18.75rem;
+}
+
+/* as a page panel (/groups), the right column also holds the panel's padding and border */
+.target-editor[data-wide] .target-body:has(> .page-panel) {
+  grid-template-columns: 17rem minmax(0, 1fr) calc(18.75rem + 2 * var(--panel-pad) + 2px);
+}
+
+.target-side {
+  /* holds the hidden captions and descriptions, so none stretches the page below a scrolled column */
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.target-tabs {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.target-tabs > .target-side {
+  flex: 1 1 0;
+  padding-top: var(--space-2xs);
+}
+
+.target-summary {
+  flex: none;
+  padding-top: var(--space-2xs);
+  border-top: 1px solid var(--line);
+}
+
+.target-stage {
+  position: relative;
+  min-height: 10rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+@container (width < 26rem) {
+  /* a body of fixed height (expanded) gives the room left to the side, not to the canvas row */
+  .target-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .target-stage {
+    height: 60vh;
+  }
+
+  .target-side {
+    overflow-y: visible;
+  }
+
+  /* phones: the target fills the editor, the bottom sheet holds the panels */
+  .target-editor[data-phone] .target-stage {
+    height: auto;
+  }
+
+  .target-editor[data-phone] .target-side {
+    overflow-y: auto;
+  }
+
+  /* the expanded editor does not scroll as a page: its side does */
+  .groups-tab[data-expanded] .target-side {
+    overflow-y: auto;
+  }
+}
+
+.target-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.target-canvas > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+/* inside the box: the canvas clips what lies outside it */
+.target-canvas > svg:focus-visible {
+  outline-offset: -3px;
+}
+
+.target-canvas[data-tool="shot"] > svg,
+.target-canvas:not([data-tool="select"]) > svg {
+  cursor: crosshair;
+}
+
+.target-canvas .shot-mark {
+  fill: currentColor;
+  fill-opacity: 0.35;
+}
+
+.target-canvas .shot-mark[data-excluded] {
+  fill-opacity: 0.12;
+}
+
+.target-canvas .shot-hit {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+
+.target-canvas .shot-hit[data-excluded] {
+  stroke-dasharray: 3 2;
+}
+
+.target-canvas .shot-hit[data-selected] {
+  stroke-width: 3.5px;
+}
+
+.target-canvas[data-tool="delete"] .shot-hit {
+  cursor: pointer;
+}
+
+.target-canvas .pick-box {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.target-canvas .shot-hit:focus-visible {
+  outline: none;
+  stroke: var(--link);
+  stroke-width: 4px;
+}
+
+.target-canvas :is(.excluded-cross, .aim-mark *, .ov-centre) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.target-canvas .aim-mark {
+  cursor: grab;
+}
+
+.target-canvas text {
+  fill: currentColor;
+  paint-order: stroke;
+  stroke: var(--page);
+  /* of the font size (11 screen px), so the halo stays about 3 screen px at any zoom */
+  stroke-width: 0.3em;
+  font-weight: 600;
+}
+
+.target-canvas .group-overlays :is(line, polygon) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.target-canvas .ov-box {
+  stroke-dasharray: 5 3;
+}
+
+.target-canvas .ov-aim {
+  stroke-dasharray: 2 3;
+}
+
+.target-canvas .ov-axis {
+  stroke-dasharray: 8 3;
+}
+
+.target-canvas .ov-dispersion {
+  stroke-dasharray: 6 2 1 2;
+}
+
+.target-canvas [data-dim] {
+  opacity: 0.45;
+}
+
+.target-canvas .refs :is(line, circle, polygon, polyline) {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.target-canvas .refs .handle {
+  fill: var(--page);
+  stroke-width: 2px;
+  cursor: move;
+}
+
+.target-canvas .refs .pending {
+  stroke-dasharray: 4 3;
+}
+
+/* the keyboard marker of the aim, origin and reference tools; a click goes through it */
+.target-canvas :is(.key-cursor, .key-cursor-cross) {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.target-canvas .key-cursor:focus-visible {
+  outline: none;
+  stroke-width: 4px;
+}
+
+.target-canvas .axes line {
+  stroke: var(--ink);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.target-canvas .axes text {
+  fill: var(--ink);
+}
+
+.target-canvas .drawn-target :is(circle, line) {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+
+.target-canvas .loupe-bg {
+  fill: var(--surface);
+}
+
+.target-canvas .loupe-halo {
+  fill: none;
+  stroke: var(--page);
+  stroke-width: 4px;
+  vector-effect: non-scaling-stroke;
+}
+
+.target-canvas .loupe-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.target-canvas .loupe-cross {
+  stroke: var(--link);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* hole detection (hole-detection.tsx): the region */
+.target-canvas :is(.detect-region, .detect-corner) {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.5px;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.target-canvas .detect-corner {
+  fill: var(--page);
+  stroke-dasharray: none;
+}
+
+/* the halo keeps the amber ring in contrast on light and dark paper; a removed mark is dashed, so its state is not in the color alone */
+.target-canvas .unsure-hole circle {
+  fill: color-mix(in srgb, var(--warn-border) 35%, transparent);
+  stroke: var(--warn-text);
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 1.5px var(--page));
+  cursor: pointer;
+  /* focus shows as the ring below, not as a box around the mark after a tap */
+  outline: none;
+}
+
+.target-canvas .unsure-hole[data-off] circle {
+  fill: transparent;
+  stroke-dasharray: 3 4;
+}
+
+.target-canvas .unsure-strike {
+  stroke: var(--warn-text);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.target-canvas .unsure-hole circle:focus-visible {
+  outline: none;
+  stroke: var(--link);
+  stroke-width: 4px;
+}
+
+/* an area detection does not count: the user places its shots by hand */
+.target-canvas .detect-flag rect {
+  fill: color-mix(in srgb, var(--warn-text) 12%, transparent);
+  stroke: var(--warn-text);
+  stroke-width: 2px;
+  stroke-dasharray: 6 3;
+  vector-effect: non-scaling-stroke;
+  /* the border keeps the hover text; the inside passes clicks to the shots placed there */
+  pointer-events: visibleStroke;
+}
+
+.target-canvas .detect-flag-label {
+  fill: var(--warn-text);
+  pointer-events: none;
+}
+
+/* ring scoring: the face of the active group, its shots' values and the ring marks */
+.target-canvas .face-layer {
+  pointer-events: none;
+}
+
+.target-canvas .face-rings path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.target-canvas .face-rings .face-inner {
+  stroke-dasharray: 3 3;
+}
+
+/* a drawn target shows the face, its aiming black under the rings, instead of the plain rings */
+.target-canvas .face-rings .face-black {
+  fill: color-mix(in srgb, var(--ink) 14%, transparent);
+  stroke: none;
+}
+
+.target-canvas:has(.face-rings) .drawn-target circle {
+  display: none;
+}
+
+.target-canvas .shot-score[data-excluded] {
+  opacity: 0.6;
+}
+
+.target-canvas .ring-mark {
+  color: var(--link);
+}
+
+.target-canvas .ring-mark path {
+  stroke: currentColor;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* three buttons: the value takes the room the label leaves */
+.prop-grid > .prop-row.aim-row,
+.prop-grid > .prop-row.filter-row,
+.prop-grid > .prop-row.score-align,
+.prop-grid > .prop-row.detect-wide {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* without a face its rows take no room: Detect follows the Target row */
+.score-rows[data-off] {
+  display: none;
+}
+
+.prop-grid .score-status {
+  height: 1.25rem;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* on the top edge of the canvas: nothing moves while it shows */
+.target-stage .detect-progress {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  pointer-events: none;
+}
+
+.target-stage .detect-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--link);
+}
+
+/* a photo filter: the slider, its value and a reset */
+.prop-grid .filter-row-value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.prop-grid .filter-readout {
+  flex: none;
+  min-width: 2.75rem;
+  text-align: right;
+}
+
+/* the canvas starts below the chips (xs buttons), so they hide no part of the photo */
+.target-stage:has(> .detect-chips) {
+  --detect-chip-row: var(--size-control);
+  --detect-chips-height: calc(var(--detect-chip-row) + 2 * var(--space-2xs) + 1px);
+}
+
+.target-stage:has(> .detect-chips) .target-canvas {
+  top: var(--detect-chips-height);
+}
+
+.target-stage:has(> .detect-chips) :is(.target-status, .target-help) {
+  top: calc(var(--detect-chips-height) + 0.25rem);
+}
+
+.target-stage .detect-chips {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+@container page (width < 48em) {
+  .target-stage:has(> .detect-chips) {
+    --detect-chips-height: calc(2 * var(--detect-chip-row) + 3 * var(--space-2xs) + 1px);
+  }
+
+  .target-stage .detect-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.detect-chip .detect-chip-label {
+  color: var(--muted);
+}
+
+/* a guess or holes to check: the warning colors and its words, not the color alone */
+.detect-chip[data-warn] {
+  border-color: var(--warn-text);
+  background: var(--warn-fill);
+}
+
+.detect-chip[data-warn] .detect-chip-note {
+  color: var(--warn-text);
+  font-weight: 600;
+}
+
+/* a chip's change menu (its width: popoverWidth.chip), inside a phone's screen */
+.detect-menu {
+  max-height: calc(100dvh - 2 * var(--space-md));
+  overflow-y: auto;
+}
+
+.detect-menu .detect-note {
+  margin: 0;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.target-canvas .stats-box {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--page) 88%, transparent);
+  font-size: var(--mantine-font-size-xs);
+  cursor: move;
+  touch-action: none;
+}
+
+.target-canvas .canvas-zoom {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  display: flex;
+  gap: var(--space-2xs);
+}
+
+.target-canvas .canvas-zoom button {
+  min-width: var(--size-field);
+  height: var(--size-field);
+  padding: 0 var(--space-2xs);
+  border: 1px solid var(--line);
+  background: var(--page);
+  color: var(--ink);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.target-stage .canvas-note {
+  position: absolute;
+  pointer-events: none;
+  bottom: 0.25rem;
+  left: 0.25rem;
+  margin: 0;
+  padding: var(--space-2xs) var(--space-xs);
+  /* left of the zoom buttons (about 6.25rem); a long note wraps upward */
+  max-width: calc(100% - 7rem);
+  background: var(--page);
+  font-size: var(--mantine-font-size-sm);
+}
+
+:is(.target-side, .prop-form, .target-summary) .prop-head {
+  margin: var(--space-xs) 0 var(--space-2xs);
+  padding-bottom: var(--space-2xs);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+:is(.target-side, .prop-form) .prop-head:first-child {
+  margin-top: 0;
+}
+
+/* the designers' groups: the same room above each heading but the first, 4 px to its rows */
+.designer .prop-form .prop-head {
+  margin: var(--space-md) 0 var(--space-2xs);
+}
+
+.designer .prop-form > :not(:has(> .prop-head)) + :has(> .prop-head) > .prop-head {
+  margin-top: 0;
+}
+
+.prop-grid {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.prop-grid > .wide {
+  grid-column: 1 / -1;
+}
+
+.prop-grid > .prop-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  align-items: center;
+  column-gap: var(--space-xs);
+  min-height: var(--size-field);
+}
+
+.prop-grid .prop-label {
+  grid-column: 1;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+}
+
+.prop-grid .ref-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.prop-grid .prop-value {
+  font-size: var(--mantine-font-size-xs);
+  text-align: right;
+}
+
+.prop-grid .row-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2xs);
+}
+
+/* the caliber candidates of a discipline wrap rather than cut a name */
+.prop-grid .row-buttons.caliber-chips {
+  flex-wrap: wrap;
+}
+
+.prop-grid input[type="color"] {
+  width: 100%;
+  height: 1.5rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: none;
+}
+
+.target-side .note {
+  margin: var(--space-2xs) 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.group-list {
+  display: grid;
+  gap: var(--space-2xs);
+  max-height: 10.5rem;
+  margin-bottom: var(--space-2xs);
+  overflow-y: auto;
+}
+
+.group-item {
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: var(--size-field);
+  padding: 0 var(--space-2xs);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--mantine-font-size-xs);
+  text-align: left;
+  cursor: pointer;
+}
+
+.group-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.group-item[aria-checked="true"] {
+  border-color: var(--line);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.group-item .swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+}
+
+.group-item .group-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.group-item .group-count {
+  color: var(--muted);
+}
+
+.prop-grid .group-actions > :first-child {
+  flex: 1 1 auto;
+}
+
+.swatch-card {
+  display: inline-flex;
+  width: auto;
+  /* 24 px with the border: the least target size of WCAG 2.5.8 */
+  padding: var(--space-2xs);
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+}
+
+.swatch-card[aria-checked="true"] {
+  border-color: var(--ink);
+}
+
+.swatch-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* the right column: headline, readouts, shots (scrolling on their own), notes */
+.stat-head {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-2xs);
+}
+
+.stat-head dt {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.stat-head dd {
+  margin: 0;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.target-editor[data-wide] .stats-side {
+  display: flex;
+  flex-direction: column;
+}
+
+.stats-side > * {
+  flex: none;
+}
+
+.stats-side > .shots-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 7.5rem;
+}
+
+.shots-body > .shots-panel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.shots-body .shots-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.section-head .prop-head {
+  flex: 1 1 auto;
+}
+
+/* a side panel's column holds its rows: longer (German) labels and buttons wrap inside it, the
+   buttons of a row go onto a second line, a head's button below the head */
+.target-side .prop-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.target-side .prop-grid .row-buttons,
+.target-side .section-head {
+  flex-wrap: wrap;
+}
+
+.target-side .section-head .prop-head,
+.target-side .section-head + .shots-body {
+  margin-top: var(--space-xs);
+}
+
+.head-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* the Statistics rows beyond the key values, on request */
+.stats-side .stats-more {
+  align-self: flex-start;
+  margin-top: var(--space-2xs);
+  color: var(--link);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.overlay-list {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+:is(.readout-table, .shot-table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--mantine-font-size-xs);
+}
+
+:is(.readout-table, .shot-table) :is(th, td) {
+  height: 1.5rem;
+  padding: 0 var(--space-2xs);
+  /* rules between rows only, as the record tables */
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+:is(.readout-table, .shot-table) th[scope="row"] {
+  font-weight: 400;
+  text-align: left;
+}
+
+.readout-table th[title] {
+  cursor: help;
+}
+
+/* tighter than the shot table, whose rows hold inputs: more readouts fit a short side column */
+.readout-table :is(th, td) {
+  height: 1.25rem;
+}
+
+.shot-table tr[data-selected] {
+  background: var(--surface);
+}
+
+:is(.shot-table, .aim-fields) input:is([type="number"], [type="text"]) {
+  width: 5rem;
+  height: var(--size-field);
+  padding: 0 var(--space-2xs);
+  border: 1px solid var(--line);
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  text-align: right;
+}
+
+/* the coordinates share the side column's width, so the table fits it; the arrow keys step a
+   value, so no spin buttons take room from the digits */
+.shot-table input[type="number"] {
+  width: 100%;
+  min-width: 4rem;
+  appearance: textfield;
+}
+
+.shot-table input[type="number"]::-webkit-inner-spin-button,
+.shot-table input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+}
+
+/* the point of aim's x and y side by side beside the label, below it when a longer label or wider
+   text spacing leaves them too little room; Set and Clear on the row below */
+.prop-grid > .prop-row.aim-row {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.prop-grid .aim-row > .prop-label {
+  white-space: nowrap;
+}
+
+.prop-grid .aim-fields {
+  display: flex;
+  flex: 1 1 11rem;
+  gap: var(--space-xs);
+}
+
+.prop-grid .aim-axis {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+/* the point of aim's x and y share the value column; a decimal comma makes them text fields; no
+   intrinsic input width widens the row */
+.prop-grid .aim-fields input:is([type="number"], [type="text"]) {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+}
+
+.shots-panel > .scroll {
+  margin-top: var(--space-2xs);
+}
+
+.shot-table tbody tr {
+  height: 1.5rem;
+}
+
+/* phones: the target fills the editor under the toolbar; a sheet at the bottom shows a
+   44 px summary strip and opens to the tabs Group, Shots, Stats and Notes over the lower canvas */
+.target-editor[data-phone] {
+  position: relative;
+  min-height: 20rem;
+}
+
+.target-editor[data-phone] .target-body {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  padding-bottom: 2.75rem; /* off-scale: room for the folded sheet's bar */
+}
+
+.target-sheet {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+  background: var(--page);
+}
+
+/* the panels open: the photo fits the width above them, and the page scrolls */
+.target-editor[data-sheet] .target-body {
+  flex: none;
+  padding-bottom: 0;
+}
+
+.target-editor[data-sheet] .target-stage {
+  aspect-ratio: var(--photo-ratio, 1);
+}
+
+.target-editor[data-sheet] .target-sheet {
+  position: static;
+  height: 55svh;
+}
+
+.target-sheet[data-open] {
+  height: 55%;
+  box-shadow: 0 -4px 12px color-mix(in srgb, var(--ink) 15%, transparent);
+}
+
+.sheet-strip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-xs);
+  height: 2.75rem;
+  padding: 0 var(--space-xs);
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sheet-strip .swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+}
+
+.sheet-strip .strip-text {
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sheet-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 var(--space-xs);
+}
+
+.sheet-body > .target-tabs {
+  flex: 1 1 0;
+}
+
+.sheet-body .target-side {
+  overflow-y: auto;
+}
+
+/* the designers on a phone and under a coarse pointer: 44 px fields with 16 px text, so iOS does
+   not zoom; the unit switch and the remove buttons keep at least 24 px */
+@media screen and (width < 48em), (pointer: coarse) {
+  .designer {
+    --field-height: 2.75rem;
+  }
+
+  .designer .field-unit-switch {
+    min-height: 24px;
+  }
+
+  /* a ring's two color choices stay side by side in the larger text */
+  .designer .face-colours > * {
+    min-width: 0;
+  }
+}
+
+/* the workbench, the page bar and the header under a coarse pointer: 44 px targets; text links grow their hit area, not the line */
+@media (pointer: coarse) {
+  .workbench .workspace-inputs {
+    --field-height: 2.75rem;
+    --row-height: 2.75rem;
+  }
+
+  /* a default's name keeps its line; its hit area reaches above and below it */
+  .workbench .load-defaults > :is(.defaults-line, .defaults-settings) button:not([class]) {
+    position: relative;
+  }
+
+  .workbench .load-defaults > :is(.defaults-line, .defaults-settings) button:not([class])::after {
+    position: absolute;
+    inset: -0.625rem 0;
+    content: "";
+  }
+
+  .workbench .workspace-inputs .load-defaults > .defaults-line,
+  .workbench .workspace-inputs .load-defaults > .defaults-line:is([data-all], [data-tall]) {
+    height: auto;
+    min-height: 5.5rem;
+  }
+
+  .workbench .load-defaults > .defaults-line > button[aria-expanded] {
+    inset-block-start: 2.75rem;
+  }
+
+  /* before a field the flag and the action keep the field's height and 24 px of width (WCAG 2.5.8) */
+  .workbench .field-start > :is(.field-flag, .field-action) {
+    align-self: stretch;
+    min-width: 1.5rem;
+    justify-content: center;
+  }
+}
+
+/* a field's minus and plus: on a phone and under a coarse pointer only, where they replace typing and the slider */
+.field-step {
+  display: none;
+}
+
+/* a scroll that starts on the track would move the seating: touch takes the field's minus and plus */
+@media (pointer: coarse) {
+  .seating-slider {
+    display: none;
+  }
+}
+
+/* coarse pointers: 44 px targets and 16 px text in fields, so iOS does not zoom */
+@media (pointer: coarse) {
+  :is(.target-editor, .toolbar-pop) :is(.group-item, .prop-grid > .prop-row) {
+    min-height: 2.75rem;
+  }
+
+  .target-editor .swatch-card {
+    padding: var(--space-sm);
+  }
+
+  .shot-table tbody tr {
+    height: 2.75rem;
+  }
+
+  :is(.shot-table, .aim-fields) input:is([type="number"], [type="text"]) {
+    height: 2.75rem;
+    font-size: 16px;
+  }
+
+  .target-canvas .canvas-zoom button {
+    min-width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+.ladder-groups .note {
+  margin: var(--space-2xs) 0;
+}
+
+.ladder-chrono {
+  display: grid;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+}
+
+/* the note and the warning together */
+.ladder-impact .message-slot {
+  min-height: 13.5rem;
+  margin-top: var(--space-xs);
+}
+
+@media (width < 48em) {
+  .ladder-impact .message-slot {
+    min-height: 11rem;
+  }
+}
+
+.groups-tab {
+  display: flex;
+  flex-direction: column;
+  min-height: 15rem;
+}
+
+/* the tab before Expand, target first: the canvas takes the width, a fixed side column of 280 px
+   holds the key readouts and the shot list, which scrolls on its own */
+@container (width >= 26rem) {
+  .groups-tab:not([data-expanded]) .target-body {
+    grid-template-columns: minmax(0, 1fr) 17.5rem;
+    /* the side column's content does not size the row: the shot list scrolls instead */
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .target-side.key-side {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .key-side .shots-panel {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .key-side .shots-panel > .scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+.key-side .shots-panel {
+  margin-top: var(--space-2xs);
+}
+
+.key-side table {
+  margin: 0;
+}
+
+/* Expand: the same editor over the whole window, below Mantine's popovers and tooltips */
+.groups-tab[data-expanded] {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  padding: var(--space-xs);
+  background: var(--page);
+}
+
+/* notes, exports and the print sheet of shot groups */
+.target-canvas[data-tool="select"] .sheet-note {
+  cursor: move;
+}
+
+.target-canvas .note-box {
+  fill: color-mix(in srgb, var(--page) 88%, transparent);
+  stroke: currentColor;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.target-canvas .sheet-note[data-selected] .note-box {
+  stroke-width: 2px;
+}
+
+.target-canvas .sheet-note:focus-visible {
+  outline: none;
+}
+
+.target-canvas .sheet-note:focus-visible .note-box {
+  stroke: var(--accent);
+  stroke-width: 3px;
+}
+
+.target-canvas .note-text {
+  fill: var(--ink);
+  stroke: none;
+  font-weight: 400;
+}
+
+.notes-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.note-row {
+  display: grid;
+  gap: var(--space-2xs);
+  padding-left: var(--space-2xs);
+}
+
+.note-row[data-selected] {
+  box-shadow: inset 3px 0 var(--link);
+}
+
+.note-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.placeholder-table {
+  border-collapse: collapse;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.placeholder-table :is(th, td) {
+  padding: 1px var(--space-2xs);
+  border: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* the still canvas of an export: drawn off screen, not hidden, so its computed styles are the shown ones */
+.target-offscreen {
+  position: fixed;
+  top: 0;
+  left: -20000px;
+}
+
+/* the print sheet of a target: never on screen; printed alone while <html data-print="target-sheet"> is set */
+.target-print {
+  display: none;
+}
+
+@media print {
+  html[data-print="target-sheet"] body > :not(.target-print) {
+    /* over the print rules of the pages below */
+    display: none !important;
+  }
+
+  html[data-print="target-sheet"] .target-print {
+    display: block;
+    color: #000;
+    font-size: 9pt;
+  }
+
+  .target-print h1 {
+    margin: 0 0 1mm;
+    font-size: 14pt;
+  }
+
+  .target-print :is(.print-date, .print-scale) {
+    margin: 0 0 2mm;
+  }
+
+  /* sized in mm by the page, centered, no frame */
+  .print-image {
+    position: relative;
+    overflow: hidden;
+    margin-inline: auto;
+    break-inside: avoid;
+  }
+
+  .print-image img {
+    position: absolute;
+    max-width: none;
+  }
+
+  .print-ruler {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    margin: 2mm 0 1mm;
+  }
+
+  .print-ruler-bar {
+    display: inline-block;
+    box-sizing: border-box;
+    height: 2mm;
+    border: 0.3mm solid #000;
+    border-top: 0;
+  }
+
+  .print-stats caption {
+    caption-side: top;
+    text-align: left;
+    font-weight: 600;
+  }
+}

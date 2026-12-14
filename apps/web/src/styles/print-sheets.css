@@ -1,0 +1,311 @@
+/* paper: controls hidden, inputs and results kept (the colors are light in print: tokens.css) */
+@media print {
+  .skip-link,
+  .update-notice,
+  header,
+  .sidebar,
+  .search,
+  .file-controls,
+  .toolbar,
+  .units-link,
+  .workspace-tablist,
+  .workspace-bar,
+  .run-bar button,
+  .run-hint,
+  .result-tabs > [role="tablist"] {
+    display: none;
+  }
+
+  /* every accordion panel and tab panel prints, whatever is open on screen; only !important beats
+     the inline styles of Mantine */
+  .workspace :is([role="tabpanel"], .workspace-inputs, .workspace-results) {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+  }
+
+  .workspace-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+
+  header,
+  main,
+  .page-main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .scroll {
+    overflow: visible;
+  }
+
+  .sort-mark {
+    display: none;
+  }
+
+  table {
+    font-size: 8pt;
+  }
+
+  tr,
+  .chart {
+    break-inside: avoid;
+  }
+
+  .screen-only {
+    display: none;
+  }
+
+  /* a chart drawn wider than its printed column scales into it by its view box: ECharts
+     sizes its boxes and places the drawing absolutely, inline */
+  .echart [role="img"],
+  .echart [role="img"] > div {
+    width: auto !important;
+    height: auto !important;
+  }
+
+  .echart svg {
+    position: static !important;
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  svg.print-only {
+    display: block;
+  }
+
+  span.print-only {
+    display: inline;
+  }
+
+  .sources a[href]::after {
+    content: " (" attr(href) ")";
+    overflow-wrap: anywhere;
+  }
+}
+
+/* the printed cartridge sheet: one A4 page, the drawings upright in a 72 mm column on the left
+   (cartridge-drawing.tsx scales them to fit it), the values on the right */
+@media print {
+  @page record {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+
+  /* the sheet's named page on body: on the record alone it would force a page break; a record page
+     kept hidden after a client navigation (display: none) names none, so
+     other prints keep the browser's page */
+  body:has(.cartridge-record .record-grid:not([style*="display: none"] *)) {
+    page: record;
+  }
+
+  .safety-dialog {
+    display: none;
+  }
+
+  p.print-only {
+    display: block;
+  }
+
+  /* the record's masthead: the bar's title, the badges as a line, then the strip */
+  .record .page-bar {
+    margin: 0;
+  }
+
+  main .record .page-bar h1 {
+    font-size: 15pt;
+  }
+
+  .cartridge-record .record-facts {
+    margin: 0.5mm 0;
+    font-size: 7.5pt;
+  }
+
+  /* the standard prints as the title's badge, not again in the facts line */
+  .cartridge-record .record-facts > :first-child {
+    display: none;
+  }
+
+  .record table {
+    margin: 0 0 1.5mm;
+    font-size: 7pt;
+    line-height: 1.1;
+  }
+
+  .record caption {
+    padding: 0 0 0.5mm;
+    font-size: 8pt;
+  }
+
+  .record :is(th, td) {
+    padding: 0 1mm;
+  }
+
+  /* the sheet of the CIP data sheets: the cartridge, then the chamber, each its drawing upright in
+     the 72 mm column left of its table */
+  .cartridge-record .record-grid {
+    display: block;
+  }
+
+  .cartridge-sides {
+    display: block;
+  }
+
+  .side-panel {
+    margin: 0 0 2mm;
+  }
+
+  /* a shotshell's panel holds a figure per variant: pages break between them */
+  .has-variants .side-panel {
+    break-inside: auto;
+  }
+
+  .figure-variant {
+    break-inside: avoid;
+  }
+
+  .side-body {
+    display: grid;
+    grid-template-columns: 72mm minmax(0, 1fr);
+    gap: 0 6mm;
+    align-items: start;
+  }
+
+  .side-figure {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .side-body > .scroll {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  main .side-values {
+    width: auto;
+  }
+
+  .side-values th.dim-symbol {
+    min-width: 16mm;
+  }
+
+  .cartridge-record .record-sources {
+    margin-top: 1mm;
+    font-size: 6.5pt;
+  }
+
+  .side-figure .drawing-figure {
+    margin: 0 0 2mm;
+  }
+
+  .drawing-figure figcaption {
+    font-size: 6.5pt;
+    line-height: 1.25;
+  }
+
+  .drawing-print {
+    margin: 0 0 1mm;
+  }
+}
+
+/* the printed bullet and powder sheet: the browser's paper with 12 mm above and below and 15 mm
+   at the sides, so the content fits A4 and Letter alike (180 by 255 mm); a bullet's drawing prints life size (its print drawing
+   is sized in mm) left of the values, the widest being 81 mm */
+@media print {
+  @page record-sheet {
+    margin: 12mm 15mm;
+  }
+
+  body:has(:is(.bullet-record, .record-chart) .record-grid:not([style*="display: none"] *)) {
+    page: record-sheet;
+  }
+
+  .bullet-record .record-grid {
+    display: grid;
+    grid-template-columns: minmax(40mm, max-content) minmax(0, 1fr);
+    grid-template-areas:
+      "figure values"
+      "figure side"
+      "sources sources";
+    gap: 0 6mm;
+    align-items: start;
+  }
+
+  .bullet-record .record-figure {
+    grid-area: figure;
+  }
+
+  .bullet-record .record-values {
+    grid-area: values;
+  }
+
+  .bullet-record .record-side {
+    grid-area: side;
+  }
+
+  /* no drawing: the values take the width */
+  .bullet-record .record-grid:not(:has(.record-figure svg)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "values"
+      "side"
+      "sources";
+  }
+
+  .bullet-record .record-figure:not(:has(svg)) {
+    display: none;
+  }
+
+  :is(.bullet-record, .record-chart) .record-sources {
+    margin-top: 2mm;
+    font-size: 6pt;
+  }
+
+  .bullet-record .record-sources {
+    grid-area: sources;
+  }
+
+  :is(.bullet-record, .record-chart) :is(.record-note, p, .burn-neighbours li) {
+    margin-block: 0.5mm;
+    font-size: 7pt;
+    line-height: 1.25;
+  }
+
+  :is(.bullet-record, .record-chart) .record-sources :is(.sources, p) {
+    font-size: 6pt;
+    line-height: 1.15;
+  }
+
+  :is(.bullet-record, .record-chart) .sources {
+    margin: 0;
+    padding-left: 3mm;
+  }
+
+  /* the Sources title: a heading line, not a 44 px control */
+  :is(.bullet-record, .record-chart) .record-sources .page-panel-title {
+    margin: 0 0 1mm;
+    font-size: 9pt;
+    line-height: 1.2;
+  }
+
+  /* a table or the curve values never splits across pages */
+  .record-chart :is(.curve-values, .field-table, table) {
+    break-inside: avoid;
+  }
+
+  /* the notes wrap at the drawing's width, they do not widen the column */
+  .bullet-record .record-figure figcaption {
+    inline-size: 0;
+    min-inline-size: 100%;
+    font-size: 6.5pt;
+    line-height: 1.25;
+  }
+}
+
+/* the last valid drawing while the input is refused (bullet and cartridge designers) */
+.designer-drawing[data-stale] svg.screen-only {
+  opacity: 0.5;
+}

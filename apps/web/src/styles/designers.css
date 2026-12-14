@@ -1,0 +1,1039 @@
+/* the designers: a property grid beside the drawing, two columns from 48em; from
+   62em a window-high frame (page-shell.tsx), the fields scrolling on their own, the drawing fitted
+   to its column */
+@media screen and (width >= 48em) {
+  .designer .workspace-tabs {
+    display: grid;
+    grid-template-columns: minmax(20rem, 5fr) 7fr;
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .designer .workspace-results {
+    position: sticky;
+    top: 1rem;
+  }
+
+  .designer .workspace-scroll {
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    padding-right: var(--space-2xs);
+  }
+}
+
+@media screen and (width >= 62em) {
+  .designer,
+  .designer > .workspace {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* the window-high frame has no step under the bar: the 8 px the other pages have above their panels */
+  .designer {
+    margin-top: var(--space-xs);
+  }
+
+  .designer .workspace-tabs {
+    flex: 1 1 0;
+    grid-template-columns: 22rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  .designer .workspace-inputs {
+    /* holds the visually hidden labels and descriptions, which would stretch the page */
+    position: relative;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: var(--space-2xs);
+    /* a focused field stays above the help line */
+    scroll-padding-bottom: 3rem;
+    scroll-padding-top: 1.75rem;
+  }
+
+  /* the Parameters panel at least as high as its column, its foot level with the drawing's */
+  .designer .workspace-inputs > form {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  .designer .workspace-inputs > form > .prop-form {
+    flex: 1 0 auto;
+  }
+
+  .designer .workspace-results {
+    position: static;
+    min-height: 0;
+  }
+
+  .designer .workspace-scroll {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: none;
+  }
+
+  /* they grow with the drawing's least height (11 px text), never shrink below it */
+  .designer :is(div.designer-drawing, .drawing-figure) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  /* fitted to the column, at most three times the 8 px per mm of a record page, and no lower than
+     its text at 11 px (technical-drawing.tsx `--readable`): a short window scrolls the column */
+  .designer .drawing.screen-only {
+    flex: 1 1 0;
+    width: 100%;
+    max-width: calc(var(--full) * 3);
+    min-height: calc(var(--readable, 0px) * var(--aspect, 0));
+    margin: 0 auto;
+  }
+
+  /* the column scrolls instead: its lines (stale line, captions, derived values) keep their height */
+  .designer .workspace-scroll {
+    overflow-y: auto;
+  }
+
+  .designer .workspace-scroll > * {
+    flex-shrink: 0;
+  }
+
+  .designer figcaption {
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .designer .side-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+}
+
+/* phones: the drawing stays above the fields while they scroll, no tabs */
+@media screen and (width < 48em) {
+  html:has(.designer) {
+    scroll-padding-top: calc(var(--app-shell-header-offset, 0rem) + 38svh);
+  }
+
+  .designer :is(.workspace-tablist, .workspace-bar) {
+    display: none;
+  }
+
+  .designer .workspace-tabs {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .designer .workspace-tabs > [role="tabpanel"] {
+    /* only !important beats Mantine's inline display: none */
+    display: block !important;
+  }
+
+  .designer .workspace-results {
+    position: sticky;
+    top: var(--app-shell-header-offset, 0rem);
+    z-index: 3;
+    order: -1;
+    border-bottom: 1px solid var(--line);
+    background: var(--page);
+  }
+
+  .designer .workspace-scroll {
+    max-height: 36svh;
+    overflow-y: auto;
+  }
+
+  .designer .drawing.screen-only {
+    width: 100%;
+    max-height: 26svh;
+    margin: 0;
+  }
+}
+
+/* the cartridge designer's seated bullet: its controls and values are rows of the Seat a bullet
+   section; the level figure goes under the drawing, which keeps its room */
+.designer .seating-preview {
+  display: block;
+  flex: none;
+  margin-top: var(--space-sm);
+}
+
+.designer .seating-figure .drawing {
+  margin: 0;
+}
+
+.designer .seating-legend {
+  max-width: none;
+}
+
+/* a seated bullet takes room under the drawing: on screen the long caption stays the figure's
+   name for screen readers only, and from 62em the drawing keeps a fixed height and the column scrolls */
+@media screen {
+  .designer .workspace-scroll:has(.seating-figure .drawing) .designer-drawing figcaption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* the Combined line's focusable short text only where the caption shows; the whole definition where
+   it is for screen readers only */
+.caption-combined-full,
+.designer .workspace-scroll:has(.seating-figure .drawing) .caption-combined-short {
+  display: none;
+}
+
+.designer .workspace-scroll:has(.seating-figure .drawing) .caption-combined-full {
+  display: inline;
+}
+
+@media screen and (width >= 62em) {
+  .designer .workspace-scroll:has(.seating-figure .drawing) {
+    overflow-y: auto;
+  }
+
+  .designer .workspace-scroll:has(.seating-figure .drawing) div.designer-drawing {
+    flex: 0 0 16rem;
+  }
+}
+
+@media print {
+  .designer .seating-preview {
+    display: none;
+  }
+}
+
+@media screen and (width < 48em) {
+  .designer .workspace-scroll:has(.seating-figure .drawing) {
+    max-height: 44svh;
+  }
+
+  .designer .workspace-scroll:has(.seating-figure .drawing) .designer-drawing .drawing.screen-only {
+    max-height: 14svh;
+  }
+}
+
+.designer .seating-slot .seating-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* the bullet designer: each field's drawing symbol in a column before its label */
+.prop-form:has([data-symbol]) .prop-grid label::before {
+  content: var(--symbol, "");
+  display: inline-block;
+  width: var(--space-xl);
+  color: var(--ink);
+  font-weight: 600;
+  text-indent: 0;
+}
+
+/* a label's second line under its first, not under the symbol */
+.prop-form:has([data-symbol]) .prop-grid label {
+  padding-inline-start: var(--space-xl);
+  text-indent: calc(-1 * var(--space-xl));
+}
+
+/* the drawing's title row as a panel's (`.page-panel > .page-panel-head`) */
+@media screen and (width >= 48em) {
+  .designer .workspace-results:has(.designer-panel-head) {
+    padding-top: 0;
+  }
+
+  /* inside the scroll box: the line spans the content, not the frame */
+  .designer-panel-head {
+    margin-bottom: var(--space-2xs);
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+/* a phone's sticky drawing keeps its height for the figure: of the title row only the view switch */
+@media screen and (width < 48em) {
+  .designer-panel-head:not(:has(.drawing-controls)) {
+    display: none;
+  }
+
+  .designer-panel-head > .page-panel-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* the cartridge designer's Seat a bullet block in the rows of the designer grid
+   (`.prop-grid.designer-grid`): label in the label track, field after it, its help below the field */
+.designer-seat {
+  padding-top: var(--space-sm);
+}
+
+.designer-seat .seating-controls {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.designer-seat .search-status:empty {
+  display: none;
+}
+
+/* the cartridge designer's view switch at the end of the Drawing title row */
+.designer-view-slot:empty {
+  display: none;
+}
+
+/* the cartridge designer's derived values: label and value, one row each; a row's title has its basis */
+.designer .derived-table {
+  /* as wide as its rows, not the column (a flex item) */
+  align-self: flex-start;
+  width: auto;
+  margin-top: var(--space-2xs);
+}
+
+.designer .derived-table caption {
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  text-align: start;
+  caption-side: top;
+}
+
+.designer .derived-table :is(th, td) {
+  padding: 0.0625rem var(--space-md) 0.0625rem 0;
+  border: 0;
+}
+
+.designer .derived-table th {
+  font-weight: 400;
+}
+
+.designer-legend {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* the stale line, the grid's help line and the derived values keep two lines (titles have all of
+   it): a longer text moves nothing */
+.designer :is(.stale-line, .derived-line),
+.grid-help {
+  display: -webkit-box;
+  height: 2lh;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* a phone: the whole derived line, which grows inside the drawing's scroll box */
+@media screen and (width < 48em) {
+  .designer .derived-line {
+    display: block;
+    height: auto;
+    min-height: 2lh;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+  }
+}
+
+/* empty, it covers nothing below it */
+.grid-help:empty {
+  background: none;
+}
+
+.grid-help {
+  position: sticky;
+  bottom: var(--app-shell-footer-offset, 0px);
+  z-index: 2;
+  margin: var(--space-2xs) 0 0;
+  background: var(--page);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.prop-form .search {
+  margin-bottom: var(--space-2xs);
+}
+
+/* the designer's "Started from" line: in the flow, so it covers no field */
+.grid-message {
+  margin: 0 0 var(--space-xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* a record search's list of matches over the page: its own edge and a shadow */
+.record-search-list {
+  border: 1px solid var(--line);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.record-search-list .match-detail {
+  display: block;
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+}
+
+/* the designers' start-from search stays at the top of the Parameters while the fields scroll (from
+   48em at the top of the window, from 62em at the top of their own box), so another record can be
+   started and the design's source stays in view; from 62em the cartridge designer's column head
+   sticks under it at the height it measures (`--start-search-height`, inline) */
+.designer-start {
+  display: flow-root;
+}
+
+/* the page scrolls and the app header scrolls away with it: a focused field stops below the search
+   and above the help line */
+@media screen and (width >= 48em) and (width < 62em) {
+  .designer .prop-form > .designer-start {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--page);
+  }
+
+  html:has(.designer .prop-form > .designer-start) {
+    scroll-padding-top: 4.5rem;
+    scroll-padding-bottom: 3rem;
+  }
+}
+
+@media screen and (width >= 62em) {
+  .designer .prop-form > .designer-start {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--page);
+  }
+
+  .designer .prop-form:has(> .designer-start) .side-head {
+    top: var(--start-search-height, 2.75rem);
+  }
+
+  .designer .workspace-inputs:has(.prop-form > .designer-start) {
+    scroll-padding-top: calc(var(--start-search-height, 2.75rem) + 2.5rem);
+  }
+}
+
+.designer-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+/* the cartridge designer: Symbol | Cartridge | Chamber, the unit once in the column header */
+.side-row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 var(--space-xs);
+  align-items: center;
+  min-height: var(--size-field);
+}
+
+.side-head {
+  background: var(--page);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+/* the CIP symbol, then its plain name */
+.side-row > .prop-label {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.25;
+}
+
+.side-symbol {
+  color: var(--ink);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+/* the target face designer: a ring is its numbers, then its two colors; the column header names
+   the fields */
+.face-row {
+  display: grid;
+  grid-template-columns: 3.25rem repeat(2, minmax(0, 1fr)) 1.75rem;
+  gap: 0 var(--space-xs);
+  align-items: center;
+  min-height: var(--size-field);
+}
+
+/* the name at least as wide as its placeholder in German ("Name des Wettbewerbs"); narrower than
+   36em it takes a row of its own below distance and gauge, named by its placeholder alone */
+.face-event {
+  grid-template-columns: minmax(10.5rem, 1.5fr) repeat(2, minmax(0, 1fr)) 1.75rem;
+}
+
+@media screen {
+  @container page (width < 36em) {
+    .face-event {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) 1.75rem;
+    }
+
+    .face-event > :first-child {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+
+    .face-head.face-event > :first-child {
+      display: none;
+    }
+  }
+}
+
+.face-head {
+  background: var(--page);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+/* a ring's fill and line side by side, one under the other where the row is narrower than their
+   longest values */
+.face-colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-xs);
+  /* the color row under the grid's middle columns */
+  margin: var(--space-2xs) calc(1.75rem + var(--space-xs)) var(--space-xs) calc(3.25rem + var(--space-xs));
+}
+
+.face-colours > * {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+
+.face-designer .side-grid > button {
+  margin-top: var(--space-2xs);
+}
+
+@media screen and (width >= 62em) {
+  .face-designer .workspace-tabs {
+    grid-template-columns: 26rem minmax(0, 1fr);
+  }
+
+  /* the face fills the room under the status line, as the designers' figures do */
+  .face-designer .target-face-drawing {
+    flex: 1 1 0;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+@media screen and (width < 48em) {
+  .face-designer .target-face-drawing {
+    max-height: 26svh;
+  }
+}
+
+/* the powder designer: a label and three numbers (thermochemistry), or an ingredient, its CAS number and
+   two percentages; the column header names the fields */
+.powder-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+  gap: 0 var(--space-xs);
+  align-items: center;
+  min-height: var(--size-field);
+}
+
+.powder-ingredient {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) repeat(2, minmax(0, 0.75fr)) 1.75rem;
+}
+
+.powder-head {
+  background: var(--page);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+.powder-label {
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* a phone: a ring's colors one under the other, the row labels room for their longest word, the
+   first field's placeholder left to its column head (Ingredient) */
+@media screen and (width <= 22.5em) {
+  .face-colours {
+    gap: var(--space-2xs);
+  }
+
+  .face-colours > * {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .powder-row {
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  }
+
+  .powder-row + .powder-row {
+    margin-top: var(--space-2xs);
+  }
+
+  .powder-ingredient {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) repeat(2, minmax(0, 0.75fr)) 1.75rem;
+  }
+
+  .powder-ingredient > :first-child input::placeholder {
+    color: transparent;
+  }
+}
+
+.powder-designer .side-grid > button {
+  margin-top: var(--space-2xs);
+}
+
+.powder-designer .powder-fit-link {
+  margin: 0 0 var(--space-2xs);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.powder-designer .designer-checks {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.powder-designer .designer-checks legend {
+  padding: 0;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.powder-problems {
+  margin: 0;
+  padding-left: var(--space-lg);
+}
+
+.powder-designer .message {
+  overflow-wrap: anywhere;
+}
+
+/* no drawing to keep in view: on a phone the record status is the first block of the page and the
+   fields scroll with it */
+@media screen and (width < 48em) {
+  html:has(.powder-designer) {
+    scroll-padding-top: var(--app-shell-header-offset, 0rem);
+  }
+
+  .powder-designer .workspace-results {
+    position: static;
+  }
+
+  .powder-designer .workspace-scroll {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+@media screen and (width >= 62em) {
+  .powder-designer .workspace-tabs {
+    grid-template-columns: 30rem minmax(0, 1fr);
+  }
+}
+
+@media print {
+  /* the drawing and the values, not the form */
+  .designer .workspace-tabs > .workspace-inputs {
+    /* beats the print rule that shows every tab panel */
+    display: none !important;
+  }
+
+  div.print-only {
+    display: block;
+  }
+
+  /* on paper the whole derived line, not two lines */
+  .designer .derived-line {
+    display: block;
+    height: auto;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+  }
+}
+
+/* the technical drawing: 8 drawing units per mm, one CSS px each at full size, capped by the
+   column; strokes in the mm group are in mm */
+.drawing {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: var(--space-xs) 0 var(--space-md);
+}
+
+/* no kerning, proportional digits (the body's are tabular) and unhinted advances, so a text is as wide as the glyph table of lib/drawing says */
+.drawing text {
+  font-family: var(--font-drawing), sans-serif;
+  font-kerning: none;
+  font-variant-numeric: normal;
+  text-rendering: geometricPrecision;
+  fill: var(--draw-text);
+}
+
+.drawing .dims text {
+  text-anchor: middle;
+}
+
+.drawing .section {
+  fill: var(--draw-fill);
+}
+
+.drawing .steel {
+  fill: var(--draw-steel);
+}
+
+.drawing .gap {
+  fill: var(--draw-gap);
+}
+
+.drawing .outline {
+  fill: none;
+  stroke: var(--draw-outline);
+  stroke-width: 0.24px;
+}
+
+/* the chamber head face across the cavity, unclipped: the outline's visible width */
+.drawing .head-face {
+  fill: none;
+  stroke: var(--draw-outline);
+  stroke-width: 0.12px;
+}
+
+.drawing .edge {
+  fill: none;
+  stroke: var(--draw-edge);
+  stroke-width: 0.12px;
+}
+
+.drawing .rule {
+  fill: none;
+  stroke: var(--draw-rule);
+  stroke-width: 0.06px;
+}
+
+.drawing .axis,
+.drawing .thin {
+  fill: none;
+  stroke: var(--draw-ext);
+  stroke-width: 0.042px;
+}
+
+.drawing .tips {
+  fill: var(--draw-rule);
+}
+
+.drawing .flag-ring {
+  fill: none;
+  stroke: var(--draw-flag);
+  stroke-width: 0.06px;
+}
+
+.drawing .flag text {
+  fill: var(--draw-flag);
+}
+
+/* the page around a drawing: notes, not in a standalone drawing file */
+
+/* a note's number, as its flag on the drawing */
+.note-flag {
+  display: inline-block;
+  min-width: 1.4em;
+  border: 1px solid var(--draw-flag);
+  color: var(--draw-flag);
+  font-size: var(--font-size-xs);
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* the designer's views of a figure, a segmented control: Cartridge, Chamber, Combined (outlines and
+   gap), on the figure's data-view */
+.views-reason {
+  margin: var(--space-2xs) 0 0;
+  color: var(--muted);
+}
+
+/* the views apply to the screen drawing; print draws each side dimensioned (data-print-view) */
+.drawing-figure[data-view="cartridge"] .screen-only :is(.part-chamber, .dims-chamber),
+.drawing-figure[data-view="chamber"] .screen-only :is(.part-cartridge, .dims-cartridge),
+.drawing-figure[data-view="combined"] .screen-only :is(.dims-cartridge, .dims-chamber),
+.drawing-figure[data-view]:not([data-view="combined"]) .screen-only :is(.gap, .part-chamber-over, .dims-combined),
+.drawing-figure[data-view]:not([data-view="combined"]) .caption-combined,
+[data-print-view="cartridge"] :is(.part-chamber, .dims-chamber),
+[data-print-view="chamber"] :is(.part-cartridge, .dims-cartridge),
+[data-print-view] :is(.gap, .part-chamber-over, .dims-combined) {
+  display: none;
+}
+
+@media print {
+  .drawing-controls,
+  .views-reason,
+  .caption-combined {
+    display: none;
+  }
+}
+
+/* fitted to the window height, no smaller than 11 px text (inline bounds), at most 8 px per mm */
+.drawing.screen-only {
+  width: min(var(--full), var(--fit));
+}
+
+.drawing-figure {
+  margin: var(--space-md) 0;
+}
+
+/* sheet tables on screen: rules between rows, Mantine spacing and type scale; print keeps
+   the table rules below */
+@media screen {
+  .sheet table {
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .sheet :is(th, td) {
+    border-width: 0 0 1px;
+    padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  }
+
+  .sheet thead th {
+    border-bottom-width: 2px;
+  }
+
+  .sheet tbody tr:nth-child(even) > td {
+    background: var(--surface);
+  }
+
+  /* the badge would shrink to an ellipsis in a narrow column */
+  .sheet td .standard-badge {
+    min-width: max-content;
+  }
+}
+
+/* each outline figure has a screen drawing and a life-size print drawing */
+.print-only {
+  display: none;
+}
+
+.drawing-print {
+  max-width: none;
+}
+
+/* seated-bullet preview: controls and values beside the turned drawing, stacked on phones */
+.seating-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "controls figure" "values figure";
+  gap: var(--space-sm) var(--space-lg);
+  align-items: start;
+}
+
+.seating-controls {
+  grid-area: controls;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--space-sm) var(--space-md);
+}
+
+.seating-controls > :is(.search, .record, p, .segmented-row, .seating-slider) {
+  grid-column: 1 / -1;
+}
+
+.seating-figure {
+  grid-area: figure;
+}
+
+.seating-figure .drawing {
+  margin: 0;
+}
+
+.seating-legend {
+  max-width: 16rem;
+  margin: var(--space-xs) 0 0;
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+}
+
+.seating-values {
+  grid-area: values;
+}
+
+@media (width < 48em) {
+  .seating-preview {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "controls" "figure" "values";
+  }
+
+  .seating-figure .drawing {
+    margin: 0 auto;
+  }
+}
+
+/* 24 px high: the minimum target size of WCAG 2.2 SC 2.5.8 */
+.seating-slider input {
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  margin-block: 0;
+}
+
+.seating-values dl {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: var(--space-xs) 0;
+}
+
+.seating-row {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+  gap: 0 var(--space-md);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--space-2xs);
+}
+
+.seating-values dt {
+  font-weight: 600;
+}
+
+.seating-values dd {
+  margin: 0;
+}
+
+.seating-basis {
+  display: block;
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+}
+
+@media (width < 48em) {
+  .seating-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* flags: a text label, so color is not the only cue; approximate dashed like its geometry */
+.flag:where(:not(svg)) {
+  display: inline-block;
+  padding: 0 var(--space-2xs);
+  border: 1px solid var(--line);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.flag-sourced {
+  border-color: var(--link);
+  color: var(--link);
+}
+
+.flag-approximate {
+  border-style: dashed;
+  border-color: var(--warn-text);
+  background: var(--warn-fill);
+  color: var(--warn-text);
+}
+
+.seating-notes {
+  padding-left: var(--space-md);
+  color: var(--muted);
+}
+
+/* the bullet in the part frame (mm): solid where the record gives the shape, dashed where assumed */
+.drawing .seating-bullet .body {
+  fill: var(--draw-bullet);
+}
+
+.drawing .seating-bullet .line {
+  fill: none;
+  stroke: var(--draw-outline);
+  stroke-width: 0.2px;
+}
+
+.drawing .seating-bullet .approx {
+  stroke: var(--draw-flag);
+  stroke-dasharray: 0.9 0.5;
+}
+
+/* below the case mouth the bullet is hidden by the case: drawn faint and dashed */
+.drawing .seating-in {
+  opacity: 0.45;
+}
+
+.drawing .seating-in .line {
+  stroke-dasharray: 0.6 0.4;
+}
+
+.drawing .seating-leade {
+  fill: none;
+  stroke: var(--draw-flag);
+  stroke-width: 0.2px;
+  stroke-dasharray: 0.5 0.3;
+}
+
+.drawing .seating-charge .tint {
+  fill: var(--powder);
+  fill-opacity: 0.3;
+}
+
+.drawing .seating-charge pattern path {
+  stroke: var(--draw-outline);
+  stroke-width: 0.12px;
+}
+
+.drawing .seating-charge.compressed .tint {
+  fill: var(--draw-flag);
+  fill-opacity: 0.45;
+}
+
+.seating-fill {
+  flex: none;
+  margin: var(--space-xs) 0 0;
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.seating-fill[data-compressed] {
+  color: var(--warn-text);
+  font-weight: 600;
+}
+
+.figure-values {
+  margin-top: var(--space-xs);
+  font-size: var(--font-size-xs);
+}
+
+.figure-values-table caption {
+  text-align: start;
+  color: var(--muted);
+}
+
+.swatch {
+  display: inline-block;
+  width: 1.5rem;
+  height: 0.75rem;
+  margin-right: var(--space-2xs);
+  vertical-align: -0.1rem;
+  border: 1px solid var(--line);
+}
+
+@media print {
+  /* backgrounds are left out of print by default; the swatches are backgrounds */
+  .swatch {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

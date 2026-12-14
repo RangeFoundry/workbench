@@ -371,7 +371,7 @@ function nudgeOf(
   return next === undefined ? undefined : () => apply(next)
 }
 
-/** Minus and plus beside the input, shown on a phone and under a coarse pointer (globals.css); the new value is announced. */
+/** Minus and plus beside the input, shown on a phone and under a coarse pointer (target-editor.css); the new value is announced. */
 function Stepper({
   label,
   down,

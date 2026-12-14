@@ -131,7 +131,7 @@ export function BulletList({ packed, cartridges = [] }: { packed: PackedBullet[]
       value: (b) => b.name,
       cell: (b) => (
         <>
-          {/* the maker before the name where its column is hidden (globals.css) */}
+          {/* the maker before the name where its column is hidden (directory.css) */}
           <span className="name-maker">{b.manufacturerName} </span>
           {b.name}
           {bulletIncomplete(b) && <MissingMark />}

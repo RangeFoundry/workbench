@@ -304,7 +304,7 @@ function useUnitsName() {
   return { name, preset }
 }
 
-/** Named "Units: <preset>", shown on hover and focus; the phone panel's row shows the whole name (globals.css). */
+/** Named "Units: <preset>", shown on hover and focus; the phone panel's row shows the whole name (page-bar.css). */
 export function UnitsIconButton() {
   const open = useContext(SettingsDialog)
   const { name, preset } = useUnitsName()

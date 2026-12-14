@@ -1,4 +1,4 @@
-/** Fails when a token of the color block of `src/globals.css` (its first `:root` block) has a light value but no dark one, or a dark value but no light one; node scripts/dark-tokens.mts */
+/** Fails when a token of the color block of `src/styles/tokens-app.css` (its first `:root` block) has a light value but no dark one, or a dark value but no light one; node scripts/dark-tokens.mts */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -8,7 +8,7 @@ const darkSelector = ':root[data-mantine-color-scheme="dark"] {'
 /** The custom properties declared in the first block that opens with `selector`, by name. */
 function declarations(css: string, selector: string): Map<string, string> {
   const start = css.indexOf(selector)
-  if (start < 0) throw new Error(`globals.css has no block ${selector}`)
+  if (start < 0) throw new Error(`tokens-app.css has no block ${selector}`)
   const body = css.slice(start + selector.length, css.indexOf('}', start))
   const found = new Map<string, string>()
   for (const declaration of body.split(';')) {
@@ -31,9 +31,9 @@ export function tokensWithoutDark(css: string): string[] {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const missing = tokensWithoutDark(readFileSync(new URL('../src/globals.css', import.meta.url), 'utf8'))
+  const missing = tokensWithoutDark(readFileSync(new URL('../src/styles/tokens-app.css', import.meta.url), 'utf8'))
   if (missing.length > 0) {
-    console.error(`globals.css: no value in both schemes for ${missing.join(', ')}`)
+    console.error(`tokens-app.css: no value in both schemes for ${missing.join(', ')}`)
     process.exit(1)
   }
 }

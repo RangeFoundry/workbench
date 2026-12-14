@@ -99,7 +99,7 @@ function LineText({ notes, counts, announce }: { notes: ResultNote[]; counts: st
       <span
         className="result-notes-counts"
         role={announce ? 'status' : undefined}
-        // the whole sentence on hover where a low window cuts the line (globals.css)
+        // the whole sentence on hover where a low window cuts the line (workbench-results.css)
         title={`${t('Warning')}: ${first.line}`}
       >
         <span className="message-label">{t('Warning')}:</span> {first.line}

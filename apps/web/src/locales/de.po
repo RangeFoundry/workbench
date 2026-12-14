@@ -7136,10 +7136,6 @@ msgstr "Seite"
 msgid "recordSources.page"
 msgstr "Seite {page}"
 
-# en: "Page actions"
-msgid "pageBar.actions"
-msgstr "Seitenaktionen"
-
 # en: "Page not found"
 msgid "page.notFound"
 msgstr "Seite nicht gefunden"
