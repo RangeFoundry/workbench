@@ -44,11 +44,12 @@ describe('drawing tokens', () => {
     ['light', light],
     ['dark', dark],
   ] as const)
-    it(`gives every chart series 3:1 against the chart background (--surface) in ${theme}`, () => {
-      const bg = tokens.get('--surface') as string
-      for (let k = 1; k <= 6; k++)
-        expect(ratio(tokens.get(`--series-${k}`) as string, bg), `--series-${k}`).toBeGreaterThanOrEqual(3)
-    })
+    for (const surface of ['--surface', '--surface-alt'])
+      it(`gives every chart series 3:1 against the chart background ${surface} in ${theme}`, () => {
+        const bg = tokens.get(surface) as string
+        for (let k = 1; k <= 6; k++)
+          expect(ratio(tokens.get(`--series-${k}`) as string, bg), `--series-${k}`).toBeGreaterThanOrEqual(3)
+      })
   // Mantine's disabled fills: gray-2 in light, dark-6 in dark
   for (const [theme, tokens, fill] of [
     ['light', light, '#e9ecef'],
@@ -91,7 +92,17 @@ describe('drawing tokens', () => {
     for (const surface of ['--surface', '--surface-alt'])
       it(`gives text 4.5:1, the focus ring and the field border 3:1 on ${surface} in ${theme}`, () => {
         const ground = tokens.get(surface) as string
-        for (const text of ['--ink', '--muted', '--accent-hover', '--standard-cip', '--danger', '--warn-text'])
+        for (const text of [
+          '--ink',
+          '--muted',
+          '--accent-hover',
+          '--standard-cip',
+          '--danger',
+          '--warn-text',
+          '--series-1-text',
+          '--series-2-text',
+          '--series-3-text',
+        ])
           expect(ratio(tokens.get(text) as string, ground), text).toBeGreaterThanOrEqual(4.5)
         for (const edge of ['--accent', '--focus', '--control-line'])
           expect(ratio(tokens.get(edge) as string, ground), edge).toBeGreaterThanOrEqual(3)

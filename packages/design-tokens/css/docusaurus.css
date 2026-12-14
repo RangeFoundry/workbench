@@ -71,8 +71,8 @@
   --pf-font: var(--ifm-font-family-base);
 }
 
-/* links take the text color, so a link in running text keeps its underline */
-.markdown a {
+/* links take the text color, so a link in running text keeps its underline; class-styled links (cards, heading anchors) keep theirs */
+.markdown a:not([class]) {
   text-decoration: underline;
 }
 
