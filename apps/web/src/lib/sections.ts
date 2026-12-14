@@ -4,7 +4,7 @@ import type { MessageDescriptor } from '@lingui/core'
 interface LibraryTab {
   href: string
   label: MessageDescriptor
-  /** The user's own records, kept in this browser: Home says so in place of a record count. */
+  /** Holds the user's own records, kept in this browser: Home lists it even without a record count. */
   own?: true
 }
 
@@ -43,6 +43,7 @@ const databaseTabs: readonly LibraryTab[] = [
   {
     href: '/cases',
     label: /*i18n*/ { id: 'page.cases', message: 'Brass' },
+    own: true,
   },
 ]
 
