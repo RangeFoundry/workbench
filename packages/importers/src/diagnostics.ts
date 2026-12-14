@@ -9,9 +9,12 @@ export type ReaderDiagnostic<Code extends string> = Diagnostic<
 
 /** A file a reader refuses: `diagnostic` says why, and the app words it. The message is the code. */
 export class ReaderError extends Error {
-  readonly diagnostic: ChronoDiagnostic | PressureDiagnostic | FileDiagnostic
+  readonly diagnostic: ChronoDiagnostic | PressureDiagnostic | WeatherDiagnostic | FileDiagnostic
 
-  constructor(diagnostic: ChronoDiagnostic | PressureDiagnostic | FileDiagnostic, options?: ErrorOptions) {
+  constructor(
+    diagnostic: ChronoDiagnostic | PressureDiagnostic | WeatherDiagnostic | FileDiagnostic,
+    options?: ErrorOptions,
+  ) {
     super(diagnostic.code, options)
     this.name = 'ReaderError'
     this.diagnostic = diagnostic
@@ -49,6 +52,10 @@ export type ChronoDiagnostic = ReaderDiagnostic<
   | 'stringReturns'
   | 'notShotView'
   | 'notLabRadar'
+  | 'notMagnetoSpeed'
+  | 'notProChrono'
+  | 'notRangecraft'
+  | 'notShotMarker'
   | 'footerDateUnknown'
   | 'footerDateMissing'
   | 'noShotViewHeader'
@@ -101,6 +108,19 @@ export type PressureDiagnostic = ReaderDiagnostic<
 
 /** Throws the pressure-history refusal `code` with `params`. */
 export function refuseTrace(code: PressureDiagnostic['code'], params: PressureDiagnostic['params'] = {}): never {
+  throw new ReaderError({ code, params })
+}
+
+/**
+ * What the weather-log reader warns of or refuses a log for. `column` is the column name of the
+ * file, `row` the line of the file.
+ */
+export type WeatherDiagnostic = ReaderDiagnostic<
+  'notKestrel' | 'weatherUnitUnknown' | 'weatherValueNotNumber' | 'noReadings'
+>
+
+/** Throws the weather-log refusal `code` with `params`. */
+export function refuseWeather(code: WeatherDiagnostic['code'], params: WeatherDiagnostic['params'] = {}): never {
   throw new ReaderError({ code, params })
 }
 

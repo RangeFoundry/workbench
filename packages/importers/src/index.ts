@@ -2,8 +2,12 @@ import type { Workbook } from './cells.ts'
 import { refuse } from './diagnostics.ts'
 import { type DelimitedOptions, parseDelimited } from './generic.ts'
 import { isLabRadar, parseLabRadar } from './labradar.ts'
+import { isMagnetoSpeed, parseMagnetoSpeed } from './magnetospeed.ts'
+import { isProChrono, parseProChrono } from './prochrono.ts'
+import { isRangecraft, isRangecraftHeader, parseRangecraft, parseRangecraftWorkbook } from './rangecraft.ts'
 import { isRangeFoundryJson, parseRangeFoundryJson } from './rangefoundry-json.ts'
 import type { ChronoImport, ChronoParserOptions } from './result.ts'
+import { isShotMarker, parseShotMarker } from './shotmarker.ts'
 import { isShotViewHeader, parseShotView, parseShotViewWorkbook, shotViewHeaderIndex } from './shotview.ts'
 import { isRangeFoundryCsv, parseRangeFoundryCsv } from './template.ts'
 import { splitLines } from './text.ts'
@@ -16,12 +20,15 @@ export type {
   FileDiagnostic,
   PressureDiagnostic,
   ReaderDiagnostic,
+  WeatherDiagnostic,
 } from './diagnostics.ts'
 export { ReaderError } from './diagnostics.ts'
 export type { Column, ColumnMap, CommaRemedy, DelimitedOptions, Delimiter } from './generic.ts'
 export { parseDelimited } from './generic.ts'
 export type { GrtLoadRead, LoadDiagnostic } from './grtload.ts'
 export { readGrtLoad } from './grtload.ts'
+export type { KestrelLog, WeatherConditions } from './kestrel.ts'
+export { parseKestrelLog } from './kestrel.ts'
 export type {
   PressureHistoryImport,
   PressureHistoryOptions,
@@ -116,6 +123,11 @@ const formats: readonly [
   WorkbookChronoFormat & { id: 'shotview-xlsx' },
   TextChronoFormat & { id: 'rangefoundry-csv' },
   TextChronoFormat & { id: 'labradar-csv' },
+  TextChronoFormat & { id: 'magnetospeed-csv' },
+  TextChronoFormat & { id: 'prochrono-csv' },
+  TextChronoFormat & { id: 'rangecraft-csv' },
+  WorkbookChronoFormat & { id: 'rangecraft-xlsx' },
+  TextChronoFormat & { id: 'shotmarker-csv' },
   TextChronoFormat & { id: 'delimited' },
 ] = [
   {
@@ -166,6 +178,53 @@ const formats: readonly [
     parse: (text: string, options: ParseChronoOptions) => parseLabRadar(text, withoutFormatOptions(options)),
   },
   {
+    id: 'magnetospeed-csv',
+    name: 'MagnetoSpeed CSV',
+    reads: 'text',
+    /** True when a row starts a series: `Series`, its number or date, `Shots:`. */
+    detect: isMagnetoSpeed,
+    /** Reads a MagnetoSpeed V3, Sporter or XFR export into one string per series; velocity unit from each shot row. */
+    parse: (text: string, options: ParseChronoOptions) => parseMagnetoSpeed(text, withoutFormatOptions(options)),
+  },
+  {
+    id: 'prochrono-csv',
+    name: 'ProChrono CSV',
+    reads: 'text',
+    /** True when a row is the `Shot List` header row. */
+    detect: isProChrono,
+    /** Reads a ProChrono export into one string per run of shots from shot 1; the caller names the velocity unit. */
+    parse: (text: string, options: ParseChronoOptions) => parseProChrono(text, withoutFormatOptions(options)),
+  },
+  {
+    id: 'rangecraft-csv',
+    name: 'Athlon Rangecraft CSV',
+    reads: 'text',
+    /** True when a row is a `SHOT #` header row with the velocity unit in brackets. */
+    detect: isRangecraft,
+    /** Reads a Rangecraft CSV into one string; velocity unit from the header brackets. */
+    parse: (text: string, options: ParseChronoOptions) => parseRangecraft(text, withoutFormatOptions(options)),
+  },
+  {
+    id: 'rangecraft-xlsx',
+    name: 'Athlon Rangecraft workbook',
+    reads: 'workbook',
+    /** True when a worksheet row is a Rangecraft header row. */
+    detect: (book: Workbook) => anyRow(book, isRangecraftHeader),
+    /** Reads a Rangecraft workbook into one string per worksheet; `date` (`YYYY-MM-DD`) is the session date. */
+    parse: (book: Workbook, options: ParseChronoOptions) =>
+      parseRangecraftWorkbook(book, { ...withoutFormatOptions(options), date: options.date }),
+  },
+  {
+    id: 'shotmarker-csv',
+    name: 'ShotMarker CSV',
+    reads: 'text',
+    /** True when a row is a column header row with `tags` and a velocity column. */
+    detect: isShotMarker,
+    /** Reads a ShotMarker export into one string per string with velocities; `date` (`YYYY-MM-DD`) keeps one day. */
+    parse: (text: string, options: ParseChronoOptions) =>
+      parseShotMarker(text, { ...withoutFormatOptions(options), date: options.date }),
+  },
+  {
     id: 'delimited',
     name: 'delimited text with a column mapping',
     reads: 'text',
@@ -197,10 +256,15 @@ export type ChronoFormatId =
   | 'shotview-xlsx'
   | 'rangefoundry-csv'
   | 'labradar-csv'
+  | 'magnetospeed-csv'
+  | 'prochrono-csv'
+  | 'rangecraft-csv'
+  | 'rangecraft-xlsx'
+  | 'shotmarker-csv'
   | 'delimited'
 
 /** The id of a chronograph format that reads a workbook. */
-export type WorkbookFormatId = 'shotview-xlsx'
+export type WorkbookFormatId = 'shotview-xlsx' | 'rangecraft-xlsx'
 
 /**
  * The format of a chronograph export, told by its shape, or null when none matches.

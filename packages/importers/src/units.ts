@@ -8,14 +8,22 @@ import { parseNumber } from './text.ts'
 /** A velocity unit the importers recognize. Parsed velocities are stored in m/s. */
 export type VelocityUnit = 'ft/s' | 'm/s' | 'km/h' | 'mph'
 
-/** `fps`, `ft/s`, `mps`, `m/s`, `kph`, `km/h` or `mph` in any case, else undefined. */
+const unitNames: Record<string, VelocityUnit> = {
+  fps: 'ft/s',
+  'ft/s': 'ft/s',
+  'ft/sec': 'ft/s',
+  mps: 'm/s',
+  'm/s': 'm/s',
+  'm/sec': 'm/s',
+  kph: 'km/h',
+  'km/h': 'km/h',
+  mph: 'mph',
+}
+
+/** `fps`, `ft/s`, `ft/sec`, `mps`, `m/s`, `m/sec`, `kph`, `km/h` or `mph` in any case, else undefined. */
 export function parseVelocityUnit(text: string | undefined): VelocityUnit | undefined {
   const t = text?.trim().toLowerCase()
-  if (t === 'fps' || t === 'ft/s') return 'ft/s'
-  if (t === 'mps' || t === 'm/s') return 'm/s'
-  if (t === 'kph' || t === 'km/h') return 'km/h'
-  if (t === 'mph') return 'mph'
-  return undefined
+  return t !== undefined && Object.hasOwn(unitNames, t) ? unitNames[t] : undefined
 }
 
 // m/s per unit; the customary ones from the conversion table
@@ -27,7 +35,7 @@ const toMps: Record<VelocityUnit, number> = {
 }
 
 /** `x` rounded to 1e-6, which drops binary float noise of a unit conversion. */
-const roundToMillionths = (x: number) => Math.round(x * 1e6) / 1e6
+export const roundToMillionths = (x: number): number => Math.round(x * 1e6) / 1e6
 
 /** Throws when the caller names a unit other than the recognized `unit` the file names as `text`. */
 function checkCallerUnit(text: string, unit: VelocityUnit, options: { velocityUnit?: VelocityUnit | undefined }): void {

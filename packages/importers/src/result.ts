@@ -33,6 +33,8 @@ export interface SessionCandidate {
     note?: string | undefined
     bulletMass?: QuantityValue | undefined
     sourceFile?: string | undefined
+    /** The weather at the string that the file gives. */
+    conditions?: ChronoSession['strings'][number]['conditions']
   }[]
   note?: string
   provenance: { kind: 'measured'; sources: [{ title?: string; sha256?: string; note?: string }] }
