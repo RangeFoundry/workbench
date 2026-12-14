@@ -199,7 +199,6 @@ export function convert(
     const manufacturer = makerId(p.mname)
     const stated = (makers.published[p.mname] ?? []).filter((s) => p.descr.includes(s.phrase))
     const fromMaker = new Set(stated.flatMap((s) => s.fields))
-    const fromGuide = fromMaker.has('bulkDensity')
     const bulkDensity = { value: exact(p.pcd / 1000) }
     const base = stated.find((s) => s.fields.includes('propellantBase'))?.phrase.match(propellantBaseWord)?.[1] as
       | Powder['propellantBase']
@@ -210,7 +209,7 @@ export function convert(
       manufacturer,
       name: p.lotid ? `${p.pname} (${p.lotid})` : p.pname,
       ...(base && { propellantBase: base }),
-      ...(fromGuide && { bulkDensity }),
+      ...(fromMaker.has('bulkDensity') && { bulkDensity }),
       ...(fromMaker.has('heatOfExplosion') && { heatOfExplosion: { value: exact(p.Qex * 1000) } }),
       ...(shotshell && { scope: ['shotgun' as const] }),
       sourceModel: {
@@ -220,7 +219,7 @@ export function convert(
         heat: { value: exact(p.Qex * 1000) },
         gamma: p.k,
         density: { value: exact(p.pc / 1000) },
-        ...(!fromGuide && { bulkDensity }),
+        ...(!fromMaker.has('bulkDensity') && { bulkDensity }),
         referenceTemperature: { value: exact(p.pt + 273.15) },
         quality: p.Qlty,
       },
