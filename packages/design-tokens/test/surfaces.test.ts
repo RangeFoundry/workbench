@@ -55,24 +55,24 @@ const pages: Record<Scheme | 'print', typeof light & { mantine: Scheme }> = {
 }
 
 /** The page color and its text of a page with `set`. */
-const ground = (set: Variables) => [resolve(set, '--page'), resolve(set, '--ink')]
+const ground = (set: Variables) => [resolve(set, '--surface'), resolve(set, '--ink')]
 
 const steps = ['xs', 'sm', 'md', 'lg', 'xl']
 /** One role per row, as Mantine, the device page (tokens.css alone), Docusaurus and BuildGuide name it. */
 const roles: (string | undefined)[][] = [
-  ['--mantine-color-body', '--page', '--ifm-background-color', '--ag-page'],
+  ['--mantine-color-body', '--surface', '--ifm-background-color', '--ag-page'],
   ['--mantine-color-text', '--ink', '--ifm-font-color-base', '--ag-ink'],
   ['--mantine-color-bright', '--ink', '--ifm-heading-color', '--ag-text'],
   ['--mantine-color-dimmed', '--muted', '--ifm-font-color-secondary', '--ag-muted'],
-  ['--mantine-color-anchor', '--link', '--ifm-link-color', undefined],
+  ['--mantine-color-anchor', '--ink', '--ifm-link-color', undefined],
   ['--mantine-primary-color-filled', '--accent', '--ifm-color-primary', '--ag-primary'],
   ['--mantine-primary-color-filled-hover', '--accent-hover', undefined, '--ag-primary-hover'],
   ['--mantine-primary-color-light', '--accent-tint', undefined, '--ag-row-selected'],
   ['--mantine-primary-color-contrast', '--on-accent', undefined, undefined],
   ['--mantine-color-default-hover', '--surface-alt', '--ifm-hover-overlay', '--ag-control-hover'],
   ['--mantine-color-default-border', '--control-line', '--ifm-color-emphasis-500', '--ag-control-line'],
-  ['--mantine-color-error', '--error-text', undefined, undefined],
-  [undefined, '--surface', '--ifm-background-surface-color', '--ag-surface'],
+  ['--mantine-color-error', '--danger', undefined, undefined],
+  [undefined, '--surface-alt', '--ifm-background-surface-color', '--ag-surface'],
   ['--mantine-radius-default', '--radius-default', undefined, undefined],
   ...steps.map((step) => [`--mantine-spacing-${step}`, `--space-${step}`]),
   ...steps.map((step) => [`--mantine-font-size-${step}`, `--font-size-${step}`]),

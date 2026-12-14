@@ -77,5 +77,6 @@
 @import "./styles/record-panels.css";
 @import "./styles/workbench-ladder.css";
 @import "./side-pane.css";
+@import "@rangefoundry/design-tokens/fonts.css";
 @import "./platform/fonts/fonts.css";
 @import "./theme.css";

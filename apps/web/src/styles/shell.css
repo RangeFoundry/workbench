@@ -147,16 +147,11 @@ html {
 }
 
 /* element defaults: in the base layer, below Mantine's (layers.css), so a Mantine component's
-   own styles and props win; quiet underlines, one page header, tabular figures */
+   own styles and props win; links in the text color, underlined, one page header, tabular figures */
 @layer base {
   a {
-    color: var(--link);
-    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    color: var(--ink);
     text-underline-offset: 0.18em;
-  }
-
-  a:hover {
-    text-decoration-color: currentColor;
   }
 
   main h1 {
@@ -220,7 +215,7 @@ input[type="range"] {
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -240,7 +235,7 @@ input[type="range"] {
   top: -4rem;
   padding: var(--space-xs) var(--space-sm);
   border: 1px solid var(--line);
-  background: var(--page);
+  background: var(--surface);
   white-space: nowrap;
 }
 
@@ -357,7 +352,6 @@ main .home-cards h3 {
 }
 
 .home-cards h3 a:hover {
-  color: var(--link);
   text-decoration: underline;
 }
 
@@ -576,7 +570,7 @@ td.nowrap {
   }
 
   .record tbody tr:nth-child(even) > :is(td, th) {
-    background: var(--surface);
+    background: var(--surface-alt);
   }
 
   /* the sources band by document: a document with its page rows is one band */
@@ -585,7 +579,7 @@ td.nowrap {
   }
 
   .record .sources tbody:nth-of-type(even) > tr > :is(td, th) {
-    background: var(--surface);
+    background: var(--surface-alt);
   }
 }
 

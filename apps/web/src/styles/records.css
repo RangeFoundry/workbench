@@ -177,7 +177,7 @@ main .record-sources .sources th.source-page {
 }
 
 .hash-copy:hover {
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 /* a short hash on screen, the full one in the tooltip, in the text and in print */
@@ -556,7 +556,7 @@ main :is(.symbol-table, .coefficient-table, .record-sources .sources) {
       position: sticky;
       left: 0;
       z-index: 1;
-      background: var(--page);
+      background: var(--surface);
     }
   }
 }
@@ -780,10 +780,10 @@ td:has(> .confidence-mark) > .field-note {
 @media screen {
   .side-body > .scroll {
     background:
-      linear-gradient(var(--page) 30%, color-mix(in srgb, var(--page) 0%, transparent)) top / 100% 1.5rem no-repeat
-      local,
-      linear-gradient(color-mix(in srgb, var(--page) 0%, transparent), var(--page) 70%) bottom / 100% 1.5rem no-repeat
-      local,
+      linear-gradient(var(--surface) 30%, color-mix(in srgb, var(--surface) 0%, transparent)) top / 100% 1.5rem
+      no-repeat local,
+      linear-gradient(color-mix(in srgb, var(--surface) 0%, transparent), var(--surface) 70%) bottom / 100% 1.5rem
+      no-repeat local,
       radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--muted) 35%, transparent), transparent) top / 100%
       0.5rem no-repeat scroll,
       radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--muted) 35%, transparent), transparent) bottom
@@ -1017,7 +1017,7 @@ td:has(> .confidence-mark) > .field-note {
   gap: var(--space-2xs);
   padding: var(--space-2xs) var(--space-xs);
   border: 1px solid var(--line);
-  background: var(--page);
+  background: var(--surface);
 }
 
 .fact-icon {

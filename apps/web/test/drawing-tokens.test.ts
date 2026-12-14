@@ -32,8 +32,8 @@ describe('drawing tokens', () => {
     ['light', light],
     ['dark', dark],
   ] as const)
-    it(`reaches 3:1 for every line and 4.5:1 for the text against --page in ${theme}`, () => {
-      const bg = tokens.get('--page') as string
+    it(`reaches 3:1 for every line and 4.5:1 for the text against --surface in ${theme}`, () => {
+      const bg = tokens.get('--surface') as string
       for (const line of ['--draw-outline', '--draw-edge', '--draw-rule', '--draw-ext'])
         expect(ratio(tokens.get(line) as string, bg), line).toBeGreaterThanOrEqual(3)
       expect(ratio(tokens.get('--draw-text') as string, bg)).toBeGreaterThanOrEqual(4.5)
@@ -44,11 +44,12 @@ describe('drawing tokens', () => {
     ['light', light],
     ['dark', dark],
   ] as const)
-    it(`gives every chart series 3:1 against the chart background (--page) in ${theme}`, () => {
-      const bg = tokens.get('--page') as string
-      for (let k = 1; k <= 6; k++)
-        expect(ratio(tokens.get(`--series-${k}`) as string, bg), `--series-${k}`).toBeGreaterThanOrEqual(3)
-    })
+    for (const surface of ['--surface', '--surface-alt'])
+      it(`gives every chart series 3:1 against the chart background ${surface} in ${theme}`, () => {
+        const bg = tokens.get(surface) as string
+        for (let k = 1; k <= 6; k++)
+          expect(ratio(tokens.get(`--series-${k}`) as string, bg), `--series-${k}`).toBeGreaterThanOrEqual(3)
+      })
   // Mantine's disabled fills: gray-2 in light, dark-6 in dark
   for (const [theme, tokens, fill] of [
     ['light', light, '#e9ecef'],
@@ -73,23 +74,37 @@ describe('drawing tokens', () => {
     ['dark', dark],
   ] as const)
     it(`gives each message variant 4.5:1 for its text on its fill in ${theme}`, () => {
-      for (const variant of ['info', 'warn', 'error'])
+      for (const [variant, text] of [
+        ['info', '--info-text'],
+        ['warn', '--warn-text'],
+        ['error', '--danger'],
+      ])
         expect(
-          ratio(tokens.get(`--${variant}-text`) as string, tokens.get(`--${variant}-fill`) as string),
+          ratio(tokens.get(text) as string, tokens.get(`--${variant}-fill`) as string),
           variant,
         ).toBeGreaterThanOrEqual(4.5)
     })
-  // the page and the panels, cards and table heads that sit on --surface
+  // the page and the panels, cards and table heads that sit on --surface-alt
   for (const [theme, tokens] of [
     ['light', light],
     ['dark', new Map([...light, ...dark])],
   ] as const)
-    for (const surface of ['--page', '--surface'])
+    for (const surface of ['--surface', '--surface-alt'])
       it(`gives text 4.5:1, the focus ring and the field border 3:1 on ${surface} in ${theme}`, () => {
         const ground = tokens.get(surface) as string
-        for (const text of ['--ink', '--muted', '--link', '--standard-cip', '--error-text', '--warn-text'])
+        for (const text of [
+          '--ink',
+          '--muted',
+          '--accent-hover',
+          '--standard-cip',
+          '--danger',
+          '--warn-text',
+          '--series-1-text',
+          '--series-2-text',
+          '--series-3-text',
+        ])
           expect(ratio(tokens.get(text) as string, ground), text).toBeGreaterThanOrEqual(4.5)
-        for (const edge of ['--accent', '--control-line'])
+        for (const edge of ['--accent', '--focus', '--control-line'])
           expect(ratio(tokens.get(edge) as string, ground), edge).toBeGreaterThanOrEqual(3)
       })
   it('gives shot groups the light chart series colors', () => {

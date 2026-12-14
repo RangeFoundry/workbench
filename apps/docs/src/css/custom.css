@@ -1,6 +1,7 @@
-/* the palette and its Infima mapping from @rangefoundry/design-tokens, then the math of the model pages with its fonts */
+/* the palette, its Infima mapping and the Albert Sans font from @rangefoundry/design-tokens, then the math of the model pages with its fonts */
 @import "@rangefoundry/design-tokens/tokens.css";
 @import "@rangefoundry/design-tokens/docusaurus.css";
+@import "@rangefoundry/design-tokens/fonts.css";
 @import "katex/dist/katex.min.css";
 
 /* the two entry cards of the overview */

@@ -7,7 +7,7 @@ const css = (light: string, dark: string) =>
 it('passes when every literal light token has a dark value', () => {
   expect(
     tokensWithoutDark(
-      css('  /* a; b: c } */\n  --hair: #e3e7ec;\n  --draw-fill: var(--page);', '    --hair: #2a2f37;'),
+      css('  /* a; b: c } */\n  --hair: #e3e7ec;\n  --draw-fill: var(--surface);', '    --hair: #2a2f37;'),
     ),
   ).toEqual([])
 })

@@ -55,7 +55,7 @@ export function RateBar({
       {low !== undefined && high !== undefined && (
         <line x1={x(domain, low)} x2={x(domain, high)} y1="14" y2="14" stroke="var(--muted)" strokeWidth="2" />
       )}
-      <circle cx={x(domain, mean)} cy="14" r="4" fill="var(--link)" stroke="var(--page)" strokeWidth="2" />
+      <circle cx={x(domain, mean)} cy="14" r="4" fill="var(--accent-hover)" stroke="var(--surface)" strokeWidth="2" />
     </svg>
   )
 }

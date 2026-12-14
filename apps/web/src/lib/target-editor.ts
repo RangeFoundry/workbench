@@ -126,7 +126,21 @@ export const withoutRegions = <S extends Pick<TargetSheet, 'groups'>>(sheet: S):
 })
 
 /** Group colors in order of creation: the light chart series colors (`--series-*`). */
-export const groupColours = ['#2a78d6', '#e8642f', '#19a371', '#c18300', '#e2608f', '#7c4dcc']
+export const groupColours = ['#2a78d6', '#de602d', '#18996a', '#b67b00', '#d85c89', '#7c4dcc']
+
+/** The group color a sheet saved before palette version 2 stored, by the series color that replaced it. */
+const retiredColours: Record<string, string> = {
+  '#e8642f': '#de602d',
+  '#19a371': '#18996a',
+  '#c18300': '#b67b00',
+  '#e2608f': '#d85c89',
+}
+
+/** A stored group color as drawn and chosen: a series color in lowercase, a retired one as its successor. */
+export const groupColour = (colour: string) => {
+  const c = colour.toLowerCase()
+  return retiredColours[c] ?? (groupColours.includes(c) ? c : colour)
+}
 
 export function newGroup(sheet: TargetSheet, id: string, distance: number, i18n: I18n): ShotGroup {
   const n = sheet.groups.length + 1

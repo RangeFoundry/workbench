@@ -7,6 +7,7 @@ import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import { keyReadouts } from '../lib/group-readouts.ts'
 import { groupAttach } from '../lib/ladder-records.ts'
 import { shortcutLabel } from '../lib/shortcuts.ts'
+import { groupColour } from '../lib/target-editor.ts'
 import { controlSize } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/target-editor-layout.json' with { type: 'json' }
 import { FileMenu, FileMenuPlaceholder } from './file-menu.tsx'
@@ -158,7 +159,7 @@ function BottomSheet({ ed }: { ed: Ed }) {
         aria-controls={`${uid}-sheet`}
         onClick={() => setSheetOpen((o) => !o)}
       >
-        {group && <span className="swatch" style={{ background: group.colour }} aria-hidden="true" />}
+        {group && <span className="swatch" style={{ background: groupColour(group.colour) }} aria-hidden="true" />}
         <span className="strip-text">{summaryLine}</span>
         {sheetOpen ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronUp size={16} aria-hidden="true" />}
         <span className="visually-hidden">

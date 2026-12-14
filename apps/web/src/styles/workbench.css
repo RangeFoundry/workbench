@@ -81,7 +81,7 @@
 .limit-key {
   flex: none;
   width: 1.125rem;
-  border-top: 2px dashed var(--error-text);
+  border-top: 2px dashed var(--danger);
 }
 
 .chart-tooltip dl {
@@ -152,7 +152,7 @@
 }
 
 .readout-limits:is(:hover, :focus-visible) {
-  color: var(--link);
+  color: var(--accent-hover);
   text-decoration: underline;
 }
 
@@ -174,7 +174,7 @@
 
 .readout-limits:hover,
 .readout-limits:focus-visible {
-  color: var(--link);
+  color: var(--accent-hover);
 }
 
 .readouts > div[title] > dt {
@@ -247,7 +247,7 @@
 }
 
 .field-flag-record {
-  color: var(--link);
+  color: var(--accent-hover);
 }
 
 .field-flag-exceeded {
@@ -266,7 +266,7 @@
 }
 
 .field-action {
-  color: var(--link);
+  color: var(--accent-hover);
 }
 
 .field-unit-switch {
@@ -287,12 +287,12 @@
 }
 
 .field-unit-switch:hover {
-  background: var(--surface-alt);
+  background: var(--surface);
 }
 
 .field-unit-switch:hover,
 .field-unit-switch:focus-visible {
-  color: var(--link);
+  color: var(--accent-hover);
 }
 
 .segment-label {
@@ -366,7 +366,7 @@
 .readouts > div {
   padding: var(--space-xs) var(--space-xs);
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 .readouts dt {
@@ -435,7 +435,7 @@
   margin-top: var(--space-md);
   padding: var(--space-xs) var(--space-sm);
   border: 1px solid var(--line);
-  background: var(--page);
+  background: var(--surface);
 }
 
 .workspace-bar > span {
@@ -764,7 +764,7 @@
     top: 0;
     z-index: 1;
     padding: var(--space-2xs) 0;
-    background: var(--page);
+    background: var(--surface);
   }
 }
 

@@ -70,7 +70,7 @@ export function MeasuredTraceControl({
         </>
       )}
       {error && (
-        <Text size="sm" c="var(--error-text)" role="alert">
+        <Text size="sm" c="var(--danger)" role="alert">
           {error}
         </Text>
       )}

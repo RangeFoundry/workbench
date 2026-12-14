@@ -60,18 +60,25 @@
 .mantine-Checkbox-input:not(:checked, :disabled, [data-indeterminate], [data-error]),
 .mantine-Radio-radio:not(:checked, :disabled, [data-error]) {
   border-color: var(--control-line);
-  background-color: var(--page);
+  background-color: var(--surface);
 }
 
 /* Input edges are control edges (3:1) on the page color; Mantine's error and focus edges still win */
 [data-mantine-color-scheme] .mantine-Input-wrapper[data-variant="default"] {
   --input-bd: var(--control-line);
-  --input-bg: var(--page);
+  --input-bg: var(--surface);
+}
+
+/* Mantine's focus ring in the focus color instead of the accent */
+.mantine-focus-auto:focus-visible,
+.mantine-focus-always:focus,
+.mantine-Switch-input:focus-visible + .mantine-Switch-track {
+  outline-color: var(--focus);
 }
 
 /* A focus ring outside the field, visible at the 24 px field too */
 .mantine-Input-input:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -81,7 +88,7 @@
   flex-direction: column;
   min-height: 0;
   border-inline-end: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 .ui-rail-brand {
@@ -138,6 +145,11 @@
   background: var(--surface-alt);
 }
 
+/* the rail is on --surface-alt itself, so its hover steps back to the page color */
+:where(.ui-rail) .ui-nav-item:hover {
+  background: var(--surface);
+}
+
 .ui-nav-item span {
   max-width: 100%;
   /* the rail's labels are one word each: a break only where a word cannot fit */
@@ -161,7 +173,7 @@
 }
 
 .ui-nav-item:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
 
