@@ -1,7 +1,7 @@
 {
   "name": "design-tokens",
   "version": "2025.10",
-  "description": "The Brand palette, version 1, in a light and a dark scheme, and the sizes for a fine and a coarse pointer.",
+  "description": "The RangeFoundry palette, version 2, in a light and a dark scheme, and the sizes for a fine and a coarse pointer.",
   "sets": {
     "base": { "sources": [{ "$ref": "base.tokens.json" }] }
   },

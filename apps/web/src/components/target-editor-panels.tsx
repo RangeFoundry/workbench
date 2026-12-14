@@ -21,7 +21,7 @@ import { withoutBulls } from '../lib/face-sheet.ts'
 import { typedFieldValue } from '../lib/field-spec.ts'
 import { freeId } from '../lib/firearm.ts'
 import { nth } from '../lib/nth.ts'
-import { groupColours, newGroup } from '../lib/target-editor.ts'
+import { groupColour, groupColours, newGroup } from '../lib/target-editor.ts'
 import type { Point } from '../lib/target-geometry.ts'
 import { controlSize } from '../lib/theme.ts'
 import { withUnit } from '../lib/units.ts'
@@ -404,20 +404,21 @@ export function ScalePanel({ ed }: { ed: Ed }) {
 /** The colors offered: the series colors and a stored color that is not one of them. */
 function coloursOf(group: ShotGroup | undefined, i18n: I18n) {
   if (!group) return []
+  const colour = groupColour(group.colour)
   return [
     ...groupColours.map((c, i) => {
       const name = colourNames[i]
       return { value: c, label: name ? i18n._(name) : c }
     }),
-    ...(groupColours.includes(group.colour)
+    ...(groupColours.includes(colour)
       ? []
       : [
           {
-            value: group.colour,
+            value: colour,
             label: i18n._({
               id: 'targetEditor.colorName',
               message: 'Color {color}',
-              values: { color: group.colour },
+              values: { color: colour },
             }),
           },
         ]),
@@ -502,7 +503,7 @@ export function GroupPanel({ ed }: { ed: Ed }) {
           <div className="group-list">
             {sheet.groups.map((g) => (
               <Radio.Card key={g.id} value={g.id} className="group-item" withBorder={false}>
-                <span className="swatch" style={{ background: g.colour }} aria-hidden="true" />
+                <span className="swatch" style={{ background: groupColour(g.colour) }} aria-hidden="true" />
                 <span className="group-name">{g.name}</span>
                 <span className="group-count">
                   {plainNumber(g.shots.filter((s) => !s.excluded).length)}
@@ -532,7 +533,7 @@ export function GroupPanel({ ed }: { ed: Ed }) {
             className="colour-row"
             size={controlSize.row.input}
             name={`${uid}-colour`}
-            value={group.colour}
+            value={groupColour(group.colour)}
             onChange={(colour) => onGroup((g) => ({ ...g, colour }), `color ${group.id}`)}
           >
             <Flex wrap="wrap" justify="flex-end">
@@ -546,7 +547,7 @@ export function GroupPanel({ ed }: { ed: Ed }) {
                   withBorder={false}
                 >
                   <ColorSwatch component="span" color={c.value} size={16}>
-                    {c.value === group.colour && <Check size={10} color="#fff" aria-hidden="true" />}
+                    {c.value === groupColour(group.colour) && <Check size={10} color="#fff" aria-hidden="true" />}
                   </ColorSwatch>
                 </Radio.Card>
               ))}

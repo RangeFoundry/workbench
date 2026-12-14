@@ -573,7 +573,7 @@ export function PowderDesigner() {
                 />
               ))}
               {fittedError && (
-                <Text fz="sm" c="var(--error-text)">
+                <Text fz="sm" c="var(--danger)">
                   {fittedError}
                 </Text>
               )}

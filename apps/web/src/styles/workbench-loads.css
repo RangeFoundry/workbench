@@ -17,7 +17,7 @@
 
 /* the chart's keyboard stop is hidden: its focus shows on the chart */
 .echart:has(> .echart-keys:focus-visible) > [role="img"] {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
 }
 
 /* visually hidden like .visually-hidden (without its margin, border and padding); each selector keeps
@@ -104,12 +104,12 @@
   min-height: 2rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-default);
-  background: var(--surface-alt);
+  background: var(--surface);
 }
 
 .load-tab[data-active] {
   border-color: var(--accent);
-  background: var(--surface);
+  background: var(--surface-alt);
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 
@@ -178,15 +178,15 @@
   height: 1.25rem;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: var(--surface);
+  background: var(--surface-alt);
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
 }
 
 /* unsaved changes: a dot on the number, so no text moves */
 .load-switch[data-unsaved] .load-index {
-  border-color: var(--link);
-  box-shadow: inset 0 0 0 1px var(--link);
+  border-color: var(--accent-hover);
+  box-shadow: inset 0 0 0 1px var(--accent-hover);
 }
 
 /* the rename field covers the start of the strip, which keeps its width; its hint hangs under it */
@@ -212,7 +212,7 @@
   padding: 0 var(--space-2xs);
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
-  background: var(--surface);
+  background: var(--surface-alt);
   border-radius: var(--radius-default);
 }
 
@@ -224,7 +224,7 @@
   font: inherit;
   background: var(--mantine-color-body);
   border: 0;
-  outline: 2px solid var(--link);
+  outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
 
@@ -328,7 +328,7 @@
 }
 
 .load-row[data-active] {
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 .load-row-name {
@@ -351,7 +351,7 @@
   display: inline-flex;
   flex: none;
   width: 0.875rem;
-  color: var(--link);
+  color: var(--accent-hover);
 }
 
 .load-row-title {
@@ -366,7 +366,7 @@
   flex: none;
   width: 0.4rem;
   height: 0.4rem;
-  background: var(--link);
+  background: var(--accent-hover);
   border-radius: 50%;
 }
 
@@ -449,7 +449,7 @@
   font: inherit;
   font-size: var(--mantine-font-size-sm);
   background: var(--mantine-color-body);
-  border: 1px solid var(--link);
+  border: 1px solid var(--accent-hover);
 }
 
 .saved-loads .saved-open[aria-current] {

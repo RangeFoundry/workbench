@@ -141,7 +141,7 @@
     z-index: 3;
     order: -1;
     border-bottom: 1px solid var(--line);
-    background: var(--page);
+    background: var(--surface);
   }
 
   .designer .workspace-scroll {
@@ -354,7 +354,7 @@
   bottom: var(--app-shell-footer-offset, 0px);
   z-index: 2;
   margin: var(--space-2xs) 0 0;
-  background: var(--page);
+  background: var(--surface);
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
 }
@@ -397,7 +397,7 @@
     position: sticky;
     top: 0;
     z-index: 3;
-    background: var(--page);
+    background: var(--surface);
   }
 
   html:has(.designer .prop-form > .designer-start) {
@@ -411,7 +411,7 @@
     position: sticky;
     top: 0;
     z-index: 3;
-    background: var(--page);
+    background: var(--surface);
   }
 
   .designer .prop-form:has(> .designer-start) .side-head {
@@ -440,7 +440,7 @@
 }
 
 .side-head {
-  background: var(--page);
+  background: var(--surface);
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
@@ -493,7 +493,7 @@
 }
 
 .face-head {
-  background: var(--page);
+  background: var(--surface);
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
@@ -553,7 +553,7 @@
 }
 
 .powder-head {
-  background: var(--page);
+  background: var(--surface);
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
@@ -811,7 +811,7 @@
   }
 
   .sheet tbody tr:nth-child(even) > td {
-    background: var(--surface);
+    background: var(--surface-alt);
   }
 
   /* the badge would shrink to an ellipsis in a narrow column */
@@ -935,8 +935,8 @@
 }
 
 .flag-sourced {
-  border-color: var(--link);
-  color: var(--link);
+  border-color: var(--accent-hover);
+  color: var(--accent-hover);
 }
 
 .flag-approximate {

@@ -17,9 +17,7 @@
       "entry": ["src/index.ts"]
     },
     "packages/ui": {
-      "entry": ["src/index.ts", "test/message-ids.ts"],
-      // css/base.css imports it, and knip reads no CSS
-      "ignoreDependencies": ["@fontsource-variable/inter"]
+      "entry": ["src/index.ts", "test/message-ids.ts"]
     },
     "packages/statistics": {
       "entry": ["src/index.ts"]

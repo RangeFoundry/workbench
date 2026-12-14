@@ -7,19 +7,19 @@
   --info-text: #0a3f9c;
   --error-fill: #fdecea;
   /* burn-rate chart series, slots 1 to 6 (apps/docs/docs/models/interior-burn-forms.md); each slot
-     also has a dash pattern; light steps at least 3:1 against --page, the chart background
+     also has a dash pattern; light steps at least 3:1 against --surface and --surface-alt, the chart backgrounds
      (test/drawing-tokens.test.ts) */
   --series-1: #2a78d6;
-  --series-2: #e8642f;
-  --series-3: #19a371;
-  --series-4: #c18300;
-  --series-5: #e2608f;
+  --series-2: #de602d;
+  --series-3: #18996a;
+  --series-4: #b67b00;
+  --series-5: #d85c89;
   --series-6: #7c4dcc;
   --hair: #e3e7ec;
   --grid: #e6e9ee;
   --series-1-text: #1f66bf;
   --series-2-text: #b8400f;
-  --series-3-text: #0f7a54;
+  --series-3-text: #0f7953;
   --gas: #e8590c;
   --copper: #b8693e;
   --copper-hi: #efc09e;
@@ -33,26 +33,26 @@
   --draw-ext: #808080;
   --draw-steel: #e4e6e8;
   --draw-gap: #d3e3f3;
-  --draw-fill: var(--page);
+  --draw-fill: var(--surface);
   --draw-flag: var(--warn-text);
-  --draw-highlight: var(--link);
+  --draw-highlight: var(--accent-hover);
   --draw-bullet: #f0d6bd;
-  /* standard badges: text colors at least 4.5:1 on --page and --surface */
+  /* standard badges: text colors at least 4.5:1 on --surface and --surface-alt */
   --standard-cip: #0a4fa8;
   /* Mantine reads the same tokens, so its components follow the theme and print light */
-  --mantine-color-body: var(--page);
+  --mantine-color-body: var(--surface);
   --mantine-color-text: var(--ink);
   --mantine-color-dimmed: var(--muted);
   /* placeholders: Mantine's pale default gives about 2:1, and some fields are named by theirs alone */
   --mantine-color-placeholder: var(--muted);
   --input-placeholder-color: var(--muted);
-  --mantine-color-anchor: var(--link);
-  --mantine-color-default: var(--page);
+  --mantine-color-anchor: var(--ink);
+  --mantine-color-default: var(--surface);
   --mantine-color-default-hover: var(--surface-alt);
   --mantine-color-default-color: var(--ink);
   --mantine-color-default-border: var(--control-line);
   /* field errors: Mantine's red gives about 3.3:1 on white */
-  --mantine-color-error: var(--error-text);
+  --mantine-color-error: var(--danger);
   /* disabled text: Mantine's grey gives about 1.8:1 on its disabled fill */
   --mantine-color-disabled-color: var(--muted);
 }

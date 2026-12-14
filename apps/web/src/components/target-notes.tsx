@@ -6,7 +6,7 @@ import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import type { Translator } from '../i18n/translate.ts'
 import { nth } from '../lib/nth.ts'
-import { type Frame, screenNudge, targetToView, viewToTarget } from '../lib/target-editor.ts'
+import { type Frame, groupColour, screenNudge, targetToView, viewToTarget } from '../lib/target-editor.ts'
 import type { Point } from '../lib/target-geometry.ts'
 import { groupStatisticsOf } from '../lib/target-groups.ts'
 import { notePlaceholders, readoutUnitName, resolveNote } from '../lib/target-notes.ts'
@@ -86,7 +86,8 @@ export function NotesLayer({
         const lines = nth(texts, i).split('\n')
         const w = Math.max(...lines.map((l) => l.length), 1) * 0.6 * font + 2 * pad
         const h = lines.length * 1.25 * font + 2 * pad
-        const colour = groups.find((g) => g.id === n.group)?.colour
+        const stored = groups.find((g) => g.id === n.group)?.colour
+        const colour = stored && groupColour(stored)
         return (
           <g
             key={n.id}

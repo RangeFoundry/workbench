@@ -1,5 +1,6 @@
 import { localStorageColorSchemeManager, mantineHtmlProps } from '@mantine/core'
 import { colors } from '@rangefoundry/design-tokens'
+import albertSans from '@rangefoundry/design-tokens/fonts/albert-sans-latin-wght-normal.woff2?url'
 import { UiProvider } from '@rangefoundry/ui'
 import uiCss from '@rangefoundry/ui/ui.css?url'
 import { createRootRoute, HeadContent, Outlet, Scripts, useRouter, useRouterState } from '@tanstack/react-router'
@@ -12,8 +13,6 @@ import { startLanguage, useTranslation } from '../i18n/language.ts'
 import { linguiOf } from '../i18n/lingui.ts'
 import { decimalMark } from '../i18n/number.ts'
 import { colorSchemeKey, colorSchemeScript, iconDefaults } from '../lib/theme.ts'
-import interRegular from '../platform/fonts/Inter-Regular.woff2?url'
-import interSemiBold from '../platform/fonts/Inter-SemiBold.woff2?url'
 import { uiFont } from '../platform/fonts/ui.ts'
 import { registerServiceWorker } from '../platform/service-worker.ts'
 import appCss from '../styles.css?url'
@@ -36,23 +35,23 @@ export const Route = createRootRoute({
         name: 'description',
         content: 'A ballistics database with interior and exterior ballistics simulations.',
       },
-      // the window bar of the installed app follows the system theme (--page of the tokens)
-      { name: 'theme-color', media: '(prefers-color-scheme: light)', content: colors.light.page },
-      { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: colors.dark.page },
+      // the window bar of the installed app follows the system theme (--surface of the tokens)
+      { name: 'theme-color', media: '(prefers-color-scheme: light)', content: colors.light.surface },
+      { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: colors.dark.surface },
       ...socialImage,
     ],
     links: [
       // ui's own rules before the app's: the app's styles bring Mantine's in cascade layers, the tokens and the font
       { rel: 'stylesheet', href: uiCss },
       { rel: 'stylesheet', href: appCss },
-      // the UI faces load before the first paint: a swap after it shifts the text
-      ...[interRegular, interSemiBold].map((href) => ({
+      // the UI face loads before the first paint: a swap after it shifts the text
+      {
         rel: 'preload',
-        href,
+        href: albertSans,
         as: 'font',
         type: 'font/woff2',
         crossOrigin: 'anonymous' as const,
-      })),
+      },
       { rel: 'manifest', href: `${base}manifest.webmanifest` },
       { rel: 'icon', href: `${base}icon.png`, type: 'image/png', sizes: '512x512' },
       {

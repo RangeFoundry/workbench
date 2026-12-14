@@ -347,7 +347,7 @@
   height: var(--field-height);
   min-height: var(--field-height);
   padding-inline: revert-layer;
-  background: var(--page);
+  background: var(--surface);
   text-align: left;
 }
 
@@ -372,7 +372,7 @@
   width: 100%;
   padding-inline: revert-layer;
   border-color: var(--line);
-  background: var(--page);
+  background: var(--surface);
   text-align: left;
 }
 
@@ -506,7 +506,7 @@
   padding: var(--space-2xs) var(--space-xs);
   overflow: visible;
   border: 1px solid var(--mantine-color-error);
-  background: var(--page);
+  background: var(--surface);
   box-shadow: var(--mantine-shadow-sm);
   font-size: var(--mantine-font-size-xs);
   white-space: normal;
@@ -554,7 +554,7 @@
      table cells (no lone bottom rule) */
   .workbench .workspace-inputs :is(.panel-fields, .seating-slot, .embedded-calculator) .mantine-Input-input,
   .workbench .embedded-calculator .mantine-Input-input {
-    background: var(--page);
+    background: var(--surface);
   }
 
   .workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-Input-input:where(:not([data-error])),
@@ -701,7 +701,7 @@
   .workbench .panel-head .mantine-Input-input,
   .workbench .panel-head .mantine-Input-input:not(:focus) {
     border-color: var(--line);
-    background: var(--page);
+    background: var(--surface);
     font-size: var(--mantine-font-size-sm);
     font-weight: 400;
   }
@@ -739,8 +739,8 @@
 
   /* 2 px as the buttons' ring (WCAG 2.4.7) */
   .workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-Input-input:focus {
-    border-color: var(--accent);
-    outline: 2px solid var(--accent);
+    border-color: var(--focus);
+    outline: 2px solid var(--focus);
     outline-offset: -2px;
   }
 
@@ -913,7 +913,7 @@
   padding: var(--space-md);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 .settings-card h3 {
@@ -1426,13 +1426,13 @@
   }
 }
 .directory-filters > .sort-select .mantine-Input-input[placeholder]:not(:placeholder-shown) {
-  border-color: var(--link);
-  background: color-mix(in srgb, var(--link) 8%, var(--page));
+  border-color: var(--accent-hover);
+  background: color-mix(in srgb, var(--accent-hover) 8%, var(--surface));
 }
 
 /* its look is the Source button's: the page background and the text color, also as placeholder */
 .directory-filters > .sort-select .mantine-Input-input {
-  background: var(--page);
+  background: var(--surface);
   color: var(--ink);
 }
 

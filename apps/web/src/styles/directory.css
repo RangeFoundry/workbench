@@ -25,8 +25,8 @@
   gap: var(--space-2xs);
   max-width: 100%;
   padding: 0 var(--space-2xs) 0 var(--space-xs);
-  border: 1px solid var(--link);
-  background: color-mix(in srgb, var(--link) 8%, var(--page));
+  border: 1px solid var(--accent-hover);
+  background: color-mix(in srgb, var(--accent-hover) 8%, var(--surface));
   color: var(--ink);
   font-size: var(--mantine-font-size-xs);
 }
@@ -37,10 +37,10 @@
   white-space: nowrap;
 }
 
-/* a source choice or a phone's sort that is set: the link color's border over a tint */
+/* a source choice or a phone's sort that is set: the accent text color's border over a tint */
 .directory-filters > .source-filter[data-set] {
-  border-color: var(--link);
-  background: color-mix(in srgb, var(--link) 8%, var(--page));
+  border-color: var(--accent-hover);
+  background: color-mix(in srgb, var(--accent-hover) 8%, var(--surface));
 }
 
 /* the Sort of a phone and of a tablet's list box that hides columns */
@@ -65,7 +65,7 @@
 .list-skeleton-head {
   height: var(--size-control);
   border-bottom: 1px solid color-mix(in srgb, var(--muted) 55%, var(--line));
-  background: var(--surface);
+  background: var(--surface-alt);
 }
 
 .list-skeleton-row {
@@ -305,14 +305,14 @@
   text-align: right;
 }
 
-/* the sorted column: a link-colored rule under its head and a faint tint down the column */
+/* the sorted column: an accent rule under its head and a faint tint down the column */
 @media screen {
   .directory-table thead th[aria-sort] {
-    box-shadow: inset 0 -2px 0 var(--link);
+    box-shadow: inset 0 -2px 0 var(--accent-hover);
   }
 
   .directory-table col[data-sorted] {
-    background: color-mix(in srgb, var(--ink) 3%, var(--page));
+    background: color-mix(in srgb, var(--ink) 3%, var(--surface));
   }
 }
 
@@ -341,11 +341,11 @@
 }
 
 .directory-table tr[data-row]:hover {
-  background: var(--surface-alt);
+  background: var(--surface);
 }
 
-/* the name is the row's link: regular in the text color (bold on every row marks nothing), the link
-   color and an underline while the row is pointed at or focused, so 500 rows are not 500 blue
+/* the name is the row's link: regular in the text color (bold on every row marks nothing), an
+   underline while the row is pointed at or focused, so 500 rows are not 500
    underlines. A block, so a long name ends in its own cell and its box does not lie over the next
    cell's text */
 .directory-table td.name-cell a {
@@ -360,7 +360,6 @@
 
 .directory-table tr[data-row]:hover td.name-cell a,
 .directory-table td.name-cell a:focus-visible {
-  color: var(--link);
   text-decoration: underline;
 }
 
@@ -385,7 +384,7 @@
 .directory-table :is(th, td).sticky-end {
   position: sticky;
   right: 0;
-  background: var(--surface);
+  background: var(--surface-alt);
   box-shadow: inset 1px 0 0 var(--line);
 }
 
@@ -395,7 +394,7 @@
 }
 
 .directory-table tr[data-row]:hover > td.sticky-end {
-  background: var(--surface-alt);
+  background: var(--surface);
 }
 
 /* a group of rows ends: the heavier rule of the record's tables (the browser's own rows end before
@@ -405,17 +404,17 @@
 }
 
 @media screen {
-  /* mixed with the table's surface, not the grey page, so links and muted text keep 4.5:1 under the pointer */
+  /* mixed with the panel's surface, not the page, so muted text keeps 4.5:1 under the pointer */
   .directory-table tr[data-picked] {
-    background: color-mix(in srgb, var(--link) 12%, var(--surface));
+    background: color-mix(in srgb, var(--accent-hover) 12%, var(--surface-alt));
   }
 
   .directory-table tr[data-picked]:hover {
-    background: color-mix(in srgb, var(--link) 18%, var(--surface));
+    background: color-mix(in srgb, var(--accent-hover) 18%, var(--surface-alt));
   }
 
   .directory-table .select-cell input {
-    accent-color: var(--link);
+    accent-color: var(--accent-hover);
   }
 }
 
@@ -556,7 +555,7 @@
 }
 
 .directory-table td.name-cell a:focus-visible::after {
-  outline: 2px solid var(--link);
+  outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
 
@@ -566,22 +565,22 @@
   @container page (width >= 48em) {
     .directory-table tr[data-row]:has(> td.sticky-end):has(td.name-cell a:focus-visible) > td:not(.filler) {
       box-shadow:
-        inset 0 2px 0 var(--link),
-        inset 0 -2px 0 var(--link);
+        inset 0 2px 0 var(--focus),
+        inset 0 -2px 0 var(--focus);
     }
 
     .directory-table tr[data-row]:has(> td.sticky-end):has(td.name-cell a:focus-visible) > td:first-child {
       box-shadow:
-        inset 2px 0 0 var(--link),
-        inset 0 2px 0 var(--link),
-        inset 0 -2px 0 var(--link);
+        inset 2px 0 0 var(--focus),
+        inset 0 2px 0 var(--focus),
+        inset 0 -2px 0 var(--focus);
     }
 
     .directory-table tr[data-row]:has(> td.sticky-end):has(td.name-cell a:focus-visible) > td.sticky-end {
       box-shadow:
-        inset -2px 0 0 var(--link),
-        inset 0 2px 0 var(--link),
-        inset 0 -2px 0 var(--link),
+        inset -2px 0 0 var(--focus),
+        inset 0 2px 0 var(--focus),
+        inset 0 -2px 0 var(--focus),
         inset 1px 0 0 var(--line);
     }
 
@@ -653,7 +652,7 @@
 .directory-table td .row-action input:not(:checked, :disabled) {
   box-sizing: border-box;
   border: 1px solid var(--control-line);
-  background: var(--page);
+  background: var(--surface);
   appearance: none;
 }
 
@@ -987,7 +986,7 @@ main .compare-table {
     left: 2.5rem;
     z-index: 1;
     width: 7.5rem;
-    background: var(--page);
+    background: var(--surface);
   }
 }
 

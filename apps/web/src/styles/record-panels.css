@@ -30,7 +30,7 @@ main .page-panel-head > .page-panel-title {
       padding: 0 var(--panel-pad) var(--panel-pad);
       border: 1px solid var(--line);
       border-radius: var(--radius-card);
-      background: var(--surface);
+      background: var(--surface-alt);
     }
 
     .page-panel.page-panel-flush {
@@ -47,7 +47,6 @@ main .page-panel-head > .page-panel-title {
       border-bottom: 1px solid var(--line);
       border-start-start-radius: var(--radius-card);
       border-start-end-radius: var(--radius-card);
-      background: var(--surface-alt);
     }
 
     .cartridge-record .page-panel > .page-panel-head {
@@ -455,7 +454,7 @@ main .cartridge-values td.dim-slot-cell {
   z-index: 1;
   margin: 0;
   padding: 0 var(--space-2xs);
-  background: var(--page);
+  background: var(--surface);
 }
 
 @media screen and (width >= 62em) {

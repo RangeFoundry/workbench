@@ -27,8 +27,8 @@ const configuration = {
   mcp: { disabled: true },
   showDeveloperTools: 'never',
   documentDownloadType: 'json',
-  // the link color of the tokens (tokens.css next to the page)
-  customCss: '.light-mode,.dark-mode{--scalar-color-accent:var(--link)}',
+  // the accent text color of the tokens (tokens.css next to the page)
+  customCss: '.light-mode,.dark-mode{--scalar-color-accent:var(--accent-hover)}',
 }
 
 writeFileSync(
@@ -43,7 +43,7 @@ writeFileSync(
     <style>
       body { margin: 0; background: var(--surface); }
       .bar { margin: 0; padding: 0.5rem 1rem; font: 14px/1.4 var(--font-family-system); color: var(--ink); background: var(--surface); border-bottom: 1px solid var(--line); }
-      .bar a { color: var(--link); }
+      .bar a { color: var(--ink); }
     </style>
     <script>
       // the color mode of the docs site (its "theme" key), else the system's
