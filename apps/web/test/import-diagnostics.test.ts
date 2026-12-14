@@ -5,7 +5,6 @@ import { linguiOf, loadLingui } from '../src/i18n/lingui.ts'
 import { type Catalogue, english, translator } from '../src/i18n/translate.ts'
 import { recordOf } from '../src/lib/candidates.ts'
 import { installCoreMessages } from '../src/lib/core-message-table.ts'
-import { parseCsrLoad } from '../src/lib/grt-load-file.ts'
 import { tableReadText, tableReasonText } from '../src/lib/import-diagnostics.ts'
 import { type BuildView, type ImportReply, importWorker } from '../src/lib/import-entry.ts'
 
@@ -102,25 +101,6 @@ describe('a file without a table and a table without a kind in English and Germa
     expect(inEnglish).not.toBe(shown)
     for (const text of [inEnglish, shown]) expect(text).not.toMatch(/[{}]/)
   })
-})
-
-it('words the warnings of a load file as the reader wrote them before it returned codes', () => {
-  const file = [
-    '<ChamberSimReloaded format="2">',
-    '<load><title>T</title><appendix><Measurement>',
-    '<charge name="Empty" value="0.002"><shot velocity="0"/></charge>',
-    '<charge name="No%20mass" value=""><shot velocity="650"/></charge>',
-    '</Measurement></appendix></load>',
-    '</ChamberSimReloaded>',
-  ].join('')
-  const p = parseCsrLoad(file)
-  if (!p.ok) throw new Error(p.reason)
-  expect((p.warnings ?? []).map((w) => t(w.message, w.values))).toEqual([
-    'The file is of format "2"; the reader is written for format 1. Check every value.',
-    'appendix.Measurement.charge: a shot without a velocity is not read.',
-    'appendix.Measurement.charge: the charge Empty holds no shot with a velocity; it is not read.',
-    'appendix.Measurement.charge: the charge No mass has no mass; its string varies nothing.',
-  ])
 })
 
 it('makes a record of a candidate with the id of its key and the save time', () => {

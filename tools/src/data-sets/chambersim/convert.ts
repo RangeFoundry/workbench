@@ -13,10 +13,22 @@ import { conversions } from '@rangefoundry/units'
 import { z } from 'zod'
 import type { Projectile, Propellant, SourceData } from './source-schema.ts'
 
-/** `makers.json`: source maker names to catalog manufacturer ids, and per source maker the phrase of a `descr` that names the maker's own guide as the source of its bulk density. */
+const propellantBaseWord = /\b(single|double|triple)-base\b/
+
+/** A phrase of a powder's `descr` that says the maker published `fields`; a phrase for `propellantBase` names the base. */
+const publishedPhrase = z
+  .strictObject({
+    phrase: z.string().min(1),
+    fields: z.array(z.enum(['bulkDensity', 'heatOfExplosion', 'propellantBase'])).min(1),
+  })
+  .refine((p) => !p.fields.includes('propellantBase') || propellantBaseWord.test(p.phrase), {
+    message: 'a phrase for propellantBase names single-, double- or triple-base',
+  })
+
+/** `makers.json`: source maker names to catalog manufacturer ids, and per source maker the phrases of a `descr` that name the maker as the source of a value. */
 export const makerMap = z.strictObject({
   manufacturers: z.record(z.string(), z.string()),
-  bulkDensityGuides: z.record(z.string(), z.string()),
+  published: z.record(z.string(), z.array(publishedPhrase)),
 })
 export type MakerMap = z.infer<typeof makerMap>
 
@@ -98,7 +110,7 @@ const attribution = (dataUrl: string) =>
   [
     `Bullet and powder records from the ChamberSim Reloaded project database (${dataUrl}), licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).`,
     "These records are ChamberSim Reloaded's data, not RangeFoundry's, and the RangeFoundry catalog license does not apply to them.",
-    "Converted to this app's record format: units and field names changed, values of the source program's solver left out or shown apart, makers matched to this app's maker list.",
+    "Converted to this app's record format: units and field names changed, values of the source program's solver left out or shown apart, values the record says its maker published given their own fields, makers matched to this app's maker list.",
     'The converted records are licensed under CC BY-SA 4.0.',
     "Powder burn values (Ba and the form function) are ChamberSim Reloaded's own fits to makers' published load tables.",
     "Some bulk densities come from makers' guides or from tireur_reloaded (https://github.com/fbastin/tireur_reloaded, MIT License).",
@@ -167,15 +179,20 @@ export function convert(
 
   const powder = (p: Propellant): FileRecord<Powder> => {
     const manufacturer = makerId(p.mname)
-    const guide = makers.bulkDensityGuides[p.mname]
-    const fromGuide = guide !== undefined && p.descr.includes(guide)
+    const stated = (makers.published[p.mname] ?? []).filter((s) => p.descr.includes(s.phrase))
+    const fromMaker = new Set(stated.flatMap((s) => s.fields))
     const bulkDensity = { value: exact(p.pcd / 1000) }
+    const base = stated.find((s) => s.fields.includes('propellantBase'))?.phrase.match(propellantBaseWord)?.[1] as
+      | Powder['propellantBase']
+      | undefined
     const shotshell = p.lotid === 'shotshell'
     return {
       id: ids('powders', propellantKey(p), slugId(propellantKey(p), makers)),
       manufacturer,
       name: p.lotid ? `${p.pname} (${p.lotid})` : p.pname,
-      ...(fromGuide && { bulkDensity }),
+      ...(base && { propellantBase: base }),
+      ...(fromMaker.has('bulkDensity') && { bulkDensity }),
+      ...(fromMaker.has('heatOfExplosion') && { heatOfExplosion: { value: exact(p.Qex * 1000) } }),
       ...(shotshell && { scope: ['shotgun' as const] }),
       sourceModel: {
         model: 'chambersim-records',
@@ -184,7 +201,7 @@ export function convert(
         heat: { value: exact(p.Qex * 1000) },
         gamma: p.k,
         density: { value: exact(p.pc / 1000) },
-        ...(!fromGuide && { bulkDensity }),
+        ...(!fromMaker.has('bulkDensity') && { bulkDensity }),
         referenceTemperature: { value: exact(p.pt + 273.15) },
         quality: p.Qlty,
       },
@@ -193,7 +210,7 @@ export function convert(
       provenance: {
         kind: 'published',
         sources: [
-          cite([...(fromGuide ? ['bulkDensity'] : []), ...(shotshell ? ['scope'] : []), 'sourceModel'], {
+          cite([...fromMaker, ...(shotshell ? ['scope'] : []), 'sourceModel'], {
             note: p.origin,
           }),
         ],

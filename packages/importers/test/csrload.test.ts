@@ -156,12 +156,12 @@ describe('readCsrLoad: fields and ids', () => {
 
 describe('readCsrLoad: formats, and shots without a velocity', () => {
   it('warns on another or a missing format and still reads the load', () => {
-    expect(read(csrFile({ format: '2' })).warnings[0]).toEqual({
+    expect(read(csrFile({ format: '3' })).warnings[0]).toEqual({
       code: 'otherFormat',
-      params: { format: '2', expected: '1' },
+      params: { format: '3', expected: '2' },
     })
     const none = read(csrFile({ format: null }))
-    expect(none.warnings[0]).toEqual({ code: 'unknownFormat', params: { expected: '1' } })
+    expect(none.warnings[0]).toEqual({ code: 'unknownFormat', params: { expected: '2' } })
     expect(none.records.some((r) => r.kind === 'load')).toBe(true)
   })
 
@@ -185,6 +185,29 @@ describe('readCsrLoad: formats, and shots without a velocity', () => {
       { code: 'chargeWithoutShots', params: { at, label: 'X' } },
     ])
     expect(unmapped).toContain('appendix.Measurement.charge.extra')
+  })
+})
+
+describe('readCsrLoad: format 2 series', () => {
+  it('reads a format 2 series: ignored shots and series excluded, its temperature and humidity as conditions', () => {
+    const appendix =
+      '<Measurement title="Day%201" temperature="-4.5" airpressure="0.981" humidity="62">' +
+      '<charge name="A" value="0.002"><shot velocity="700"/><shot velocity="650" ignored="true"/></charge></Measurement>' +
+      '<Measurement ignored="true" humidity="140"><charge name="B" value="0.002"><shot velocity="710"/></charge></Measurement>'
+    const { records, warnings, unmapped } = read(csrFile({ format: '2', appendix }))
+    const [day, off] = records.filter((r) => r.kind === 'session')
+    expect(day?.data.conditions).toEqual({ airTemperature: { value: -4.5 }, relativeHumidity: { value: 62 } })
+    expect(day?.data.strings[0]?.shots).toEqual([
+      { velocity: { value: 700 } },
+      { velocity: { value: 650 }, excluded: true },
+    ])
+    expect(off?.data.conditions).toBeUndefined()
+    expect(off?.data.strings[0]?.shots).toEqual([{ velocity: { value: 710 }, excluded: true }])
+    expect(unmapped).toContain('appendix.Measurement.airpressure')
+    expect(unmapped).not.toContain('appendix.Measurement.ignored')
+    expect(unmapped).toContain('appendix.Measurement.humidity')
+    expect(warnings).toEqual([])
+    for (const r of records) expect(userRecord.safeParse(r).success, r.kind).toBe(true)
   })
 })
 

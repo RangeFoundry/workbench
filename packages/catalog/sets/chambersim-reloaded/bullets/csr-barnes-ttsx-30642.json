@@ -28,15 +28,15 @@
     "sources": [
       {
         "source": "chambersim-reloaded-project-database",
-        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
-        "retrieved": "2026-12-03",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/721b2d55e03eb46077e19fc033bc4a30ec683c04/data",
+        "retrieved": "2026-12-14",
         "fields": ["diameter", "mass", "length"],
         "note": "Checked against a real bullet by a ChamberSim Reloaded user"
       },
       {
         "source": "chambersim-reloaded-project-database",
-        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
-        "retrieved": "2026-12-03",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/721b2d55e03eb46077e19fc033bc4a30ec683c04/data",
+        "retrieved": "2026-12-14",
         "fields": ["base"],
         "kind": "computed",
         "note": "Length 31.4 mm checked by the user; boat tail estimated (base 0.88 x diameter over 0.37 x diameter, the median of the Barnes records with a measured tail)"
