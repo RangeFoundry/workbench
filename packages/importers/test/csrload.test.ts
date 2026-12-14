@@ -158,10 +158,10 @@ describe('readCsrLoad: formats, and shots without a velocity', () => {
   it('warns on another or a missing format and still reads the load', () => {
     expect(read(csrFile({ format: '3' })).warnings[0]).toEqual({
       code: 'otherFormat',
-      params: { format: '3', expected: '1, 2' },
+      params: { format: '3', expected: '2' },
     })
     const none = read(csrFile({ format: null }))
-    expect(none.warnings[0]).toEqual({ code: 'unknownFormat', params: { expected: '1, 2' } })
+    expect(none.warnings[0]).toEqual({ code: 'unknownFormat', params: { expected: '2' } })
     expect(none.records.some((r) => r.kind === 'load')).toBe(true)
   })
 

@@ -73,7 +73,7 @@ Not read, listed on the card when they hold a value:
 
 ## ChamberSim Reloaded load files (`.csrload`)
 
-An XML file whose root element is `ChamberSimReloaded`, with the attributes `format` and `version`. The reader is written for formats `1` and `2` (format 2, the current one, adds the ignored marks and the weather of a series); a file of another format, or without one, is read with the same mapping and a warning to check every value. The load is in the element `load`, laid out as the load input of a GRT load file: the title, the sections `caliber`, `gun`, `projectile` and `propellant` and the appendix are read by the GRT rules and mapping above.
+An XML file whose root element is `ChamberSimReloaded`, with the attributes `format` and `version`. The reader is written for formats `1` and `2` (format 2, the current one, adds the reference start pressure `psref` to the `caliber` section, listed as not read); a file of another format, or without one, is read with the same mapping and a warning to check every value. The load is in the element `load`, laid out as the load input of a GRT load file: the title, the sections `caliber`, `gun`, `projectile` and `propellant` and the appendix are read by the GRT rules and mapping above.
 
 Read in addition: each measurement series (appendix `Measurement`) becomes a session record of the load.
 
@@ -99,8 +99,8 @@ Rules of the measurements:
 - A shot or series marked `ignored` stays in the session with its shots excluded, so the statistics leave them out as the other program does.
 - The air pressure of a series (`airpressure`, bar) is listed as not read: the file does not say whether it is the station pressure or one reduced to sea level, and a session takes the station pressure. A temperature below absolute zero or a humidity outside 0 to 100 is listed as not read.
 - A shot pressure of 0 means not measured. A pressure above 0 has no field in the session record and is listed as not read, as are a shot name, the source of a charge and the display settings of the series and its charges (`index`, `showinreport`, `title`, `expanded`, `expandedstats`, `menu`, `menuvalue`, `menuunit`).
-- The session ids come from the content, like the other records, so importing the file again adds no session. A series that repeats an earlier series of the file with the same content also takes its count among those repeats into the id, so each repeat stays a session of its own.
+- The session ids come from the content, like the other records, so importing the file again adds no session. A version of this reader that reads more of a file, as the ignored marks and the weather, gives the sessions of such a file new ids: delete the earlier import before importing it again. A series that repeats an earlier series of the file with the same content also takes its count among those repeats into the id, so each repeat stays a session of its own.
 
-Not read, listed on the card when they hold a value, in addition to the GRT list: the primer and the additional start pressure of the `caliber` section, and the section `physical`, the values of the program's own powder model. They are not this app's powder parameters and are never converted.
+Not read, listed on the card when they hold a value, in addition to the GRT list: the primer, the additional start pressure and its reference (`primer`, `psadd`, `psref`) of the `caliber` section, and the section `physical`, the values of the program's own powder model. They are not this app's powder parameters and are never converted.
 
 Shotshell parts: the reader is not checked on them; a section it does not know is listed as not read.

@@ -9,8 +9,9 @@ import { parseXml, type XmlElement } from './xml.ts'
 
 /** The root element of the file, which tells it apart from other XML. */
 const csrLoadRoot = 'ChamberSimReloaded'
-/** The `format` attributes of the root the reader was written for, the newest last. */
-const csrFormats = ['1', '2']
+/** The `format` attribute of the root the program writes now, and every one the reader was written for. */
+const newestFormat = '2'
+const csrFormats: readonly string[] = ['1', newestFormat]
 /** The most shots of a string and strings of a session the session schema takes. */
 const maxShots = 5000
 const maxStrings = 500
@@ -177,8 +178,8 @@ export function readCsrLoad(xml: string): GrtLoadRead {
   const read = readLoadInput(input)
   const format = root.attributes['format']
   const formatWarning: LoadDiagnostic = format
-    ? { code: 'otherFormat', params: { format: format.slice(0, 20), expected: csrFormats.join(', ') } }
-    : { code: 'unknownFormat', params: { expected: csrFormats.join(', ') } }
+    ? { code: 'otherFormat', params: { format: format.slice(0, 20), expected: newestFormat } }
+    : { code: 'unknownFormat', params: { expected: newestFormat } }
   const warnings = format && csrFormats.includes(format) ? read.warnings : [formatWarning, ...read.warnings]
   const unmapped = new Set(read.unmapped.filter((u) => u !== 'appendix.Measurement'))
   const load = read.candidates.at(-1)
