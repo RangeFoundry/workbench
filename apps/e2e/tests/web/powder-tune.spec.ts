@@ -8,7 +8,7 @@ import { putRecords } from './user-store.ts'
 import { loadForm, openResultTab, openSavedLoad } from './workbench.ts'
 import { runLine } from './workbench-run.ts'
 
-// The powder tuning route lists the open load's chronograph strings per charge and takes more typed in; the Measurements tab and the powder designer link to it, in Metric (SI): g, m/s
+// The powder tuning route lists the open load's chronograph strings per charge and takes more typed in; the Ladder & Chrono tab and the powder designer link to it, in Metric (SI): g, m/s
 test.beforeEach(({ page }) => storeUnits(page))
 
 const file = ['string,velocity,velocityUnit,coldBore,excluded', 'A,850,m/s,,', 'A,854,m/s,,', 'A,852,m/s,,'].join('\n')
@@ -18,7 +18,7 @@ const table = (page: Page) => page.getByRole('table', { name: 'Strings', exact: 
 const noSideScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
 
-test('the Measurements tab opens the route with the load strings, and an added string joins the table', async ({
+test('the Ladder & Chrono tab opens the route with the load strings, and an added string joins the table', async ({
   page,
 }) => {
   await page.goto('./workbench')
@@ -82,7 +82,7 @@ test('the Measurements tab opens the route with the load strings, and an added s
 
 // a cartridge chosen after the run: its record (groove, bore area Q) is held back, so the link waits for it and shows once the record loads, or once its request fails (#966)
 for (const answer of ['loads', 'fails'] as const)
-  test(`the Measurements tab holds the tuning link while the cartridge record loads, and shows it once the record ${answer}`, async ({
+  test(`the Ladder & Chrono tab holds the tuning link while the cartridge record loads, and shows it once the record ${answer}`, async ({
     page,
   }) => {
     await page.goto('./workbench')
@@ -184,8 +184,8 @@ test('the powder designer links to the tuning route, where strings typed without
   await page.getByRole('textbox', { name: /^Shot velocities/ }).fill('800 804')
   await page.getByRole('button', { name: 'Add a string' }).click()
   await expect(table(page).locator('tbody tr')).toHaveCount(1)
-  await expect(page.getByText("No fit: open this page from a saved load's Ladder & Chrono tab.")).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Open the Ladder & Chrono tab' })).toBeVisible()
+  // no fit without a load: the page links to the workbench tab that holds the strings
+  await expect(page.locator('a[href*="workbench"][href*="tab=ladder"]')).toBeVisible()
 })
 
 const sessionId = '3c1d4e8f-9a6b-4d2c-8e1f-7a300b5f7a2e'

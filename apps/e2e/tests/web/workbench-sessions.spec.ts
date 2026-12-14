@@ -37,7 +37,7 @@ const file = ['string,velocity,velocityUnit,coldBore,excluded', 'A,2795,fps,yes,
   '\n',
 )
 
-test('a chronograph file on the Measurements tab is a stored session that the saved load names and reopens', async ({
+test('a chronograph file on the Ladder & Chrono tab is a stored session that the saved load names and reopens', async ({
   page,
 }) => {
   await page.addInitScript(() => {

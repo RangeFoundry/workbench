@@ -6406,19 +6406,9 @@ main .library-head.page-panel-head > .page-panel-title {
   margin-block-start: var(--space-md);
 }
 
-/* open values scroll in the tab, under a drawing of a fixed height */
-.figure-tab:has(.figure-more > details[open]) {
-  overflow-y: auto;
-}
-
-.figure-tab:has(.figure-more > details[open]) .cartridge-figure {
-  flex: none;
-  height: 12rem;
-}
-
-.figure-tab .cartridge-figure {
+.workbench .figure-tab .cartridge-figure {
   display: flex;
-  flex: 1 1 0;
+  flex: none;
   flex-direction: column;
   gap: var(--space-2xs);
   min-height: 0;
@@ -6427,23 +6417,19 @@ main .library-head.page-panel-head > .page-panel-title {
   border: 0;
 }
 
-.figure-tab .figure-view {
+.workbench .figure-tab .figure-view {
   display: flex;
-  flex: 1;
+  flex: none;
   flex-direction: column;
   gap: var(--space-2xs);
   min-height: 0;
 }
 
-.figure-tab .figure-panel {
+.workbench .figure-tab .figure-panel {
   container: figure / size;
   position: relative;
-  flex: 1;
-  min-height: 0;
-}
-
-.figure-tab:not(:has(.figure-more > details[open])) .figure-panel {
-  min-height: 24rem;
+  flex: none;
+  height: 24rem;
 }
 
 .figure-tab .figure-panel > .seating-preview {

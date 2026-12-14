@@ -44,7 +44,7 @@ const GroupsTab = dynamic(() => import('./groups-tab.tsx').then((m) => m.GroupsT
 })
 
 /** The result tabs, short so that a phone row holds them in one line, then the printed heading. */
-export const resultTabs = [
+const resultTabs = [
   ['results', msg('Chart')],
   ['ladder', msg('Ladder & Chrono'), msg('Ladder table')],
   ['trajectory', msg('Trajectory')],
@@ -63,7 +63,9 @@ const formerTabs: Readonly<Record<string, ResultTab>> = {
 
 /** The tab a link's `tab` value opens; none for an unknown value. */
 export const linkedTab = (value: string | null): ResultTab | undefined =>
-  value === null ? undefined : (resultTabs.find(([v]) => v === value)?.[0] ?? formerTabs[value])
+  value === null
+    ? undefined
+    : (resultTabs.find(([v]) => v === value)?.[0] ?? (Object.hasOwn(formerTabs, value) ? formerTabs[value] : undefined))
 
 const notRun = (text: Message, t: Translator['t']) => <p className="prompt empty-state">{t(text)}</p>
 const heading = (v: ResultTab, t: Translator['t']) => {
@@ -444,7 +446,8 @@ function ResultPanels({ figureTab }: { figureTab: boolean }) {
             <ResultChart trace={trace} setTrace={setTrace} />
           </div>
         ) : (
-          notRun(msg('Run the simulation to see the breech pressure curve.'), t)
+          // a phone shows the checklist alone before the first run
+          figureTab && notRun(msg('Run the simulation to see the breech pressure curve.'), t)
         )}
         {/* the desktop draws the inputs' cartridge figure here (`inspectorFrame`) */}
         {figureTab && <FigureTab />}

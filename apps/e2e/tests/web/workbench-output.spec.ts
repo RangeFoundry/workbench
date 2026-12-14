@@ -4,7 +4,7 @@ import { barButton, saveFile } from './bar.ts'
 import { showGerman } from './german.ts'
 import { choosePreset, storeUnits } from './units.ts'
 import { loadForm, openMore, openPowderCompare } from './workbench.ts'
-import { runSavedLoad } from './workbench-run.ts'
+import { runSavedLoad, runSettled } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page, 'us', {}))
 
@@ -249,6 +249,9 @@ test('the powder comparison copies its table as CSV and keeps its mode and filte
   await loadForm(page)
     .getByLabel(/^Charge mass/)
     .press('Control+Enter')
+  // the comparison asks for a result: before it the panel says to run
+  await expect(page.getByText(/^Result of \d/)).toBeAttached({ timeout: 15_000 })
+  await runSettled(page)
   tab = await openPowderCompare(page)
   await expect(tab.getByRole('radio', { name: 'Case fill' })).toBeChecked()
   await expect(tab.getByRole('textbox', { name: 'Case fill' })).toHaveValue('90 %')

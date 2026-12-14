@@ -20,7 +20,7 @@ export function PowderCompareDrawer() {
   return (
     <div className="powder-compare-open wide">
       <Button
-        variant="subtle"
+        variant="default"
         size={controlSize.row.button}
         onClick={() => {
           setOpened(true)
