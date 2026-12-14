@@ -13587,6 +13587,13 @@ main .cartridge-values td.dim-slot-cell {
   gap: var(--space-2xs);
 }
 
+/* a phone's readout line has no room for a third action: Find charge stays in the Charge card there */
+@media (width < 48em) {
+  .readout-delta-actions .find-charge {
+    display: none;
+  }
+}
+
 /* Ladder tab: simulated vs. measured velocity comparison chart */
 .ladder-compare {
   margin: 0 0 var(--space-md);
