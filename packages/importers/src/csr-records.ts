@@ -59,9 +59,7 @@ export type ChamberSimBulletFields = Pick<
  * (`gtailtype` 2) as the base, a hollow base (1) in the note, `gmaterial` `lead` as a lead core,
  * coefficients above 0. The catalog's ChamberSim Reloaded set converts its bullets with it too.
  */
-export function chamberSimBulletFields(
-  p: ChamberSimProjectile,
-): ChamberSimBulletFields {
+export function chamberSimBulletFields(p: ChamberSimProjectile): ChamberSimBulletFields {
   const base = baseOf(p)
   const coefficients = coefficientsOf(p)
   const note = noteOf(p)
