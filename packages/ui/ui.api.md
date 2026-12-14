@@ -5,6 +5,7 @@
 ```ts
 
 import type { ComponentPropsWithRef } from 'react';
+import { Context } from 'react';
 import type { I18n } from '@lingui/core';
 import { LucideIcon } from 'lucide-react';
 import { MantineProviderProps } from '@mantine/core';
@@ -35,6 +36,15 @@ export interface ArrayColumns<Row> {
 
 // @public
 export function arraySource<Row>(rows: readonly Row[], columns: ArrayColumns<Row>): DataSource<Row>;
+
+// @public
+export function BarCount(input: {
+    children: ReactNode;
+    widest?: string | undefined;
+}): ReactElement;
+
+// @public
+export const BarStatus: Context<HTMLElement | null | undefined>;
 
 // @public
 export const BulletIcon: LucideIcon;
@@ -90,8 +100,14 @@ export function PageBar(input: PageBarProps): ReactElement;
 // @public
 export interface PageBarProps {
     actions?: ReactNode;
+    after?: ReactNode;
+    fold?: ReactNode;
+    reserve?: boolean | undefined;
+    short?: string | undefined;
+    single?: boolean;
     status?: ReactNode;
     title: string;
+    titleHidden?: boolean;
 }
 
 // @public

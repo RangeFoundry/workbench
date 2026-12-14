@@ -1,0 +1,948 @@
+/* load sheets: never on screen; printed alone while
+   <html data-print="sheets"> is set, one sheet per page */
+.load-sheets,
+.print-report {
+  display: none;
+}
+
+@media print {
+  html[data-print^="sheets"] body > :not(.load-sheets) {
+    display: none !important;
+  }
+
+  html[data-print^="sheets"] .load-sheets {
+    display: block;
+    color: #000;
+    font-size: 10pt;
+  }
+
+  /* one page: the overview alone */
+  html[data-print="sheets"] .load-sheet.step {
+    display: none;
+  }
+
+  /* the overview's twelve columns on a landscape page */
+  .load-sheet:not(.step) {
+    page: sheet-wide;
+  }
+
+  .sheet-components {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm;
+    align-items: start;
+  }
+
+  /* a column is as wide as its longest header word, and a value keeps to one line: the shared
+     rule's break anywhere (later, so this selector is the more specific) would squeeze the columns
+     to a letter ("Ste p"); the narrower padding fits the German headers on Letter */
+  .sheet-table.sheet-steps :is(th, td) {
+    padding: 1mm;
+    font-size: 9pt;
+    overflow-wrap: normal;
+    hyphens: manual;
+  }
+
+  /* the pressure range breaks at its spaces */
+  .sheet-steps .num:not(.range) {
+    white-space: nowrap;
+  }
+
+  /* the entered step's charge breaks before its words (German "wie eingegeben") */
+  .sheet-steps .num.entered {
+    white-space: normal;
+  }
+
+  .sheet-steps .wide-blank {
+    width: 25%;
+  }
+
+  .sheet-steps td {
+    height: 9mm;
+  }
+
+  /* the workbench report: what Ctrl+P prints there, without controls */
+  html[data-report]:not([data-print]) body > :not(.print-report) {
+    display: none !important;
+  }
+
+  html[data-report]:not([data-print]) .print-report {
+    display: block;
+    color: #000;
+    font-size: 9pt;
+  }
+
+  .print-report h1 {
+    margin: 0 0 1mm;
+    font-size: 14pt;
+  }
+
+  .print-report h2 {
+    margin: 4mm 0 1mm;
+    font-size: 11pt;
+    break-after: avoid;
+  }
+
+  .print-report .report-sub {
+    margin: 0 0 3mm;
+    color: #333;
+  }
+
+  .print-report .report-build {
+    color: #666;
+  }
+
+  .report-inputs {
+    columns: 2;
+    column-gap: 4mm;
+  }
+
+  .report-inputs > table {
+    margin-bottom: 3mm;
+    break-inside: avoid;
+  }
+
+  .report-inputs caption {
+    padding-bottom: 0.5mm;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .print-report .sheet-table :is(th, td) {
+    padding: 0.5mm 1.5mm;
+  }
+
+  .print-report .readouts {
+    break-inside: avoid;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1mm 4mm;
+    margin: 0;
+  }
+
+  .print-report .readouts > div {
+    padding: 0.5mm 0;
+    border: 0;
+    border-bottom: 0.2mm solid #bbb;
+    background: none;
+  }
+
+  .print-report .readouts dd {
+    margin: 0;
+    font-size: 10pt;
+  }
+
+  .print-report .readout-note {
+    font-size: 8pt;
+  }
+
+  /* the copy of the screen chart opens the second page, with the ladder and the limits */
+  .report-chart {
+    break-before: page;
+    break-inside: avoid;
+  }
+
+  /* the sections the reader left out in the Print menu (print-sections.tsx) */
+  html[data-report-omit~="chart"] .report-chart,
+  .print-report .report-inputs[hidden] {
+    display: none;
+  }
+
+  .report-chart svg {
+    display: block;
+    width: 100%;
+    max-width: 125mm;
+    height: auto;
+    margin: 0 auto;
+  }
+
+  .print-report :is(table.limits, .ladder-table) {
+    font-size: 8.5pt;
+  }
+
+  .load-sheet {
+    break-after: page;
+  }
+
+  .load-sheet:last-child {
+    break-after: auto;
+  }
+
+  .load-sheet h1 {
+    margin: 0 0 1mm;
+    font-size: 16pt;
+  }
+
+  .load-sheet h2 {
+    margin: 4mm 0 1mm;
+    font-size: 11pt;
+  }
+
+  .load-sheet :is(.sheet-date, .sheet-sub, .sheet-sim) {
+    margin: 0 0 2mm;
+    color: #333;
+  }
+
+  .sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  /* a long word (German compounds) breaks in its cell and never widens the table */
+  .sheet-table :is(th, td) {
+    padding: 1mm 2mm;
+    border: 0.3mm solid #999;
+    text-align: left;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .sheet-table thead th,
+  .sheet-table tbody th {
+    font-weight: 600;
+  }
+
+  .sheet-table .num {
+    text-align: right;
+  }
+
+  .sheet-table .blank {
+    height: 7mm;
+  }
+
+  .sheet-table tbody th {
+    width: 30%;
+  }
+
+  .sheet-table .box,
+  .sheet-check .box {
+    display: inline-block;
+    width: 3.5mm;
+    height: 3.5mm;
+    border: 0.3mm solid #000;
+    vertical-align: -0.5mm;
+  }
+
+  .sheet-steps .box {
+    display: block;
+    margin: auto;
+  }
+
+  .sheet-check {
+    margin-right: 4mm;
+    white-space: nowrap;
+  }
+
+  .sheet-chrono td {
+    height: 9mm;
+  }
+
+  .sheet-line {
+    height: 8mm;
+    border-bottom: 0.3mm solid #999;
+  }
+}
+
+/* the load sheet overview's twelve columns (load-sheets.tsx) */
+@page sheet-wide {
+  size: A4 landscape;
+}
+
+/* the box label of a saved load (box-label.tsx): never on screen, printed alone while
+   <html data-print="box-label"> is set; one label of 90 x 60 mm on an A4 page, cut out by hand */
+.box-labels {
+  display: none;
+}
+
+@media print {
+  html[data-print="box-label"] body > :not(.box-labels) {
+    display: none !important;
+  }
+
+  html[data-print="box-label"] .box-labels {
+    display: block;
+    color: #000;
+    font-size: 6.5pt;
+    line-height: 1.2;
+  }
+
+  .box-label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22mm;
+    align-content: start;
+    align-items: start;
+    gap: 1mm 2mm;
+    box-sizing: border-box;
+    width: 90mm;
+    height: 60mm;
+    padding: 2mm;
+    overflow: hidden;
+    border: 0.3mm dashed #000;
+    break-inside: avoid;
+  }
+
+  .box-label h1 {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 8pt;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .box-label .sheet-table {
+    margin: 0;
+  }
+
+  .box-label .sheet-table :is(th, td) {
+    padding: 0.2mm 1mm;
+  }
+
+  /* German row names hyphenate (lang="de" on html) rather than squeeze the values */
+  .box-label .sheet-table tbody th {
+    width: 35%;
+  }
+
+  .box-label-code svg {
+    display: block;
+    width: 22mm;
+    height: 22mm;
+  }
+
+  .box-label-code p {
+    margin: 1mm 0 0;
+    font-size: 5pt;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* trajectory empty state and range card */
+.trajectory-empty h2 {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--mantine-font-size-lg);
+}
+
+.trajectory-empty ul {
+  margin: var(--space-2xs) 0 var(--space-sm);
+  padding-left: var(--space-md);
+}
+
+/* the quantity's name beside its symbol only where the drawing keeps its room; the symbol's note names it below */
+.side-values .dim-name {
+  display: none;
+}
+
+@media screen {
+  @container page (width >= 100em) {
+    .side-values .dim-name {
+      display: table-cell;
+      max-width: 12rem;
+      color: var(--muted);
+    }
+  }
+}
+
+/* before a result, an empty plot frame (its two axes) holds the prompt */
+.trajectory-frame {
+  display: grid;
+  gap: var(--space-xs);
+  place-content: center;
+  justify-items: center;
+  min-height: 12rem;
+  margin-top: var(--space-sm);
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  text-align: center;
+}
+
+.trajectory-frame > .prompt {
+  margin: 0;
+}
+
+.range-card-button {
+  margin-top: var(--space-sm);
+}
+
+.range-card {
+  display: none;
+}
+
+@media print {
+  .range-card-button {
+    display: none !important;
+  }
+
+  html[data-print="range-card"] body > :not(.range-card) {
+    display: none !important;
+  }
+
+  html[data-print="range-card"] .range-card {
+    display: block;
+    color: #000;
+    font-size: 10pt;
+  }
+
+  .range-card h1 {
+    margin: 0 0 1mm;
+    font-size: 14pt;
+  }
+
+  .range-card-facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5mm 4mm;
+    margin: 0 0 3mm;
+  }
+
+  .range-card-facts > div {
+    display: contents;
+  }
+
+  .range-card-facts dt {
+    font-weight: 600;
+  }
+
+  .range-card-facts dd {
+    margin: 0;
+  }
+
+  .range-card .sheet-table td {
+    height: 7mm;
+  }
+
+  .range-card .sheet-table .notes {
+    width: 15%;
+  }
+
+  /* a second page repeats the headings, and a row stays whole */
+  .range-card .sheet-table thead {
+    display: table-header-group;
+  }
+
+  .range-card .sheet-table tr {
+    break-inside: avoid;
+  }
+
+  /* the paper of the card: A6 (148 x 105 mm, no CSS size keyword) and A5 across, A4 upright, each with its own named page */
+  @page range-a6 {
+    size: 148mm 105mm;
+    margin: 5mm;
+  }
+
+  @page range-a5 {
+    size: A5 landscape;
+    margin: 7mm;
+  }
+
+  @page range-a4 {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  .range-card[data-paper="a6"] {
+    page: range-a6;
+    font-size: 6.5pt;
+  }
+
+  .range-card[data-paper="a6"] h1 {
+    font-size: 10pt;
+  }
+
+  .range-card[data-paper="a6"] .sheet-table td {
+    height: 4.5mm;
+    padding-block: 0.3mm;
+  }
+
+  .range-card[data-paper="a5"] {
+    page: range-a5;
+    font-size: 8pt;
+  }
+
+  .range-card[data-paper="a5"] .sheet-table td {
+    height: 5.5mm;
+  }
+
+  .range-card[data-paper="a4"] {
+    page: range-a4;
+  }
+
+  /* the range cards of a firearm's loads: each load's line starts a page, its card follows on it */
+  .range-card + .range-card-load {
+    break-before: page;
+  }
+
+  .range-card-load p,
+  .range-card-skipped p {
+    margin: 0 0 1mm;
+  }
+}
+
+/* one look for messages: the severity's fill and text, an edge in the text color, and with it the
+   icon and the word, so color is never the only signal. Set here, not through Alert's variables,
+   which Mantine writes inline */
+.message {
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--message-fg);
+  border-inline-start-width: 4px;
+  background-color: var(--message-bg);
+  color: var(--message-fg);
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.3;
+}
+
+.message[data-severity="info"] {
+  --message-bg: var(--info-fill);
+  --message-fg: var(--info-text);
+}
+
+.message[data-severity="warning"] {
+  --message-bg: var(--warn-fill);
+  --message-fg: var(--warn-text);
+}
+
+.message[data-severity="error"] {
+  --message-bg: var(--error-fill);
+  --message-fg: var(--danger);
+}
+
+.message-label {
+  font-weight: 600;
+}
+
+/* a place for messages: as high as one message with none or one, so the common case moves nothing; more grow it downward and none scrolls */
+.message-slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-height: 3.25rem;
+  min-width: 0;
+  margin: 0 0 var(--space-xs);
+  padding: 0;
+  border: 0;
+}
+
+.message-slot > .message {
+  flex: none;
+}
+
+@container page (width < 48em) {
+  .message-slot {
+    min-height: 4.5rem;
+  }
+}
+
+/* the photograph tool before a photograph: no reserved room, the slot grows with a message */
+.bullet-photo [data-idle="true"] > .message-slot {
+  min-height: 0;
+  margin: 0;
+}
+
+/* forced colors drop the selected ladder step's fill: its border marks it. Here, after the
+   desktop workbench chips, whose own border would win otherwise */
+@media (forced-colors: active) {
+  .ladder-cell[data-selected],
+  .workbench .ladder-cells > .ladder-cell[data-selected] {
+    border: 2px solid Highlight;
+  }
+}
+
+@media (forced-colors: active) {
+  .message {
+    border-color: CanvasText;
+    border-inline-start-color: Highlight;
+  }
+}
+
+/* ladder target: the controls on the Ladder tab and the print sheet */
+.ladder-target-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 12rem));
+  align-items: end;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+
+.ladder-target {
+  display: none;
+}
+
+@media print {
+  html[data-print="ladder-target"] body > :not(.ladder-target) {
+    display: none !important;
+  }
+
+  html[data-print="ladder-target"] .ladder-target {
+    display: block;
+    color: #000;
+    font-size: 10pt;
+  }
+
+  .ladder-target h1 {
+    margin: 0 0 1mm;
+    font-size: 14pt;
+  }
+
+  .ladder-marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8mm;
+    margin: 6mm 0;
+  }
+
+  .ladder-marks figure {
+    margin: 0;
+    break-inside: avoid;
+    text-align: center;
+  }
+
+  .ladder-marks svg {
+    display: block;
+    margin: 0 auto 1mm;
+  }
+
+  .ladder-ruler {
+    box-sizing: border-box;
+    height: 5mm;
+    border: 0.3mm solid #000;
+    border-top: 0;
+    font-size: 8pt;
+    text-align: center;
+  }
+}
+
+/* session, firearms, settings, validation */
+
+.your-data {
+  width: 100%;
+  margin: 0;
+}
+
+.settings-foot {
+  padding: var(--space-xs) var(--mantine-spacing-md) var(--mantine-spacing-md);
+  border-top: 1px solid var(--line);
+}
+
+.chrono-import {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-xs) var(--space-md);
+  align-items: end;
+  margin-block: var(--space-xs);
+}
+
+.drop-zone {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-md);
+  border: 1px dashed var(--control-line);
+  border-radius: var(--radius-card);
+  background: var(--surface-alt);
+  text-align: center;
+  cursor: pointer;
+}
+
+.drop-zone:hover,
+.drop-zone[data-over] {
+  border-color: var(--accent-hover);
+}
+
+.drop-zone:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.drop-zone-label {
+  font-weight: 600;
+}
+
+.drop-zone-hint {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.chrono-formats {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+@container page (width < 36em) {
+  .chrono-import {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* the file import is a control: nothing to print */
+@media print {
+  .chrono-import {
+    display: none;
+  }
+}
+
+/* session summary: a one-row import strip, badges, then from 62em the strings table over the
+   chart (a tab per string in its title row) left, the open string's shots right */
+.session-import .drop-zone {
+  flex: 0 1 28rem;
+  display: flex;
+  gap: var(--space-2xs) var(--space-sm);
+  align-items: baseline;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--space-xs) var(--space-sm);
+}
+
+/* one line: the file name gives way first, a hint longer than the box wraps */
+.session-import .drop-zone > :not(.drop-zone-hint) {
+  white-space: nowrap;
+}
+
+.session-import .drop-zone-hint {
+  min-width: 0;
+}
+
+/* a phone: the hint takes a line under the label */
+@container page (width < 36em) {
+  .session-import .drop-zone {
+    flex-wrap: wrap;
+  }
+}
+
+.drop-zone-file {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--mantine-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drop-zone-action {
+  margin-inline-start: auto;
+  color: var(--accent-hover);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.session-import > a {
+  padding-block: var(--space-xs);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.session-tabs {
+  display: contents;
+}
+
+main :is(.session-strings, .session-shots) {
+  width: 100%;
+}
+
+/* the numbers' headers over their right-aligned values */
+main .session-strings th:not(:first-child),
+main .session-shots th:nth-child(-n + 2) {
+  text-align: right;
+}
+
+@media screen {
+  main .session-strings tr.is-open > td {
+    background: var(--mantine-color-blue-light);
+  }
+
+  .session-shots-of:not([data-open]) {
+    display: none;
+  }
+}
+
+/* a phone: one block per string, its name as the block's head */
+@media screen {
+  @container page (width < 48em) {
+    main .session-strings td:first-child {
+      padding-left: var(--space-xs);
+      font-weight: 600;
+    }
+
+    main .session-strings td:first-child::before {
+      display: none;
+    }
+  }
+}
+
+@media screen {
+  @container page (width >= 48em) {
+    .session-result .scroll:has(> .session-strings) {
+      max-height: 12rem;
+    }
+
+    .session-result :is(.session-strings, .session-shots) :is(th, td) {
+      padding-block: var(--space-2xs);
+    }
+  }
+}
+
+@media screen {
+  @container page (width >= 62em) {
+    .session-panels {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-areas:
+        "strings shots"
+        "velocity shots";
+      align-items: start;
+      gap: var(--panel-gap);
+    }
+
+    main .session-panels .page-panel {
+      margin-top: 0;
+    }
+
+    .session-panels > :first-child {
+      grid-area: strings;
+    }
+
+    .session-velocity {
+      grid-area: velocity;
+    }
+
+    .session-shots-panel {
+      grid-area: shots;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .session-shots-of[data-open] {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .session-shots-of .scroll {
+      position: relative;
+      max-height: 36rem;
+      overflow: auto;
+      scroll-padding-top: 2.5rem;
+    }
+  }
+}
+
+.session-result :is(.session-strings, .session-shots) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-alt);
+}
+
+main .session-shots tbody tr:nth-child(odd) > td {
+  background: var(--surface-alt);
+}
+
+.session-string {
+  padding-top: var(--space-xs);
+}
+
+.session-compare {
+  margin: var(--space-xs) 0 0;
+  padding-left: var(--space-lg);
+}
+
+.session-compare,
+.session-strings-note {
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.3;
+}
+
+.session-strings-note {
+  margin: var(--space-2xs) 0 0;
+}
+
+/* Link to load shares the headline's row, so the chart below keeps its height */
+.session-string-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.session-headline dt {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.session-headline dd {
+  margin: 0;
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+}
+
+.session-series-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin-bottom: var(--space-xs);
+}
+
+.session-series-fields {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr);
+  gap: var(--space-xs);
+  align-items: end;
+}
+
+.session-energy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-md);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+.session-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.session-analysis-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.3;
+}
+
+.session-shot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  align-items: center;
+}
+
+.session-reason-input {
+  flex: 1 1 7rem;
+  min-width: 6rem;
+}
+
+main .session-shots tr.is-excluded > td {
+  color: var(--muted);
+}
+
+main .session-strings tbody tr {
+  cursor: pointer;
+}
+
+@media print {
+  .session-import,
+  .session-series-fields,
+  .no-print {
+    display: none;
+  }
+
+  .session-result .scroll:has(> .session-strings) {
+    max-height: none;
+  }
+
+  .session-string h3.print-only {
+    display: block;
+  }
+
+  .session-shots-of {
+    break-inside: avoid;
+  }
+}

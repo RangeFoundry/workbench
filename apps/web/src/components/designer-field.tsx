@@ -79,7 +79,7 @@ export const DesignerField = memo(function DesignerField({
       data-changed={changed || undefined}
       data-error={error ? true : undefined}
       data-symbol={symbol}
-      // read by the label's ::before (globals.css)
+      // read by the label's ::before (designers.css)
       style={symbol ? ({ '--symbol': `"${symbol}"` } as CSSProperties) : undefined}
     >
       <NumberField

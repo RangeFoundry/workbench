@@ -9,7 +9,7 @@ const files = vi.hoisted(() => ({ index: undefined as unknown }))
 vi.mock('../src/lib/data-file.ts', () => ({ dataFile: async () => files.index }))
 
 const { renderHook } = await import('./fake-hooks.ts')
-const { useNoCataloguePowders } = await import('../src/components/workbench-inputs.tsx')
+const { useNoCataloguePowders } = await import('../src/components/workbench-pickers.tsx')
 const { emptyListNote } = await import('../src/components/record-chooser.tsx')
 const { cartridgeKind, powderKind } = await import('../src/components/record-choosers.tsx')
 const { english } = await import('../src/i18n/translate.ts')

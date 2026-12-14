@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-/** `<html data-print={mode}>` switches the print rules (globals.css) until the dialog closes, then `done` runs. */
+/** `<html data-print={mode}>` switches the print rules (styles/*.css) until the dialog closes, then `done` runs. */
 export function printAlone(mode: string, done?: () => void) {
   const html = document.documentElement
   html.dataset.print = mode

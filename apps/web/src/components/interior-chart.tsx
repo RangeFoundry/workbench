@@ -71,7 +71,7 @@ function chartTitle(v: Pick<ChartView, 'x' | 'quantity'>, t: Translator['t']) {
   })
 }
 
-/** The chart colors from the page's tokens (`tokens.css` of `@rangefoundry/design-tokens` and `globals.css`). */
+/** The chart colors from the page's tokens (`tokens.css` of `@rangefoundry/design-tokens` and `tokens-app.css`). */
 const theme: ChartTheme = chartColors({
   pressure: '--series-2',
   pressureText: '--series-2-text',
@@ -183,7 +183,7 @@ export function InteriorChart({
   const { x, quantity } = view
   const { t, language } = useTranslation()
   const reduce = useReducedMotion(false, { getInitialValueInEffect: false })
-  // the phone layout's breakpoint (globals.css): a chart as narrow as the screen
+  // the phone layout's breakpoint (workbench.css): a chart as narrow as the screen
   const compact = useMediaQuery('(width < 48em)', false, { getInitialValueInEffect: false })
   const [dataOpen, setDataOpen] = useState(false)
   const [animateOpen, setAnimateOpen] = useState(false)

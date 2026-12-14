@@ -1,0 +1,1567 @@
+.workbench .panel-fields > .note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* an empty live region stays in the page but takes no grid row */
+.workbench .panel-fields > .note:empty {
+  position: absolute;
+}
+
+.notice-text {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2xs);
+  white-space: nowrap;
+}
+
+.band-line {
+  margin: var(--space-2xs) 0 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* the run's status, its time and the network note: one line under the load line */
+.run-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  min-width: 0;
+  min-height: 1.25rem;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.workbench-centre > :is(.run-line, .result-tabbar) {
+  margin-top: 0;
+}
+
+.run-line > .status:not(.visually-hidden) {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the load wraps to a second line before it is cut, so the powder's name stays whole */
+.run-line > .load-identity {
+  display: -webkit-box;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.burn-rate p {
+  margin: var(--space-2xs) 0 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.workbench .result > .result-tabs,
+.workbench .result-tabs > .workbench-centre > [role="tabpanel"] {
+  margin-top: 0;
+}
+
+.workbench-centre > * + * {
+  margin-top: var(--space-xs);
+}
+
+/* a search command's shortcut */
+.search-keys {
+  color: var(--muted);
+  font-family: inherit;
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+}
+
+/* the result's notes: one line of fixed height that never wraps, so a step, an input or the units move nothing below */
+.result-notes {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: var(--size-control);
+  min-width: 0;
+  font-size: var(--mantine-font-size-sm);
+  white-space: nowrap;
+}
+
+.workbench-centre > .result-notes {
+  margin-top: var(--space-2xs);
+}
+
+.result-notes > svg {
+  flex: none;
+}
+
+/* the counts take the line's free room, so Show keeps its place whatever they say */
+.result-notes-counts {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the guide link stands alone on its line: a pointer target of 24 px (WCAG 2.5.8) */
+:is(.result-notes, .result-notes-guide) > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+/* Show opens every note in the page flow under the line: the page grows downward, no box scrolls */
+.result-notes-list {
+  margin: 0;
+  padding: 0;
+  font-size: var(--mantine-font-size-sm);
+  list-style: none;
+}
+
+.result-notes-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-xs);
+  min-height: var(--size-control);
+  border-top: 1px solid var(--hair);
+}
+
+.result-notes-list > li > svg {
+  flex: none;
+}
+
+.result-note-line {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+/* the two controls of an entry wrap as one, at the end of the line */
+.result-note-actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-xs);
+  margin-inline-start: auto;
+}
+
+.result-notes-list .result-note-reason {
+  flex-basis: 100%;
+  margin: 0 0 var(--space-2xs);
+  color: var(--ink);
+}
+
+:is(.result-notes, .result-notes-list > li)[data-kind="warning"] {
+  color: var(--warn-text);
+}
+
+:is(.result-notes, .result-notes-list > li)[data-kind="message"] {
+  color: var(--info-text);
+}
+
+.result-notes:not([data-kind]),
+:is(.result-notes, .result-notes-list > li)[data-kind="note"] {
+  color: var(--muted);
+}
+
+.result-notes > .result-notes-counts {
+  color: var(--ink);
+}
+
+/* the first warning is read in full: its line wraps and grows, the counts' line keeps its height */
+.result-notes[data-kind="warning"] {
+  height: auto;
+  min-height: var(--size-control);
+  white-space: normal;
+}
+
+.result-notes[data-kind="warning"] > .result-notes-counts {
+  overflow: visible;
+}
+
+/* a low desktop window keeps the warning to one line: the whole sentence is its title and under Show all */
+@media screen and (width >= 75em) and (height < 50em) {
+  .result-notes[data-kind="warning"] {
+    height: var(--size-control);
+    white-space: nowrap;
+  }
+
+  .result-notes[data-kind="warning"] > .result-notes-counts {
+    overflow: hidden;
+  }
+}
+
+/* on a phone the warning takes the full line and its buttons start a row under its text */
+@media (width < 48em) {
+  .result-notes[data-kind="warning"] {
+    flex-wrap: wrap;
+  }
+
+  .result-notes[data-kind="warning"] > .result-notes-counts {
+    flex-basis: calc(100% - 16px - var(--space-xs));
+  }
+
+  .result-notes[data-kind="warning"] > .result-notes-counts + button {
+    margin-inline-start: calc(16px + var(--space-xs));
+  }
+}
+
+.flag > svg {
+  margin-right: var(--space-2xs);
+  vertical-align: -1px;
+}
+
+.workbench .readouts {
+  margin: 0;
+}
+
+.workbench .readouts > div {
+  padding: var(--space-2xs) var(--space-xs);
+}
+
+.workbench .readouts dd {
+  font-size: var(--mantine-font-size-lg);
+}
+
+.workbench .readout-big .readout-value {
+  font-size: var(--font-size-readout);
+  font-weight: 600;
+}
+
+.readouts dd.readout-note {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.workbench .readouts dd.readout-phrase {
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* one step as a line of text, no control: the readouts above give its values */
+.ladder-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2xs) var(--space-sm);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.ladder-legend {
+  float: left;
+  padding: 0;
+  font-weight: 600;
+}
+
+.ladder-strip .flag,
+.ladder-table .flag {
+  color: var(--warn-text);
+  font-weight: 600;
+}
+
+/* "Copy as CSV" above the ladder table, at its right end */
+.copy-csv {
+  display: flex;
+  margin: 0 0 var(--space-2xs) auto;
+}
+
+/* phones and tablets: the sticky Run bar is the run bar, the form's own one is not shown and not focusable
+   (a clipped button would take the focus with nothing to see), the inputs keep room above the
+   sticky bar */
+@media (width < 62em) {
+  .workbench .run-bar {
+    display: none;
+  }
+
+  .workbench .workspace-inputs {
+    padding-bottom: 4.5rem; /* off-scale: room for the sticky Run bar */
+  }
+}
+
+/* tablet: the results sit in the same view with RunLine's notice, so the sticky bar avoids repeating it */
+@media screen and (width >= 48em) and (width < 62em) {
+  .workbench > .workspace-bar .simulation-notice {
+    display: none;
+  }
+}
+
+@media (width >= 62em) {
+  .workbench > .workspace-bar {
+    display: none;
+  }
+}
+
+/* a touch screen has no key for the shortcut */
+@media (pointer: coarse) {
+  .run-hint {
+    display: none;
+  }
+}
+
+/* previous/next step arrows flank the horizontally scrollable step chips */
+.ladder-strip-row {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.ladder-step-nav {
+  flex: none;
+}
+
+/* one row that scrolls sideways when the steps do not fit, so the results keep their height; the padding keeps a chip's focus ring (3 px, 2 px off) inside the scroll box, which clips the rest */
+.ladder-cells {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  gap: var(--space-2xs);
+  min-width: 0;
+  overflow-x: auto;
+  padding: var(--space-2xs);
+}
+
+.ladder-cells > .ladder-cell {
+  flex: none;
+}
+
+/* positioned, so the visually hidden radio stays inside a strip that scrolls sideways: placed
+   against an outer box it widened the page, and a click scrolled the page to it */
+.ladder-cell {
+  position: relative;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--line);
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+/* the selection is a fill, so the focus ring alone is an outline */
+.ladder-cell[data-selected] {
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-light);
+  color: var(--mantine-primary-color-light-color);
+}
+
+.ladder-cell:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.ladder-cell:has(input:disabled) {
+  cursor: not-allowed;
+  color: var(--muted);
+}
+
+.ladder-table {
+  font-size: var(--mantine-font-size-sm);
+}
+
+.ladder-table tr[aria-current] td {
+  font-weight: 600;
+}
+
+/* the lot rows of a charge: the slower lot first, set off from the charge before it */
+@media (width >= 48em) {
+  .ladder-table tr[data-lot="low"] td {
+    border-top: 1px solid var(--line);
+  }
+}
+
+.ladder-table tr[data-lot] td {
+  color: var(--muted);
+}
+
+/* the Ladder table tab's lot rows: the fields in one row, the chart under them */
+.lot-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 12rem));
+  align-items: end;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+
+.lot-rows h3 {
+  margin: var(--space-xs) 0;
+}
+
+.lot-note {
+  margin: 0 0 var(--space-md);
+}
+
+/* the barrel length study: the range fields and the table or chart switch in one row */
+.hit-probability-fields,
+.moving-target-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 12rem));
+  align-items: end;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+
+.barrel-range {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 9rem)) auto;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+
+/* a field's message that the page shows elsewhere stays its description and takes no room */
+.field-error-elsewhere {
+  display: none;
+}
+
+/* one line of fixed height, however long the reason or the failure: cut, the full text is its title */
+.barrel-status {
+  display: flex;
+  align-items: center;
+  height: 1.5rem;
+  margin: 0 0 var(--space-2xs);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.5rem;
+  color: var(--muted);
+}
+
+.barrel-status-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barrel-status > button {
+  flex: none;
+}
+
+.barrel-status[data-error] {
+  color: var(--mantine-color-error);
+}
+
+.barrel-table td {
+  white-space: nowrap;
+}
+
+.barrel-current {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* the powder comparison: charge mode, case fill and Compute in one row, the three filters in the next */
+.powder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-2xs);
+}
+
+/* a refusal sentence of the target mode wraps in its row */
+.powder-table td[data-label="Result"] {
+  white-space: normal;
+}
+
+.powder-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+  margin-bottom: var(--space-2xs);
+}
+
+/* from 48em of the page container the table is nine dense columns; below it the limits table's cards */
+@media screen {
+  @container page (width >= 48em) {
+    .workbench table.limits.powder-table {
+      font-size: var(--mantine-font-size-xs);
+    }
+
+    .powder-table td {
+      white-space: nowrap;
+    }
+
+    .powder-table th[data-col="flags"] {
+      min-width: 4.75rem;
+    }
+
+    /* a flag takes the room of its words, over two lines where the column is narrow */
+    .powder-table td .flag {
+      display: inline-block;
+    }
+
+    .powder-table td .flag-word {
+      white-space: normal;
+    }
+
+    /* a long name wraps and is cut after two lines, so the numbers keep their room in the column;
+       this outranks the one-line first cell of `.workbench table.limits` */
+    .workbench table.limits.powder-table td:first-child {
+      white-space: normal;
+    }
+
+    .powder-table .powder-open {
+      display: -webkit-box;
+      max-width: 6rem;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+
+    .powder-table th {
+      line-height: 1.2;
+    }
+
+    .workbench table.limits.powder-table :is(th, td) {
+      padding-inline: 0.0625rem;
+    }
+  }
+}
+
+.powder-table .th-unit {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.powder-table .sort-button {
+  gap: var(--space-2xs);
+  font-weight: inherit;
+}
+
+.powder-table .sort-mark {
+  display: inline-flex;
+  align-items: center;
+}
+
+.powder-table .sort-button:hover {
+  text-decoration: underline;
+}
+
+.powder-open {
+  color: var(--accent-hover);
+  text-align: left;
+}
+
+/* the current label on a line of its own under the name, never over the next cell */
+.powder-table .barrel-current {
+  display: block;
+}
+
+.powder-open:hover {
+  text-decoration: underline;
+}
+
+.ladder-steps {
+  display: grid;
+  grid-template-columns: 1fr 6rem;
+  align-items: center;
+  column-gap: var(--space-sm);
+}
+
+/* every result tab in the row: a narrow row wraps to a second line, so no tab hides */
+.workbench .result-tablist {
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.result-tabbar {
+  display: flex;
+  align-items: center;
+}
+
+/* from 62em the readouts are a two-column label and value list, not tiles */
+@media (width >= 62em) {
+  .workbench .readouts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-lg);
+  }
+
+  /* label, value, note: the note stays right of the value and wraps only in its own column */
+  .workbench .readouts > div {
+    display: grid;
+    grid-template-columns: 11rem auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 var(--space-xs);
+    padding: var(--space-2xs) 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+  }
+
+  .workbench .readouts dd {
+    white-space: nowrap;
+  }
+
+  .workbench .readouts dd:is(.readout-note, .readout-phrase) {
+    white-space: normal;
+  }
+
+  .workbench .readouts {
+    container-type: inline-size;
+  }
+
+  /* one row that scrolls sideways, so a long ladder keeps the results' height; a flag as its icon
+     with the word on hover and for screen readers; the focus ring's padding reaches into the
+     space around, so the strip is no taller than its chips */
+  .ladder-cells {
+    gap: var(--space-2xs);
+    margin-block: calc(-1 * var(--space-2xs));
+    scrollbar-width: thin;
+  }
+
+  .ladder-cell .flag-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* rows too narrow for label, value and note (the burn figure beside, from 108em): the note goes
+   under the value instead of squeezing into a column of its own */
+@container (width <= 62rem) {
+  .workbench .readouts > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .workbench .readouts dd.readout-note {
+    grid-column: 1 / -1;
+    text-align: end;
+  }
+
+  /* the peak pressure across both columns, its range beside the value: its label stays whole
+     beside the burn-rate figure */
+  .workbench .readouts > .readout-wide {
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+    /* the range never runs into the unit of the value ("40919 psi38368 bis 43679") */
+    column-gap: var(--space-xs);
+  }
+
+  .workbench .readouts > .readout-wide dd.readout-note {
+    grid-column: auto;
+  }
+}
+
+@media (width >= 62em) {
+  .workbench .readouts > .readout-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* unbuilt features and not-run results: quiet, outlined, never a control */
+.empty-state {
+  max-width: 75ch;
+  margin: var(--space-xs) 0;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px dashed var(--line);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.result-group h3,
+.result-group caption {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--mantine-h3-font-size);
+}
+
+.workbench table.limits {
+  font-size: var(--mantine-font-size-sm);
+}
+
+@media screen {
+  @container page (width >= 48em) {
+    .workbench table.limits td:is(:first-child, .num) {
+      white-space: nowrap;
+    }
+  }
+}
+
+.workbench .result-group > .note,
+.limit-sources {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.workbench .result-group > .note,
+.limit-sources {
+  margin: var(--space-xs) 0 0;
+}
+
+/* the input groups as fixed cards: a heading row with icon and title, then the fields */
+.workbench .panel {
+  --paper-radius: var(--radius-card);
+  margin-bottom: var(--space-sm);
+  background: var(--surface-alt);
+}
+
+.workbench .panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: 1px solid var(--line);
+  border-start-start-radius: var(--radius-card);
+  border-start-end-radius: var(--radius-card);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.workbench .panel > :not(.panel-head) {
+  padding: var(--space-xs) var(--space-sm);
+}
+
+/* below 48em of the page container the limits tables are cards with their own cell padding */
+@media screen {
+  @container page (width >= 48em) {
+    .workbench table.limits th {
+      vertical-align: bottom;
+    }
+
+    .workbench table.limits :is(th, td) {
+      padding: var(--space-2xs) var(--space-2xs);
+    }
+  }
+}
+
+/* from 62em the inputs are a property grid: label beside its field, help and errors below */
+@media screen and (width >= 62em) {
+  .workbench .workspace-inputs .panel-fields {
+    gap: var(--space-2xs) var(--space-md);
+  }
+}
+
+/* one results area: the center's parts and the tab panels follow in one region */
+.workbench-centre {
+  display: contents;
+}
+
+@media screen and (width >= 62em) {
+  .workbench {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .workbench .workspace-tabs {
+    grid-template-columns: 21rem minmax(0, 1fr);
+    gap: var(--space-md);
+    align-items: start;
+  }
+
+  /* sticky recipe column beside the naturally scrolling results column */
+  .workbench .workspace-inputs {
+    position: sticky;
+    top: var(--space-sm);
+    min-height: 0;
+  }
+
+  .workbench .workspace-results {
+    position: relative;
+    display: flow-root;
+    min-height: 0;
+  }
+
+  .workbench .workspace-scroll {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-height: none;
+    padding-right: 0;
+    overflow: visible;
+  }
+
+  .workbench .workspace-scroll > .result,
+  .workbench .result > .result-tabs,
+  .workbench .results-panel,
+  .workbench .plain-chart,
+  .workbench .plain-chart > .interior-chart,
+  .workbench .plain-chart .chart-stage,
+  .workbench .plain-chart .echart {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+
+  .workbench .plain-chart .echart > [role="img"] {
+    flex: 1 0 auto;
+    height: auto;
+    min-height: 20rem;
+    contain: size;
+  }
+}
+
+/* under the Cartridge card's More, the record choices that depend on the cartridge: each choice, then its lot; brass groups case, its lot and capacity */
+.workbench .keeping-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-2xs);
+}
+
+.workbench :is(.keeping-fields, .keeping-slot) > * {
+  grid-column: 1 / -1;
+}
+
+/* Add lot, or the lot field once asked for or set: narrow, as it holds a short code */
+.workbench .lot-row {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+
+.workbench .lot-row > .lot-field {
+  flex: 0 1 12rem;
+  min-width: 0;
+}
+
+/* as high as the card's rows, so Add lot moves no row when it turns into the field */
+.workbench .lot-row > .lot-add {
+  height: var(--field-height);
+}
+
+.workbench .keeping-slot {
+  display: grid;
+  grid-column: 1 / -1;
+  /* the tracks of .keeping-fields, written out: Chrome before 117 has no subgrid */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xs);
+}
+
+/* from 48em Add lot, or the lot field it opens, sits at its choice's row end: opening it moves no row and narrows no choice; a phone keeps the choice's width for its name */
+@media screen and (width >= 48em) {
+  .workbench :is(.keeping-fields, .keeping-slot) {
+    grid-template-columns: minmax(0, 1fr) 9rem;
+  }
+
+  .workbench :is(.keeping-fields, .keeping-slot) > :has(+ .lot-row) {
+    grid-column: 1;
+  }
+
+  .workbench :is(.keeping-fields, .keeping-slot) > .lot-row:not(:first-child) {
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+
+  .workbench :is(.keeping-fields, .keeping-slot) > .lot-row:not(:first-child) > .lot-field {
+    flex: 1 1 auto;
+  }
+}
+
+/* the browse button as high as its select and off the row above: it covers no unit switch there */
+.workbench .workspace-inputs .more-fields .keeping-fields {
+  margin-top: var(--space-2xs);
+}
+
+.workbench .panels {
+  display: flex;
+  flex-direction: column;
+}
+
+@media screen and (width >= 75em) {
+  .workbench .panels .search-status:empty {
+    display: none;
+  }
+}
+
+@media print {
+  .ladder-strip,
+  .result-tabbar {
+    display: none;
+  }
+
+  h2.print-only {
+    display: block;
+  }
+}
+
+/* Ladder & Chrono tab: chronograph sessions */
+.measured-series {
+  margin: 0 0 var(--space-sm);
+}
+
+.series-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+:is(.measured-marks, .series-shape) :is(circle, rect, polygon) {
+  fill: currentColor;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.error-bar {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.excluded-mark {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.chart-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.legend-line {
+  display: inline-block;
+  width: 1rem;
+  border-top: 3px solid var(--accent-hover);
+}
+
+.measurements-chart {
+  margin: 0;
+}
+
+.load-lots {
+  margin: 0 0 var(--space-sm);
+}
+
+.load-lots .field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-xs);
+}
+
+.session-notes {
+  margin: var(--space-xs) 0;
+}
+
+.measured-series .field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: var(--space-2xs) 0;
+}
+
+/* the figure fills the free height of its column: the form, the cards' grid, the figure's tabs
+   and the drawing stretch in one flex chain */
+@media screen and (width >= 75em) {
+  .workbench .workspace-inputs > form {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  .workbench .panels {
+    flex: 1 1 auto;
+  }
+
+  .workbench .cartridge-figure > .figure-view {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .workbench .cartridge-figure .figure-panel {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .workbench .cartridge-figure .figure-panel > .seating-preview {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+  }
+
+  .workbench .cartridge-figure .seating-figure {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .workbench .cartridge-figure .drawing:is(.screen-only, *):not(.print-only) {
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+  }
+}
+
+.workbench .panel-head .search-status:empty {
+  display: none;
+}
+
+/* the next steps after "No cartridge found" grow the card's head instead of covering the card */
+.workbench .panel-head:has(.search-next) {
+  flex-wrap: wrap;
+  height: auto;
+}
+
+/* a titled card head: the title, then the chosen record's name in its search field, which
+   reads as text until it is used */
+.workbench .panel-head {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+/* a card's title links to its chosen record: underlined, in the title's ink */
+.workbench .panel-title-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.workbench .panel-head > .panel-title {
+  flex: none;
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+/* the defaults in use above the cards */
+.workbench .load-defaults {
+  --paper-radius: var(--radius-card);
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: var(--space-xs);
+  padding: var(--space-xs);
+  background: var(--surface-alt);
+}
+
+/* the defaults in use keep a box of two lines with the buttons in a column at its end, so a changed count moves no row */
+.workbench .workspace-inputs .load-defaults > .defaults-line {
+  position: relative;
+  box-sizing: content-box;
+  height: 3rem;
+  margin: 0;
+  padding-block: 0;
+  padding-inline-end: calc(var(--value-col, 5.5rem) + 2 * var(--space-xs));
+  overflow: hidden;
+  line-height: 1.5rem;
+}
+
+/* data-tall: a first name longer than the box grows it, so no name is cut */
+.workbench .workspace-inputs .load-defaults > .defaults-line:is([data-all], [data-tall]) {
+  height: auto;
+  min-height: 3rem;
+}
+
+/* the names keep their room unseen while the cartridge's defaults arrive, so the line's text stays in place */
+.workbench .load-defaults > .defaults-line[data-arriving] > .default {
+  visibility: hidden;
+}
+
+.workbench .load-defaults > .defaults-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--space-2xs);
+  margin: 0;
+  line-height: 1.5rem;
+}
+
+/* a default's name reads as a link in the line, underlined as color alone does not tell it (WCAG 1.4.1), 24 px high (WCAG 2.5.8) and no higher than its lines */
+.workbench .load-defaults > :is(.defaults-line, .defaults-settings) button:not([class]) {
+  min-height: 1.5rem;
+  padding: 0;
+  vertical-align: top;
+  border: 0;
+  background: none;
+  color: var(--accent-hover);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.workbench .load-defaults > .defaults-line > button[aria-expanded] {
+  inset-block-start: 1.5rem;
+}
+
+/* Reset all changes on a row of its own, so it reads as no Settings reset */
+.workbench .load-defaults > .load-reset {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+/* a group head inside a card's More: muted, with room above it */
+.workbench .more-fields > .more-group {
+  margin: var(--space-sm) 0 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+/* a card's counted reset ends the row of its More, so it moves no field as it comes and goes */
+.workbench .more-row {
+  display: flex;
+}
+
+.workbench .more-row > .more-toggle {
+  flex: 1 1 auto;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* muted text on the hover fill falls under 4.5:1 */
+.workbench .more-row > .more-toggle:hover {
+  color: var(--ink);
+}
+
+.workbench .more-row > .card-reset {
+  flex: none;
+  height: auto;
+}
+
+.workbench .more-row:empty {
+  display: none;
+}
+
+/* a desktop window lower than 45em gives the line one row, the buttons side by side, so a card's open More fits under it */
+@media screen and (width >= 75em) and (height < 45em) {
+  .workbench .workspace-inputs .load-defaults > .defaults-line {
+    height: 1.5rem;
+    padding-inline-end: calc(2 * var(--value-col, 5.5rem) + 3 * var(--space-xs));
+  }
+
+  .workbench .workspace-inputs .load-defaults > .defaults-line:is([data-all], [data-tall]) {
+    min-height: 1.5rem;
+  }
+
+  .workbench .load-defaults > .defaults-line > button[aria-expanded] {
+    inset-block-start: 0;
+    inset-inline-end: calc(var(--value-col, 5.5rem) + 2 * var(--space-xs));
+  }
+}
+
+.workbench .workspace-inputs .load-defaults > .defaults-line:not(:has(> button)) {
+  padding-inline-end: 0;
+}
+
+/* a card with no field behind its More shows no More button */
+.workbench
+  .panel-fields:not(
+    :has(> .more-fields :is(input:not([type="hidden"], [type="checkbox"], [type="radio"]), select, textarea, fieldset))
+  )
+  > .more-row
+  > .more-toggle {
+  display: none;
+}
+
+/* the seating controls and values portalled into the Cartridge and Gun cards: rows of the card */
+.workbench .seating-slot,
+.workbench .seating-slot :is(.seating-controls, .seating-values) {
+  display: contents;
+}
+
+/* the ladder's charges or when its step size applies, under the ladder row */
+.workbench .ladder-preview {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* a record's value in its card: read only, so no field box */
+:is(.workbench, .more-fields) .record-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  font-size: var(--mantine-font-size-sm);
+}
+
+:is(.workbench, .more-fields) .record-row > :first-child {
+  color: var(--muted);
+}
+
+/* a card's More rows are rows of the card, without motion, so opening moves only what is below */
+.workbench .workspace-inputs .panel-fields > .more-fields {
+  display: contents;
+}
+
+.workbench .workspace-inputs .panel-fields > .more-fields[hidden] {
+  display: none;
+}
+
+.workbench .workspace-inputs .more-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* with a cartridge chosen, an empty figure slot keeps the room of the row the figure fills, so a reload moves no row */
+.workbench
+  .workspace-inputs:has(.panel[data-panel="cartridge"] > .panel-head[data-chosen])
+  .panel
+  > .panel-fields
+  > .seating-slot:empty {
+  /* shortcut: a cartridge without a drawing keeps the empty room; reserve per state if that is seen */
+  display: block;
+  grid-column: auto;
+}
+
+/* between 48em and 62em the slot is one cell of a row its neighbors set, so only one column needs a height */
+@media screen and (width < 48em), screen and (width >= 62em) {
+  .workbench
+    .workspace-inputs:has(.panel[data-panel="cartridge"] > .panel-head[data-chosen])
+    .panel
+    > .panel-fields
+    > .seating-slot:empty {
+    min-height: var(--row-height);
+  }
+}
+
+/* the heights the brass with its lot and the capacity rows take, per size of the cards */
+.workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
+  min-height: 4.60546875rem;
+}
+
+@media screen and (48em <= width < 75em) {
+  .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
+    min-height: 4.85546875rem;
+  }
+}
+
+@media screen and (width < 48em) {
+  .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
+    /* shortcut: below 390px the capacity label wraps to a third line and moves the rows below by 3.5px; reserve per width if that is seen */
+    min-height: 8.10546875rem;
+  }
+}
+
+/* the primer search shows once the cartridge record or the primer list has loaded, so its box and empty status line keep their room */
+.workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-fields:not(:has(> .search))::before {
+  /* shortcut: if both fail to load the empty room stays; check the failure if that is seen */
+  content: "";
+  min-height: calc(var(--field-height) + var(--space-2xs));
+}
+
+@media screen and (width >= 75em) {
+  .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-fields:not(:has(> .search))::before {
+    min-height: var(--field-height);
+  }
+}
+
+/* the drawing's values under it: one closed line, so the drawing keeps the card's height */
+.figure-more {
+  flex: none;
+  padding-inline: var(--space-xs);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.figure-more > details > summary {
+  min-height: 1.5rem;
+  line-height: 1.5rem;
+  cursor: pointer;
+}
+
+.figure-more .figure-values {
+  margin-top: 0;
+  font-size: inherit;
+}
+
+.figure-more .seating-more {
+  display: grid;
+  margin: 0;
+}
+
+.figure-more .seating-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-xs);
+}
+
+.figure-more .seating-basis:not(:has(.exceeded)) {
+  display: none;
+}
+
+:is(.more-fields, .figure-more) .note {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.workbench .model-row {
+  display: flex;
+  align-items: center;
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* the picker names the bullet already */
+.workbench .seating-slot :is(.record, .note.user-design) {
+  display: none;
+}
+
+/* the moved fields and values as rows of the card: label beside value, notes for screen readers */
+@media screen and (width >= 62em) {
+  .workbench .seating-slot > :not(.seating-controls, .seating-values),
+  .workbench .seating-slot :is(.seating-controls, .seating-values) > * {
+    margin: 0;
+    padding: var(--space-2xs) var(--space-xs);
+  }
+
+  .workbench .seating-slot :is(.segmented-row, .seating-slider) {
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .workbench .seating-slot dl {
+    display: grid;
+    gap: 0;
+  }
+
+  .workbench .seating-slot .seating-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-xs);
+    padding: var(--space-2xs) 0;
+    font-size: var(--mantine-font-size-sm);
+  }
+}
+
+.seating-preview[data-split] {
+  display: block;
+}
+
+/* the cartridge figure: the upright drawing with the seated bullet; the preview's controls
+   and values sit in the cards' seating slots */
+.cartridge-figure {
+  margin-top: var(--space-sm);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--line);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.cartridge-figure .seating-preview {
+  gap: var(--space-xs) var(--space-sm);
+}
+
+/* the upright drawing at a fixed height, its width from its view box */
+.cartridge-figure .seating-figure {
+  width: 100%;
+}
+
+.cartridge-figure .seating-figure .drawing {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 26rem;
+  margin: 0 auto;
+}
+
+/* the results list with the powder's burn rate beside it from 88em of window, below it
+   on narrower windows */
+/* no box below that: the readouts stay sticky on tablets and the figure follows them */
+.results-head {
+  display: contents;
+}
+
+.burn-figure h3 {
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.burn-figure .burn-rate > p {
+  margin: 0;
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* top right of the results at every desktop width */
+@media (width >= 62em) {
+  .results-head {
+    display: grid;
+    gap: var(--space-xs) var(--space-md);
+  }
+
+  .results-head:has(.burn-figure) {
+    grid-template-columns: minmax(0, 1fr) clamp(11rem, 30%, 17rem);
+    align-items: start;
+  }
+}
+
+.load-identity {
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.load-identity strong {
+  font-size: var(--mantine-font-size-md);
+}
+
+/* the chart's key of a quantity, before its readout label and in the chart's switch: the curve's
+   line (energy dashed) and its end marker (pressure a circle, velocity a square, energy a diamond),
+   so color is not the only key */
+.series-key {
+  --key: var(--series-2);
+
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 1.125rem;
+  height: 0.5rem;
+  margin-right: var(--space-2xs);
+}
+
+.series-key::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--key);
+}
+
+.series-key::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--key);
+}
+
+.series-key[data-q="velocity"] {
+  --key: var(--series-1);
+}
+
+.series-key[data-q="velocity"]::after {
+  border-radius: 0;
+}
+
+.series-key[data-q="energy"] {
+  --key: var(--series-3);
+}
+
+.series-key[data-q="energy"]::before {
+  background: repeating-linear-gradient(90deg, var(--key) 0 4px, transparent 4px 7px);
+}
+
+.series-key[data-q="energy"]::after {
+  border-radius: 0;
+  transform: rotate(45deg) scale(0.8);
+}
+
+.quantity-option {
+  display: inline-flex;
+  align-items: center;
+}
+
+.quantity-option > .series-key {
+  margin-right: var(--space-2xs);
+}
+
+/* paper drops backgrounds: the key would be gone */
+@media print {
+  .series-key {
+    display: none;
+  }
+}
+
+.cell-percent {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+@media screen and (width >= 62em) {
+  .workbench .readouts dt {
+    flex-basis: 11.5rem;
+  }
+
+  .workbench .workspace-results {
+    padding-left: var(--space-md);
+    border-left: 1px solid var(--line);
+  }
+
+  /* each card a table: one row per field or note */
+  .workbench .panel > :not(.panel-head) {
+    padding: 0;
+  }
+
+  .workbench .panel > :not(.panel-head, .panel-fields),
+  .workbench .workspace-inputs .panel-fields > * {
+    margin: 0;
+    padding: 0 var(--space-xs);
+  }
+
+  .workbench .workspace-inputs .panel-fields {
+    gap: 0;
+  }
+
+  .workbench .workspace-inputs .panel-fields > :is(.note, .wide) {
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  /* the Run bar stays at the foot of the inputs; focus scrolls above it (WCAG 2.4.11) */
+  .workbench .workspace-inputs {
+    scroll-padding-bottom: 9rem;
+  }
+
+  .workbench .run-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin: 0;
+    padding: var(--space-2xs) 0;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .workbench .run-bar > button {
+    flex: none;
+  }
+}
+
+@media screen and (width >= 75em) {
+  .workbench .panels {
+    gap: 0 var(--space-sm);
+  }
+
+  .workbench .seating-preview[data-split] .seating-figure {
+    width: auto;
+    text-align: center;
+  }
+}
+
+/* marks over a line chart: an SVG at the chart's size, its scales from `useChartScale` */
+.line-chart {
+  position: relative;
+}
+
+.chart-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* the bullet drawing: parts the record does not give, dashed in the flag color as in the
+   seated-bullet preview */
+.drawing .part-bullet .approx {
+  stroke: var(--draw-flag);
+  stroke-dasharray: 0.9 0.5;
+}

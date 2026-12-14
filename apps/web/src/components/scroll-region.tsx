@@ -40,7 +40,7 @@ export function useScrollFocus<E extends HTMLElement>(label: string, box?: RefOb
 export function ScrollRegion({ label, children }: { label: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const [over, setOver] = useState(true)
-  // the edges with columns beyond them, for the fade that shows them (globals.css)
+  // the edges with columns beyond them, for the fade that shows them (shell.css)
   const [more, setMore] = useState<'start' | 'end' | 'both'>()
   const edges = () => {
     const b = ref.current

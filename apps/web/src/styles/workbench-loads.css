@@ -1,0 +1,849 @@
+/* the workbench's page bar and workspace under one key handler: the frame keeps both as its rows */
+.page-frame {
+  display: contents;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* the chart's keyboard stop is hidden: its focus shows on the chart */
+.echart:has(> .echart-keys:focus-visible) > [role="img"] {
+  outline: 3px solid var(--focus);
+}
+
+/* visually hidden like .visually-hidden (without its margin, border and padding); each selector keeps
+   its own specificity */
+/* the field's name and description are for screen readers: the row and column headers show them */
+.seating-live,
+.status-quiet,
+.cartridge-figure .seating-legend,
+.directory-table th.screen-only .th-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* apart from the list above: a browser without :has() drops only this rule */
+/* with cells the legend is for screen readers: the cells name each step */
+.ladder-strip:has(.ladder-cells) > .ladder-legend,
+/* the seating basis in the workbench card, unless exceeded */
+  .workbench
+  .seating-slot
+  .seating-basis:not(:has(.exceeded)) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the open loads: a switcher of 196 px (the shown load's number, its short name, a chevron) and
+   New load. Its width is fixed, so a name or a count moves nothing in the bar */
+.load-strip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.load-switch-wrap {
+  position: relative;
+}
+
+/* from 48em each open load is a tab, its name over its values; the row scrolls and fades at a hiding end */
+.load-tabs-scroll {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.load-tabs-scroll[data-fade-start] {
+  mask-image: linear-gradient(to right, transparent, black var(--space-lg));
+}
+
+.load-tabs-scroll[data-fade-end] {
+  mask-image: linear-gradient(to left, transparent, black var(--space-lg));
+}
+
+.load-tabs-scroll[data-fade-start][data-fade-end] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--space-lg),
+    black calc(100% - var(--space-lg)),
+    transparent
+  );
+}
+
+.load-tabs {
+  display: flex;
+  gap: var(--space-2xs);
+  width: max-content;
+}
+
+.load-tab {
+  /* the tab holds its hidden texts, so the strip's scroll clips them and the page never widens */
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  max-width: 8.5rem;
+  min-height: 2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-default);
+  background: var(--surface);
+}
+
+.load-tab[data-active] {
+  border-color: var(--accent);
+  background: var(--surface-alt);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.load-tab-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: var(--size-target);
+  padding: 0 var(--space-xs);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.2;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.load-tab-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  max-width: 100%;
+  font-weight: 600;
+}
+
+.load-tab-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.load-tab-values {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.load-tab .load-close {
+  align-self: stretch;
+  align-items: center;
+  min-width: var(--size-target);
+  justify-content: center;
+}
+
+/* beside the tabs the switcher is "All n" */
+.load-tabs-scroll ~ .load-switch-wrap .load-switch {
+  width: auto;
+}
+
+.load-switch {
+  width: 12.25rem;
+  padding-inline: var(--space-xs);
+  font-weight: 400;
+}
+
+.load-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-alt);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+/* unsaved changes: a dot on the number, so no text moves */
+.load-switch[data-unsaved] .load-index {
+  border-color: var(--accent-hover);
+  box-shadow: inset 0 0 0 1px var(--accent-hover);
+}
+
+/* the rename field covers the start of the strip, which keeps its width; its hint hangs under it */
+.load-strip {
+  position: relative;
+}
+
+.load-edit-wrap {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 2;
+  display: flex;
+  gap: var(--space-2xs);
+  width: min(20rem, 100%);
+}
+
+.load-edit-hint {
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
+  margin-top: var(--space-2xs);
+  padding: 0 var(--space-2xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  background: var(--surface-alt);
+  border-radius: var(--radius-default);
+}
+
+.load-edit {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-xs);
+  color: inherit;
+  font: inherit;
+  background: var(--mantine-color-body);
+  border: 0;
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.load-menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-top: var(--space-2xs);
+  padding-top: var(--space-2xs);
+  border-top: 1px solid var(--line);
+}
+
+.load-close {
+  display: inline-flex;
+  flex: none;
+  padding: 0;
+  color: var(--muted);
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* the workbench bar from 75em: Run beside the loads, then a status block of 10.5rem (line 1 the
+   result, line 2 the File menu's state), so a change of either moves nothing; Search, Copy link and
+   Print as icons named by their text */
+@media screen {
+  @container page (width >= 75em) {
+    .page-bar:has(.load-strip) {
+      gap: var(--space-xs);
+    }
+
+    main .page-bar:has(.load-strip) h1 {
+      flex: 0 1 auto;
+      margin-right: var(--space-xs);
+      font-size: var(--mantine-font-size-lg);
+      line-height: 1.1;
+    }
+
+    .page-bar .bar-run {
+      width: 5.25rem;
+    }
+
+    /* where the room runs out (a long German title and labels) the status gives it first, down to
+       its first words, then the title wraps; the title is never narrower than its content, so Run
+       does not cover the status */
+    .page-bar:has(.load-strip) .page-bar-title {
+      min-width: min-content;
+    }
+
+    .page-bar:has(.load-strip) .page-bar-status {
+      display: flex;
+      flex: 0 1000 10.5rem;
+      flex-direction: column;
+      min-width: 8rem;
+      justify-content: center;
+      margin-right: auto;
+      line-height: 1.0625rem;
+    }
+
+    .page-bar:has(.load-strip) .page-bar-status .file-status {
+      margin-inline-start: 0;
+      font-size: var(--mantine-font-size-xs);
+    }
+
+    .page-bar .bar-result {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .page-bar .bar-result[data-stale] {
+      color: var(--warn-text);
+    }
+  }
+}
+
+/* with the open loads as tabs the title block takes the room left, and the tabs scroll inside it: Run and the actions stay in view */
+.page-bar:has(.load-tabs-scroll) .page-bar-title,
+.page-bar:has(.load-tabs-scroll) .load-strip {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* the menu of every open load: name, unsaved dot, check on the shown one, Close */
+.load-menu {
+  min-width: 16rem;
+  max-width: min(40rem, 90vw);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.load-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-2xs);
+}
+
+.load-row[data-active] {
+  background: var(--surface-alt);
+}
+
+.load-row-name {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+  padding: var(--space-2xs);
+  color: inherit;
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.load-row-check {
+  display: inline-flex;
+  flex: none;
+  width: 0.875rem;
+  color: var(--accent-hover);
+}
+
+.load-row-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.load-row-dot {
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--accent-hover);
+  border-radius: 50%;
+}
+
+.load-row .load-close {
+  padding: var(--space-2xs);
+}
+
+/* the title keeps its width */
+.page-bar-title:has(.load-strip) h1 {
+  flex: none;
+}
+
+:is(.load-strip, .load-menu-actions) [data-due] {
+  position: relative;
+}
+
+:is(.load-strip, .load-menu-actions) [data-due]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--mantine-color-yellow-6);
+  border-radius: 50%;
+}
+
+.saved-loads ul {
+  margin: 0 0 var(--space-sm);
+  padding: 0;
+  list-style: none;
+}
+
+/* a load takes three lines, so its name has the drawer's whole width: the name, its firearm and sessions, then the time and the actions */
+.saved-loads li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2xs);
+  margin-bottom: var(--space-2xs);
+}
+
+.saved-loads li .file-reason {
+  flex: 1 1 0;
+  padding-left: var(--space-sm);
+}
+
+.saved-loads li .saved-use {
+  flex-basis: 100%;
+}
+
+.saved-loads .saved-open {
+  flex: 1 1 100%;
+  min-width: 0;
+  height: auto;
+  min-height: var(--size-target);
+  justify-content: flex-start;
+  text-align: start;
+}
+
+/* a long name wraps, never cut */
+.saved-loads .saved-open .mantine-Button-label {
+  white-space: normal;
+}
+
+.saved-actions {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-block: var(--space-2xs);
+}
+
+.saved-loads .saved-rename {
+  flex: 1 1 100%;
+  min-width: 0;
+  height: var(--size-field);
+  padding: 0 var(--space-xs);
+  color: inherit;
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  background: var(--mantine-color-body);
+  border: 1px solid var(--accent-hover);
+}
+
+.saved-loads .saved-open[aria-current] {
+  font-weight: 600;
+}
+
+.saved-storage {
+  margin-top: var(--space-sm);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.saved-storage p {
+  margin: 0 0 var(--space-2xs);
+}
+
+/* File menu: the record's file state beside the menu */
+.file-menu {
+  margin: 0 0 var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.file-state,
+.file-message,
+.file-reason {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.file-error {
+  margin: var(--space-2xs) 0 var(--space-sm);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+  white-space: pre-wrap;
+}
+
+.file-state[data-dirty] {
+  color: var(--mantine-color-text);
+  font-weight: 600;
+}
+
+.file-state-word {
+  display: none;
+}
+
+@container page (width < 48em) {
+  .file-state-brief {
+    display: none;
+  }
+
+  .file-state-word {
+    display: inline;
+  }
+}
+
+.file-skipped,
+.file-records {
+  padding-left: var(--space-md);
+  overflow-wrap: anywhere;
+}
+
+/* Import entry: file cards over the page, the source and the Import button at the foot */
+.import-entry {
+  max-width: 60rem;
+}
+
+.import-file-name,
+.import-column-head,
+.import-rejected {
+  overflow-wrap: anywhere;
+}
+
+.import-column {
+  padding-block: var(--space-2xs);
+  border-bottom: 1px solid var(--line);
+}
+
+.import-column-head {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.import-rejected {
+  margin: 0;
+  padding-left: var(--space-md);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.import-foot {
+  max-width: 60rem;
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  border-top: 1px solid var(--line);
+}
+
+/* Shooting log: the own-record line and the entry form above the table; on paper the sheet alone,
+   one line per entry with a blank signature column */
+.log-own-record {
+  margin: 0;
+}
+
+.log-editor {
+  max-width: 60rem;
+}
+
+/* Competition events: each series or stage a framed group of fields; on paper the open event alone */
+.event-editor {
+  max-width: 60rem;
+}
+
+.event-parts {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+}
+
+.event-part {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm) var(--space-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.event-part legend {
+  padding-inline: var(--space-2xs);
+  font-weight: 600;
+}
+
+@media print {
+  /* with an event open, the sheet holds it on paper */
+  .library.competition-events.screen-only {
+    display: none;
+  }
+
+  .event-sheet {
+    color: #000;
+    font-size: 10pt;
+  }
+
+  .event-sheet-name {
+    font-size: 14pt;
+    font-weight: 600;
+  }
+
+  .event-sheet dl > div {
+    display: flex;
+    gap: 0.5em;
+  }
+
+  .event-sheet dt::after {
+    content: ":";
+  }
+
+  .event-sheet dd {
+    margin: 0;
+  }
+
+  .event-sheet :is(th, td) {
+    padding: 1mm 1.5mm;
+    border: 1px solid #000;
+  }
+
+  .event-sheet .num {
+    text-align: right;
+  }
+}
+
+.log-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.log-summary {
+  margin-top: var(--space-xl);
+}
+
+.log-summary-table caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 600;
+}
+
+.log-summary-sheet {
+  display: none;
+}
+
+@media print {
+  /* Print summary: the summary alone, not the entries */
+  html[data-print="log-summary"] .log-sheet {
+    display: none;
+  }
+
+  html[data-print="log-summary"] .log-summary-sheet {
+    display: block;
+    color: #000;
+    font-size: 9pt;
+  }
+
+  /* the list and the form: the sheet holds the entries on paper */
+  .library.shooting-log {
+    display: none;
+  }
+
+  .log-sheet {
+    color: #000;
+    font-size: 9pt;
+  }
+
+  .log-sheet :is(th, td) {
+    height: 8mm;
+    padding: 1mm 1.5mm;
+    text-align: left;
+    vertical-align: top;
+    border: 1px solid #000;
+  }
+
+  .log-sheet td.num {
+    text-align: right;
+  }
+
+  .log-sheet .log-signature {
+    width: 30mm;
+  }
+}
+
+/* Firearm library: the table across the page. With a firearm open, the card list sticky beside
+   the editor from 62em */
+.library {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+}
+
+@container page (width >= 62em) {
+  .library[data-editing] {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .library-list {
+    position: sticky;
+    top: 0.5rem;
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+  }
+}
+
+/* the firearm table's columns all have a width (72rem): a 1280 px window holds them, below it the
+   table scrolls sideways in its box with the row menu held at its edge, above it the filler column
+   takes the room left and the name keeps its width */
+@media screen {
+  @container page (width >= 48em) {
+    .library > .directory > .directory-scroll {
+      overflow-x: auto;
+    }
+
+    .library .directory-table col.name-cell {
+      width: var(--w);
+    }
+
+    .library .directory-table col.filler {
+      width: auto;
+    }
+  }
+}
+
+/* the filter row as high under the page bar as on the other lists */
+.library > .directory > .directory-filters {
+  padding-top: 0;
+}
+
+.library-list ul {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-card-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* label left, 28 px inputs; the error sits in a reserved slot under the input, so it moves nothing */
+/* the editor's title row as a panel's: the firearm's name on one line, the line under it */
+.library-head {
+  margin-bottom: var(--space-xs);
+  border-bottom: 1px solid var(--line);
+}
+
+main .library-head.page-panel-head > .page-panel-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--mantine-font-size-lg);
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the card's title is its largest heading: the data card's sections step below it */
+.library-editor .firearm-card h3 {
+  font-size: var(--mantine-font-size-md);
+}
+
+/* a grid item is the field, or the help tooltip's box around it */
+.firearm-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-xs);
+}
+
+.firearm-row > * {
+  grid-column: 2;
+}
+
+/* a long label wraps: labels are never cut */
+.firearm-row > .firearm-label {
+  grid-column: 1;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.firearm-grid > .wide {
+  grid-column: 1 / -1;
+}
+
+.firearm-check {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-field);
+}
+
+.firearm-grid .search-status {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1;
+  margin: 0;
+  font-size: var(--mantine-font-size-xs);
+  line-height: 0.75rem;
+  white-space: nowrap;
+}
+
+.firearm-grid .search {
+  position: relative;
+}
+
+.firearm-table :is(th, td) {
+  padding: 0 var(--space-2xs) var(--space-sm);
+  border: 0;
+  vertical-align: top;
+}
+
+.firearm-table th {
+  padding-bottom: var(--space-2xs);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* print: the data card of the open firearm instead of the interface */
+.firearm-card {
+  display: none;
+}
+
+/* the example opened read-only: its data card in the editor's place, wide tables scroll in it */
+.library-editor .firearm-card {
+  display: block;
+  overflow-x: auto;
+}
+
+/* the property table's labels in a column of their own width, not half the card */
+.firearm-card tbody th {
+  width: 12em;
+}
+
+@media print {
+  .library:has(~ .firearm-card) {
+    display: none;
+  }
+
+  .library-editor {
+    display: none;
+  }
+
+  .firearm-card {
+    display: block;
+  }
+}

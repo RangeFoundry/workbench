@@ -1,9 +1,3 @@
----
-
-title: Searching records in the workbench
-description: What the record search of the workbench cards does today, where it fails on large lists, the options for a search dialog with their size and time numbers, and the decisions that remain.
----
-
 # Searching records in the workbench
 
 A workbench card picks a cartridge, bullet or powder by a typed name. Below: where that search failed on thousands of records, and the options to replace it with a dialog. Every record picker of the workbench (bullet, powder, cartridge, the Gun card's firearm, the primer and brass of the Cartridge card's "Primer, brass, lots" row; the cartridge search sits in the Cartridge card's head) has option C: one chooser dialog (`apps/web/src/components/record-chooser.tsx`) driven by a description per record kind (`bullet-search-dialog.tsx`, `record-choosers.tsx`). The case capacity record stays a select: it is a choice of the few capacity records of the cartridge, not a list to search. The Bullet card's field, the Ctrl+K palette and its dialog rank on one function; nothing else described under Options is built.

@@ -5354,9 +5354,6 @@ msgstr "Page"
 msgid "recordSources.page"
 msgstr "Page {page}"
 
-msgid "pageBar.actions"
-msgstr "Page actions"
-
 msgid "page.notFound"
 msgstr "Page not found"
 

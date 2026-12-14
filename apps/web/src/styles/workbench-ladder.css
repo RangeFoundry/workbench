@@ -1,0 +1,915 @@
+/* the record chooser dialog: bounded to the viewport with one scrolling result list */
+.bd-modal .mantine-Modal-content {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2 * var(--modal-y-offset, 3rem));
+  overflow: clip;
+}
+
+.bd-modal .mantine-Modal-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bd-modal [data-full-screen] .mantine-Modal-content {
+  height: 100dvh;
+  max-height: 100dvh;
+}
+
+.bd {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-height: 0;
+  height: min(40rem, calc(100dvh - 10rem));
+}
+
+.bd-modal [data-full-screen] .bd {
+  height: auto;
+}
+
+.bd-filter-bar {
+  display: none;
+}
+
+.bd-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: end;
+  min-height: 0;
+  max-height: 45%;
+  overflow-y: auto;
+}
+
+/* room for "Beste Übereinstimmung" */
+.bd-filters > .bd-sort {
+  flex: 0 1 13rem;
+}
+
+.bd-mass {
+  display: flex;
+  gap: var(--space-2xs);
+  align-items: end;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bd-mass legend {
+  padding: 0;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.bd-status {
+  margin: 0;
+}
+
+/* a set chip and the count share one line */
+.bd-chip-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-xs);
+}
+
+.bd-body {
+  display: flex;
+  flex: 1;
+  gap: var(--space-sm);
+  min-height: 0;
+}
+
+.bd-list-wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--line);
+}
+
+.bd-head,
+.bd-row {
+  display: grid;
+  grid-template-columns: var(--bd-columns);
+  gap: var(--space-xs);
+  padding: var(--space-2xs) var(--space-xs);
+}
+
+.bd-head {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+.bd-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.bd-row {
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.bd-row[aria-disabled="true"] {
+  cursor: not-allowed;
+  color: var(--muted);
+}
+
+.bd-row[data-active] {
+  background: var(--surface-alt);
+  outline: 2px solid var(--accent-hover);
+  outline-offset: -2px;
+}
+
+.bd-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bd-maker,
+.bd-reason {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.bd-preview {
+  flex: 0 0 15rem;
+  overflow-y: auto;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--line);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.bd-preview-title {
+  margin: 0 0 var(--space-xs);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bd-preview dl {
+  margin: 0 0 var(--space-xs);
+}
+
+.bd-preview dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) 0;
+}
+
+.bd-preview dt {
+  color: var(--muted);
+}
+
+.bd-preview dd {
+  margin: 0;
+  text-align: end;
+}
+
+@media (width < 48em) {
+  .bd-filter-bar {
+    display: block;
+  }
+
+  /* Sort sits behind Filters too, so the results start higher */
+  .bd-filters[data-open="false"] {
+    display: none;
+  }
+
+  .bd-filters > .bd-sort {
+    flex-basis: 100%;
+  }
+
+  .bd-head {
+    display: none;
+  }
+
+  /* the columns stack under the name */
+  .bd-row {
+    grid-template-columns: 1fr auto auto;
+    gap: var(--space-2xs) var(--space-sm);
+  }
+
+  .bd-row .bd-name {
+    grid-column: 1 / -1;
+  }
+
+  .bd-row > :nth-child(n + 2) {
+    color: var(--muted);
+  }
+}
+
+/* the Run button of the page bar keeps its width for the longer German word */
+@media screen {
+  @container page (width >= 75em) {
+    :lang(de) .page-bar .bar-run {
+      padding-inline-end: var(--space-2xs);
+    }
+  }
+}
+
+/* German words run longer: where the columns are narrow (75em to 108em) the labels of the
+   workbench's input cards take the smaller size and keep one line */
+@media screen and (width >= 75em) and (width < 108em) {
+  :lang(de) .workbench .workspace-inputs :is(.record-row, .seating-row) > :first-child {
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  /* the readout rows and columns keep narrower gaps, for the longer labels and phrases */
+  :lang(de) .workbench .readouts.readout-list {
+    column-gap: var(--space-xs);
+  }
+
+  :lang(de) .workbench .readouts.readout-list > div {
+    gap: var(--space-2xs);
+  }
+}
+
+/* a low desktop window: the readout labels take the smaller size, so each row keeps one line and the list its four rows */
+@media screen and (width >= 75em) and (height < 50em) {
+  .workbench .readouts.readout-list dt {
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  /* the burn figure at the inspector's end, framed as beside the readouts */
+  .workbench .workspace-inputs > .burn-figure {
+    padding: var(--space-2xs) var(--space-xs);
+    border: 1px solid var(--line);
+  }
+}
+
+/* a narrower unit column gives a label such as "Case capacity (H₂O)" its one line, so the first column fits a low window */
+@media screen and (width >= 75em) and (width < 108em) and (height < 45em) {
+  .workbench .workspace-inputs {
+    --unit-col: 3rem;
+  }
+}
+
+/* the tuning page: one column, the chart after the hand tuning; from 62em the chart in a second
+   column beside the rest, held in view while the sliders move (powder-tune.tsx FitResult) */
+.tune-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+@media screen and (width >= 62em) {
+  .tune-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    column-gap: var(--space-lg);
+  }
+
+  .tune-layout > * {
+    grid-column: 1;
+  }
+
+  /* spans every row of the left column, so no left row grows with it */
+  .tune-layout > .tune-figure {
+    position: sticky;
+    top: calc(var(--app-shell-header-offset, 0rem) + 0.5rem);
+    grid-row: 1 / span 40;
+    grid-column: 2;
+    align-self: start;
+  }
+}
+
+/* the empty state and the add form share one width */
+.powder-tune :is(.empty-state, .tune-add) {
+  max-width: 44rem;
+}
+
+.tune-add {
+  margin: var(--space-xs) 0;
+}
+
+/* level with the fields, under their one-line labels */
+.tune-add .tune-add-button {
+  margin-top: calc(var(--mantine-font-size-sm) * var(--mantine-line-height) + 0.125rem);
+}
+
+/* the string whose charge the model cannot run, named in the refusal */
+.powder-tune .string-fault td {
+  background: var(--warn-fill);
+}
+
+/* the pressure range's label: neutral, no traffic-light color, which would read as a verdict */
+.powder-fit-state .fit-label {
+  display: inline-block;
+  margin: var(--space-xs) 0 0;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+
+.fit-reasons h2 {
+  margin: var(--space-xs) 0 var(--space-2xs);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.fit-reasons ul {
+  margin: 0 0 var(--space-xs);
+}
+
+.hand-tune {
+  display: grid;
+  gap: var(--space-xs);
+  max-width: 40rem;
+  margin: var(--space-xs) 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  justify-items: stretch;
+}
+
+.hand-tune > button {
+  justify-self: start;
+}
+
+.hand-tune .hand-offset {
+  color: var(--muted);
+}
+
+/* the labels of the slider's ticks: the ends' values and the fit, at its tick */
+.hand-tune .hand-range {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  min-height: 1.25rem;
+  margin-top: var(--space-2xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.hand-tune .hand-range > :nth-child(2) {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.tune-chart-size {
+  width: 100%;
+  max-width: 48rem;
+}
+
+.tune-chart {
+  display: block;
+  font-size: var(--mantine-font-size-xs);
+  fill: var(--ink);
+}
+
+.tune-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-md);
+  margin: var(--space-xs) 0 var(--space-2xs);
+  padding: 0;
+  font-size: var(--mantine-font-size-xs);
+  list-style: none;
+}
+
+.tune-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.tune-swatch {
+  flex: none;
+  fill: var(--ink);
+}
+
+/* a share of the text color: visible on the light and the dark background alike */
+:is(.tune-chart, .tune-swatch) .ladder-range {
+  fill: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.tune-chart .grid {
+  stroke: var(--line);
+}
+
+:is(.tune-chart, .tune-swatch) .band {
+  fill: var(--accent-hover);
+  opacity: 0.2;
+}
+
+:is(.tune-chart, .tune-swatch) .curve {
+  fill: none;
+  stroke: var(--accent-hover);
+  stroke-width: 2;
+}
+
+:is(.tune-chart, .tune-swatch) .measured line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* zero target: its own A4 page without margins, so the sheet's mm are the paper's */
+.zero-target {
+  display: none;
+}
+
+@media print {
+  @page zero-a4 {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html[data-print="zero-target"] body > :not(.zero-target) {
+    display: none !important;
+  }
+
+  /* a hair under 297 mm, so rounding never starts a second page */
+  html[data-print="zero-target"] .zero-target {
+    display: block;
+    page: zero-a4;
+    width: 210mm;
+    height: 296.5mm;
+    overflow: hidden;
+  }
+
+  .zero-target img {
+    display: block;
+    width: 210mm;
+    height: 297mm;
+  }
+}
+
+/* from 75em a tour's target taller than the window scrolls to its top below the fixed top bar (56 px),
+   with room for the stage's 10 px and 8 px more, so the popover beside it starts below the bar too */
+@media screen and (width >= 75em) {
+  html:has(> body.driver-active) {
+    scroll-padding-top: 4.625rem;
+  }
+}
+
+/* the page tour's popover (driver.js) in the app's colors, light and dark */
+.driver-popover.tour-popover {
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.tour-popover :is(.driver-popover-title, .driver-popover-description) {
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.tour-popover .driver-popover-progress-text {
+  color: var(--muted);
+}
+
+.tour-popover .driver-popover-footer button {
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  text-shadow: none;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-default);
+}
+
+.tour-popover :is(.driver-popover-footer button, .driver-popover-close-btn):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tour-popover .driver-popover-close-btn {
+  color: var(--muted);
+}
+
+.tour-popover .driver-popover-arrow {
+  border-color: var(--surface);
+}
+
+/* a card head puts its picker on a line of its own once a long title (German "Treibladungspulver und Treibladung") leaves it less than 8rem */
+@media screen and (width < 48em), screen and (width >= 62em) {
+  .workbench .panel-head {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--row-height);
+  }
+}
+
+/* a record page's way back to its list, over its bar */
+.record-back {
+  display: inline-block;
+  margin-block-end: var(--space-2xs);
+}
+
+/* "Use in this load" over the load's name: a long name ends in an ellipsis, the accessible name stays whole */
+.use-into {
+  max-inline-size: min(24rem, 100%);
+  height: auto;
+  min-height: var(--button-height);
+  padding-block: var(--space-2xs);
+}
+
+.use-into-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+  line-height: 1.2;
+}
+
+.use-into-load {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* from 75em the bar's actions give way with that button, so the title keeps its room */
+@media screen {
+  @container page (width >= 75em) {
+    .page-bar-actions:has(> .use-into) {
+      flex-shrink: 1;
+      min-inline-size: 0;
+    }
+
+    .page-bar-actions:has(> .use-into) > :not(.use-into) {
+      flex-shrink: 0;
+    }
+  }
+}
+
+/* a record of the workbench's search goes into the load: said beside it */
+.search-use {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+}
+
+/* on a narrow phone Install is its label alone, so the bar keeps its other buttons */
+@media (width < 22.5em) {
+  .install-entry .mantine-Button-section {
+    display: none;
+  }
+}
+
+.workbench .ladder-cells > .ladder-cell .cell-meta {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.workbench .ladder-cells > .ladder-cell[data-selected] .cell-meta {
+  color: inherit;
+}
+
+/* wide screens: cap readout width (#210) */
+@media screen and (width >= 80em) {
+  .workbench .results-head {
+    max-width: 72rem;
+  }
+}
+
+/* the Ladder tab's interactive step grid, with sticky Step column and horizontal scroll on narrow screens */
+.ladder-grid-scroll {
+  overflow: auto;
+  min-width: 0;
+  max-width: 100%;
+  margin-block-end: var(--space-sm);
+}
+
+.workbench .result,
+.workbench .result-tabs,
+.workbench .results-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ladder-tab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-block-end: var(--space-xs);
+}
+
+.ladder-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.ladder-grid :is(th, td) {
+  padding: var(--space-2xs) var(--space-xs);
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  white-space: nowrap;
+}
+
+/* the heads wrap, so the numbers set the columns' widths */
+.ladder-grid th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.2;
+  vertical-align: bottom;
+  white-space: normal;
+}
+
+.ladder-grid .num {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.ladder-grid tbody tr {
+  cursor: pointer;
+}
+
+.ladder-grid :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+
+.ladder-grid th:first-child {
+  z-index: 2;
+}
+
+.ladder-grid tbody tr[aria-selected="true"] {
+  background: var(--info-fill);
+  font-weight: 600;
+}
+
+.ladder-grid tbody tr[aria-selected="true"] td:first-child {
+  background: var(--info-fill);
+}
+
+.ladder-grid tbody tr[aria-disabled] {
+  color: var(--muted);
+  cursor: default;
+}
+
+.ladder-grid tbody tr:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.ladder-grid .flag {
+  color: var(--warn-text);
+  font-weight: 600;
+}
+
+/* the measured columns stand apart from the simulated ones */
+.ladder-grid .measured-start {
+  border-inline-start: 1px solid var(--line);
+}
+
+/* the group heads sit above the sticky column heads, which then start below them */
+.ladder-grid .ladder-grid-groups th {
+  color: var(--ink);
+}
+
+.ladder-grid thead:has(.ladder-grid-groups) tr:last-child th {
+  top: 1.75rem;
+}
+
+.ladder-grid .ladder-grid-groups th + th {
+  border-inline-start: 1px solid var(--line);
+}
+
+.step-shots :is(th, td) {
+  padding-inline: var(--space-2xs);
+}
+
+.step-shots .num {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* the velocity field, the string it goes into and Add shot on one line while they fit */
+.step-add-shot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: flex-start;
+  margin-block-start: var(--space-xs);
+}
+
+.step-add-shot > .mantine-TextInput-root {
+  flex: 1 1 8rem;
+}
+
+.step-add-shot > .mantine-Button-root {
+  margin-block-start: 1.5rem;
+}
+
+.step-string + .step-string {
+  margin-block-start: var(--space-xs);
+}
+
+/* a table wider than a 320 px phone scrolls in its own box, not the page */
+.step-scroll {
+  overflow-x: auto;
+}
+
+/* the panels sit outside the workbench, so its touch sizes are set here too: 44 px targets, 16 px field text */
+@media (pointer: coarse) {
+  .link-to-load,
+  .step-panel :is(.mantine-Button-root, .mantine-ActionIcon-root, .mantine-Input-wrapper) {
+    min-height: 2.75rem;
+  }
+
+  .step-panel :is(.mantine-ActionIcon-root, .mantine-CloseButton-root) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .step-panel :is(input, select, textarea) {
+    font-size: 16px;
+  }
+
+  .step-panel .mantine-Checkbox-label {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .step-shots :is(.mantine-Checkbox-inner, .mantine-Checkbox-input) {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* the workbench's status line: the result and the file state in one size and weight, the color telling their state */
+.page-bar-status :is(.bar-result, .file-state) {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+/* a page's status words are short: they wrap rather than cut, so no Tab stop and tooltip must reveal them */
+:is(.page-bar-status, .page-bar-status > *) {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* the page's "..." toggle at the top of its two rows, level with the load picker */
+.page-bar:has(.load-strip) .page-bar-toggle {
+  align-self: start;
+}
+
+/* phone Results: hide the duplicate footer when Run is not needed; when Run is shown (manual mode, stale, or error), keep it reachable */
+@media screen and (width < 48em) {
+  .workbench[data-phone-tab="results"]:has(.result:not([data-empty])) > .workspace-bar:not(:has(.bar-run-phone)) {
+    display: none;
+  }
+}
+
+/* wide desktop screens: 384 px (24rem) compact single input column; the column only widens with the window */
+@media screen and (width >= 90em) {
+  .workbench .workspace-tabs {
+    grid-template-columns: 24rem minmax(0, 1fr);
+  }
+}
+
+.readout-delta-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+/* a phone's readout line has no room for a third action: Find charge stays in the Charge card there */
+@media (width < 48em) {
+  .readout-delta-actions .find-charge {
+    display: none;
+  }
+}
+
+/* Ladder tab: simulated vs. measured velocity comparison chart */
+.ladder-compare {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--surface-alt);
+}
+
+.ladder-compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+
+.ladder-compare-head h3 {
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.ladder-compare-key {
+  display: flex;
+  gap: var(--space-sm);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--muted);
+}
+
+.ladder-key-sim::before,
+.ladder-key-meas::before {
+  content: "";
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.1875rem;
+  margin-inline-end: var(--space-2xs);
+  vertical-align: middle;
+}
+
+.ladder-key-sim::before {
+  background: var(--accent);
+}
+
+.ladder-key-meas::before {
+  background: var(--ink);
+}
+
+.ladder-compare-svg {
+  display: block;
+  width: 100%;
+  max-width: 42rem;
+  height: auto;
+}
+
+.compare-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.compare-tick {
+  fill: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.compare-sim-line {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.compare-sim-dot {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.compare-sd-bar {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.compare-meas-dot {
+  fill: var(--ink);
+}
+
+/* Home quick starter cartridge chips inside the Load workbench card */
+.home-quick-cartridges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-top: var(--space-xs);
+}
+
+.home-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--ink);
+  font-size: var(--mantine-font-size-xs);
+  text-decoration: none;
+}
+
+.home-quick-chip:hover {
+  background: var(--surface);
+}

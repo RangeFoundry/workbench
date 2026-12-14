@@ -9,6 +9,17 @@ const category = (label: string, pages: string[]) => ({
 })
 
 const sidebars: SidebarsConfig = {
+  guides: [
+    'guides/case-capacity',
+    'guides/bullet-dimensions',
+    'guides/powder-temperature',
+    'guides/chronograph-setup',
+    'guides/chronograph-ladder',
+    'powder-tuning',
+    'photo-guide',
+    'guides/shooting-log',
+    'guides/competition-events',
+  ],
   models: [
     category('Interior', [
       'interior-m3',
@@ -22,7 +33,6 @@ const sidebars: SidebarsConfig = {
       'interior-velocity-ladder',
       'interior-ladder-impact',
     ]),
-    'powder-tuning',
     category('Exterior', [
       'exterior-atmosphere',
       'exterior-drag',
@@ -41,21 +51,6 @@ const sidebars: SidebarsConfig = {
       'hole-detection',
       'competition-scoring',
     ]),
-    'photo-guide',
-    {
-      type: 'category',
-      label: 'Accuracy guides',
-      collapsed: true,
-      items: [
-        'guides/case-capacity',
-        'guides/bullet-dimensions',
-        'guides/chronograph-setup',
-        'guides/powder-temperature',
-        'guides/chronograph-ladder',
-      ],
-    },
-    'guides/shooting-log',
-    'guides/competition-events',
     category('Case and firearm', [
       'case-capacity',
       'bullet-fit',
@@ -101,7 +96,6 @@ const sidebars: SidebarsConfig = {
     },
     'release',
     'ci-tools',
-    'workbench-search',
     'translating',
     'interface',
     'accessibility',

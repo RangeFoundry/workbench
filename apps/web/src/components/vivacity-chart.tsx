@@ -17,7 +17,7 @@ const tokens: Tokens = chartColors({
   ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((k) => [k, `--series-${k}`])),
 })
 
-/** One powder of the chart and its color slot (0 to 5, `--series-<slot + 1>` in globals.css). */
+/** One powder of the chart and its color slot (0 to 5, `--series-<slot + 1>` in tokens-app.css). */
 interface Series {
   powder: FittedPowder
   slot: number

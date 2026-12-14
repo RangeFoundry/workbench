@@ -1,6 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { useMediaQuery } from '@mantine/hooks'
+import { BarCount } from '@rangefoundry/ui'
 import { type ReactNode, useCallback } from 'react'
 import { useRouter } from '@/platform/navigation.ts'
 import { type UsedKind, usePageHost } from '@/platform/page-host.tsx'
@@ -13,7 +14,7 @@ import type { Origin } from '../lib/sources.ts'
 import { DirectoryFilters, type Scope, type SortColumn } from './directory-table.tsx'
 import { LibraryTabs } from './library-tabs.tsx'
 import { SetLinkAlert, SetsUnread, SourceFilter } from './list-sources.tsx'
-import { BarCount, PageBar } from './page-bar.tsx'
+import { PageBar } from './page-bar.tsx'
 import { useSidePane } from './side-pane.tsx'
 
 /** The page bar counts `shown` of `total`; `filters` stand beside the search and the source filter. */

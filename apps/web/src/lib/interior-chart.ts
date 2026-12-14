@@ -163,7 +163,7 @@ const plotTop = (rows: number) => 24 + 18 * (rows - 1)
 /** The tick labels, then the x axis name under them. */
 const plotBottom = 44
 
-/** One source for the grid and the playback strip: 64 px of pressure labels and the axis name beside them; right, the velocity axis and its name, past the 76 px of Play and the speed (`globals.css` `.play-controls`), so the muzzle lies left of the controls; `compact` leaves room for the slider's thumb at the muzzle. */
+/** One source for the grid and the playback strip: 64 px of pressure labels and the axis name beside them; right, the velocity axis and its name, past the 76 px of Play and the speed (`workbench-cards.css` `.play-controls`), so the muzzle lies left of the controls; `compact` leaves room for the slider's thumb at the muzzle. */
 export const plotEdges = (compact = false): readonly [number, number] => [64, compact ? 84 : 100]
 
 /** Colors of the chart, the page's tokens so light and dark match the app. */

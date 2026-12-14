@@ -22,4 +22,4 @@ The burn rate of the interior model changes with the temperature of the propella
 ## Entering it
 
 - **Workbench.** Type it as Powder temperature of the load.
-- **Measurements and tuning.** A chronograph session records its own temperature where the file has one; else the string takes the load's Powder temperature. On the tuning screen, type a string's Powder temperature where it differs from the load's ([Tuning a powder](../powder-tuning.md)).
+- **Ladder & Chrono tab and tuning.** A chronograph session records its own temperature where the file has one; else the string takes the load's Powder temperature. On the tuning screen, type a string's Powder temperature where it differs from the load's ([Tuning a powder](../powder-tuning.md)).

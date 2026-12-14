@@ -1,0 +1,420 @@
+/* page top bar: one row, the
+   page's only h1, one status line and the actions; the status takes the free width, so a change of
+   its text moves no button */
+.page-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  min-width: 0;
+  min-height: calc(var(--size-control) + var(--space-sm));
+  margin: var(--space-2xs) 0 var(--space-sm);
+  padding-block: var(--space-2xs);
+  border-bottom: 1px solid var(--line);
+}
+
+/* spatial canvas, designer and side-by-side cartridge drawing frames fit 650-800 px windows: keep the bar compact */
+@media screen {
+  .page-shell:is([data-frame], :has(.designer, .groups-page, .cartridge-record)) .page-bar {
+    min-height: calc(var(--size-control) + var(--space-xs));
+    margin: var(--space-2xs) 0 var(--space-xs);
+    padding-block: 0;
+  }
+}
+
+/* the home page's title is for screen readers only and has no bar actions: collapse the empty row */
+.page-bar:has(> .page-bar-title > h1.visually-hidden):not(:has(.page-bar-actions)) {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.page-bar-title {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-xs);
+  min-width: 0;
+}
+
+main .page-bar h1 {
+  margin: 0;
+  font-size: var(--mantine-h1-font-size);
+  overflow-wrap: break-word;
+}
+
+.page-bar-title > :not(h1) {
+  flex: none;
+}
+
+/* a phone: the short title alone (page-bar.tsx `short`), the long one from 48em */
+.page-title-short {
+  display: none;
+}
+
+@media screen {
+  @container page (width < 48em) {
+    .page-title-long {
+      display: none;
+    }
+
+    .page-title-short {
+      display: inline;
+    }
+  }
+}
+
+.page-bar-status {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* the workbench's result beside the file status, one line below 75em */
+.page-bar-status > .bar-result + :not(:empty) {
+  margin-inline-start: var(--space-sm);
+}
+
+/* on that line the result keeps the width of its longest text (workbench.tsx briefLength), so the file status never moves */
+@media screen {
+  @container page (width < 75em) {
+    .page-bar-status > .bar-result {
+      display: inline-block;
+      min-width: var(--count-w);
+    }
+  }
+}
+
+/* beside the file status (the firearm library); a file status whose parts are all empty is none */
+.page-bar-status > :not(:empty, .file-status:not(:has(> :not(:empty)))) + .bar-count,
+.page-bar-status > .bar-count + :not(:empty, .file-status:not(:has(> :not(:empty)))) {
+  margin-inline-start: var(--space-sm);
+}
+
+@media screen and (width >= 48em) {
+  .bar-count {
+    display: inline-block;
+    min-width: var(--count-w);
+  }
+}
+
+/* a list's simulation notice after its count and selection */
+.page-bar-status > .notice-text {
+  margin-inline-start: var(--space-sm);
+}
+
+/* the state, a message and a failure as parts of one line, not sentences run together */
+.page-bar-status .file-status > span:not(:empty) ~ span:not(:empty)::before {
+  content: " · ";
+}
+
+/* a list's count beside the file status (the firearm library): the count first in its fixed width,
+   the save status after a rule, so a status that comes and goes moves nothing */
+.page-bar-status:has(> .bar-count):has(> .file-status) {
+  display: flex;
+  align-items: baseline;
+}
+
+.page-bar-status:has(> .bar-count):has(> .file-status) > :is(.bar-count, .file-status) {
+  margin-inline-start: 0;
+}
+
+.page-bar-status:has(> .bar-count):has(> .file-status) > .bar-count {
+  flex: none;
+  order: -1;
+}
+
+.page-bar-status:has(> .bar-count):has(> .file-status) > .file-status {
+  min-width: 0;
+}
+
+.page-bar-status:has(> .bar-count) > .file-status:has(> :not(:empty)) {
+  margin-inline-start: var(--space-sm);
+  padding-inline-start: var(--space-sm);
+  border-inline-start: 1px solid var(--line);
+}
+
+.page-bar-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+/* the actions' wrappers (a tool's button group, the File menu, the folded actions) are no boxes of
+   their own; from 48em to 75em the folded actions are the panel (below) */
+.page-bar-actions > div,
+.page-bar-fold > div,
+.page-bar-actions .file-menu {
+  display: contents;
+}
+
+/* the top bar's buttons come here from 75em only (site-header.tsx); below it no grid cell */
+.page-bar-end {
+  display: none;
+}
+
+/* the Units button shows its preset; the phone panel's row the whole name, as the icon buttons' rows */
+.units-full {
+  display: none;
+}
+
+.page-bar-toggle {
+  display: none;
+}
+
+.page-bar-safety {
+  flex: none;
+}
+
+/* the Safety buttons of the bars: amber outline and icon, ink text, the same as the simulation notice; the amber fill is kept for a run's warnings */
+.safety-light {
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius-default);
+  background: transparent;
+  color: var(--ink);
+}
+
+.ui-rail-end .safety-light {
+  width: 100%;
+  height: auto;
+  min-height: var(--size-control);
+  padding: var(--space-2xs);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.ui-rail-end .safety-light .mantine-Button-label {
+  white-space: normal;
+  text-align: center;
+}
+
+.safety-light svg {
+  color: var(--warn-text);
+}
+
+.safety-light:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+/* a 320 px top bar has no room for the word beside the wordmark: the icon stays, the word names it for screen readers */
+@media (width < 22.5em) {
+  .top-end .safety-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .top-end .safety-light {
+    padding-inline: var(--space-xs);
+  }
+
+  .top-end .safety-light .mantine-Button-section {
+    margin: 0;
+  }
+}
+
+/* below 75em the bar is the first row of the page, so a title with the 1.4.12 text spacing or a
+   long German compound wraps over as many lines as it needs; "Page actions" shows the actions in
+   a panel below it */
+@media screen {
+  @container page (width < 75em) {
+    .page-bar {
+      position: relative;
+      z-index: calc(var(--app-shell-header-z-index, 100) + 1);
+      display: grid;
+      grid-template: "title toggle" auto "status toggle" auto / minmax(0, 1fr) auto;
+      align-content: center;
+      gap: 0 var(--space-xs);
+      height: auto;
+      min-height: var(--size-control);
+      margin: var(--space-2xs) 0 var(--space-xs);
+      padding-block: 0;
+      border: 0;
+    }
+
+    /* the home page's title is for screen readers only: its bar holds no row */
+    .page-bar:has(> .page-bar-title > h1.visually-hidden) {
+      min-height: 0;
+      margin: 0;
+    }
+
+    .page-bar-title {
+      grid-area: title;
+    }
+
+    /* the open load's switcher and New load take the title's room; the page title stays for screen readers */
+    .page-bar-title:has(.load-strip) h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* with large text the switcher and New load wrap inside the title's cell */
+    .page-bar .load-strip {
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .page-bar :is(.load-switch-wrap, .load-switch) {
+      max-width: 100%;
+    }
+
+    main .page-bar h1 {
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    /* a long German compound breaks at a syllable where the browser knows the language's hyphenation */
+    :lang(de) main .page-bar h1 {
+      hyphens: auto;
+    }
+
+    .page-bar-status {
+      grid-area: status;
+      font-size: var(--mantine-font-size-xs);
+      line-height: 1.25;
+    }
+
+    .page-bar-status:empty {
+      display: none;
+    }
+
+    .page-bar-toggle {
+      display: inline-flex;
+      grid-area: toggle;
+    }
+
+    /* the top bar's own Safety icon button stands in for it */
+    .page-bar-safety {
+      display: none;
+    }
+
+    .page-bar-actions {
+      position: absolute;
+      top: calc(100% - 4px);
+      right: 0;
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      min-width: 12rem;
+      padding: var(--space-xs);
+      border: 1px solid var(--line);
+      background: var(--mantine-color-body);
+      box-shadow: var(--mantine-shadow-sm);
+    }
+
+    .page-bar[data-open] .page-bar-actions {
+      display: flex;
+    }
+
+    .page-bar:not([data-single]) .page-bar-actions .units-preset {
+      display: none;
+    }
+
+    .page-bar:not([data-single]) .page-bar-actions .units-full {
+      display: inline;
+    }
+
+    /* one action shows as itself, in the toggle's place */
+    .page-bar[data-single] .page-bar-actions {
+      grid-area: toggle;
+      position: static;
+      display: flex;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+  }
+}
+
+/* a designer from 48em to 75em: Open, Save and Units stay in the bar, "Page actions" holds only
+   Undo, Redo and New (`fold` of page-bar.tsx); on a phone all of them are rows of the panel */
+@media screen {
+  @container page (width >= 48em) and (width < 75em) {
+    .page-bar[data-fold] {
+      grid-template: "title actions toggle" auto "status actions toggle" auto / minmax(0, 1fr) auto auto;
+    }
+
+    .page-bar[data-fold] .page-bar-actions {
+      grid-area: actions;
+      position: static;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .page-bar[data-fold] .page-bar-fold {
+      position: absolute;
+      top: calc(100% - 4px);
+      right: 0;
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-2xs);
+      min-width: 12rem;
+      padding: var(--space-xs);
+      border: 1px solid var(--line);
+      background: var(--mantine-color-body);
+      box-shadow: var(--mantine-shadow-sm);
+    }
+
+    .page-bar[data-fold][data-open] .page-bar-fold {
+      display: flex;
+    }
+  }
+}
+
+/* below 22.5em the panel is at most as wide as the bar, so its rows wrap */
+@media screen {
+  @container page (width <= 22.5em) {
+    .page-bar .page-bar-actions {
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+}
+
+/* print: the title as the page heading; the tool pages print their own sheets */
+@media print {
+  .page-bar {
+    height: auto;
+    min-height: 0;
+    margin: var(--space-2xs) 0 var(--space-xs);
+    padding: 0;
+    border: 0;
+  }
+
+  .page-bar-status,
+  .page-bar-actions,
+  .page-bar-end,
+  .page-bar-toggle,
+  .load-strip > button,
+  .load-switch,
+  .load-edit {
+    display: none;
+  }
+
+  main .page-bar h1 {
+    overflow: visible;
+    white-space: normal;
+  }
+}

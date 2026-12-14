@@ -1,4 +1,5 @@
 import { Button, Group, NativeSelect, Text, TextInput } from '@mantine/core'
+import { BarCount } from '@rangefoundry/ui'
 import { Camera, Gauge, Trash } from 'lucide-react'
 import { useState } from 'react'
 import Link from '@/platform/link.tsx'
@@ -9,7 +10,7 @@ import { recordAt, sameStep, savedSteps, stepText, withRecord } from '../lib/lad
 import { openOnWorkbench } from '../lib/open-loads.ts'
 import { loadSummary } from '../lib/range-entry.ts'
 import englishMessages from '../locales/en/components/range-mode.json' with { type: 'json' }
-import { BarCount, PageBar } from './page-bar.tsx'
+import { PageBar } from './page-bar.tsx'
 import { EmptyNote, Message } from './states.tsx'
 import { type DayOfShot, RecordDrawer } from './step-record.tsx'
 import { useOnline, useRangeMode } from './use-range-mode.ts'

@@ -9,6 +9,7 @@ import {
   parseRef,
   type UserRecord,
 } from '@rangefoundry/schema'
+import { BarCount } from '@rangefoundry/ui'
 import { EllipsisVertical, Plus } from 'lucide-react'
 import { type ReactNode, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Link from '@/platform/link.tsx'
@@ -51,7 +52,7 @@ import { FirearmEditor } from './firearm-editor.tsx'
 import type { FirearmRangeCards, LoadRangeCard } from './firearm-range-cards.tsx'
 import { LibraryCard } from './library-card.tsx'
 import { LibraryTabs } from './library-tabs.tsx'
-import { BarCount, PageBar } from './page-bar.tsx'
+import { PageBar } from './page-bar.tsx'
 import { LinkButton, PrintButton } from './record-actions.tsx'
 import { EmptyList, EmptyNote, ErrorNote, Loading } from './states.tsx'
 import { UnitsIconButton, useUnits } from './units-settings.tsx'

@@ -1,0 +1,674 @@
+body {
+  line-height: 1.5;
+}
+
+/* utility controls: inline in the mobile top bar below 48em, stacked in the rail footer from 48em */
+.top-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-inline-start: auto;
+}
+
+.ui-rail-end .top-end {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2xs);
+  margin: 0;
+}
+
+.rail-meta-icons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+}
+
+/* Back to load: bordered pill in the mobile bar and active-load resume pill in the desktop rail */
+.back-to-load {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: var(--size-control);
+  padding-inline: var(--space-xs);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-default);
+  color: var(--ink);
+  font-size: var(--mantine-font-size-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.back-to-load:hover {
+  background: var(--surface-alt);
+}
+
+.ui-rail-end .back-to-load {
+  justify-content: center;
+  padding: var(--space-2xs);
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+}
+
+@media (width < 30em) {
+  .back-to-load {
+    min-width: var(--size-control);
+    justify-content: center;
+  }
+
+  .back-to-load span {
+    display: none;
+  }
+}
+
+/* the text a report sends, as GitHub shows it before rendering */
+.report-preview textarea {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* the record pages' widths: the window's on a route, a side pane's own when it renders them in place */
+html {
+  container: page / inline-size;
+}
+
+/* app shell: Mantine AppShell with the icon rail (4.5rem, page-shell.tsx) */
+:root {
+  /* the page bar in the phone top bar: after the burger and the mark, before Install, Safety and
+     the theme switch (site-header.tsx), all 36 px */
+  --top-start: 6.875rem;
+  --top-end: 8.625rem;
+}
+
+/* a formatting context: the page bar's top margin stays inside main instead of collapsing through
+   it and moving the whole page down, which made every short page scroll by that margin */
+.page-main {
+  display: flow-root;
+}
+
+/* the phone top bar scrolls away with the page (AppShell fixes it). From
+   75em it stays fixed over the page, as the sidebar does */
+
+/* a window shorter than the links scrolls the links, not the sidebar: Install and Settings (the
+   foot) stay in view (four Tools pages overflow 720 px). The padding leaves the focus
+   ring room inside the scroll box, which clips it */
+.rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rail-links {
+  flex: 1;
+  min-height: 0;
+  margin-inline: calc(-1 * var(--space-xs));
+  padding: var(--space-2xs) var(--space-xs);
+  overflow: hidden auto;
+}
+
+.rail-foot {
+  flex: none;
+}
+
+/* a window lower than 40em: smaller buttons and gaps, so every link fits above the foot at 500 px */
+@media (height <= 40em) {
+  .rail-links,
+  .rail-foot {
+    gap: var(--space-2xs);
+  }
+
+  .rail-foot {
+    padding-top: var(--space-2xs);
+  }
+}
+
+/* the early-alpha badge over the foot of the mark: out of the flow, so it moves nothing */
+.brand {
+  position: relative;
+  /* the mark alone is narrower than a target: 44 px under a finger */
+  min-width: var(--size-control);
+  min-height: var(--size-control);
+  align-items: center;
+}
+
+.brand .alpha-badge {
+  margin-inline-start: var(--space-2xs);
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* element defaults: in the base layer, below Mantine's (layers.css), so a Mantine component's
+   own styles and props win; links in the text color, underlined, one page header, tabular figures */
+@layer base {
+  a {
+    color: var(--ink);
+    text-underline-offset: 0.18em;
+  }
+
+  main h1 {
+    margin: var(--space-md) 0 var(--space-xs);
+    font-size: var(--mantine-h1-font-size);
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  main h2 {
+    font-size: var(--mantine-h2-font-size);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  main h3 {
+    font-size: var(--mantine-h3-font-size);
+    font-weight: 600;
+  }
+
+  /* prose reads best at about 75 characters a line */
+  main p {
+    max-inline-size: 75ch;
+  }
+
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+
+  table {
+    border-collapse: collapse;
+    margin: var(--space-xs) 0 var(--space-lg);
+  }
+
+  caption {
+    text-align: left;
+    font-weight: 600;
+    padding: var(--space-2xs) 0;
+  }
+
+  th,
+  td {
+    border: 1px solid var(--line);
+    padding: var(--space-2xs) var(--space-xs);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  input,
+  select,
+  button {
+    font: inherit;
+    max-width: 100%;
+  }
+}
+
+/* native sliders (seating, playback, zoom) fill in the accent in both schemes, as Mantine's */
+input[type="range"] {
+  accent-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* "New version" on one line in its Affix (offline-layer.tsx): over the page, so
+   nothing moves when it shows */
+.update-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-sm);
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  left: 16px;
+  top: -4rem;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  white-space: nowrap;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* home: the lead line, then the Tools and Data cards in one row each (stacked on a phone): the
+   icon left of the linked title, the text, then the card's button or count at its foot */
+.home-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  margin-top: var(--space-md);
+  margin-bottom: var(--panel-gap);
+}
+
+.home-lead .lead {
+  flex: 1 1 20rem;
+  max-width: 75ch;
+  margin: 0;
+  font-size: var(--mantine-font-size-xl);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* home: the newest saved loads on one line of fixed height, each name cut, so nothing below moves
+   when the store has been read */
+.home-continue {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 1.5rem;
+  margin-bottom: var(--panel-gap);
+  font-size: var(--mantine-font-size-sm);
+  white-space: nowrap;
+}
+
+.home-continue > span,
+.home-continue p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.home-continue p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-continue ul {
+  display: flex;
+  gap: var(--space-md);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-continue li {
+  min-width: 0;
+}
+
+.home-continue a {
+  display: block;
+  overflow: hidden;
+  line-height: 1.5rem;
+  text-overflow: ellipsis;
+}
+
+/* the empty line's Start a load: inline, so the line keeps its height */
+.home-continue p a {
+  display: inline;
+}
+
+.home-cards {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-cards > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-default);
+  background: var(--surface-alt);
+}
+
+#home-library .home-cards > li {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+main .home-cards h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  font-size: var(--mantine-font-size-lg);
+}
+
+.home-cards h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.home-cards h3 a:hover {
+  text-decoration: underline;
+}
+
+.home-cards h3 svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.home-cards p {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.home-cards .home-count {
+  flex: none;
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* the tabs of a Library card: multi-column count tiles across the card */
+.home-cards .home-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-xs);
+  width: 100%;
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+  list-style: none;
+}
+
+.home-cards .home-tabs li {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-default);
+  background: var(--surface-alt);
+}
+
+.home-cards .home-tabs li:hover {
+  border-color: var(--control-line);
+}
+
+/* a 24 px target: links of similar length one above the other are too close otherwise */
+.home-cards .home-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+/* a card with tabs keeps them under its text, not at the card's foot */
+.home-cards li:has(> .home-tabs) > p {
+  flex: none;
+}
+
+/* home: More tools and My records, links in columns as wide as the longest name */
+.home-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2xs) var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.home-links li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 1.5rem;
+}
+
+.home-links svg {
+  flex: none;
+  color: var(--muted);
+}
+
+/* home: the What's new list under the cards, the date left of the linked title and its text */
+.home-news {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-news li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.home-news li + li {
+  border-top: 1px solid var(--line);
+}
+
+.home-news time,
+.home-news p {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.home-news p {
+  max-width: 75ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* the tab bar of the Database, between the page bar and the list */
+.library-tabs {
+  flex: none;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  margin-bottom: var(--space-xs);
+}
+
+@media print {
+  .library-tabs {
+    display: none;
+  }
+}
+
+/* one scrolling row on a phone */
+
+@media (width < 48em) {
+  .home-cards {
+    grid-auto-flow: row;
+    gap: var(--space-sm);
+  }
+
+  .home-cards > li {
+    padding: var(--space-sm);
+  }
+
+  .home-news li {
+    grid-template-columns: 1fr;
+    gap: var(--space-2xs);
+    padding: var(--space-xs) 0;
+  }
+}
+
+.scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* columns beyond an edge of a table's box (ScrollRegion's data-more): that edge fades out */
+@media screen {
+  .scroll[data-more] {
+    --fade: 2rem;
+  }
+
+  .scroll[data-more="end"] {
+    mask-image: linear-gradient(to left, transparent, #000 var(--fade));
+  }
+
+  .scroll[data-more="start"] {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+  }
+
+  .scroll[data-more="both"] {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  }
+}
+
+th.num,
+td.num {
+  text-align: right;
+}
+
+/* a number and its unit stay on one line; the table scrolls instead */
+td.num,
+td.nowrap {
+  white-space: nowrap;
+}
+
+/* data pages: sortable tables, record summary, spec panels, units switch */
+.sort-button {
+  display: inline-flex;
+  gap: var(--space-2xs);
+  font: inherit;
+  font-weight: 600;
+}
+
+.sort-mark,
+.aliases,
+.muted {
+  color: var(--muted);
+}
+
+/* an alias in regular weight, so the name and the alias do not run together */
+.aliases {
+  font-weight: 400;
+}
+
+/* record tables: rules between rows and banded, as the report tables, but tighter */
+@media screen {
+  .record table {
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .record :is(th, td) {
+    border-width: 0 0 1px;
+    padding: var(--space-2xs) var(--space-xs);
+  }
+
+  .record thead th {
+    border-bottom-width: 2px;
+  }
+
+  .record tbody tr:nth-child(even) > :is(td, th) {
+    background: var(--surface-alt);
+  }
+
+  /* the sources band by document: a document with its page rows is one band */
+  .record .sources tbody tr:nth-child(even) > :is(td, th) {
+    background: none;
+  }
+
+  .record .sources tbody:nth-of-type(even) > tr > :is(td, th) {
+    background: var(--surface-alt);
+  }
+}
+
+/* sticky headers stick to the window once the table fits the page */
+@container page (width >= 62em) {
+  .scroll:has(> table > thead[data-sticky]) {
+    overflow-x: visible;
+  }
+}
+
+.standard-badge {
+  margin-inline: var(--space-2xs);
+  vertical-align: 0.1em;
+}
+
+.field label {
+  display: block;
+}
+
+.exceeded {
+  color: var(--warn-text);
+}
+
+/* seven columns do not fit a phone: one labeled card per limit; `table.limits` outranks the
+   `.sheet` cell rules further down */
+@media screen {
+  @container page (width < 48em) {
+    table:is(.limits, .session-strings),
+    table:is(.limits, .session-strings) :is(caption, tbody, tr) {
+      display: block;
+    }
+
+    /* an empty cell stays in the accessibility tree, so the cells after it keep their headers */
+    table:is(.limits, .session-strings) :is(thead, td:empty) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    table:is(.limits, .session-strings) tr {
+      border: 1px solid var(--line);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* the label floats in the left padding, so the value keeps its own column */
+    table:is(.limits, .session-strings) td {
+      display: flow-root;
+      border: 0;
+      padding: var(--space-2xs) var(--space-xs) var(--space-2xs) 10.5em; /* off-scale: a hanging label as wide as its text */
+      text-align: left;
+    }
+
+    table:is(.limits, .session-strings) td::before {
+      content: attr(data-label);
+      float: left;
+      width: 9.5em;
+      margin-left: -10em; /* off-scale: a hanging label as wide as its text */
+      color: var(--muted);
+      white-space: normal;
+    }
+
+    /* the empty alternative keeps the label out of the cell's accessible name: the header names it */
+    @supports (content: "" / "") {
+      table:is(.limits, .session-strings) td::before {
+        content: attr(data-label) / "";
+      }
+    }
+  }
+}
+
+/* charts (ECharts): the tooltip box must not widen the page */
+.chart {
+  margin: var(--space-xs) 0 var(--space-md);
+  overflow-x: clip;
+}
+
+.overlay-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-md);
+  padding: 0;
+  list-style: none;
+}
+
+.overlay-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}

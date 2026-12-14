@@ -1,0 +1,115 @@
+:root {
+  /* the result notice: yellow, a shade apart from the amber result warnings; 8:1 contrast */
+  --caution-bg: #fff3bf;
+  --caution-fg: #5c4400;
+  /* message variants (Message in states.tsx): text on its own fill, at least 4.5:1 */
+  --info-fill: #e8f0fe;
+  --info-text: #0a3f9c;
+  --error-fill: #fdecea;
+  /* burn-rate chart series, slots 1 to 6 (apps/docs/docs/models/interior-burn-forms.md); each slot
+     also has a dash pattern; light steps at least 3:1 against --surface and --surface-alt, the chart backgrounds
+     (test/drawing-tokens.test.ts) */
+  --series-1: #2a78d6;
+  --series-2: #de602d;
+  --series-3: #18996a;
+  --series-4: #b67b00;
+  --series-5: #d85c89;
+  --series-6: #7c4dcc;
+  --hair: #e3e7ec;
+  --grid: #e6e9ee;
+  --series-1-text: #1f66bf;
+  --series-2-text: #b8400f;
+  --series-3-text: #0f7953;
+  --gas: #e8590c;
+  --copper: #b8693e;
+  --copper-hi: #efc09e;
+  --powder: #5c4a32;
+  /* drawing: outline, edge lines, dimension rules and text in one accent ink, extension lines;
+     fills of the section, the steel band and the gap; flag and highlight for later views */
+  --draw-outline: #111111;
+  --draw-edge: #777777;
+  --draw-rule: #1f3f5f;
+  --draw-text: #1f3f5f;
+  --draw-ext: #808080;
+  --draw-steel: #e4e6e8;
+  --draw-gap: #d3e3f3;
+  --draw-fill: var(--surface);
+  --draw-flag: var(--warn-text);
+  --draw-highlight: var(--accent-hover);
+  --draw-bullet: #f0d6bd;
+  /* standard badges: text colors at least 4.5:1 on --surface and --surface-alt */
+  --standard-cip: #0a4fa8;
+  /* Mantine reads the same tokens, so its components follow the theme and print light */
+  --mantine-color-body: var(--surface);
+  --mantine-color-text: var(--ink);
+  --mantine-color-dimmed: var(--muted);
+  /* placeholders: Mantine's pale default gives about 2:1, and some fields are named by theirs alone */
+  --mantine-color-placeholder: var(--muted);
+  --input-placeholder-color: var(--muted);
+  --mantine-color-anchor: var(--ink);
+  --mantine-color-default: var(--surface);
+  --mantine-color-default-hover: var(--surface-alt);
+  --mantine-color-default-color: var(--ink);
+  --mantine-color-default-border: var(--control-line);
+  /* field errors: Mantine's red gives about 3.3:1 on white */
+  --mantine-color-error: var(--danger);
+  /* disabled text: Mantine's grey gives about 1.8:1 on its disabled fill */
+  --mantine-color-disabled-color: var(--muted);
+}
+
+/* motion, only where it shows a change; none with reduced motion */
+:root {
+  --motion-change: 200ms;
+  --motion-fade: 1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-change: 0ms;
+    --motion-fade: 0ms;
+  }
+}
+
+/* width queries: range syntax on Mantine's scale (lib/theme.ts) plus 2xs 22.5em (inclusive, for 360 px phones) and 2xl 108em */
+
+/* dark on screen only, so print keeps the light values above; the head script resolves the system setting */
+@media screen {
+  :root[data-mantine-color-scheme="dark"] {
+    --caution-bg: #3a3000;
+    --caution-fg: #ffe066;
+    --info-fill: #1b2a44;
+    --info-text: #b5d0ff;
+    --error-fill: #3d1717;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --series-4: #c98500;
+    --series-5: #d55181;
+    --series-6: #a98be8;
+    --hair: #2a2f37;
+    --grid: #2a2f37;
+    --series-1-text: #7db3f5;
+    --series-2-text: #ff9a73;
+    --series-3-text: #3fcf99;
+    --gas: #ff922b;
+    --copper: #c77d52;
+    --copper-hi: #f3c9a8;
+    --powder: #cbb68f;
+    --draw-outline: #ececec;
+    --draw-edge: #8f8f8f;
+    --draw-rule: #9cc4ea;
+    --draw-text: #9cc4ea;
+    --draw-ext: #808080;
+    --draw-steel: #2b2e31;
+    --draw-gap: #1d3247;
+    --draw-bullet: #5c4130;
+    --standard-cip: #8ab4f8;
+  }
+}
+
+/* html outranks the dark print mapping of mantine-print.css, which would put gray-5 on the gray-2 disabled fill */
+@media print {
+  html:root[data-mantine-color-scheme="dark"] {
+    --mantine-color-disabled-color: var(--muted);
+  }
+}
