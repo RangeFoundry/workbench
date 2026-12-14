@@ -181,7 +181,7 @@ Four detailed fields carry the kernel and the safety data sheet (each needs prov
 
 ### Base rule
 
-A catalog powder with a `composition` carries the `propellantBase` its composition gives, by CAS number. Nitroglycerin (55-63-0) listed with a maximum above 0 makes it double base. Nitrocellulose (9004-70-0) without nitroglycerin makes it single base. `compositionBase` of `@rangefoundry/schema` reads it, the family priors of the CLI use it for a powder without a base, and `data:validate` fails a catalog powder whose base differs from it. The composition is the one the maker's safety data sheet prints for the powder, or for a family of powders the maker puts it in. The base cites that sheet as a `derived` source. A powder without a composition keeps the maker's own word for its base, or none.
+A catalog powder with a `composition` carries the `propellantBase` its composition gives, by CAS number. An ingredient counts when listed with a maximum above 0. Nitroguanidine (556-88-7) makes it triple base, nitroglycerin (55-63-0) without it double base, nitrocellulose (9004-70-0) without either single base. `compositionBase` of `@rangefoundry/schema` reads it, the family priors of the CLI use it for a powder without a base, and `data:validate` fails a catalog powder whose base differs from it. The composition is the one the maker's safety data sheet prints for the powder, or for a family of powders the maker puts it in. A base the rule sets or changes cites that sheet as a `derived` source. A powder without a composition keeps the maker's own word for its base, or none.
 
 The rule applies to every maker alike, with no threshold:
 
