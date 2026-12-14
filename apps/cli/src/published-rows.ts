@@ -1,6 +1,7 @@
 import { cartridgeBulletDiameterMm } from '@rangefoundry/ballistics'
 import type { Bullet, Cartridge, PublishedLoads } from '@rangefoundry/schema'
 import { parseRef } from '@rangefoundry/schema'
+import { printedConstruction } from './printed-construction.ts'
 import type { Records } from './records.ts'
 import type { Row } from './rows.ts'
 import { percentile } from './stats.ts'
@@ -19,8 +20,37 @@ export interface PublishedRows {
 
 const id = (ref: string) => parseRef(ref)?.id ?? ref
 
-/** The id of the stand-in bullet of a cartridge and a printed bullet mass (g). */
-export const standInId = (cartridge: string, mass: number) => `stand-in-${cartridge}-${Math.round(mass * 1000)}mg`
+/** What sets the length of a bullet of a mass and diameter: a copper or brass bullet is longer than a jacketed lead-core one, a lead bullet (cast, swaged or plated) shorter. */
+export const lengthClasses = ['jacketed', 'monolithic', 'lead'] as const
+
+/** One of {@link lengthClasses}. */
+export type LengthClass = (typeof lengthClasses)[number]
+
+const monolithicNames =
+  /\b(?:t?tsx|lrx|gmx|ecx|cx|e-?tip|xpb|tac-?xp?|mpg|trx|kjg|naturalis|hasler|ttsx-bt|evo(?:lution)? green|hit|lead[\s-]?free|bleifrei)\b/
+
+const leadNames =
+  /\((?:l|p)\)|\b(?:cast|lead|blei|l(?:rn|swc|fn|wc|fp|tc|c|cn)\w*|w(?:fn|ln)\w*|swc|wadcutter|hard[\s-]?cast|coated|rainier|rain|berry'?s?|acme)\b/
+
+/** The {@link LengthClass} the words of a printed bullet name, product abbreviations included: `jacketed` for a text that names neither a copper or brass bullet nor a lead one. */
+export function printedLengthClass(text: string | undefined): LengthClass {
+  const lower = (text ?? '').toLowerCase()
+  const structure = printedConstruction(lower)
+  if (structure === 'monolithic' || monolithicNames.test(lower)) return 'monolithic'
+  return structure === 'plated' || leadNames.test(lower) ? 'lead' : 'jacketed'
+}
+
+/** The {@link LengthClass} of a bullet record's structure, undefined without one. */
+function recordLengthClass(bullet: Bullet): LengthClass | undefined {
+  const structure = bullet.construction?.structure
+  if (structure === undefined) return undefined
+  if (structure === 'monolithic') return 'monolithic'
+  return structure === 'cast' || structure === 'swaged' || structure === 'plated' ? 'lead' : 'jacketed'
+}
+
+/** The id of the stand-in bullet of a cartridge, a printed bullet mass (g) and a {@link LengthClass}, which a jacketed one leaves out. */
+export const standInId = (cartridge: string, mass: number, lengthClass: LengthClass = 'jacketed') =>
+  `stand-in-${cartridge}-${Math.round(mass * 1000)}mg${lengthClass === 'jacketed' ? '' : `-${lengthClass}`}`
 
 /** Maker tables only, never one customers sent (`producedBy: customer`), and no row for a load without a powder record or a cartridge outside `cartridges`: `charge`, `velocity` (as printed, at the printed point) and `coal` from their `value`, `pressure` only with a value in bar (a crusher figure keeps its velocity only) and `pressureBasis` from its `method` (`unstated` without), `muzzleDistance` (m) from `velocity.point.distance`, `barrel` and `bullet` (else {@link standInId} with the printed mass as `bulletMass`), `printedBullet` the bullet as printed, `table` the file id, `line` the charge's position in its file. */
 export function rowsFromPublished(files: readonly PublishedLoads[], cartridges?: ReadonlySet<string>): PublishedRows {
@@ -53,7 +83,7 @@ interface Place {
 function bulletOf(cartridge: string, load: Load) {
   const bullet = load.bullet.record
   return {
-    bullet: bullet ? id(bullet) : standInId(cartridge, load.bullet.mass.value),
+    bullet: bullet ? id(bullet) : standInId(cartridge, load.bullet.mass.value, printedLengthClass(load.bullet.printed)),
     ...(bullet === undefined && { bulletMass: load.bullet.mass.value }),
   }
 }
@@ -104,43 +134,79 @@ function fileRows(file: PublishedLoads, cartridge: string, skip: (reason: SkipRe
 const cartridgeValue = (c: Cartridge | undefined, symbol: string) =>
   c?.values.find((v) => v.symbol === symbol && v.side === 'cartridge')?.value
 
-type Vector = [number, number, number]
+/** The solution of the normal equations of the rows `x` and the values `y`, by Gauss-Jordan elimination with pivoting; undefined for a singular system. */
+function leastSquares(x: readonly (readonly number[])[], y: readonly number[]): number[] | undefined {
+  const n = x[0]?.length ?? 0
+  const m = Array.from({ length: n }, (_, i) => [
+    ...Array.from({ length: n }, (_, j) => x.reduce((sum, row) => sum + (row[i] ?? 0) * (row[j] ?? 0), 0)),
+    x.reduce((sum, row, k) => sum + (row[i] ?? 0) * (y[k] ?? 0), 0),
+  ])
+  for (let i = 0; i < n; i++) {
+    const pivot = m
+      .slice(i)
+      .reduce((best, row, k) => (Math.abs(row[i] ?? 0) > Math.abs(m[best]?.[i] ?? 0) ? i + k : best), i)
+    const top = m[pivot]
+    if (!top || Math.abs(top[i] ?? 0) < 1e-9) return undefined
+    m[pivot] = m[i] ?? top
+    m[i] = top
+    for (let k = 0; k < n; k++) {
+      const row = m[k]
+      if (k === i || !row) continue
+      const f = (row[i] ?? 0) / (top[i] ?? 1)
+      m[k] = row.map((value, j) => value - f * (top[j] ?? 0))
+    }
+  }
+  return m.map((row, i) => (row[n] ?? 0) / (row[i] ?? 1))
+}
 
-/** The determinant of the 3 x 3 matrix of columns `a`, `b`, `c`. */
-const det = ([a0, a1, a2]: Vector, [b0, b1, b2]: Vector, [c0, c1, c2]: Vector) =>
-  a0 * (b1 * c2 - b2 * c1) - b0 * (a1 * c2 - a2 * c1) + c0 * (a1 * b2 - a2 * b1)
+/** Fewest bullets with a structure and a length a {@link LengthClass} needs for a fit of its own. */
+const classMinimum = 30
 
-/** The bullet length (mm) for a mass (g) and diameter (mm): the log-linear least-squares fit ln L = a + b ln m + c ln d over every bullet record with a length, from the normal equations; undefined with fewer than 3 such records or a singular system. */
-export function lengthModel(bullets: Iterable<Bullet>): ((mass: number, diameter: number) => number) | undefined {
+/** A short, wide bullet as handgun cartridges take them, whose nose is blunter than a rifle bullet's of the same class: 8.8 mm and wider with less than 0.14 g per mm2 of its diameter squared. */
+const short = (mass: number, diameter: number) => (diameter >= 8.8 && mass / diameter ** 2 < 0.14 ? 1 : 0)
+
+/** The bullet length (mm) for a mass (g), a diameter (mm) and a {@link LengthClass}: the log-linear least-squares fit ln L = a + b ln m + c ln d + e [short] over the bullet records of that class with a length, a class by the record's structure; a class with fewer than {@link classMinimum} such records, and every class without a structure among the records, takes the fit ln L = a + b ln m + c ln d over every bullet record with a length; undefined with fewer than 3 such records or a singular system. */
+export function lengthModel(
+  bullets: Iterable<Bullet>,
+): ((mass: number, diameter: number, lengthClass?: LengthClass) => number) | undefined {
   const points = [...bullets].flatMap((b) =>
     b.length && b.diameter
       ? [
           {
-            x: [1, Math.log(b.mass.value), Math.log(b.diameter.value)] as Vector,
+            mass: b.mass.value,
+            diameter: b.diameter.value,
             y: Math.log(b.length.value),
+            lengthClass: recordLengthClass(b),
           },
         ]
       : [],
   )
   if (points.length < 3) return undefined
-  // the columns of X'X and X'y
-  const column = (j: 0 | 1 | 2): Vector => {
-    const out: Vector = [0, 0, 0]
-    for (const { x } of points) for (const i of [0, 1, 2] as const) out[i] += x[i] * x[j]
-    return out
+  const all = leastSquares(
+    points.map((p) => [1, Math.log(p.mass), Math.log(p.diameter)]),
+    points.map((p) => p.y),
+  )
+  if (!all) return undefined
+  const own = new Map(
+    lengthClasses.flatMap((name): [LengthClass, number[]][] => {
+      const members = points.filter((p) => p.lengthClass === name)
+      const fit =
+        members.length >= classMinimum
+          ? leastSquares(
+              members.map((p) => [1, Math.log(p.mass), Math.log(p.diameter), short(p.mass, p.diameter)]),
+              members.map((p) => p.y),
+            )
+          : undefined
+      return fit ? [[name, fit]] : []
+    }),
+  )
+  return (mass, diameter, lengthClass = 'jacketed') => {
+    const [a = 0, b = 0, c = 0, e = 0] = own.get(lengthClass) ?? all
+    return Math.exp(a + b * Math.log(mass) + c * Math.log(diameter) + e * short(mass, diameter))
   }
-  const [c0, c1, c2] = [column(0), column(1), column(2)]
-  const rhs: Vector = [0, 0, 0]
-  for (const { x, y } of points) for (const i of [0, 1, 2] as const) rhs[i] += x[i] * y
-  const d = det(c0, c1, c2)
-  if (Math.abs(d) < 1e-9) return undefined
-  const a = det(rhs, c1, c2) / d
-  const b = det(c0, rhs, c2) / d
-  const c = det(c0, c1, rhs) / d
-  return (mass: number, diameter: number) => Math.exp(a + b * Math.log(mass) + c * Math.log(diameter))
 }
 
-/** As `apps/docs/docs/models/validation.md` takes them: a stand-in bullet per cartridge and printed mass ({@link standInId}: the cartridge's smallest G1, the printed mass and the length of {@link lengthModel}; no construction or drag, so a stand-in row printed at a distance stays uncorrected), and a row without a barrel length the median printed barrel of its cartridge, else 610 mm for a case (L3) longer than 33 mm and 120 mm for a shorter one; adds the stand-ins to `records.bullets`. */
+/** As `apps/docs/docs/models/validation.md` takes them: a stand-in bullet per cartridge, printed mass and {@link LengthClass} of the printed text ({@link standInId}: the cartridge's smallest G1, the printed mass and the length of {@link lengthModel}; no construction or drag, so a stand-in row printed at a distance stays uncorrected), and a row without a barrel length the median printed barrel of its cartridge, else 610 mm for a case (L3) longer than 33 mm and 120 mm for a shorter one; adds the stand-ins to `records.bullets`. */
 export function fillInputs(rows: readonly Row[], records: Records): Row[] {
   addStandIns(rows, records)
   return withBarrels(rows, records)
@@ -155,7 +221,8 @@ function addStandIns(rows: readonly Row[], records: Records) {
     const diameter = cartridge && cartridgeBulletDiameterMm(cartridge)
     const mass = row.bulletMass
     if (diameter === undefined || mass === undefined || !length) continue
-    records.bullets.set(row.bullet, standIn(row.bullet, mass, diameter, length(mass, diameter)))
+    const lengthClass = lengthClasses.find((name) => row.bullet.endsWith(`-${name}`))
+    records.bullets.set(row.bullet, standIn(row.bullet, mass, diameter, length(mass, diameter, lengthClass)))
   }
 }
 
