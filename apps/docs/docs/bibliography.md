@@ -496,6 +496,7 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 - Vihtavuori tech blog, Powder grain shapes.
 - Vihtavuori, burning rate chart of current canister powders (11 brands). <https://vihtavuori.com/wp-content/uploads/2025/11/Vihtavuori_BurningRateChart_Tabloid.pdf>
 - Vihtavuori, contact information. <https://vihtavuori.com/company/vihtavuori/contact-information/>
+- Vihtavuori, Industrial Propellants brochure 2022 (EN). <https://vihtavuori.com/wp-content/uploads/2025/11/Vihtavuori-IP-brochure-2022_ENG.pdf>
 
 ### Western Powders
 
