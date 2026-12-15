@@ -30,13 +30,14 @@ async function openHome(page: Page, records: object[]) {
   // hold scripts until the prerendered shell and fonts have painted, so streaming HTML and font swaps never mix with Continue's shift
   const held: Route[] = []
   let released = false
-  const routeJs = (route: Route) => (released ? route.fallback() : void held.push(route))
-  await page.route(/\.js(\?|$)/, routeJs)
+  const routeScripts = (route: Route) =>
+    released || route.request().resourceType() !== 'script' ? route.fallback() : void held.push(route)
+  await page.route('**/*', routeScripts)
   const release = async () => {
     if (released) return
     released = true
-    await Promise.all(held.splice(0).map((r) => r.continue()))
-    await page.unroute(/\.js(\?|$)/, routeJs)
+    await Promise.allSettled(held.splice(0).map((r) => r.continue()))
+    await page.unroute('**/*', routeScripts).catch(() => {})
   }
   try {
     await page.goto('./', { waitUntil: 'commit' })
@@ -45,7 +46,7 @@ async function openHome(page: Page, records: object[]) {
         document.readyState !== 'loading' &&
         [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every((l) => l.sheet !== null),
     )
-    await page.evaluate(async () => {
+    const hydratedBefore = await page.evaluate(async () => {
       await document.fonts.ready
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
       const w = window as unknown as { shift: number; shifts: PerformanceObserver }
@@ -54,7 +55,9 @@ async function openHome(page: Page, records: object[]) {
         for (const e of list.getEntries() as unknown as { value: number }[]) w.shift += e.value
       })
       w.shifts.observe({ type: 'layout-shift' })
+      return document.documentElement.hasAttribute('data-hydrated')
     })
+    expect(hydratedBefore).toBe(false)
     await release()
     await page.locator('html[data-hydrated]:not(:has(main h1:not([data-hydrated])))').waitFor({ state: 'attached' })
   } finally {
