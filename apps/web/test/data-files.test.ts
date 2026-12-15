@@ -50,11 +50,18 @@ function file(name: string, records: UserRecord[], raw: unknown[] = []): ImportF
 
 const noRefs = async (_: UserRecord[]): Promise<Worded | undefined> => undefined
 
+/** The report of an import that wrote. */
+async function imported(...args: Parameters<typeof commitImport>) {
+  const done = await commitImport(...args)
+  if ('changed' in done) throw new Error('The store changed since the preview.')
+  return done.report
+}
+
 /** Reads `files`, then writes them as `choice` says. */
 async function run(files: ImportFile[], choice: ImportChoice = { replace: false, changed: false }, refs = noRefs) {
   const io = { onStored: vi.fn(), noteStorage: vi.fn(), refs }
   const preview = await readImport(files)
-  return { io, preview, report: await commitImport(preview, choice, io) }
+  return { io, preview, report: await imported(preview, choice, io) }
 }
 
 const ids = async () => (await storedRecords()).records.map((r) => r.id).sort()
@@ -123,6 +130,43 @@ it('notes the records that refer to what the browser lacks, once every file is s
   ])
 })
 
+describe('a record another tab stores between the preview and the import', () => {
+  const io = { noteStorage: vi.fn(), refs: noRefs }
+  const names = async () => (await storedRecords()).records.map((r) => r.name).sort()
+
+  it('Merge keeps it, also where the file has its id with other content', async () => {
+    await putRecords([a])
+    const preview = await readImport([file('all.json', [{ ...a, name: 'A2' }, b])])
+    await putRecords([{ ...a, name: 'A other tab' }, { ...b, name: 'B other tab' }, c])
+    const report = await imported(preview, { replace: false, changed: true }, io)
+    expect(report).toMatchObject({ added: 0, replaced: 0 })
+    expect(report.kept.map((r) => r.name)).toEqual(['A other tab', 'B other tab'])
+    expect(await names()).toEqual(['A other tab', 'B other tab', 'C'])
+  })
+
+  it('Merge lands before or after a write the other tab starts with it, never between its plan and its write', async () => {
+    const preview = await readImport([file('b.json', [b])])
+    await Promise.all([
+      imported(preview, { replace: false, changed: false }, io),
+      putRecords([{ ...b, name: 'B other tab' }]),
+    ])
+    expect(await names()).toEqual(['B other tab'])
+  })
+
+  it('Replace all writes nothing and returns a fresh preview, which imports once confirmed', async () => {
+    await putRecords([a])
+    const preview = await readImport([file('b.json', [b])])
+    expect(preview.gone.records).toBe(1)
+    await putRecords([c])
+    const done = await commitImport(preview, { replace: true }, io)
+    expect(done).toMatchObject({ changed: { stored: 2, gone: { records: 2 } } })
+    expect(await names()).toEqual(['A', 'C'])
+    if (!('changed' in done)) throw new Error('Replace all wrote over a changed store.')
+    expect(await imported(done.changed, { replace: true }, io)).toMatchObject({ added: 1, deleted: 2 })
+    expect(await names()).toEqual(['B'])
+  })
+})
+
 describe('a file with photos', () => {
   const sheet = (id: string, photo: string): UserRecord => ({
     kind: 'targetSheet',
@@ -183,7 +227,7 @@ describe('a file with photos', () => {
     const preview = await readImport([withPhotos('s1.json', [s1, b], [photo('p1')])], ['shown'])
     expect(preview.gone).toEqual({ records: 3, photos: 2 })
     const io = { onStored: vi.fn(), noteStorage: vi.fn(), refs: noRefs }
-    const report = await commitImport(preview, { replace: true }, io, ['shown'])
+    const report = await imported(preview, { replace: true }, io, ['shown'])
     expect(await ids()).toEqual([s1.id, b.id].sort())
     expect((await storedPhotoKeys()).sort()).toEqual(['p1', 'shown'])
     expect(report).toMatchObject({ added: 2, deleted: 3 })

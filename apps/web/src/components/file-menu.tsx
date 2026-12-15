@@ -1535,8 +1535,18 @@ function FileMenuOf<K extends UserRecordKind>({
         { onStored, noteStorage: () => void noteStorage(), refs: (added) => refsOf(added, i18n) },
         pagePhotos(),
       )
+      if ('changed' in written) {
+        setPreview(written.changed)
+        return setImportFailure(
+          () =>
+            ({ t }: Shown) =>
+              t(
+                'Not replaced: the records or photos of this browser changed since this preview. Check the counts and import again.',
+              ),
+        )
+      }
       setPreview(undefined)
-      setReport(written)
+      setReport(written.report)
       const gone = choice.replace && !preview.records.some((r) => r.id === id.current)
       if (gone && saved?.file.endsWith(' (browser)')) unsavedNow()
     } catch (e) {

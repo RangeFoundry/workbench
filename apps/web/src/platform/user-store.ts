@@ -21,8 +21,8 @@ export async function storedPhotoIds() {
 }
 
 /** Each only where no record has its id, so a valid record is never overwritten. */
-export const putInvalid = (raw: unknown[]) =>
-  writeImport({ put: [], files: [], photoOwners: [], invalid: raw, dropPhotos: [] })
+export const putInvalid = async (raw: unknown[]) =>
+  (await writeImport(() => ({ put: [], files: [], photoOwners: [], invalid: raw, dropPhotos: [] })))?.invalid
 
 /** The stored record `id` as written, unvalidated; undefined when absent. */
 export const storedRecord = async (id: string) => (await (await database()).records.get(id)) as UserRecord | undefined
@@ -159,20 +159,38 @@ export const textId = (r: unknown) => {
   return typeof id === 'string' ? id : undefined
 }
 
-/** All or none in one transaction, so a full store or a closed tab never leaves a half-replaced browser; the counts of the invalid entries: stored, left out for an id a record has, without a text id. */
-export async function writeImport(w: ImportWrite) {
-  const wanted = new Set(photoIds(w.photoOwners))
-  const photos = w.files.filter((f) => wanted.has(f.id))
-  // built before the transaction: Dexie commits it at an await of anything but its own calls
-  const blobs = photos.map((f) => embeddedFileBlob(f))
+/** The records store as written, valid or not, and the ids of the photos. */
+export interface StoreState {
+  raw: unknown[]
+  photos: string[]
+}
+
+/** Called inside a transaction on both tables, so it shows the store at one moment. */
+const readState = async (db: Awaited<ReturnType<typeof database>>): Promise<StoreState> => ({
+  raw: await db.records.toArray(),
+  photos: (await db.files.toCollection().primaryKeys()) as string[],
+})
+
+export async function storeState() {
+  const db = await database()
+  return db.transaction('r', db.files, db.records, () => readState(db))
+}
+
+/** Reads the store, plans the write and writes it in one transaction: another tab's write lands before or after it, never between, and a full store or a closed tab never leaves a half-replaced browser. Undefined when `plan` writes nothing; else what it wrote and the counts of the invalid entries: stored, left out for an id a record has, without a text id. */
+export async function writeImport<W extends ImportWrite>(plan: (stored: StoreState) => W | undefined) {
   const db = await database()
   return db.transaction('rw', db.files, db.records, async () => {
+    const stored = await readState(db)
+    // synchronous: Dexie commits the transaction at an await of anything but its own calls
+    const w = plan(stored)
+    if (!w) return
+    const wanted = new Set(photoIds(w.photoOwners))
+    const photos = w.files.filter((f) => wanted.has(f.id))
+    const blobs = photos.map((f) => embeddedFileBlob(f))
     if (w.replace) {
       const keep = new Set(w.replace.keepPhotos)
       await db.records.clear()
-      // the transaction's own table: an await of another promise would commit it
-      const keys = (await db.files.toCollection().primaryKeys()) as string[]
-      await db.files.bulkDelete(keys.filter((k) => !keep.has(k)))
+      await db.files.bulkDelete(stored.photos.filter((k) => !keep.has(k)))
     }
     await db.files.bulkPut(
       blobs,
@@ -197,7 +215,7 @@ export async function writeImport(w: ImportWrite) {
       const used = new Set(((await db.records.toArray()) as unknown[]).map(rawPhotoId))
       await db.files.bulkDelete(w.dropPhotos.filter((p) => !used.has(p)))
     }
-    return n
+    return { written: w, invalid: n }
   })
 }
 
