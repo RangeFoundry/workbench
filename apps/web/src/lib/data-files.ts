@@ -127,12 +127,16 @@ function goneIds({ records: valid, invalid: held }: Stored, records: UserRecord[
   ].length
 }
 
-/** The photos Replace all keeps: those the files' records and invalid entries point at, and the page's. */
-const keptPhotos = (records: UserRecord[], invalid: unknown[], page: string[]) => [
-  ...photoIds(records),
-  ...invalid.flatMap((i) => rawPhotoId(i) ?? []),
-  ...page,
-]
+/** The photos Replace all keeps: those the files' records and stored invalid entries point at, and the page's. */
+function keptPhotos(records: UserRecord[], invalid: unknown[], page: string[]) {
+  const ids = new Set(records.map((r) => r.id))
+  // an entry without a text id or with a record's id is not stored, so its photo would dangle
+  const stored = invalid.filter((i) => {
+    const id = textId(i)
+    return id !== undefined && !ids.has(id)
+  })
+  return [...photoIds(records), ...stored.flatMap((i) => rawPhotoId(i) ?? []), ...page]
+}
 
 function kindCounts(records: UserRecord[], plan: ReturnType<typeof planImport>) {
   const kinds: Partial<Record<UserRecordKind, KindCount>> = {}
