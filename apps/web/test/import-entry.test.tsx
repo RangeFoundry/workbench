@@ -370,7 +370,8 @@ const load: UserRecord = {
 const lines: LoadFileFormat = {
   name: 'Test lines',
   accept: { 'text/plain': ['.txt'] },
-  detect: (b) => new TextDecoder().decode(b).startsWith('LOAD'),
+  reads: 'text',
+  detect: (text) => text.startsWith('LOAD'),
   parse: () => ({ ok: true, records: [load], unmapped: ['primer'] }),
 }
 

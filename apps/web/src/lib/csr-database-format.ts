@@ -9,6 +9,7 @@ export const csrDatabaseFormat: LoadFileFormat = {
   name: 'ChamberSim Reloaded database',
   accept: { 'application/vnd.sqlite3': ['.db'] },
   collection: true,
+  reads: 'bytes',
   detect: (bytes) => sqliteHeader.every((b, i) => bytes[i] === b),
   // a plain import(): the reader and sql.js are part of the chunk of a read, not of every route; offline before a first read it is not cached
   parse: async (bytes) => {

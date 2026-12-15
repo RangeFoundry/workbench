@@ -5,6 +5,7 @@ import { english, type Message } from '../src/i18n/translate.ts'
 import {
   type LoadFileFormat,
   loadFileFormats,
+  loadFormatOf,
   parseFiles,
   readLoadFile,
   readNote,
@@ -22,18 +23,19 @@ const load: UserRecord = {
 const bytes = (text: string) => new TextEncoder().encode(text)
 
 /** A made-up format: lines starting `LOAD`, read to one load with two fields not mapped. */
-const lines: LoadFileFormat = {
+const lines = {
   name: 'Test lines',
   accept: { 'text/plain': ['.txt'] },
-  detect: (b) => new TextDecoder().decode(b).startsWith('LOAD'),
+  reads: 'text',
+  detect: (text) => text.startsWith('LOAD'),
   parse: () => ({
     ok: true,
     records: [load],
     unmapped: ['primer', 'lot'],
     warnings: [{ message: 'The date is not in the file.' as Message, values: {} }],
   }),
-}
-const formats = [...loadFileFormats, lines]
+} satisfies LoadFileFormat
+const formats: LoadFileFormat[] = [...loadFileFormats, lines]
 
 describe('load-file formats', () => {
   it('the RangeFoundry user data file is the first entry and reads its files', async () => {
@@ -42,11 +44,37 @@ describe('load-file formats', () => {
   })
 
   it('the first format that detects the bytes reads them', async () => {
-    expect(await readLoadFile(bytes('LOAD 1'), formats)).toEqual(await lines.parse(bytes('LOAD 1')))
+    expect(await readLoadFile(bytes('LOAD 1'), formats)).toEqual(await lines.parse())
     expect(await readLoadFile(bytes(userDataText([load])), formats)).toEqual({
       ok: true,
       records: [load],
     })
+  })
+
+  it('runs byte-header formats before earlier text detectors and tells every built-in format', async () => {
+    const greedyText: LoadFileFormat = {
+      name: 'Greedy text',
+      accept: { 'text/plain': ['.txt'] },
+      reads: 'text',
+      detect: () => true,
+      parse: () => ({ ok: false, reason: 'unused' }),
+    }
+    const headerBytes: LoadFileFormat = {
+      name: 'Header bytes',
+      accept: { 'application/octet-stream': ['.bin'] },
+      reads: 'bytes',
+      detect: (b) => b[0] === 0x53 && b[1] === 0x51,
+      parse: () => ({ ok: true, records: [load] }),
+    }
+    const sqliteBytes = bytes('SQLite format 3\0rest')
+    expect(loadFormatOf(sqliteBytes, [greedyText, ...loadFileFormats])?.name).toBe('ChamberSim Reloaded database')
+    expect(await readLoadFile(sqliteBytes, [greedyText, headerBytes])).toEqual({ ok: true, records: [load] })
+    expect(loadFormatOf(bytes(userDataText([load])))?.name).toBe('RangeFoundry data')
+    expect(loadFormatOf(bytes('<GordonsReloadingTool/>'))?.name).toBe('GRT load file')
+    expect(loadFormatOf(bytes('<ChamberSimReloaded/>'))?.name).toBe('ChamberSim Reloaded load file')
+    expect(loadFormatOf(bytes('{"format":"ChamberSimReloaded bullets"}'))?.name).toBe('ChamberSim Reloaded records')
+    expect(loadFormatOf(sqliteBytes)?.name).toBe('ChamberSim Reloaded database')
+    expect(loadFormatOf(new Uint8Array(maxFileBytes + 1))).toBeUndefined()
   })
 
   it('text no format claims keeps the reasons of the user data file', async () => {
@@ -60,9 +88,7 @@ describe('load-file formats', () => {
   })
 
   it('warnings and fields not mapped reach the import as one note per file', async () => {
-    expect(readNote(await lines.parse(bytes('')), english.t)).toBe(
-      'The date is not in the file. Not read: primer, lot.',
-    )
+    expect(readNote(await lines.parse(), english.t)).toBe('The date is not in the file. Not read: primer, lot.')
     expect(readNote({ ok: true }, english.t)).toBe('')
     const { records, notes, skipped } = await parseFiles(
       [

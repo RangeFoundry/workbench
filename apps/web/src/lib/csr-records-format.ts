@@ -22,7 +22,8 @@ function isCsrRecords(text: string) {
 export const csrRecordsFormat: LoadFileFormat = {
   name: 'ChamberSim Reloaded records',
   accept: { 'application/json': ['.csrbullets', '.json'] },
-  detect: (bytes) => isCsrRecords(new TextDecoder().decode(bytes)),
+  reads: 'text',
+  detect: isCsrRecords,
   // a plain import(): the reader is part of the chunk of a read, not of every route
-  parse: async (bytes) => (await import('./grt-load-file.ts')).parseCsrRecords(new TextDecoder().decode(bytes)),
+  parse: async (text) => (await import('./grt-load-file.ts')).parseCsrRecords(text),
 }
