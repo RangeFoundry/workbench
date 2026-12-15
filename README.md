@@ -6,7 +6,7 @@
 [![CI](https://github.com/RangeFoundry/workbench/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RangeFoundry/workbench/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/RangeFoundry/workbench/badge)](https://scorecard.dev/viewer/?uri=github.com/RangeFoundry/workbench)
 [![License: AGPL-3.0, CC-BY-SA-4.0 data](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20CC--BY--SA--4.0%20data-blue)](REUSE.toml)
-[![Release](https://img.shields.io/github/v/release/RangeFoundry/workbench)](https://github.com/RangeFoundry/workbench/releases)
+[![Release](https://img.shields.io/github/v/release/RangeFoundry/workbench?include_prereleases)](https://github.com/RangeFoundry/workbench/releases)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/hUCSjDYNaa)
 
 Simulate a handload before you take it to the range: muzzle velocity, peak pressure against the C.I.P. limit, and the bullet's trajectory, from cartridge, bullet, powder and firearm records that each name their source. The same app summarizes a chronograph session and measures group size from a target photo.
