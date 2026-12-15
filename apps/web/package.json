@@ -49,6 +49,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "serwist": "9.6.0",
+    "sql.js": "catalog:",
     "uqr": "0.1.3",
     "zod": "catalog:"
   },
@@ -62,6 +63,7 @@
     "@types/node": "catalog:",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sql.js": "catalog:",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "catalog:",
     "fake-indexeddb": "^6.2.9",

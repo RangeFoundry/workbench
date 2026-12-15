@@ -14,7 +14,7 @@ import { splitLines } from './text.ts'
 
 export type { Workbook, Worksheet } from './cells.ts'
 export type { ChamberSimBulletFields, ChamberSimProjectile } from './csr-records.ts'
-export { chamberSimBulletFields, readCsrRecords } from './csr-records.ts'
+export { chamberSimBulletFields, readCsrRecords, readCsrTables } from './csr-records.ts'
 export { readCsrLoad } from './csrload.ts'
 export type {
   Candidate,

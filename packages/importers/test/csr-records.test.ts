@@ -1,6 +1,6 @@
 import { type UserRecord, userRecord } from '@rangefoundry/schema'
 import { describe, expect, it } from 'vitest'
-import { readCsrRecords } from '../src/index.ts'
+import { readCsrRecords, readCsrTables } from '../src/index.ts'
 import { recordOf } from './record-of.ts'
 import { refusal } from './refusal.ts'
 
@@ -211,5 +211,23 @@ describe('readCsrRecords: single records and refused files', () => {
         refusal(() => readCsrRecords(text)),
         text,
       ).toEqual({ code: 'noRecords', params: {} })
+  })
+})
+
+describe('readCsrTables', () => {
+  it('reads the rows of the projectile and propellant tables and counts the tables not imported', () => {
+    const r = readCsrTables(
+      { projectile: [{ pname: 'Plain .308 150 gr', gdia: 7.82, glen: 28.1, gmass: 150 }], propellant: [propellant] },
+      { caliber: 3, image: 0 },
+    )
+    expect(r.candidates.map((c) => [c.kind, c.name])).toEqual([
+      ['bullet', 'Plain .308 150 gr'],
+      ['powder', 'Testpowder Co TP 20 (2026-03)'],
+    ])
+    expect(r.warnings).toEqual([{ code: 'tableNotImported', params: { table: 'caliber', count: 3 } }])
+  })
+
+  it('refuses tables without a row', () => {
+    expect(refusal(() => readCsrTables({ projectile: [], propellant: [] }, { caliber: 3 })).code).toBe('noRecords')
   })
 })
