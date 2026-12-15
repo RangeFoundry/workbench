@@ -620,9 +620,10 @@ export function fitPowders(
   const splits = options.splits ?? ['training']
   const dropped = new Map([...(records.pressureExcluded ?? [])].map((table) => [table, 0]))
   const fitted = rows.map((r) => {
-    const n = r.table === undefined || r.pressure === undefined ? undefined : dropped.get(r.table)
-    if (n === undefined) return r
-    if (splits.includes(splitOf(r.cartridge))) dropped.set(r.table as string, n + 1)
+    const { table } = r
+    const n = table === undefined || r.pressure === undefined ? undefined : dropped.get(table)
+    if (table === undefined || n === undefined) return r
+    if (splits.includes(splitOf(r.cartridge))) dropped.set(table, n + 1)
     return { ...r, pressure: undefined, pressureBasis: undefined }
   })
   const fit =
