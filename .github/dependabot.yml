@@ -1,6 +1,6 @@
 # Weekly version updates, one group per ecosystem for minor and patch updates; a major opens its own pull request
-# per dependency, for its own review; up to 10 open pull requests per ecosystem leave room for the group while majors
-# wait. Security updates come at once (repository settings), except that pnpm
+# per dependency, for its own review; every entry allows 200 open pull requests, more than its dependencies,
+# so open majors cannot block the group. Security updates come at once (repository settings), except that pnpm
 # installs no release younger than three days: a fix that new needs an entry in minimumReleaseAgeExclude of
 # pnpm-workspace.yaml. Three days of cooldown let a broken or malicious release be pulled first
 # (.github/zizmor.yml tells zizmor, whose audit expects seven). The npm ecosystem reads pnpm-lock.yaml
@@ -12,7 +12,7 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 200
     schedule:
       interval: weekly
     cooldown:
@@ -27,7 +27,7 @@ updates:
         update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directories: [/, /.github/actions/*]
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 200
     schedule:
       interval: weekly
     cooldown:
@@ -38,7 +38,7 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: docker
     directories: [/apps/api, /apps/docs, /.devcontainer]
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 200
     schedule:
       interval: weekly
     cooldown:
