@@ -941,6 +941,36 @@ export function AddString({
   )
 }
 
+/** The strings the fit leaves out: another load's, and those the user left out of fits, by charge. */
+function LeftOutNotes({ loaded }: { loaded: ReturnType<typeof loadStrings> }) {
+  const { i18n } = useLingui()
+  const c = useUnits().system.charge
+  const charges = (strings: readonly TuneString[]) =>
+    strings.map((s) => formatNumber(c.fromSi(s.charge), c.decimals)).join(', ')
+  return (
+    <>
+      {loaded.left.length > 0 && (
+        <p className="note">
+          {i18n._({
+            id: 'powderTune.leftOutOtherLoad',
+            message: 'Left out, the strings of another load at {charges} {unit}',
+            values: { charges: charges(loaded.left), unit: c.symbol },
+          })}
+        </p>
+      )}
+      {loaded.flagged.length > 0 && (
+        <p className="note">
+          {i18n._({
+            id: 'powderTune.leftOutFlagged',
+            message: 'Left out, the strings you left out of fits at {charges} {unit}',
+            values: { charges: charges(loaded.flagged), unit: c.symbol },
+          })}
+        </p>
+      )}
+    </>
+  )
+}
+
 /** Save the load first, open it on the workbench when no load was handed over, another load's strings left out, then the fit. */
 export function TuneNotes({
   loaded,
@@ -976,8 +1006,6 @@ export function TuneNotes({
   action?: Firearm['action']
 }) {
   const { i18n } = useLingui()
-  const { system } = useUnits()
-  const c = system.charge
   const loadId = loaded?.load && parseRef(loaded.load)?.id
   const ladder = fitStrings(strings)
   const temperature = interior && ladder.length > 0 ? temperatureFit(interior, ladder) : undefined
@@ -1002,30 +1030,7 @@ export function TuneNotes({
           </Link>
         </p>
       )}
-      {loaded && loaded.left.length > 0 && (
-        <p className="note">
-          {i18n._({
-            id: 'powderTune.leftOutOtherLoad',
-            message: 'Left out, the strings of another load at {charges} {unit}',
-            values: {
-              charges: loaded.left.map((s) => formatNumber(c.fromSi(s.charge), c.decimals)).join(', '),
-              unit: c.symbol,
-            },
-          })}
-        </p>
-      )}
-      {loaded && loaded.flagged.length > 0 && (
-        <p className="note">
-          {i18n._({
-            id: 'powderTune.leftOutFlagged',
-            message: 'Left out, the strings you left out of fits at {charges} {unit}',
-            values: {
-              charges: loaded.flagged.map((s) => formatNumber(c.fromSi(s.charge), c.decimals)).join(', '),
-              unit: c.symbol,
-            },
-          })}
-        </p>
-      )}
+      {loaded && <LeftOutNotes loaded={loaded} />}
       {temperature === 'sensitivity' && (
         <>
           <Message severity="warning">
