@@ -27,26 +27,51 @@ const lengthClasses = ['jacketed', 'monolithic', 'lead'] as const
 export type LengthClass = (typeof lengthClasses)[number]
 
 const monolithicNames =
-  /\b(?:t?tsx|lrx|gmx|ecx|cx|e-?tip|xpb|tac-?xp?|mpg|trx|kjg|naturalis|hasler|ttsx-bt|evo(?:lution)? green|hit|lead[\s-]?free|bleifrei)\b/
+  /\b(?:t?tsx|lrx|gmx|ecx|cx|e-?tip|xpb|tac-?(?:xp?|tx)|mpg|trx|kjg|naturalis|ttsx-bt|evo(?:lution)? green|ecostrike|hit|lead[\s-]?free|bleifrei)\b/
+
+// copper and brass name the bullet only where no jacket is named
+const monolithicMetals = /\b(?:kupfer\w*|copper|messing\w*|brass)\b/
+const jacket = /jacket|mantel/
 
 const leadNames =
   /\((?:l|p)\)|\b(?:cast|lead|blei|l(?:rn|swc|fn|wc|fp|tc|c|cn)\w*|w(?:fn|ln)\w*|swc|wadcutter|hard[\s-]?cast|coated|rainier|rain|berry'?s?|acme)\b/
 
-/** The {@link LengthClass} the words of a printed bullet name, product abbreviations included: `jacketed` for a text that names neither a copper or brass bullet nor a lead one. */
-function printedLengthClass(text: string | undefined): LengthClass {
+/** The {@link LengthClass} the words of a bullet text name, product abbreviations included: `lead` for a plated bullet, `monolithic` for a copper or brass one, and `jacketed` for a text that names neither a copper or brass bullet nor a lead one. */
+function namedLengthClass(text: string | undefined): LengthClass {
   const lower = (text ?? '').toLowerCase()
   const structure = printedConstruction(lower)
+  if (structure === 'plated') return 'lead'
   if (structure === 'monolithic' || monolithicNames.test(lower)) return 'monolithic'
-  return structure === 'plated' || leadNames.test(lower) ? 'lead' : 'jacketed'
+  if (monolithicMetals.test(lower) && !jacket.test(lower)) return 'monolithic'
+  return leadNames.test(lower) ? 'lead' : 'jacketed'
 }
 
-/** The {@link LengthClass} of a bullet record's structure, undefined without one. */
-function recordLengthClass(bullet: Bullet): LengthClass | undefined {
-  const structure = bullet.construction?.structure
-  if (structure === undefined) return undefined
-  if (structure === 'monolithic') return 'monolithic'
-  return structure === 'cast' || structure === 'swaged' || structure === 'plated' ? 'lead' : 'jacketed'
+/** The {@link LengthClass} of the makers whose names do not say it and whose bullets are all of one construction, by manufacturer id; each one's lengths lie apart from the jacketed fit as its class does. */
+const makerLengthClass: Readonly<Record<string, LengthClass>> = {
+  balistix: 'monolithic',
+  'cutting-edge': 'monolithic',
+  hammer: 'monolithic',
+  hasler: 'monolithic',
+  lehigh: 'monolithic',
+  sax: 'monolithic',
+  steinbockprecision: 'monolithic',
+  'styria-arms': 'monolithic',
+  'h-n': 'lead',
+  'missouri-bullet': 'lead',
 }
+
+/** The {@link LengthClass} of a bullet record: by its structure, else by its maker ({@link makerLengthClass}), else by the words of its name ({@link namedLengthClass}). */
+function recordLengthClass(bullet: Bullet): LengthClass {
+  const structure = bullet.construction?.structure
+  if (structure === 'monolithic') return 'monolithic'
+  if (structure === 'cast' || structure === 'swaged' || structure === 'plated') return 'lead'
+  if (structure !== undefined) return 'jacketed'
+  return makerLengthClass[bullet.manufacturer] ?? namedLengthClass(bullet.name)
+}
+
+/** Whether the length of a bullet record is an estimate of its source (a `computed` source of the `length` field), which says nothing about real bullets. */
+const hasEstimatedLength = (bullet: Bullet) =>
+  bullet.provenance?.sources.some((source) => source.kind === 'computed' && source.fields?.includes('length')) ?? false
 
 /** The id of the stand-in bullet of a cartridge, a printed bullet mass (g) and a {@link LengthClass}, which a jacketed one leaves out. */
 export const standInId = (cartridge: string, mass: number, lengthClass: LengthClass = 'jacketed') =>
@@ -83,7 +108,7 @@ interface Place {
 function bulletOf(cartridge: string, load: Load) {
   const bullet = load.bullet.record
   return {
-    bullet: bullet ? id(bullet) : standInId(cartridge, load.bullet.mass.value, printedLengthClass(load.bullet.printed)),
+    bullet: bullet ? id(bullet) : standInId(cartridge, load.bullet.mass.value, namedLengthClass(load.bullet.printed)),
     ...(bullet === undefined && { bulletMass: load.bullet.mass.value }),
   }
 }
@@ -173,12 +198,12 @@ const classMinimum = 30
 /** A short, wide bullet as handgun cartridges take them, whose nose is blunter than a rifle bullet's of the same class: 8.8 mm and wider with less than 0.14 g per mm2 of its diameter squared. */
 const short = (mass: number, diameter: number) => (diameter >= 8.8 && mass / diameter ** 2 < 0.14 ? 1 : 0)
 
-/** The bullet length (mm) for a mass (g), a diameter (mm) and a {@link LengthClass}: the log-linear least-squares fit ln L = a + b ln m + c ln d + e [short] over the bullet records of that class with a length, a class by the record's structure and without the short term where its bullets are all short or all not; a class with fewer than {@link classMinimum} such records, and every class without a structure among the records, takes the fit ln L = a + b ln m + c ln d over every bullet record with a length; undefined with fewer than 3 such records or a singular system. */
+/** The bullet length (mm) for a mass (g), a diameter (mm) and a {@link LengthClass}: the log-linear least-squares fit ln L = a + b ln m + c ln d + e [short] over the bullet records of that class ({@link recordLengthClass}) with a length that is no estimate, without the short term where its bullets are all short or all not; a class with fewer than {@link classMinimum} such records takes the fit ln L = a + b ln m + c ln d over all of them; undefined with fewer than 3 such records or a singular system. */
 export function lengthModel(
   bullets: Iterable<Bullet>,
 ): ((mass: number, diameter: number, lengthClass?: LengthClass) => number) | undefined {
   const points = [...bullets].flatMap((b) =>
-    b.length && b.diameter
+    b.length && b.diameter && !hasEstimatedLength(b)
       ? [
           {
             mass: b.mass.value,

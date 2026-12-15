@@ -253,25 +253,34 @@ describe('rowsFromPublished on a bullet without a record', () => {
 const cartridgeG1 = (own: typeof records, id: string) =>
   own.cartridges.get(id)?.values.find((x) => x.symbol === 'G1')?.value
 
-/** 30 bullet records of a structure with the length `factor` m / d2 (mm, g, mm). */
-const typed = (structure: 'cup-and-core' | 'monolithic', factor: number) =>
+/** 30 bullet records with the length `factor` m / d2 (mm, g, mm) and the fields of `own`. */
+const withLengths = (factor: number, own: Partial<Bullet>) =>
   Array.from({ length: 30 }, (_bullet, i) => {
     const [mass, diameter] = [6 + (i % 6), 6.5 + (i % 5) * 0.4]
+    const { construction: _construction, ...fixture } = records.bullets.values().next().value as Bullet
     return {
-      ...(records.bullets.values().next().value as Bullet),
-      id: `typed-${structure}-${i}`,
+      ...fixture,
+      id: `lengths-${factor}-${i}`,
       mass: { value: mass },
       diameter: { value: diameter },
       length: { value: (factor * mass) / diameter ** 2 },
-      construction: { raw: structure, structure },
+      ...own,
     }
   })
 
 describe('the stand-in length by construction class', () => {
-  it('gives a stand-in of a printed copper bullet the length of the monolithic bullet records', () => {
-    const length = lengthModel([...typed('cup-and-core', 30), ...typed('monolithic', 37.5)])
+  it('fits a class from its bullet records, by structure or maker, and leaves out estimated lengths', () => {
+    const estimate = { title: 'Estimate', retrieved: '2026-12-14', kind: 'computed' as const, fields: ['length'] }
+    const length = lengthModel([
+      ...withLengths(30, { construction: { raw: 'jacketed', structure: 'cup-and-core' } }),
+      ...withLengths(37.5, { manufacturer: 'hammer' }),
+      ...withLengths(90, { manufacturer: 'hammer', provenance: { kind: 'published', sources: [estimate] } }),
+    ])
     expect(length?.(9.72, 7.82)).toBeCloseTo(4.7684, 3)
     expect(length?.(9.72, 7.82, 'monolithic')).toBeCloseTo(5.9605, 3)
+  })
+
+  it('names the stand-in of a printed copper bullet by its class', () => {
     const { rows } = rowsFromPublished([
       table('308-match', [
         load('a', [charge('single', 2, { velocity: v(800) })], {
