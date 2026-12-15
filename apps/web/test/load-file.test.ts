@@ -51,7 +51,7 @@ describe('load-file formats', () => {
     })
   })
 
-  it('runs byte-header formats before earlier text detectors and tells every built-in format', () => {
+  it('runs byte-header formats before earlier text detectors and tells every built-in format', async () => {
     const greedyText: LoadFileFormat = {
       name: 'Greedy text',
       accept: { 'text/plain': ['.txt'] },
@@ -59,8 +59,16 @@ describe('load-file formats', () => {
       detect: () => true,
       parse: () => ({ ok: false, reason: 'unused' }),
     }
+    const headerBytes: LoadFileFormat = {
+      name: 'Header bytes',
+      accept: { 'application/octet-stream': ['.bin'] },
+      reads: 'bytes',
+      detect: (b) => b[0] === 0x53 && b[1] === 0x51,
+      parse: () => ({ ok: true, records: [load] }),
+    }
     const sqliteBytes = bytes('SQLite format 3\0rest')
     expect(loadFormatOf(sqliteBytes, [greedyText, ...loadFileFormats])?.name).toBe('ChamberSim Reloaded database')
+    expect(await readLoadFile(sqliteBytes, [greedyText, headerBytes])).toEqual({ ok: true, records: [load] })
     expect(loadFormatOf(bytes(userDataText([load])))?.name).toBe('RangeFoundry data')
     expect(loadFormatOf(bytes('<GordonsReloadingTool/>'))?.name).toBe('GRT load file')
     expect(loadFormatOf(bytes('<ChamberSimReloaded/>'))?.name).toBe('ChamberSim Reloaded load file')
