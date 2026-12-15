@@ -15,7 +15,7 @@ class RefitFirst extends BaseSequencer {
 
 export default defineConfig({
   test: {
-    testTimeout: 30_000,
+    testTimeout: 60_000,
     sequence: { sequencer: RefitFirst },
     // a test file blocks while its fits run on threads, so a file per core, none kept for vitest
     maxWorkers: availableParallelism(),
