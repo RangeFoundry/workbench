@@ -17,6 +17,21 @@
   "heatOfExplosion": {
     "value": 4100000
   },
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 97,
+      "max": 97,
+      "raw": "97.0 %"
+    },
+    {
+      "name": "Nonhazardous additions, not named",
+      "min": 0,
+      "max": 3,
+      "raw": "the rest, not ranged"
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -92,15 +107,6 @@
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint"
       },
       {
-        "title": "Reload Swiss data sheet RS20 (EN)",
-        "publisher": "Reload Swiss",
-        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS20/RS20-EN.pdf",
-        "retrieved": "2026-10-13",
-        "fields": ["propellantBase"],
-        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
-        "kind": "derived"
-      },
-      {
         "source": "reload-swiss-loading-data-web-table-2026-10-12",
         "url": "https://www.reload-swiss.com/en/loading-data/rs-loading-data",
         "retrieved": "2026-10-12",
@@ -135,6 +141,28 @@
         "fields": ["grainDimensions", "heatOfExplosion"],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "kind": "published"
+      },
+      {
+        "title": "Reload Swiss safety data sheet RS20 (EN)",
+        "publisher": "Reload Swiss",
+        "edition": "version 1, revision 06.09.2022",
+        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS20/RS20-Safety-data-sheet-EN.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "page": "section 3",
+        "fields": ["composition"],
+        "kind": "published"
+      },
+      {
+        "title": "Reload Swiss safety data sheet RS20 (EN)",
+        "publisher": "Reload Swiss",
+        "edition": "version 1, revision 06.09.2022",
+        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS20/RS20-Safety-data-sheet-EN.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "page": "section 3",
+        "fields": ["propellantBase"],
+        "kind": "derived"
       }
     ]
   }

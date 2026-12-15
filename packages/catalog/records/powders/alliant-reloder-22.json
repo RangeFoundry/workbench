@@ -4,6 +4,7 @@
   "name": "Reloder 22",
   "scope": ["rifle"],
   "grainForm": "extruded",
+  "propellantBase": "double",
   "bulkDensity": {
     "value": 0.9297
   },
@@ -246,6 +247,14 @@
         "source": "lovex-reloading-guide-2019-edition-1-explosia",
         "page": "55",
         "fields": ["burnRateCharts"]
+      },
+      {
+        "source": "alliant-safety-data-sheet-reloder-series",
+        "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": ["propellantBase"],
+        "kind": "derived"
       }
     ]
   }

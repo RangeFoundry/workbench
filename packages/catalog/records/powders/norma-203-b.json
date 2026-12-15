@@ -2,10 +2,48 @@
   "id": "norma-203-b",
   "manufacturer": "norma",
   "name": "203-B",
+  "propellantBase": "double",
   "scope": ["rifle"],
   "bulkDensity": {
     "value": 0.89
   },
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 80,
+      "max": 100,
+      "raw": ">80"
+    },
+    {
+      "name": "Nitroglycerin",
+      "cas": "55-63-0",
+      "min": 0,
+      "max": 8,
+      "raw": "<8"
+    },
+    {
+      "name": "Diphenylamine",
+      "cas": "122-39-4",
+      "min": 0,
+      "max": 2,
+      "raw": "<2"
+    },
+    {
+      "name": "Diisoamyl phthalate",
+      "cas": "605-50-5",
+      "min": 0,
+      "max": 3,
+      "raw": "<3"
+    },
+    {
+      "name": "Centralite I",
+      "cas": "85-98-3",
+      "min": 0,
+      "max": 2,
+      "raw": "<2"
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -140,6 +178,28 @@
         "source": "lovex-reloading-guide-2019-edition-1-explosia",
         "page": "55",
         "fields": ["burnRateCharts"]
+      },
+      {
+        "title": "Norma safety data sheet, Propellant N 203 B",
+        "publisher": "Norma Precision AB",
+        "edition": "2008-07-07, edition 13",
+        "url": "https://www.munitionsmanufaktur.de/files/munitionsmanufaktur/sicherheitshinweise/Norma/MSDS%20Propellant%20N%20203%20B.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.norma-ammunition.com/about-norma/impressum",
+        "page": "section 3",
+        "fields": ["propellantBase"],
+        "kind": "derived"
+      },
+      {
+        "title": "Norma safety data sheet, Propellant N 203 B",
+        "publisher": "Norma Precision AB",
+        "edition": "2008-07-07, edition 13",
+        "url": "https://www.munitionsmanufaktur.de/files/munitionsmanufaktur/sicherheitshinweise/Norma/MSDS%20Propellant%20N%20203%20B.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.norma-ammunition.com/about-norma/impressum",
+        "page": "section 3",
+        "fields": ["composition"],
+        "kind": "published"
       }
     ]
   }
