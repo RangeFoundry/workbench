@@ -346,7 +346,7 @@ function inputError(load: InteriorLoad): string | undefined {
   return burnError(load.propellant.burn)
 }
 
-type EventKind = 'start' | 'break' | 'burnout' | 'profile' | 'muzzle' | 'stall' | 'peak' | 'onset'
+type EventKind = 'start' | 'break' | 'burnout' | 'profile' | 'muzzle' | 'stall' | 'peak' | 'onset' | 'volume'
 
 interface Run {
   points: InteriorPoint[]
@@ -391,8 +391,8 @@ function chambrageOf(load: InteriorLoad, vc: number, mpr: number) {
   return { delta, me, motion }
 }
 
-/** Effective mass, burn-law coefficient, reference velocity vr and time ts; `chamberVolume` when solid or covolume fill the chamber (`apps/docs/docs/models/interior-m3.md`, "Scaled state and integration"). */
-function scaleInteriorLoad(load: InteriorLoad) {
+/** Effective mass, burn-law coefficient, reference velocity vr and time ts; `chamberVolume` when solid fills the chamber (or covolume in a closed vessel) (`apps/docs/docs/models/interior-m3.md`, "Scaled state and integration"). */
+function scaleInteriorLoad(load: InteriorLoad, closed: boolean) {
   const { chamber, barrel, bullet, propellant } = load
   const vc = wornVolume(chamber.volume, chamber.boreArea, chamber.throatWear ?? 0)
   const area = chamber.boreArea
@@ -404,8 +404,8 @@ function scaleInteriorLoad(load: InteriorLoad) {
   const eta = propellant.covolume
   const solid = mc / propellant.density
   const e0 = mc * energyAtTemperature(load)
-  // the charge sits in the case: a worn throat adds gas volume, not room for the powder
-  if (!(chamber.volume - solid > 0) || !(chamber.volume - eta * mc > 0))
+  // the charge sits in the case: a worn throat adds gas volume, not room for the powder; covolume applies only to burnt gas so open-barrel runs check free volume along the trajectory
+  if (!(chamber.volume - solid > 0) || (closed && !(chamber.volume - eta * mc > 0)))
     return { valid: false, reason: 'chamberVolume' } as InteriorInvalid
 
   // effective mass with rotation and gas kinetic energy
@@ -498,9 +498,13 @@ function gasConstantOf(load: InteriorLoad, k: number) {
   return heat.model === 'convective' ? ((k - 1) * load.propellant.specificEnergy) / heat.flameTemperature : 0
 }
 
+/** Minimum free volume as a fraction of the chamber volume before a compressed run stops with `chamberVolume`. */
+const freeVolumeFloor = 1e-5
+
 /** The free volume behind the bullet, the mean pressure and the gas temperature of a scaled state. */
 function gasOf(s: Scaling, { leak, lostMass }: Leakage, gasR: number) {
   const { vc, area, xe, mc, k, eta, solid, e0, form, vr, chambrage } = s
+  const minVolume = freeVolumeFloor * vc
   // the leak terms are separate summands, exactly 0 without leakage, so those results stay bit-identical
   const freeVolume = (z: number, x: number, lost: number) => vc + area * x - solid * (1 - z) - eta * mc * z + eta * lost
   const pressure = (y: Float64Array) => {
@@ -508,10 +512,8 @@ function gasOf(s: Scaling, { leak, lostMass }: Leakage, gasR: number) {
     const v = el(y, 2) * vr
     const leaked = leak ? el(y, 6) : 0
     const me = chambrage ? chambrage.me(el(y, 1) * xe) : s.me
-    return (
-      ((k - 1) * (e0 * (z - el(y, 3) - el(y, 4) - leaked) - 0.5 * me * v * v)) /
-      freeVolume(z, el(y, 1) * xe, lostMass(y))
-    )
+    const vf = freeVolume(z, el(y, 1) * xe, lostMass(y))
+    return ((k - 1) * (e0 * (z - el(y, 3) - el(y, 4) - leaked) - 0.5 * me * v * v)) / (vf > minVolume ? vf : minVolume)
   }
   const temperature = (y: Float64Array, p: number) => {
     const z = form.z(el(y, 0))
@@ -736,7 +738,18 @@ function interiorEvents(m: RunModel, size: number, closed: boolean) {
     const add = (kind: EventKind, eventFunction: Rk45Event['eventFunction'], direction: -1 | 1, index = 0) =>
       list.push({ kind, index, ev: { eventFunction, direction, terminal: kind !== 'peak' } })
     if (!phase.moving && !closed) add('start', (_t, state) => startG(state), 1)
-    if (phase.burning) addBurningEvents(m, add, y)
+    if (phase.burning) {
+      addBurningEvents(m, add, y)
+      if (!closed && m.s.eta * m.s.mc >= m.s.vc) {
+        const floor = freeVolumeFloor * m.s.vc
+        add(
+          'volume',
+          (_t, state) =>
+            m.gas.freeVolume(m.s.form.z(el(state, 0)), el(state, 1) * m.s.xe, m.gas.lostMass(state)) - floor,
+          -1,
+        )
+      }
+    }
     if (phase.moving) addMovingEvents(m, add, y, slopes)
     // onset of flow: the subsonic rate has an infinite slope at p_b = p_a
     if (leak && !phase.leaking) add('onset', (_t, state) => pressures(state)[1] - pa, 1)
@@ -781,6 +794,7 @@ function ignitionState(load: InteriorLoad, s: Scaling, leak: boolean): Float64Ar
   const pi = load.ignitionPressure
   const z0 = (pi * (vc - solid)) / ((k - 1) * e0 - pi * mc * (1 / load.propellant.density - eta))
   if (!(z0 > 0 && z0 < 1)) return { valid: false, reason: 'input', field: 'ignitionPressure' }
+  if (!(vc - solid * (1 - z0) - eta * mc * z0 > freeVolumeFloor * vc)) return { valid: false, reason: 'chamberVolume' }
   const y = new Float64Array(leak ? 7 : 5)
   y[0] = bisect((f) => form.z(f) < z0, [0, form.end], 200, false)
   return y
@@ -828,6 +842,8 @@ interface Driver extends RunModel {
   dTau: number
 }
 
+const stopReason: Partial<Record<EventKind, InteriorReason>> = { stall: 'stuck', volume: 'chamberVolume' }
+
 /** The run after the integration reached an event: its phase change, and whether the run ends. */
 function handleEvent(
   d: Driver,
@@ -836,7 +852,8 @@ function handleEvent(
 ): InteriorInvalid | 'continue' | 'done' {
   const { tau, y } = st
   const { ts, xe } = d.s
-  if (kind === 'stall') return { valid: false, reason: 'stuck' }
+  const reason = stopReason[kind]
+  if (reason) return { valid: false, reason }
   if (kind === 'start') st.shotStartTime = tau * ts
   if (kind === 'burnout') st.burnout = { time: tau * ts, travel: el(y, 1) * xe }
   if (applyEvent(d, { kind, index }, y) && !d.phase.moving && !d.closed) return { valid: false, reason: 'noShotStart' }
@@ -956,7 +973,7 @@ function simulate(load: InteriorLoad, options: Settings<InteriorOptions>, closed
   if (option) return { valid: false, reason: 'input', field: option }
   const field = inputError(load)
   if (field) return { valid: false, reason: 'input', field }
-  const s = scaleInteriorLoad(load)
+  const s = scaleInteriorLoad(load, closed)
   if ('valid' in s) return s
   return runInterior(load, merged, closed, s)
 }

@@ -728,7 +728,7 @@ const invalidInputs: [string, InteriorLoad][] = [
 describe('failure reasons', () => {
   it.each([
     ['chamberVolume', { ...fullLoad, charge: 0.006 }],
-    ['chamberVolume', { ...fullLoad, propellant: { ...fullLoad.propellant, covolume: 2e-3 } }],
+    ['chamberVolume', { ...fullLoad, startPressure: 1e10, propellant: { ...fullLoad.propellant, covolume: 2e-3 } }],
     ['noShotStart', { ...fullLoad, startPressure: 1e10 }],
     [
       'stuck',
@@ -758,6 +758,19 @@ describe('failure reasons', () => {
     const highest = Math.max(...r.points.map((p) => p.velocity))
     expect(r.muzzleVelocity).toBeCloseTo(189.4, 1)
     expect(highest).toBeCloseTo(195.6, 1)
+  })
+
+  it('runs a compressed open-barrel load when covolume exceeds chamber volume but solid does not', () => {
+    const compressed: InteriorLoad = { ...fullLoad, charge: 0.0036 }
+    expect(compressed.charge * compressed.propellant.covolume).toBeGreaterThan(compressed.chamber.volume)
+    expect(compressed.charge / compressed.propellant.density).toBeLessThan(compressed.chamber.volume)
+    const base = interior(fullLoad)
+    const high = interior(compressed)
+    if (!base.valid) throw new Error(base.reason)
+    if (!high.valid) throw new Error(high.reason)
+    expect(high.peakBreechPressure).toBeGreaterThan(base.peakBreechPressure)
+    expect(high.muzzleVelocity).toBeGreaterThan(base.muzzleVelocity)
+    expect(closedVessel(compressed)).toEqual({ valid: false, reason: 'chamberVolume' })
   })
 })
 

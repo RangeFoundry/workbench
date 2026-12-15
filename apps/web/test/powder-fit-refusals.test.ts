@@ -61,9 +61,9 @@ describe('refusals and rules of the tuning screen on the synthetic ladders', () 
     },
     {
       reason: 'invalid',
-      strings: [...ladder(good, 17), { charge: 3.5e-3, velocities: [900, 905, 898, 902, 901] }],
+      strings: [...ladder(good, 17), { charge: 5.5e-3, velocities: [900, 905, 898, 902, 901] }],
       extra: [] as PowderParameter[],
-      charge: 3.5e-3,
+      charge: 5.5e-3,
     },
     {
       // the natural case needs 34 steps against the default 30 and converges on some platforms

@@ -320,10 +320,10 @@ describe('powder fit failures', () => {
     expect(under.message).toBe('powder fit: underdetermined')
     expect(under).toBeInstanceOf(InputError)
 
-    // covolume times 3.5 g exceeds the 3.4 cm3 chamber
-    const big = failure(() => fitPowder(load(0.38), [...exactPoints, { ...nth(exactPoints, 4), charge: 3.5e-3 }]))
+    // solid volume of 5.5 g at 1600 kg/m3 exceeds the 3.4 cm3 chamber
+    const big = failure(() => fitPowder(load(0.38), [...exactPoints, { ...nth(exactPoints, 4), charge: 5.5e-3 }]))
     expect(big.reason).toBe('invalid')
-    expect(big.charge).toBe(3.5e-3)
+    expect(big.charge).toBe(5.5e-3)
     expect(big.result?.reason).toBe('chamberVolume')
 
     const stuck = failure(() => fitPowder(load(0.2), exactPoints, { maxIterations: 1 }))
@@ -675,9 +675,9 @@ describe('powder fit prediction intervals', () => {
     const noiseless = fitPowder(load(0.4), ladder(bandTruth, 3, 0))
     expect(() => predictPowder(noiseless, 0)).toThrow(InputError)
     expect(() => predictPowder(noiseless, 2.8e-3, { level: 1 })).toThrow(InputError)
-    const e = failure(() => predictPowder(noiseless, 3.6e-3))
+    const e = failure(() => predictPowder(noiseless, 5.5e-3))
     expect(e.reason).toBe('invalid')
-    expect(e.charge).toBe(3.6e-3)
+    expect(e.charge).toBe(5.5e-3)
   })
 })
 
