@@ -78,6 +78,7 @@ export type LoadDiagnostic = ReaderDiagnostic<
   | 'unknownFormat'
   | 'recordNotRead'
   | 'recordOfNoTable'
+  | 'tableNotImported'
 >
 
 /** The record candidates of one load file, the fields it did not read and its warnings. */

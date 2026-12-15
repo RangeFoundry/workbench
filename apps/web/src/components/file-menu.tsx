@@ -89,9 +89,6 @@ const ask = (title: string, confirmLabel: string) => confirmDialog({ title, conf
 
 type Of<K extends UserRecordKind> = Extract<UserRecord, { kind: K }>
 
-/** A file's text; undefined for a file over the size limit, which is not read. */
-const read = async (file: File) => (file.size > maxFileBytes ? undefined : file.text())
-
 /** A menu item's shortcut, shown at its right and named to screen readers. */
 const keyed = (id: ShortcutId) => ({
   'aria-keyshortcuts': shortcutAriaKeys(id),
@@ -484,8 +481,8 @@ async function writeRecordFile(o: {
 
 /** The file of Open: its one record of `kind`, `collection` for a data file that holds more than that record and what it carries (Import takes it), or the message that says why not. */
 async function readOpened<K extends UserRecordKind>(file: File, kind: K) {
-  const text = await read(file)
-  const bytes = text === undefined ? undefined : new TextEncoder().encode(text)
+  // bytes, not text: a database file is binary
+  const bytes = file.size > maxFileBytes ? undefined : new Uint8Array(await file.arrayBuffer())
   const parsed: ParsedUserFile =
     bytes === undefined ? { ok: false, reason: tooLargeMessage } : await readLoadFile(bytes)
   if (!parsed.ok) {
@@ -504,8 +501,8 @@ async function readOpened<K extends UserRecordKind>(file: File, kind: K) {
     : undefined
   const more = parsed.records.some((r) => !carried?.has(r)) || (parsed.invalid?.length ?? 0) > 0
   // another program's load file keeps opening its one record of the page
-  const data = bytes !== undefined && loadFormatOf(bytes) === loadFileFormats[0]
-  if (data && (mine.length > 1 || more)) return { collection: true as const }
+  const collection = bytes !== undefined && loadFormatOf(bytes)?.collection === true
+  if (collection && (mine.length > 1 || more)) return { collection: true as const }
   if (!only || mine.length !== 1) {
     const problem: Said = ({ t }) =>
       t('{file} holds {count} {kind}; Open takes a file with one, Import takes collections.', {

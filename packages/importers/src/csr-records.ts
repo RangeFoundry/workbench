@@ -232,6 +232,34 @@ function rowsOf(json: unknown, sink: Sink): { rows: unknown[]; prefix: string; m
   return { rows: isRow(json) ? [json] : [], prefix: 'records', maker: undefined }
 }
 
+/** A record of a file and where it sits; `table` undefined when no table this reader knows has it. */
+type Located = { at: string; row: unknown; table: Table | undefined }
+
+/** The candidates of `rows`, a user bullet after its maker, a powder or a cartridge per record, each key once. */
+function readRows(rows: Located[], maker: string | undefined, sink: Sink): GrtLoadRead {
+  const make: Record<Table, (v: Values) => Candidate[]> = {
+    projectile: (v) => bulletOf(v, maker),
+    propellant: (v) => [powderOf(v)],
+    caliber: (v) => [cartridgeOf(v)],
+  }
+  const candidates: Candidate[] = []
+  const seen = new Set<string>()
+  for (const { at, row, table } of rows) {
+    if (!isRow(row) || !table) {
+      sink.warnings.push({ code: 'recordOfNoTable', params: { at } })
+      continue
+    }
+    const v = valuesOf(row, table, at, sink)
+    if (!v) continue
+    for (const c of make[table](v)) {
+      if (seen.has(c.key)) continue
+      seen.add(c.key)
+      candidates.push(c)
+    }
+  }
+  return { candidates, unmapped: [...sink.unmapped], warnings: sink.warnings }
+}
+
 /**
  * The record candidates of a ChamberSim Reloaded bullet file (`format` `ChamberSimReloaded bullets`,
  * `version` 1, a `manufacturer` and the `bullets`) or of its database export (one record, or an array
@@ -253,27 +281,31 @@ export function readCsrRecords(json: string): GrtLoadRead {
   const sink: Sink = { unmapped: new Set<string>(), warnings: [] }
   const { rows, prefix, maker } = rowsOf(parsed, sink)
   if (rows.length === 0) refuseFile('noRecords')
-  const make: Record<Table, (v: Values) => Candidate[]> = {
-    projectile: (v) => bulletOf(v, maker),
-    propellant: (v) => [powderOf(v)],
-    caliber: (v) => [cartridgeOf(v)],
+  const tableOfRow = (row: unknown): Table | undefined => {
+    if (!isRow(row)) return undefined
+    return prefix === 'bullets' ? 'projectile' : tableOf(row)
   }
-  const candidates: Candidate[] = []
-  const seen = new Set<string>()
-  rows.forEach((row: unknown, index) => {
-    const at = `${prefix}.${index}`
-    const table = isRow(row) && (prefix === 'bullets' ? 'projectile' : tableOf(row))
-    if (!isRow(row) || !table) {
-      sink.warnings.push({ code: 'recordOfNoTable', params: { at } })
-      return
-    }
-    const v = valuesOf(row, table, at, sink)
-    if (!v) return
-    for (const c of make[table](v)) {
-      if (seen.has(c.key)) continue
-      seen.add(c.key)
-      candidates.push(c)
-    }
-  })
-  return { candidates, unmapped: [...sink.unmapped], warnings: sink.warnings }
+  const located = rows.map((row, index) => ({ at: `${prefix}.${index}`, row, table: tableOfRow(row) }))
+  return readRows(located, maker, sink)
+}
+
+/**
+ * The bullets and powders of the projectile and propellant tables of a ChamberSim Reloaded database
+ * (`ChamberSimReloaded.db`), each row as the program's record export writes it (no `id`, no
+ * `geloescht`), read as {@link readCsrRecords} reads that export. `others` counts the rows of the
+ * tables that are not imported, each with a warning. Throws when neither table has a row.
+ */
+export function readCsrTables(
+  tables: Record<'projectile' | 'propellant', unknown[]>,
+  others: Record<string, number> = {},
+): GrtLoadRead {
+  const sink: Sink = { unmapped: new Set<string>(), warnings: [] }
+  const located = (['projectile', 'propellant'] as const).flatMap((table) =>
+    tables[table].map((row, index) => ({ at: `${table}.${index}`, row, table })),
+  )
+  if (located.length === 0) refuseFile('noRecords')
+  const read = readRows(located, undefined, sink)
+  for (const [table, count] of Object.entries(others))
+    if (count > 0) read.warnings.push({ code: 'tableNotImported', params: { table, count } })
+  return read
 }

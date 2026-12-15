@@ -28,13 +28,14 @@ const appManifest = (basePath: string): Plugin => ({
   },
 })
 
-/** Fails a client output that holds a WebAssembly or ONNX file other than the served model files copied from public/models/: a bundled one would join the script output the offline layer precaches. */
+/** Fails a client output that holds a WebAssembly or ONNX file other than the served model files copied from public/models/ and sql.js's file, which only a ChamberSim Reloaded database read loads: a bundled one would join the script output the offline layer precaches. */
 const noModelFiles: Plugin = {
   name: 'no-model-files',
   applyToEnvironment: (environment) => environment.name === 'client',
   writeBundle({ dir }) {
     const served = (file: string) =>
-      file.startsWith('models/') && existsSync(path.join(import.meta.dirname, 'public', file))
+      (file.startsWith('models/') && existsSync(path.join(import.meta.dirname, 'public', file))) ||
+      /^assets\/sql-wasm-browser-[\w-]+\.wasm$/.test(file)
     const found = dir ? globSync('**/*', { cwd: dir }).filter((f) => isModelFile(f) && !served(f)) : []
     if (found.length) this.error(`the client output holds ${found.join(', ')}`)
   },

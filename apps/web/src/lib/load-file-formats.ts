@@ -1,6 +1,7 @@
 /** The load-file formats the File menu opens, and reading files with them. */
 import { type EmbeddedFile, type UserRecord, userDataFormat } from '@rangefoundry/schema'
 import { english, type LinguiSay, type Say, type Translator } from '../i18n/translate.ts'
+import { csrDatabaseFormat } from './csr-database-format.ts'
 import { csrLoadFormat } from './csr-load-format.ts'
 import { csrRecordsFormat } from './csr-records-format.ts'
 import { grtLoadFormat } from './grt-load-format.ts'
@@ -13,6 +14,8 @@ export interface LoadFileFormat {
   name: string
   /** Media type to file extensions, as the open picker takes them. */
   accept: Record<string, string[]>
+  /** A file of many records: Open hands one that holds more than the page's record and what it carries to Import. */
+  collection?: true
   detect: (bytes: Uint8Array) => boolean
   /** A format with a large reader loads it here, so the File menu's routes do not carry it. */
   parse: (bytes: Uint8Array) => ParsedUserFile | Promise<ParsedUserFile>
@@ -26,6 +29,7 @@ export const loadFileFormats: LoadFileFormat[] = [
   {
     name: 'RangeFoundry data',
     accept: { 'application/json': ['.json'] },
+    collection: true,
     detect: (bytes) => {
       const text = utf8(bytes)
       return /^\s*\{/.test(text) && text.includes(`"${userDataFormat}"`)
@@ -35,6 +39,7 @@ export const loadFileFormats: LoadFileFormat[] = [
   grtLoadFormat,
   csrLoadFormat,
   csrRecordsFormat,
+  csrDatabaseFormat,
 ]
 
 /** The first format of `formats` that detects `bytes`, none for a file over `maxFileBytes`. */

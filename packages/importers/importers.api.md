@@ -250,7 +250,7 @@ export interface KindSuggestion {
 }
 
 // @public
-export type LoadDiagnostic = ReaderDiagnostic<'notPercentEncoded' | 'notConverted' | 'shotshell' | 'shotWithoutVelocity' | 'chargeWithoutShots' | 'shotsBeyondLimit' | 'chargeWithoutMass' | 'chargesBeyondLimit' | 'otherFormat' | 'unknownFormat' | 'recordNotRead' | 'recordOfNoTable'>;
+export type LoadDiagnostic = ReaderDiagnostic<'notPercentEncoded' | 'notConverted' | 'shotshell' | 'shotWithoutVelocity' | 'chargeWithoutShots' | 'shotsBeyondLimit' | 'chargeWithoutMass' | 'chargesBeyondLimit' | 'otherFormat' | 'unknownFormat' | 'recordNotRead' | 'recordOfNoTable' | 'tableNotImported'>;
 
 // @public
 export function parseChrono(input: string | Workbook, options: ParseChronoOptions, format: ChronoFormatId): ChronoImport;
@@ -336,6 +336,9 @@ export function readCsrLoad(xml: string): GrtLoadRead;
 
 // @public
 export function readCsrRecords(json: string): GrtLoadRead;
+
+// @public
+export function readCsrTables(tables: Record<'projectile' | 'propellant', unknown[]>, others?: Record<string, number>): GrtLoadRead;
 
 // @public
 export type ReaderDiagnostic<Code extends string> = Diagnostic<Code, Readonly<Record<string, string | number | readonly string[]>>>;
