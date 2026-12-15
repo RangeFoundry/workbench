@@ -34,12 +34,12 @@ interface PowderFitValue {
   pressureExponent?: number
   /** With pressure rows: its used rows that print a pressure. */
   pressureRows?: number
-  /** With `--energy prior` or `family`: the specific energy laid over the record, J/kg, and where its prior impetus came from. */
-  energy?: { value: number; prior: PriorKind }
+  /** With `--energy prior`, `family` or `published`: the specific energy laid over the record, J/kg, its standard uncertainty where it was fitted, and where its prior came from. */
+  energy?: { value: number; standardUncertainty?: number; prior: PriorKind }
 }
 
-/** Where a powder's prior impetus came from: its own thermochemistry, the median of its propellant base or of its family, or the median of all. */
-type PriorKind = 'own' | 'base' | 'family' | 'pooled'
+/** Where a powder's prior came from: its own thermochemistry, the median of its propellant base or of its family, the median of all, or its maker's published heat of explosion. */
+type PriorKind = 'own' | 'base' | 'family' | 'pooled' | 'published'
 
 /** A fitted value with the chi square of its fit, data and prior rows. */
 export type Fitted = PowderFitValue & { chiSquare: number }
@@ -254,6 +254,7 @@ function fittedOf({ id, record, start }: Target, rows: readonly Row[], records: 
       energy && {
         energy: {
           value: recordEnergyOf(records, id) * (energy.value / energy.initial),
+          standardUncertainty: (energy.standardUncertainty / energy.initial) * scale * recordEnergyOf(records, id),
           prior: prior.prior,
         },
       }),
@@ -281,6 +282,22 @@ const impetusOf = (records: Records, id: string) => {
 
 /** Used rows and cartridges at which a powder's energy prior has the full family spread. */
 const fullWeight = { rows: 20, cartridges: 4 }
+
+/** Sigma of the log energy under `--energy published`; fixed before any result on real rows. */
+const publishedSigma = 0.05
+
+/** With `energy` `published`: per powder of `ids` whose record carries a `heatOfExplosion`, a prior on its log energy centered on it with {@link publishedSigma}; a powder without one keeps its record energy. */
+function publishedEnergyPriors(ids: readonly string[], records: Records) {
+  const priors = new Map(
+    ids.flatMap((id): [string, EnergyPrior][] => {
+      const heat = records.powders.get(id)?.heatOfExplosion?.value
+      return heat === undefined
+        ? []
+        : [[id, { ratio: heat / recordEnergyOf(records, id), sigma: publishedSigma, prior: 'published' }]]
+    }),
+  )
+  return { priors, summary: { sigma: publishedSigma, powders: priors.size } }
+}
 
 /** Fewest reference powders a family needs for its own center and spread. */
 const familyMinimum = 5
@@ -569,6 +586,8 @@ export interface PowdersFit {
   priorLines?: string[]
   /** With `energy` `family`: the data of full prior weight, the fewest reference powders of a family, and the center and spread per family that has them and over all reference powders. */
   energyFamily?: ReturnType<typeof familyEnergyPriors>['summary']
+  /** With `energy` `published`: the sigma of the prior and the number of powders the rows name that have one. */
+  energyPublished?: ReturnType<typeof publishedEnergyPriors>['summary']
 }
 
 /** The options of {@link fitPowders}. */
@@ -580,7 +599,7 @@ interface PowdersFitOptions {
   family?: FamilyChoice | undefined
   pressureSigma?: number | undefined
   pressureFactor?: PressureKey | undefined
-  energy?: 'prior' | 'family' | undefined
+  energy?: 'prior' | 'family' | 'published' | undefined
   /** The splits whose rows are fitted; default `training`. */
   splits?: readonly Split[] | undefined
   /** Without `energy` `prior`: the powders fitted, of those the rows name; default all. The energy priors still come from all. */
@@ -589,7 +608,7 @@ interface PowdersFitOptions {
   threads?: FitThreads | undefined
 }
 
-/** The burn coefficient of each powder with interior parameters the rows name, fitted under `model` to its training rows that model can run, velocities corrected to the muzzle; `velocitySigma` is a fraction of the velocity; `exponent` `family` fits each at the pressure exponent its family chooses; with `pressureSigma`, a fraction of the pressure, the printed pressures over the factor of their key of `pressureFactor` (default the basis) join a second fit; `energy` `prior` takes each powder's energy from its prior impetus, `family` fits it under the prior of {@link familyEnergyPriors}. */
+/** The burn coefficient of each powder with interior parameters the rows name, fitted under `model` to its training rows that model can run, velocities corrected to the muzzle; `velocitySigma` is a fraction of the velocity; `exponent` `family` fits each at the pressure exponent its family chooses; with `pressureSigma`, a fraction of the pressure, the printed pressures over the factor of their key of `pressureFactor` (default the basis) join a second fit; `energy` `prior` takes each powder's energy from its prior impetus, `family` fits it under the prior of {@link familyEnergyPriors}, `published` under that of {@link publishedEnergyPriors}. */
 export function fitPowders(
   rows: readonly Row[],
   records: Records,
@@ -646,12 +665,18 @@ function usedAndIds(rows: readonly Row[], records: Records, model: InteriorModel
 const only = (ids: readonly string[], powders: readonly string[] | undefined) =>
   powders ? ids.filter((id) => powders.includes(id)) : ids
 
-/** What a fit at the energies of `records` fits: the used rows, the powders, the energy priors with `energy` `family`, and the run. */
+/** What a fit at the energies of `records` fits: the used rows, the powders, the energy priors with `energy` `family` or `published` and their summary, and the run. */
 function preparedFit(rows: readonly Row[], records: Records, model: InteriorModel, options: PowdersFitOptions) {
   const { used, ids } = usedAndIds(rows, records, model, options.splits ?? ['training'])
-  const energy = options.energy === 'family' ? familyEnergyPriors(ids, used, records) : undefined
-  const run = { model, velocitySigma: options.velocitySigma, energy: energy?.priors, threads: options.threads }
-  return { records, used, fitted: only(ids, options.powders), energy, run }
+  const family = options.energy === 'family' ? familyEnergyPriors(ids, used, records) : undefined
+  const published = options.energy === 'published' ? publishedEnergyPriors(ids, records) : undefined
+  const choices = {
+    ...(family && { energyFamily: family.summary }),
+    ...(published && { energyPublished: published.summary }),
+  }
+  const priors = family?.priors ?? published?.priors
+  const run = { model, velocitySigma: options.velocitySigma, energy: priors, threads: options.threads }
+  return { records, used, fitted: only(ids, options.powders), choices, run }
 }
 
 type Prepared = ReturnType<typeof preparedFit>
@@ -659,7 +684,7 @@ type Prepared = ReturnType<typeof preparedFit>
 /** The fits of the powders of a prepared fit per function of `exponentsOf` (default the record's), with `pressure` its pressure rows. */
 type FitAt = (exponentsOf?: ExponentsOf, pressure?: PressureRun) => Map<string, Fitted | NotFitted>[]
 
-/** As {@link fitPowders}, at the energies of `records`, or from them under the family prior with `energy` `family`. */
+/** As {@link fitPowders}, at the energies of `records`, or from them under the prior of `energy` `family` or `published`. */
 function fitAtRecordEnergy(
   rows: readonly Row[],
   records: Records,
@@ -674,7 +699,7 @@ function fitAtRecordEnergy(
 
 /** {@link fitAtRecordEnergy} of the prepared `prep`, its powders fitted by `fitAt`. */
 function fittedFrom(prep: Prepared, options: PowdersFitOptions, fitAt: FitAt): PowdersFit {
-  const { records, used, fitted, energy, run } = prep
+  const { records, used, fitted, run } = prep
   const { model } = run
   // the family choice reads velocities only, so pressure rows move burn coefficients, not exponents
   const family =
@@ -682,7 +707,7 @@ function fittedFrom(prep: Prepared, options: PowdersFitOptions, fitAt: FitAt): P
   const velocities = fittedAndNot(family?.fits ?? nth(fitAt(), 0))
   const choices = {
     ...(family && { exponent: family.summary }),
-    ...(energy && { energyFamily: energy.summary }),
+    ...prep.choices,
   }
   const { pressureSigma } = options
   if (pressureSigma === undefined) return { ...velocities, ...choices }
