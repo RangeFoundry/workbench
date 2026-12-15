@@ -1,6 +1,6 @@
 # Weekly version updates, one group per ecosystem for minor and patch updates; a major opens its own pull request
-# per dependency, for its own review; every entry allows 200 open pull requests, more than its dependencies,
-# so open majors cannot block the group. Security updates come at once (repository settings), except that pnpm
+# per dependency, for its own review. Security updates are grouped the same way, in the *-security groups, and
+# come at once (repository settings), except that pnpm
 # installs no release younger than three days: a fix that new needs an entry in minimumReleaseAgeExclude of
 # pnpm-workspace.yaml. Three days of cooldown let a broken or malicious release be pulled first
 # (.github/zizmor.yml tells zizmor, whose audit expects seven). The npm ecosystem reads pnpm-lock.yaml
@@ -12,7 +12,6 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
-    open-pull-requests-limit: 200
     schedule:
       interval: weekly
     cooldown:
@@ -21,13 +20,16 @@ updates:
       all:
         patterns: ["*"]
         update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
     ignore:
       # typedoc of apps/docs supports TypeScript up to 6.0 only; raise its pin by hand once a release supports 7
       - dependency-name: typescript
         update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directories: [/, /.github/actions/*]
-    open-pull-requests-limit: 200
     schedule:
       interval: weekly
     cooldown:
@@ -36,9 +38,29 @@ updates:
       actions:
         patterns: ["*"]
         update-types: [minor, patch]
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+  - package-ecosystem: uv
+    directory: /training/hole-model
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      uv:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      uv-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # onnxruntime follows the onnxruntime-web version of the model manifest (pyproject.toml): bump both by hand
+      - dependency-name: onnxruntime
   - package-ecosystem: docker
     directories: [/apps/api, /apps/docs, /.devcontainer]
-    open-pull-requests-limit: 200
     schedule:
       interval: weekly
     cooldown:
