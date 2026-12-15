@@ -1,14 +1,14 @@
 ---
 
 title: Load file import
-description: How the web app reads load files of other programs (GRT .grtload, ChamberSim Reloaded .csrload) into a load, the cartridge, bullet and powder it names and its measurement series, and ChamberSim Reloaded bullet files and record exports into bullets, powders and cartridges, with the field mapping.
+description: How the web app reads load files of other programs (GRT .grtload, ChamberSim Reloaded .csrload) into a load, the cartridge, bullet and powder it names and its measurement series, ChamberSim Reloaded bullet files and record exports into bullets, powders and cartridges, and its database into bullets and powders, with the field mapping.
 ---
 
 # Load file import
 
 The web app reads a load file of another program into user records: the load, and the cartridge, bullet and powder it names. The file is read in the browser and never uploaded. Imported values are your inputs as the other program held them; results of this app stay simulations.
 
-Code: `packages/importers/src/grtload.ts` (reader and mapping), `packages/importers/src/csrload.ts` (the ChamberSim Reloaded format and its measurements), `packages/importers/src/csr-records.ts` (ChamberSim Reloaded bullet files and record exports), `apps/web/src/lib/load-file-formats.ts` (the format entries), `apps/web/src/lib/grt-load-file.ts` (schema check).
+Code: `packages/importers/src/grtload.ts` (reader and mapping), `packages/importers/src/csrload.ts` (the ChamberSim Reloaded format and its measurements), `packages/importers/src/csr-records.ts` (ChamberSim Reloaded bullet files, record exports and database tables), `apps/web/src/lib/csr-database.ts` (the database read), `apps/web/src/lib/load-file-formats.ts` (the format entries), `apps/web/src/lib/grt-load-file.ts` (schema check).
 
 ## How to import
 
@@ -135,3 +135,12 @@ Rules:
 - `gtaildiaB` and `gtailh` are read for a boat tail only. For another base, a `gtailtype` other than 0, 1 and 2, a `gmaterial` other than `lead`, and a bullet file `manufacturer` that is no text, the value is listed as not read.
 - Every other column with a value is listed as not read, among them the propellant's burn values (`Ba`, `Qex`, `k`, `a0`, `a1`, `z1`, `z2`, `pc`, `pt`, `tcc`, `tch`) for the reason given for load files above, the bullet's start pressure and friction, the other C.I.P. dimensions of a caliber and its case capacity, and the bullet file's `source` and `date`.
 - Ids come from the content, so importing a file again adds nothing.
+
+## ChamberSim Reloaded database (`ChamberSimReloaded.db`)
+
+The program keeps your own cartridges, bullets and powders in one SQLite file, `ChamberSimReloaded.db`, in its application data folder. File, Import of that file shows the preview of a data file import (see [Export all and the whole-data import](record-model.md#export-all-and-the-whole-data-import)): merge or replace all. File, Open shows it too when the file holds more than one record of the page and what it carries; a file of one bullet opens that bullet on the bullet page.
+
+- The file is told by the SQLite header. [sql.js](https://github.com/sql-js/sql-js) reads it in the browser; it and its WebAssembly load only when such a file is read, and the offline layer keeps them after the first read.
+- The rows of the `projectile` and `propellant` tables that the program has not deleted (`geloescht` 0) are read as the record export above: the same mapping, rules and ids. Only tables are read, never a view.
+- Cartridges are not imported: the `caliber` table is left out, as are the powder photos of the `image` table (a powder record has no photo) and the unused `gun` table. The report names each with its row count.
+- Loads and their measurements are not in the database: the program saves each load as a `.csrload` file. Import a folder of them with the database to fill the workbench.

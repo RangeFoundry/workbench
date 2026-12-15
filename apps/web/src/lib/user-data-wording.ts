@@ -6,14 +6,20 @@ import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import type { Translator } from '../i18n/translate.ts'
 import englishMessages from '../locales/en/lib/user-data-wording.json' with { type: 'json' }
 import { translateMessage } from './core-messages.ts'
-import { maxFileBytes, notDataFileMessage, notJsonMessage, tooLargeMessage } from './user-data.ts'
+import {
+  maxFileBytes,
+  notDataFileMessage,
+  notJsonMessage,
+  sqliteNotLoadedMessage,
+  tooLargeMessage,
+} from './user-data.ts'
 
 loadEnglish(englishMessages)
 
 /** A file's text in the language shown, with the Lingui messages that word a message of the packages. */
 export type Wording = Pick<Translator, 't' | 'tn'> & { i18n: I18n }
 
-/** A `reason` of a file that was not read, in the language of `i18n`: the app's own three, else a message of the packages. */
+/** A `reason` of a file that was not read, in the language of `i18n`: the app's own four, else a message of the packages. */
 export function reasonText(reason: string, { i18n }: Wording) {
   if (reason === tooLargeMessage)
     return i18n._({
@@ -26,6 +32,11 @@ export function reasonText(reason: string, { i18n }: Wording) {
     return i18n._({
       id: 'userData.notDataFile',
       message: 'The file is not a RangeFoundry data file.',
+    })
+  if (reason === sqliteNotLoadedMessage)
+    return i18n._({
+      id: 'userData.sqliteNotLoaded',
+      message: 'The SQLite reader did not load. Check the connection and read the file again.',
     })
   // zod's `✖` and `→ at` lines, then the problem count on the last line only: no `m` flag, since a key in the file may carry a line of its own into a message.
   if (!/^(?:\w+: )?✖ /.test(reason)) return translateMessage(reason, i18n)

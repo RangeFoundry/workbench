@@ -2000,6 +2000,7 @@
   "The file is of format unknown; the reader is written for format {expected}. Check every value.": "Das Format der Datei ist unbekannt; der Leser ist für Format {expected} geschrieben. Prüfen Sie jeden Wert.",
   "{at}: the record {label} has no valid {field}; it is not read.": "{at}: Der Datensatz {label} hat kein gültiges Feld {field}; er wird nicht gelesen.",
   "{at}: the record belongs to no table this reader knows; it is not read.": "{at}: Der Datensatz gehört zu keiner Tabelle, die dieser Leser kennt; er wird nicht gelesen.",
+  "The table {table} is not imported; rows in the file: {count}.": "Die Tabelle {table} wird nicht importiert; Zeilen in der Datei: {count}.",
   "excluded at the range": "auf dem Schießstand ausgeschlossen",
   "not a RangeFoundry CSV template: the first row must name columns from {columns}, velocity among them": "keine RangeFoundry-CSV-Vorlage: Die erste Zeile muss Spaltennamen aus {columns} enthalten, darunter die Geschwindigkeit",
   "not a RangeFoundry session JSON file: \"format\" must be \"{format}\"": "keine RangeFoundry-Sitzungs-JSON-Datei: „format“ muss „{format}“ sein",
