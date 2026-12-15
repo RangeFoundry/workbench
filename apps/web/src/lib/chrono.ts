@@ -127,8 +127,7 @@ export async function readSession(bytes: Uint8Array, fileName: string, fallback:
 
 /** Result of reading one file in a multi-file chronograph import. */
 export type SessionFileRead =
-  | { ok: true; fileName: string; data: ChronoImport }
-  | { ok: false; fileName: string; error: unknown }
+  { ok: true; fileName: string; data: ChronoImport } | { ok: false; fileName: string; error: unknown }
 
 /** Reads each file independently so one broken file is skipped while valid files still load. */
 export async function readSessions(files: readonly File[], fallback: VelocityUnit): Promise<SessionFileRead[]> {

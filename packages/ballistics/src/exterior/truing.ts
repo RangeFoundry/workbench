@@ -103,12 +103,7 @@ export interface TruingResult {
 
 /** Why a fit failed, the `reason` of a `TruingError`. */
 export type TruingReason =
-  | 'underdetermined'
-  | 'unresolved'
-  | 'ill-conditioned'
-  | 'unreachable'
-  | 'not-converged'
-  | 'step-budget'
+  'underdetermined' | 'unresolved' | 'ill-conditioned' | 'unreachable' | 'not-converged' | 'step-budget'
 
 /** `reason` is `underdetermined` (fewer observations than parameters), `unresolved` or `ill-conditioned` (the observations do not separate the parameters), `unreachable` (a trajectory misses an observed range), `not-converged` (`maxIterations`) or `step-budget` (`maxTotalSteps`). */
 export class TruingError extends InputError {

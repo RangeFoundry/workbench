@@ -6,10 +6,7 @@ import { shortcutAriaKeys, shortcutLabel } from '../lib/shortcuts.ts'
 import type { UnitSystem } from '../lib/units.ts'
 
 type ToolbarAction =
-  | { type: 'undo' }
-  | { type: 'redo' }
-  | { type: 'new'; system: UnitSystem }
-  | { type: 'reset'; system: UnitSystem }
+  { type: 'undo' } | { type: 'redo' } | { type: 'new'; system: UnitSystem } | { type: 'reset'; system: UnitSystem }
 
 /** Re-rendered only when one of them changes state; the designers name the last two ("New bullet", "Reset to record"). */
 export const DesignerToolbar = memo(function DesignerToolbar({

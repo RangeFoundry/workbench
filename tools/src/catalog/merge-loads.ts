@@ -72,8 +72,7 @@ export function formatRecord(json: unknown) {
 
 /** One incoming file and what became of it. */
 export type FileOutcome =
-  | { path: string; status: 'merged'; report: MergeReport; written: boolean }
-  | { path: string; status: 'waiting' }
+  { path: string; status: 'merged'; report: MergeReport; written: boolean } | { path: string; status: 'waiting' }
 
 /** What a merge run did: the outcome per file, or the schema errors of the incoming files. */
 export type MergeRun = { files: FileOutcome[]; errors: string[] }

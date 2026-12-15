@@ -268,16 +268,7 @@ interface Flight {
 }
 
 type Kind =
-  | 'range'
-  | 'windUp'
-  | 'windDown'
-  | 'bandUp'
-  | 'bandDown'
-  | 'machUp'
-  | 'machDown'
-  | 'apex'
-  | 'atmosphere'
-  | 'yaw'
+  'range' | 'windUp' | 'windDown' | 'bandUp' | 'bandDown' | 'machUp' | 'machDown' | 'apex' | 'atmosphere' | 'yaw'
 
 /** Wind segments (one calm segment without wind) and the wind vector of each in the ground frame. */
 function windTable(wind: readonly WindSegment[]) {

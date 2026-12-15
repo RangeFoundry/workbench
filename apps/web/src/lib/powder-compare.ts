@@ -5,9 +5,7 @@ import { type SortDirection, sortRows } from './lists.ts'
 
 /** `fill` is a fraction of the case fill, `value` a peak pressure in Pa, or with `percent` in percent of the cartridge's compared CIP limit. */
 export type CompareMode =
-  | { kind: 'typed' }
-  | { kind: 'fill'; fill: number }
-  | { kind: 'target'; value: number; percent: boolean }
+  { kind: 'typed' } | { kind: 'fill'; fill: number } | { kind: 'target'; value: number; percent: boolean }
 
 /** Case fill (fraction of the free volume) the field accepts, percent. */
 export const caseFillPercentRange = { min: 10, max: 120, initial: 100 } as const

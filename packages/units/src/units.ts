@@ -65,17 +65,7 @@ export type QuantityKind = keyof StoredUnits
 
 /** A unit of {@link conversions}: every stored unit, plus the customary units that published fits, imported files and the display units are written in. */
 export type UnitId =
-  | StoredUnits[QuantityKind]
-  | 'in'
-  | 'ft'
-  | 'yd'
-  | 'gr'
-  | 'lb'
-  | 'mph'
-  | 'inHg'
-  | 'psi'
-  | 'ft-lbf'
-  | 'MOA'
+  StoredUnits[QuantityKind] | 'in' | 'ft' | 'yd' | 'gr' | 'lb' | 'mph' | 'inHg' | 'psi' | 'ft-lbf' | 'MOA'
 
 /** Map from a unit to SI: `si = value * factor + offset`. */
 export interface SiMap {
