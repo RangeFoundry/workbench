@@ -22,10 +22,7 @@ type ApiKind = 'bullets' | 'cartridges' | 'powders'
 type Find<T> = (text: string, limit: number) => Promise<ListOf<T>>
 
 type State<T> =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'ok'; items: T[]; total: number }
-  | { status: 'error' }
+  { status: 'idle' } | { status: 'loading' } | { status: 'ok'; items: T[]; total: number } | { status: 'error' }
 
 /** The API search of one record kind through `apiFetch`; `params` such as `&cartridge=308-win`. */
 export async function searchRecords<T>(

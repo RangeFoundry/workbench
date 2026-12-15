@@ -34,12 +34,7 @@ export interface OutlineDragInput {
 
 /** Diameter outside 4 to 400 mm, a Mach number outside 0.5 to 5, nose under 1 caliber, boat tail over 1.5 calibers, base under 0.65 caliber, or a negative base pressure ratio. */
 type OutlineDragWarning =
-  | 'diameter-range'
-  | 'mach-range'
-  | 'nose-short'
-  | 'boat-tail-long'
-  | 'base-small'
-  | 'base-pressure-negative'
+  'diameter-range' | 'mach-range' | 'nose-short' | 'boat-tail-long' | 'base-small' | 'base-pressure-negative'
 
 /** Zero-yaw drag coefficient at one Mach number, with its parts. */
 interface OutlineDragNode {

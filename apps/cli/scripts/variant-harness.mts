@@ -534,14 +534,12 @@ function checkedLog(path: string) {
 
 /** Where the rows and records of a run are: paths for the workers, or the values for a run in this thread. */
 export type Data =
-  | { paths: { rows: string; records: readonly string[] } }
-  | { values: { rows: readonly Row[]; records: Records } }
+  { paths: { rows: string; records: readonly string[] } } | { values: { rows: readonly Row[]; records: Records } }
 
 type Job = { spec: string; stage: 'search' | 'validation'; powderSplit?: boolean }
 
 type JobResult =
-  | ({ id: string; variant: Pick<Variant, 'part' | 'parameters'> } & Scored)
-  | { id?: string; error: string }
+  ({ id: string; variant: Pick<Variant, 'part' | 'parameters'> } & Scored) | { id?: string; error: string }
 
 const loaded = (data: Data) =>
   'paths' in data

@@ -16,14 +16,7 @@ function cartridgeHeadText(name: string) {
 
 /** The data folder of each record kind with a record page. */
 export type RecordKind =
-  | 'cartridges'
-  | 'bullets'
-  | 'powders'
-  | 'cases'
-  | 'primers'
-  | 'target-faces'
-  | 'disciplines'
-  | 'federations'
+  'cartridges' | 'bullets' | 'powders' | 'cases' | 'primers' | 'target-faces' | 'disciplines' | 'federations'
 
 /** The fields of a record the head text reads. */
 export interface HeadSource {

@@ -20,9 +20,7 @@ import { nth } from './nth.ts'
 
 /** The base record of a variant: none given, read, no longer in the catalogue, or not read. */
 export type Base<T> =
-  | { status: 'none' }
-  | { status: 'found'; record: T }
-  | { status: 'missing' | 'unreachable'; ref: string }
+  { status: 'none' } | { status: 'found'; record: T } | { status: 'missing' | 'unreachable'; ref: string }
 
 // the API answers a cartridge without aliases with an empty list, which the record schema rejects
 const cartridgeBase = cartridge.omit({ aliases: true })

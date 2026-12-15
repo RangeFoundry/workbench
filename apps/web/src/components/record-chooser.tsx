@@ -137,9 +137,7 @@ export interface ChooserKind<R extends ChooserRow> {
 }
 
 type Catalogue<R> =
-  | { status: 'loading' }
-  | { status: 'ok'; rows: readonly R[]; sets?: readonly string[] }
-  | { status: 'error' }
+  { status: 'loading' } | { status: 'ok'; rows: readonly R[]; sets?: readonly string[] } | { status: 'error' }
 
 /** The catalogue is read when the dialog first opens, again after Retry and when the data sets switched on change. */
 function useCatalogue<R>(opened: boolean, load: (() => Promise<R[]>) | undefined) {

@@ -696,13 +696,7 @@ export function withoutUnknownKinds(json: unknown): { json: unknown; skipped: Sk
 
 /** Media type of a stored photo: a raster image (an SVG can carry script). */
 export type PhotoType =
-  | 'image/jpeg'
-  | 'image/png'
-  | 'image/webp'
-  | 'image/gif'
-  | 'image/avif'
-  | 'image/heic'
-  | 'image/bmp'
+  'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif' | 'image/avif' | 'image/heic' | 'image/bmp'
 
 /** Media types of a stored photo: raster images only (an SVG can carry script). */
 export const photoTypes: readonly PhotoType[] = [

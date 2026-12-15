@@ -3,10 +3,7 @@ import { recordData } from '../lib/data-sets.ts'
 
 /** A record read from its data file: still loading, read, no such file, or a failed read. */
 export type RecordState<T> =
-  | { status: 'loading' }
-  | { status: 'ok'; data: T }
-  | { status: 'notFound' }
-  | { status: 'error' }
+  { status: 'loading' } | { status: 'ok'; data: T } | { status: 'notFound' } | { status: 'error' }
 
 /** `kind` as `cartridges`; read in the browser once the page mounts, as the record pages' HTML holds only the head tags and a loading state; `retry` reads again after a failure. */
 export function useRecord<T>(kind: string, id: string) {
