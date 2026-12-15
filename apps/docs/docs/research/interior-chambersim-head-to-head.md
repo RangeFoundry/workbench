@@ -68,7 +68,6 @@ no change. Documented as a finding, not adopted. On velocity, over the loads bot
 Recommendations, each its own change:
 
 - Fit the energy of the Vihtavuori powders under a prior from the maker's published energy content, as CSR uses it, and score the refit on these 12 measured pressures (confidence medium).
-  - Outcome (RangeFoundry/workbench#381, 2026-12-15): not adopted. Under an energy prior from the published value (sigma 0.05), the maker velocity rows pull the energies below the record values (N140 2.61 MJ/kg against a center of 3.70). With the energy fixed at the published value and the burn coefficient refit, the pressure rms on the 12 measured pressures goes from 39.8 to 42.8 %. The rifle pressures come closer (N140 from +56 to +13 %), but the 9 mm Luger pressures of N340 and N320 fall 15 to 28 % below the measured ones. The records keep their energies. The published values and `fit --energy published` are in the catalog and the CLI for studies.
 - Keep the 29 measured loads as an outside check of each powder refit, run as here: the rows stay outside the repository (confidence medium).
 - The `chamberVolume` limit refuses 78 of the 227 maker maximum loads of N140 and N150 in .308 Win., so the powder fit cannot use such compressed loads either (confidence high for the count, low for the effect on the fit).
 
