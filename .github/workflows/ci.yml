@@ -29,7 +29,7 @@ env:
   TYPOS_SHA256: e9f7ad767336661a22b4977e929bdb8fef3d3d1ddb630e0cace651058e762681
   OASDIFF_IMAGE: docker.io/tufin/oasdiff:v1.41.0@sha256:cb7cd2acde680a724c9d08c27bc687c83628c02c5869ead033b857935fb4e9f4
   SCHEMATHESIS_IMAGE: docker.io/schemathesis/schemathesis:v4.34.4@sha256:1d25affc81d9ba08d6a6720ec645d6b95722b510d6ca69ff4395ef146d3270fe
-  PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+  PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
 
 # `gates` calls the shared gates of LandinHaus/workflows (workflow lint, spelling, pull request title); the jobs that
 # only this repository runs and `check`, which names this file's jobs, stay here.
@@ -228,7 +228,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: LandinHaus/workflows/.github/workflows/gates.yml@515380403d2d58c0a6bca0918746ab1a2e46e0ef # v0.4.0
+    uses: LandinHaus/workflows/.github/workflows/gates.yml@03c846446f0cb835b9bcba0bf3ae56f07d11a2ad # v0.7.1
     with:
       dependency-review: false
 

@@ -17,12 +17,12 @@ catalog:
   "@commander-js/extra-typings": 15.1.0
   # every @mantine package, so one upgrade moves them together
   "@mantine/core": 9.9.0
-  "@mantine/form": 9.9.0
+  "@mantine/form": 9.9.1
   "@mantine/hooks": 9.9.0
   "@mantine/spotlight": 9.9.0
-  "@microsoft/api-extractor": 7.60.2
-  "@playwright/test": 1.65.2
-  "@types/node": 26.6.11
+  "@microsoft/api-extractor": 7.61.0
+  "@playwright/test": 1.66.0
+  "@types/node": 26.6.12
   "@types/sql.js": 1.16.1
   "@vitest/browser": 5.1.2
   "@vitest/browser-playwright": 5.1.2
@@ -30,10 +30,10 @@ catalog:
   ajv: 8.20.0
   commander: 15.1.0
   fast-check: 4.11.0
-  oxlint: 1.96.0
+  oxlint: 1.97.0
   oxlint-tsgolint: 7.0.2009
   # the same version as @playwright/test: both run in PLAYWRIGHT_IMAGE (ci.yml)
-  playwright: 1.65.2
+  playwright: 1.66.0
   publint: 0.3.25
   react: 19.3.1
   react-dom: 19.3.1

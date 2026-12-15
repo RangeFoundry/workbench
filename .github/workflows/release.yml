@@ -52,7 +52,7 @@ jobs:
         run: |
           echo "::warning::No release GitHub App token, so the release pull request is opened with GITHUB_TOKEN. Approve its workflow runs by hand (Approve workflows to run on the pull request)."
       - id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         with:
           token: ${{ steps.app.outputs.token || github.token }}
           target-branch: main
@@ -121,7 +121,7 @@ jobs:
           only-fixed: true
           output-format: sarif
       - if: ${{ !cancelled() && steps.scan.outputs.sarif != '' }}
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: ${{ steps.scan.outputs.sarif }}
           category: image-${{ matrix.name }}
@@ -211,7 +211,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: LandinHaus/workflows/.github/workflows/publish-npm.yml@515380403d2d58c0a6bca0918746ab1a2e46e0ef # v0.4.0
+    uses: LandinHaus/workflows/.github/workflows/publish-npm.yml@03c846446f0cb835b9bcba0bf3ae56f07d11a2ad # v0.7.1
     with:
       tag: ${{ needs.release-please.outputs.tag }}
       node-version: "26"

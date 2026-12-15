@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/devcontainers/typescript-node:26-bookworm@sha256:37a0de6c51d0154ff7035b7471780b379286637207359e1b852704891452bdbd
 
 # agent-side tools that run in the container: MCP servers for Mantine docs and Playwright
-# the e2e headless shell too: keep 1.65.2 equal to @playwright/test in pnpm-lock.yaml (postCreateCommand installs it on a mismatch)
+# the e2e headless shell too: keep 1.66.0 equal to @playwright/test in pnpm-lock.yaml (postCreateCommand installs it on a mismatch)
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 # the MCP servers and pnpm come from tools/package-lock.json, checked by their integrity hashes; its pnpm equals .github/pnpm
 COPY tools/package.json tools/package-lock.json /opt/devcontainer-tools/
@@ -10,7 +10,7 @@ RUN npm rm -g pnpm && cd /opt/devcontainer-tools && npm ci --ignore-scripts --no
   && node node_modules/pnpm/install.js \
   && for bin in mcp-server playwright-mcp pnpm pn pnpx pnx; do ln -s "$PWD/node_modules/.bin/$bin" /usr/local/bin/ || exit 1; done \
   && cd node_modules/@playwright/mcp && npx --no playwright install --with-deps chromium \
-  && npx -y playwright@1.65.2 install --only-shell chromium \
+  && npx -y playwright@1.66.0 install --only-shell chromium \
   && chown -R node:node /ms-playwright \
   && npm cache clean --force && rm -rf /root/.npm/_npx
 
