@@ -676,6 +676,7 @@
         "caseCondition": "new",
         "primerState": "primed-spent",
         "fillLevel": "mouth",
+        "fromDrawing": true,
         "note": "Fired cases, not resized",
         "provenance": {
           "kind": "published",

@@ -478,6 +478,10 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 - Constant-volume equilibrium solver. <https://rangefoundry.github.io/workbench/docs/research/thermochemistry-ingredient-heats>
 - Mapping of the maker wording to bullet construction fields. <https://rangefoundry.github.io/workbench/docs/data/bullet-construction>
 
+### ChamberSim Reloaded
+
+- ChamberSim Reloaded project database, caliber records (`data/calibers/`), CC BY-SA 4.0. <https://github.com/Schildkroet/ChamberSim-Reloaded/tree/721b2d55e03eb46077e19fc033bc4a30ec683c04/data/calibers>
+
 ### Wikipedia
 
 - Wikipedia, .17 Hornet. <https://en.wikipedia.org/w/index.php?title=.17_Hornet&oldid=1315660801>
