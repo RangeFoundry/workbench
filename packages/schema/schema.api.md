@@ -236,6 +236,10 @@ export const cartridge: z.ZodObject<{
         primerMagnum: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strict>>;
     provenance: z.ZodOptional<typeof provenance>;
+    retired: z.ZodOptional<z.ZodObject<{
+        date: z.ZodISODate;
+        reason: z.ZodString;
+    }, z.core.$strict>>;
 }>;
 
 // @public
@@ -271,7 +275,7 @@ export const cartridgeCase: z.ZodObject<{
 export type CartridgeOverrides = z.infer<typeof cartridgeOverrides>;
 
 // @public
-export const cartridgeOverrides: z.ZodType<Overrides<Omit<z.infer<typeof cartridge>, 'id' | 'provenance' | 'defaults' | 'values'>> & {
+export const cartridgeOverrides: z.ZodType<Overrides<Omit<z.infer<typeof cartridge>, 'id' | 'provenance' | 'defaults' | 'values' | 'retired'>> & {
     values?: z.infer<typeof cartridgeValueOverride>[];
 }>;
 

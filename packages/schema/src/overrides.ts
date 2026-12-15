@@ -128,6 +128,7 @@ const {
   provenance: _cartridgeProvenance,
   defaults: _defaults,
   values: _values,
+  retired: _cartridgeRetired,
   ...cartridgeShape
 } = cartridge.shape
 
@@ -226,7 +227,7 @@ export const cartridgeValueOverride: z.ZodObject<
 > = cartridgeValueOverrideParser satisfies Exact<typeof cartridgeValueOverride, typeof cartridgeValueOverrideParser>
 
 /**
- * The overrides of a cartridge record: any of its fields but `id`, `provenance` and `defaults`, in
+ * The overrides of a cartridge record: any of its fields but `id`, `provenance`, `defaults` and `retired`, in
  * the stored units, `null` removes a field. `values` lists the values to replace, add or remove.
  * Inferred type: {@link CartridgeOverrides}.
  */
@@ -235,7 +236,7 @@ export const cartridgeOverrides = overridesOf(
   z.object({ ...cartridgeShape, values: z.array(cartridgeValueOverride).max(500) }),
   'cartridge',
 ) as z.ZodType<
-  Overrides<Omit<z.infer<typeof cartridge>, 'id' | 'provenance' | 'defaults' | 'values'>> & {
+  Overrides<Omit<z.infer<typeof cartridge>, 'id' | 'provenance' | 'defaults' | 'values' | 'retired'>> & {
     values?: z.infer<typeof cartridgeValueOverride>[]
   }
 >

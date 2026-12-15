@@ -92,7 +92,7 @@ The record pages and the designers show the class beside each value, with its so
 ## References and ids
 
 - A reference is a string `"<scope>:<id>"` with scope `catalogue` or `user`: `ref(kind)` in `packages/schema/src/ids.ts` is `"catalogue:<record id>"` or `"user:<UUID>"`, and `parseRef` splits one into scope and id. The kind only names the entity in the description: the text carries no kind. One string fits URL parameters, form fields and database keys.
-- A catalogue id is the kebab-case slug equal to the file name (`recordIdRegex`), unique per kind. A renamed or removed id names no record afterwards ([Catalogue storage](catalogue-storage.md)).
+- A catalogue id is the kebab-case slug equal to the file name (`recordIdRegex`), unique per kind. A renamed or removed id names no record afterwards ([Catalogue storage](catalogue-storage.md)); a retired cartridge keeps its id and still answers it.
 - A user id (`userId`) is a lowercase UUID, unique across kinds. The browser creates the id of every new user record and photo with `crypto.randomUUID()` (`newId` in `apps/web/src/lib/new-id.ts`, with a `crypto.getRandomValues` fallback for origins that are not secure).
 - The record `id` of a user data file is a UUID for every kind (`userIdProblem` in `packages/schema/src/user-data.ts`), so that another record can refer to it by `user:<UUID>`; a target sheet names its load by the same id. A file or link that holds a record with another id is rejected as a whole; a record of the browser stays in the store as an invalid record, listed with Download raw and Delete.
 - Local ids (optics, groups, notes) stay local and are never referenced from outside their record.

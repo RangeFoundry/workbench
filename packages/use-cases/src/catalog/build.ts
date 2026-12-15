@@ -155,7 +155,7 @@ export function buildCatalogue(source: CatalogueSource): CatalogueData & { recor
     index: {
       format: catalogueFormat,
       derive: deriveVersion,
-      cartridges: byKey(source.cartridges.map(cartridgeRow)),
+      cartridges: byKey(current(source.cartridges).map(cartridgeRow)),
       manufacturers: byKey(source.manufacturers.map(manufacturerRow)),
       powders: byKey(source.powders.map((p) => powderRow(p, maker(manufacturers, p)))),
       primers: byKey(source.primers.map((p) => primerRow(p, maker(manufacturers, p)))),
@@ -187,7 +187,7 @@ function relatedIn<T extends { id: string }>(base: readonly T[], keys: (record: 
   return (record: T) => [...new Set(keys(record).flatMap((k) => ids.get(k) ?? []))].toSorted(compareKeys)
 }
 
-/** The records that have not left their source. */
+/** The records not retired: a retired one has left its data set's source, or the lists, and resolves by id only. */
 const current = <T extends { retired?: unknown }>(records: readonly T[]) =>
   records.filter((r) => r.retired === undefined)
 

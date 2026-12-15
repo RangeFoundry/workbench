@@ -39,6 +39,20 @@ describe('writeStaticApi', () => {
       expect(read(`${route}/${id}.json`), `${route}/${id}`).toEqual(live.json())
     }
   })
+
+  it('leaves a retired cartridge out of the list and still writes and answers it by id', async () => {
+    const cartridges = bundle.cartridges.map((c) =>
+      c.id === 'gamma-100-percent' ? { ...c, retired: { date: '2026-12-15', reason: 'Not handloaded.' } } : c,
+    )
+    const data = buildCatalogue({ ...bundle, cartridges })
+    await writeStaticApi(data, join(dir, 'retired'))
+    const app = buildApp({ catalogue: openCatalogue(data), compute: inlineRunner })
+    const list = await app.inject({ url: '/v1/cartridges?limit=200' })
+    expect(list.json().items.map((c: { id: string }) => c.id)).not.toContain('gamma-100-percent')
+    const live = await app.inject({ url: '/v1/cartridges/gamma-100-percent' })
+    expect(live.json().retired).toEqual({ date: '2026-12-15', reason: 'Not handloaded.' })
+    expect(read('retired/cartridges/gamma-100-percent.json')).toEqual(live.json())
+  })
 })
 
 describe('startBundleApi', () => {

@@ -402,6 +402,28 @@
         "kind",
         "sources"
       ]
+    },
+    "retired": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Date the record left the lists, ISO 8601."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why it left them."
+        }
+      },
+      "required": [
+        "date",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "description": "Set on a record that left the lists: it keeps its values and still resolves by id."
     }
   },
   "required": [

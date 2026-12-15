@@ -6,17 +6,17 @@ import { type CatalogueData, type CatalogueKind, openCatalogue } from '@rangefou
 import { exportIds } from '../src/lib/prerender-sample.ts'
 import { dataSets } from './data-sets.ts'
 
-/** The page route of each record kind, its list in the catalogue's index and its kind in the sample. */
+/** The page route of each record kind, its list in the catalogue's index, its kind in the sample and in the record file. */
 const recordRoutes = [
-  ['bullets', 'bullets', 'bullet'],
-  ['cartridges', 'cartridges', 'cartridge'],
-  ['cases', 'cases', 'case'],
-  ['disciplines', 'disciplines', 'discipline'],
-  ['federations', 'federations', 'federation'],
-  ['powders', 'powders', 'powder'],
-  ['primers', 'primers', 'primer'],
-  ['targets', 'targetFaces', 'target-face'],
-] as const
+  ['bullets', 'bullets', 'bullet', 'bullet'],
+  ['cartridges', 'cartridges', 'cartridge', 'cartridge'],
+  ['cases', 'cases', 'case', 'case'],
+  ['disciplines', 'disciplines', 'discipline', 'discipline'],
+  ['federations', 'federations', 'federation', 'federation'],
+  ['powders', 'powders', 'powder', 'powder'],
+  ['primers', 'primers', 'primer', 'primer'],
+  ['targets', 'targetFaces', 'target-face', 'targetFace'],
+] as const satisfies readonly (readonly [string, string, string, CatalogueKind])[]
 
 /** What the `/disciplines/` and `/targets/` loaders read, one file each: the record fields their rows read and the index lists the rows join. */
 function listFiles(data: CatalogueData) {
@@ -56,16 +56,12 @@ function listFiles(data: CatalogueData) {
   }
 }
 
-type RecordIndex = Record<(typeof recordRoutes)[number][1], readonly { item: { id: string } }[]>
+type RecordsById = Record<(typeof recordRoutes)[number][3], Record<string, unknown>>
 
-/** The path of every record page of a build, or of the ones today's export keeps with `PRERENDER=sample`. */
-export function recordPaths(index: RecordIndex, env: Record<string, string | undefined>) {
-  return recordRoutes.flatMap(([route, list, what]) =>
-    exportIds(
-      what,
-      index[list].map(({ item }) => item.id),
-      env,
-    ).map((id) => `/${route}/${id}/`),
+/** The path of every record page of a build, from its record file, or of the ones today's export keeps with `PRERENDER=sample`. */
+export function recordPaths(records: RecordsById, env: Record<string, string | undefined>) {
+  return recordRoutes.flatMap(([route, , what, kind]) =>
+    exportIds(what, Object.keys(records[kind]), env).map((id) => `/${route}/${id}/`),
   )
 }
 
@@ -81,7 +77,8 @@ if (import.meta.main) {
   try {
     rmSync(at('public/api'), { recursive: true, force: true })
     await writeStaticApi(api.data, at('public/api'), sets)
-    const paths = recordPaths(api.data.index, process.env)
+    // the record file, as the data files: a retired record leaves the index but keeps its page
+    const paths = recordPaths(api.data.records, process.env)
     // the home page's record count per list, so it fetches no whole index
     const counts = recordRoutes.map(([route, list]) => [`/${route}`, api.data.index[list].length])
     writeFileSync(at('public/api/catalogue/counts.json'), JSON.stringify(Object.fromEntries(counts)))

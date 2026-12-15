@@ -232,5 +232,9 @@
         "retrieved": "2026-10-08"
       }
     ]
+  },
+  "retired": {
+    "date": "2026-12-15",
+    "reason": "Outside the Table X rule: no published load data and no empty cases sold for loading were found (https://github.com/RangeFoundry/workbench/issues/393)."
   }
 }
