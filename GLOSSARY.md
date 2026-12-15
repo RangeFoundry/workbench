@@ -123,7 +123,7 @@ _Avoid_: maker
 ### Cartridges and standards
 
 **Cartridge**:
-A record of kind `cartridges`, one per C.I.P. sheet: `id`, `name`, `aliases`, `table`, `country`, `published`, `revised`, `pressureMethod`, `verification`, `values`, `exceptions`, `provenance` (the C.I.P. TDCC with the sheet's URL, SHA-256 and retrieval date). Served by `GET /v1/cartridges` and `GET /v1/cartridges/{id}`.
+A record of kind `cartridges`, one per C.I.P. sheet the catalog takes: `id`, `name`, `aliases`, `table`, `country`, `published`, `revised`, `pressureMethod`, `verification`, `values`, `exceptions`, `provenance` (the C.I.P. TDCC with the sheet's URL, SHA-256 and retrieval date), `retired` (the date and reason a cartridge left the lists; it still answers by id). Served by `GET /v1/cartridges` and `GET /v1/cartridges/{id}`.
 
 **Cartridge reference**:
 `cartridge`: record id of a cartridge on case capacities and firing series, a reference (`catalogue:<id>` or `user:<UUID>`) on a firearm and on loads, and in interior bodies (the cartridge whose pressure limits the answer compares). Also the bullet list filter `?cartridge=`.

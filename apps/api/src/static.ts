@@ -20,21 +20,21 @@ import { loadBundle } from './bundle.ts'
 import { cartridgeAnswer } from './routes/cartridges.ts'
 import { originated, revised, stored } from './routes/record-answers.ts'
 
-/** The records `writeStaticApi` writes, by the name of their route and the list of the index. */
+/** The records `writeStaticApi` writes, by the name of their route. */
 const recordFiles = [
-  ['cartridges', 'cartridge', 'cartridges'],
-  ['bullets', 'bullet', 'bullets'],
-  ['powders', 'powder', 'powders'],
-  ['primers', 'primer', 'primers'],
-  ['cases', 'case', 'cases'],
-  ['manufacturers', 'manufacturer', 'manufacturers'],
-  ['target-faces', 'targetFace', 'targetFaces'],
-  ['federations', 'federation', 'federations'],
-  ['disciplines', 'discipline', 'disciplines'],
-  ['target-mappings', 'targetMapping', 'targetMappings'],
-  ['caliber-classes', 'caliberClass', 'caliberClasses'],
-  ['event-types', 'eventType', 'eventTypes'],
-] as const satisfies readonly (readonly [string, CatalogueKind, keyof CatalogueData['index']])[]
+  ['cartridges', 'cartridge'],
+  ['bullets', 'bullet'],
+  ['powders', 'powder'],
+  ['primers', 'primer'],
+  ['cases', 'case'],
+  ['manufacturers', 'manufacturer'],
+  ['target-faces', 'targetFace'],
+  ['federations', 'federation'],
+  ['disciplines', 'discipline'],
+  ['target-mappings', 'targetMapping'],
+  ['caliber-classes', 'caliberClass'],
+  ['event-types', 'eventType'],
+] as const satisfies readonly (readonly [string, CatalogueKind])[]
 
 /** On 127.0.0.1 at a free port, compute in this thread; `url` is its origin, `close` stops it, `data` the catalogue's index and records of `bundle`, by default the installed catalog's. */
 export async function startBundleApi(bundle: Bundle = loadBundle()) {
@@ -92,8 +92,10 @@ export async function writeStaticApi(
     await writeFile(to, JSON.stringify(value))
   }
   await write('catalogue/index', data.index)
-  for (const [route, kind, list] of recordFiles)
-    for (const { item } of data.index[list]) await write(`${route}/${item.id}`, recordAnswer(catalogue, kind, item.id))
+  // from the record file, not the index, so a retired record still answers its saved references
+  const records = typeof data.records === 'function' ? data.records() : data.records
+  for (const [route, kind] of recordFiles)
+    for (const id of Object.keys(records[kind])) await write(`${route}/${id}`, recordAnswer(catalogue, kind, id))
   await write('catalogue/sets/index', {
     sets: dataSets.sets.map(({ set, excluded }) => ({
       id: set.id,

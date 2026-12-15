@@ -64,7 +64,7 @@ The budget measurement above ran on an earlier bundle of 248 powders.
 
 ## Ids and the format guard
 
-A record's id is its file name, and a reference names a current id: `data:validate` (`src/references.ts`, `src/federations.ts`) fails on a reference to an id that no record has. Nothing maps an old id to a new one. The id routes answer an unknown or removed id with a 404, and the static site with its not-found page.
+A record's id is its file name, and a reference names a current id: `data:validate` (`src/references.ts`, `src/federations.ts`) fails on a reference to an id that no record has. Nothing maps an old id to a new one. The id routes answer an unknown or removed id with a 404, and the static site with its not-found page. A retired cartridge is not removed: it leaves the index, so lists and search, while its id route and its data file still answer it ([Where catalog records come from](catalog-sources.md#retired-cartridges)).
 
 The index and the record file begin with two numbers. `format` is the layout of the files (`catalogueFormat`), `derive` the version of what `derive.ts` computes (`deriveVersion`: list items, sort and search keys, revisions). `openCatalogue` checks the index when it opens and the record file when it first reads it, and refuses a file with another number or none: `catalogue index derive version 0 is not 1: rebuild it`. Raise `derive` with any change to what `derive.ts` writes, so files built by older code are never read as current. A build writes both files together, so only a stale file in `dist/catalogue/` can trigger it.
 

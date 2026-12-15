@@ -1,7 +1,7 @@
 ---
 
 title: Where catalog records come from
-description: Whose facts a catalog record holds, how each citation names its publisher and terms, which values the project works out itself, what a data set from another project carries, and how records are removed on request.
+description: Whose facts a catalog record holds, how each citation names its publisher and terms, which values the project works out itself, which C.I.P. sheets the cartridges hold, what a data set from another project carries, and how records are retired or removed on request.
 ---
 
 # Where catalog records come from
@@ -57,6 +57,19 @@ The records of a data set are that project's data under its license. The catalog
 A set record may have the same name as a built-in record: it stays a separate entry, and its source mark tells the two apart. The name check compares a set's names within the set only. The plausibility findings of a set's bullets and powders are warnings, not errors, as the set keeps its source's published values.
 
 In the web app the ChamberSim Reloaded set is on until the user switches it off in Settings, Data sources; the choice is kept per browser. Each bullet and powder shows its source mark (RF, Mine or the set's short name) wherever it is listed or picked. A set record's page credits the set with its license and lists the set's plausibility warnings for it. A ChamberSim Reloaded bullet that a user of that project checked against a real bullet notes so on its published source, and its mark reads "checked".
+
+## Cartridges
+
+The cartridge records are the C.I.P. sheets (`cip-tdcc`), one record per sheet. Table X, "Cartridges for other weapons", holds mostly training, marking, less-lethal and industrial cartridges, many rated in joules. The catalog takes a Table X sheet only when its cartridge is handloaded: its maker or a powder maker publishes load data for it, or empty cases are sold for loading. The sheets it holds by that rule:
+
+- 366 TKM: Tekhkrim publishes load data for it with the powders it sells ([loading recommendations](http://techcrim.ru/wp-content/uploads/recom_prh.pdf)), and unprimed cases are sold ([Tekhkrim cases at a retailer](https://www.huntworld.ru/catalog/okhota_i_sportivnaya_strelba/snaryazhenie_dlya_patronov/gilzy/filter/brend-is-tekhkrim/)).
+- 345 TK: unprimed cases are sold for loading (same retailer).
+
+11,5 FK met neither and is retired.
+
+### Retired cartridges
+
+A cartridge that leaves the catalog is retired, not deleted: its record keeps its values and gains `retired` with the date and the reason. A retired cartridge leaves the index, so the lists, search and pickers, while `GET /v1/cartridges/{id}` and the static site's data file still answer it. A user's load, cartridge design, case or capacity that names it keeps resolving. The bullet list's `cartridge` filter reads the index, so it finds no bullets for a retired cartridge; the workbench's switch Bullets of all diameters lists them.
 
 ## Removal on request
 

@@ -45,6 +45,13 @@ const cartridgeParser = z.object({
     })
     .optional(),
   provenance: provenance.optional(),
+  retired: z
+    .strictObject({
+      date: z.iso.date().describe('Date the record left the lists, ISO 8601.'),
+      reason: z.string().min(1).describe('Why it left them.'),
+    })
+    .describe('Set on a record that left the lists: it keeps its values and still resolves by id.')
+    .optional(),
 })
 
 /**
@@ -82,6 +89,8 @@ export const cartridge: z.ZodObject<{
   >
   /** Where the values of the record come from, wherever the record has a source: a kind and at least one source. */
   provenance: z.ZodOptional<typeof provenance>
+  /** Set on a record that left the catalogue's lists and search; a saved reference still resolves it by id. */
+  retired: z.ZodOptional<z.ZodObject<{ date: z.ZodISODate; reason: z.ZodString }, z.core.$strict>>
 }> = cartridgeParser satisfies Exact<typeof cartridge, typeof cartridgeParser>
 
 /** A cartridge record: the values of its C.I.P. sheet. */
