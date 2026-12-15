@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.1](https://github.com/RangeFoundry/workbench/compare/v0.4.0...v0.4.1) (2026-12-15)
+
+
+### Features
+
+* **web:** load ONNX Runtime Web through the bundler and drop mantine-form skill ([#411](https://github.com/RangeFoundry/workbench/issues/411)) ([d0bef45](https://github.com/RangeFoundry/workbench/commit/d0bef4583832ec3cf59233e2be7e65abaf15d8c1))
+
+
+### Bug fixes
+
+* **web:** plan and write an import in one transaction, so another tab's records are not lost ([#415](https://github.com/RangeFoundry/workbench/issues/415)) ([b031a2b](https://github.com/RangeFoundry/workbench/commit/b031a2b865b4442f761785fa55e2dca8cbb420f2))
+
 ## [0.4.0](https://github.com/RangeFoundry/workbench/compare/v0.3.1...v0.4.0) (2026-12-15)
 
 
