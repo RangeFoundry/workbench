@@ -2459,7 +2459,7 @@
   "Merge into this browser": "In diesen Browser zusammenführen",
   "New": "Neu",
   "Not replaced: the export was not saved.": "Nicht ersetzt: Der Export wurde nicht gespeichert.",
-  "Not replaced: the records of this browser changed since this preview. Check the counts and import again.": "Nicht ersetzt: Die Datensätze dieses Browsers haben sich seit dieser Vorschau geändert. Prüfen Sie die Zahlen und importieren Sie erneut.",
+  "Not replaced: the records or photos of this browser changed since this preview. Check the counts and import again.": "Nicht ersetzt: Die Datensätze oder Fotos dieses Browsers haben sich seit dieser Vorschau geändert. Prüfen Sie die Zahlen und importieren Sie erneut.",
   "Nothing to import.": "Nichts zu importieren.",
   "Records of the files by kind": "Datensätze der Dateien nach Art",
   "Records taken by kind": "Übernommene Datensätze nach Art",

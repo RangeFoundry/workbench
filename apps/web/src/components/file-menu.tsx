@@ -1541,7 +1541,7 @@ function FileMenuOf<K extends UserRecordKind>({
           () =>
             ({ t }: Shown) =>
               t(
-                'Not replaced: the records of this browser changed since this preview. Check the counts and import again.',
+                'Not replaced: the records or photos of this browser changed since this preview. Check the counts and import again.',
               ),
         )
       }

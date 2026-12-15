@@ -30,8 +30,8 @@ export interface ImportPreview {
   stored: number
   /** What Replace all deletes: browser records (valid or not) whose id no record or entry of the files has, and photos no record of the files or the page keeps. */
   gone: { records: number; photos: number }
-  /** The store as this preview read it: Replace all writes only while it is unchanged, Merge replaces only the browser copies counted as changed, as they were then (JSON by id). */
-  seen: { store: string; changed: ReadonlyMap<string, string> }
+  /** The store as this preview read it: Replace all writes only while it is unchanged, Merge replaces only the browser copies counted as changed, as they were then. */
+  seen: { store: StoreState; changed: ReadonlyMap<string, UserRecord> }
 }
 
 /** What Import writes: Merge adds the new records and, with `changed`, replaces the browser copies that differ; Replace all leaves the browser holding the files alone. */
@@ -191,6 +191,17 @@ export async function readImport(files: ImportFile[], keepPhotos: string[] = [])
   return previewOf({ records, files: embedded, invalid, skipped, notes, repeated }, await storeState(), keepPhotos)
 }
 
+/** Equal as stored: `Object.is` on every leaf, where JSON would write -0 as 0 and Infinity as null. */
+function same(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false
+  const keys = Object.keys(a)
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((k) => Object.hasOwn(b, k) && same((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]))
+  )
+}
+
 /** The files `read` planned against the store `state`. */
 function previewOf(
   read: Pick<ImportPreview, 'records' | 'files' | 'invalid' | 'skipped' | 'notes' | 'repeated'>,
@@ -209,10 +220,7 @@ function previewOf(
       records: goneIds(stored, records, invalid),
       photos: state.photos.filter((p) => !kept.has(p)).length,
     },
-    seen: {
-      store: JSON.stringify(state),
-      changed: new Map(plan.conflicts.map((c) => [c.stored.id, JSON.stringify(c.stored)])),
-    },
+    seen: { store: state, changed: new Map(plan.conflicts.map((c) => [c.stored.id, c.stored])) },
   }
 }
 
@@ -234,13 +242,13 @@ export async function commitImport(
   const { records, files, invalid, seen } = preview
   const done = await writeImport((state) => {
     // what Replace all deletes is what the user confirmed: another tab's record since the preview asks again
-    if (choice.replace && JSON.stringify(state) !== seen.store) return
+    if (choice.replace && !same(state, seen.store)) return
     const stored = validRecords(state.raw)
     const plan = planImport(records, stored.records, stored.invalid)
     const replaced = choice.replace
       ? plan.conflicts
       : choice.changed
-        ? plan.conflicts.filter((c) => seen.changed.get(c.stored.id) === JSON.stringify(c.stored))
+        ? plan.conflicts.filter((c) => same(seen.changed.get(c.stored.id), c.stored))
         : []
     const incoming = replaced.map((c) => c.incoming)
     return {

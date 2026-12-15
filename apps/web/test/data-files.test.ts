@@ -144,6 +144,15 @@ describe('a record another tab stores between the preview and the import', () =>
     expect(await names()).toEqual(['A other tab', 'B other tab', 'C'])
   })
 
+  it('Merge lands before or after a write the other tab starts with it, never between its plan and its write', async () => {
+    const preview = await readImport([file('b.json', [b])])
+    await Promise.all([
+      imported(preview, { replace: false, changed: false }, io),
+      putRecords([{ ...b, name: 'B other tab' }]),
+    ])
+    expect(await names()).toEqual(['B other tab'])
+  })
+
   it('Replace all writes nothing and returns a fresh preview, which imports once confirmed', async () => {
     await putRecords([a])
     const preview = await readImport([file('b.json', [b])])

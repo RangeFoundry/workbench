@@ -165,23 +165,22 @@ export interface StoreState {
   photos: string[]
 }
 
-/** Both read in one transaction, so they show the store at one moment. */
-export async function storeState(): Promise<StoreState> {
+/** Called inside a transaction on both tables, so it shows the store at one moment. */
+const readState = async (db: Awaited<ReturnType<typeof database>>): Promise<StoreState> => ({
+  raw: await db.records.toArray(),
+  photos: (await db.files.toCollection().primaryKeys()) as string[],
+})
+
+export async function storeState() {
   const db = await database()
-  return db.transaction('r', db.files, db.records, async () => ({
-    raw: await db.records.toArray(),
-    photos: (await db.files.toCollection().primaryKeys()) as string[],
-  }))
+  return db.transaction('r', db.files, db.records, () => readState(db))
 }
 
 /** Reads the store, plans the write and writes it in one transaction: another tab's write lands before or after it, never between, and a full store or a closed tab never leaves a half-replaced browser. Undefined when `plan` writes nothing; else what it wrote and the counts of the invalid entries: stored, left out for an id a record has, without a text id. */
 export async function writeImport<W extends ImportWrite>(plan: (stored: StoreState) => W | undefined) {
   const db = await database()
   return db.transaction('rw', db.files, db.records, async () => {
-    const stored = {
-      raw: await db.records.toArray(),
-      photos: (await db.files.toCollection().primaryKeys()) as string[],
-    }
+    const stored = await readState(db)
     // synchronous: Dexie commits the transaction at an await of anything but its own calls
     const w = plan(stored)
     if (!w) return
