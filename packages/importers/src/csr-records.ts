@@ -281,11 +281,11 @@ export function readCsrRecords(json: string): GrtLoadRead {
   const sink: Sink = { unmapped: new Set<string>(), warnings: [] }
   const { rows, prefix, maker } = rowsOf(parsed, sink)
   if (rows.length === 0) refuseFile('noRecords')
-  const located = rows.map((row, index) => ({
-    at: `${prefix}.${index}`,
-    row,
-    table: isRow(row) ? (prefix === 'bullets' ? 'projectile' : tableOf(row)) : undefined,
-  }))
+  const tableOfRow = (row: unknown): Table | undefined => {
+    if (!isRow(row)) return undefined
+    return prefix === 'bullets' ? 'projectile' : tableOf(row)
+  }
+  const located = rows.map((row, index) => ({ at: `${prefix}.${index}`, row, table: tableOfRow(row) }))
   return readRows(located, maker, sink)
 }
 
