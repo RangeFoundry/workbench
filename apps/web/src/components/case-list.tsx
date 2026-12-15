@@ -7,6 +7,7 @@ import { useRouter } from '@/platform/navigation.ts'
 import { storedRecord } from '@/platform/user-store.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { type CaseRow, caseMatches, userCaseRows } from '../lib/case-rows.ts'
+import { catalogueCartridgeId } from '../lib/firearm.ts'
 import { listTitles } from '../lib/list-titles.ts'
 import { kebabValue } from '../lib/list-values.ts'
 import { filterText, matchingText } from '../lib/lists.ts'
@@ -22,6 +23,7 @@ import { LibraryCard } from './library-card.tsx'
 import { DeleteRow, sourceColumn, UserRecordsFailed, useUserRecords } from './list-sources.tsx'
 import { EmptyList, EmptyNote } from './states.tsx'
 import { UnitsIconButton, useUnits } from './units-settings.tsx'
+import { useRecordNames } from './use-record-names.ts'
 
 loadEnglish(englishMessages)
 
@@ -52,10 +54,19 @@ export function CaseList({
     const record = groups.find((g) => g.id === userRecordId(r.id))
     if (record) group.open(record)
   }
+  // a cartridge the lists leave out (retired) is named by its own record
+  const unlisted = groups
+    .map((g) => catalogueCartridgeId(g.data.cartridge))
+    .filter((id): id is string => id !== undefined && !Object.hasOwn(cartridgeNames, id))
+    .join('\n')
+  const [unlistedNames] = useRecordNames('cartridges', unlisted)
   // the browser's groups first: a few rows would sit unseen behind the catalogue's
   const rows = useMemo(
-    () => [...userCaseRows(records, new Map(Object.entries(cartridgeNames))), ...catalogue],
-    [records, cartridgeNames, catalogue],
+    () => [
+      ...userCaseRows(records, new Map(Object.entries({ ...unlistedNames, ...cartridgeNames }))),
+      ...catalogue,
+    ],
+    [records, unlistedNames, cartridgeNames, catalogue],
   )
   const [state, set, clear] = useListState()
   const filters = useDeferredValue(state)
