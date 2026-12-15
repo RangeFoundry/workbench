@@ -116,10 +116,6 @@ function competitionRows(
   }
 }
 
-/** The records that are not retired: a retired one has left its data set's source or the lists, and resolves by id only. */
-const current = <T extends { retired?: unknown }>(records: readonly T[]) =>
-  records.filter((r) => r.retired === undefined)
-
 /** The record file: every record by id, a case and a capacity without `origin`. */
 function recordFile(source: CatalogueSource): RecordFile {
   return {
@@ -190,6 +186,10 @@ function relatedIn<T extends { id: string }>(base: readonly T[], keys: (record: 
   for (const r of base) for (const k of keys(r)) ids.set(k, [...(ids.get(k) ?? []), r.id])
   return (record: T) => [...new Set(keys(record).flatMap((k) => ids.get(k) ?? []))].toSorted(compareKeys)
 }
+
+/** The records not retired: a retired one has left its data set's source, or the lists, and resolves by id only. */
+const current = <T extends { retired?: unknown }>(records: readonly T[]) =>
+  records.filter((r) => r.retired === undefined)
 
 /**
  * The index and the record file of the data set `source`, read against `base`, the built-in
