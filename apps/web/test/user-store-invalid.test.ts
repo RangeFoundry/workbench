@@ -26,9 +26,8 @@ it('a data file import leaves a valid record out where an invalid record has its
   const bytes = new TextEncoder().encode(userDataText([valid]))
   const preview = await readImport([{ name: 'data.json', read: async () => bytes }])
   const io = { noteStorage: () => {}, refs: async () => undefined }
-  const report = await commitImport(preview, { replace: false, changed: true }, io)
-  expect(report.added + report.replaced).toBe(0)
-  expect(report.blocked.map((r) => r.id)).toEqual([valid.id])
+  const done = await commitImport(preview, { replace: false, changed: true }, io)
+  expect(done).toMatchObject({ report: { added: 0, replaced: 0, blocked: [{ id: valid.id }] } })
   expect(await storedRaw()).toEqual({ records: [], invalid: [asInvalid] })
 })
 

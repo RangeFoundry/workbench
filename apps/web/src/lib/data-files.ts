@@ -1,10 +1,10 @@
 /** The data file import (read, preview, write) and Export all of the File menu, which loads them on use (`file-menu.tsx`). */
 import type { EmbeddedFile, UserRecord, UserRecordKind } from '@rangefoundry/schema'
-import { rawPhotoId, storedPhotoKeys, storedRecords, textId, writeImport } from '@/platform/user-store.ts'
+import { rawPhotoId, type StoreState, storeState, textId, writeImport } from '@/platform/user-store.ts'
 import type { Translator } from '../i18n/translate.ts'
 import { errorText } from './error-text.ts'
 import { type FileNote, parseFiles } from './load-file-formats.ts'
-import { type InvalidRecord, planImport } from './user-data.ts'
+import { type InvalidRecord, planImport, validRecords } from './user-data.ts'
 import { droppedPhotos, photoIds } from './user-photos.ts'
 import type { Worded } from './wording.ts'
 
@@ -30,10 +30,15 @@ export interface ImportPreview {
   stored: number
   /** What Replace all deletes: browser records (valid or not) whose id no record or entry of the files has, and photos no record of the files or the page keeps. */
   gone: { records: number; photos: number }
+  /** The store as this preview read it: Replace all writes only while it is unchanged, Merge replaces only the browser copies counted as changed, as they were then (JSON by id). */
+  seen: { store: string; changed: ReadonlyMap<string, string> }
 }
 
 /** What Import writes: Merge adds the new records and, with `changed`, replaces the browser copies that differ; Replace all leaves the browser holding the files alone. */
 export type ImportChoice = { replace: false; changed: boolean } | { replace: true }
+
+/** What Import did: the report, or for a Replace all on a store that changed since its preview, nothing written and a fresh preview to confirm. */
+export type ImportOutcome = { report: ImportReport } | { changed: ImportPreview }
 
 /** What an import stored, kept, deleted and left out. */
 export type ImportReport = {
@@ -115,7 +120,7 @@ function reportSaid(report: ImportReport, { t, tn }: Translator) {
 /** A file to import: its name and its bytes, read when its turn comes (undefined when it is too large). */
 export type ImportFile = { name: string; read: () => Promise<Uint8Array | undefined> }
 
-type Stored = Awaited<ReturnType<typeof storedRecords>>
+type Stored = ReturnType<typeof validRecords>
 
 /** The browser records, valid or not, that Replace all deletes or swaps for an invalid entry of the files. */
 function goneIds({ records: valid, invalid: held }: Stored, records: UserRecord[], invalid: unknown[]) {
@@ -183,22 +188,30 @@ export async function readImport(files: ImportFile[], keepPhotos: string[] = [])
     skipped.push(...read.skipped)
     notes.push(...read.notes)
   }
-  const stored = await storedRecords()
+  return previewOf({ records, files: embedded, invalid, skipped, notes, repeated }, await storeState(), keepPhotos)
+}
+
+/** The files `read` planned against the store `state`. */
+function previewOf(
+  read: Pick<ImportPreview, 'records' | 'files' | 'invalid' | 'skipped' | 'notes' | 'repeated'>,
+  state: StoreState,
+  keepPhotos: string[],
+): ImportPreview {
+  const { records, invalid } = read
+  const stored = validRecords(state.raw)
   const plan = planImport(records, stored.records, stored.invalid)
   const kept = new Set(keptPhotos(records, invalid, keepPhotos))
-  const photos = await storedPhotoKeys()
   return {
-    records,
-    files: embedded,
-    invalid,
-    skipped,
-    notes,
-    repeated,
+    ...read,
     kinds: kindCounts(records, plan),
-    stored: stored.records.length + stored.invalid.length,
+    stored: state.raw.length,
     gone: {
       records: goneIds(stored, records, invalid),
-      photos: photos.filter((p) => !kept.has(p)).length,
+      photos: state.photos.filter((p) => !kept.has(p)).length,
+    },
+    seen: {
+      store: JSON.stringify(state),
+      changed: new Map(plan.conflicts.map((c) => [c.stored.id, JSON.stringify(c.stored)])),
     },
   }
 }
@@ -211,34 +224,45 @@ interface ImportIo {
   refs: (added: UserRecord[]) => Promise<Worded | undefined>
 }
 
-/** Writes `preview` as `choice` says, planned again against the store, all or none; the report. `keepPhotos` are the photos the page shows. */
+/** Writes `preview` as `choice` says, planned again against the store in the write's transaction, all or none; the report, or the fresh preview when Replace all finds the store changed. `keepPhotos` are the photos the page shows. */
 export async function commitImport(
   preview: ImportPreview,
   choice: ImportChoice,
   io: ImportIo,
   keepPhotos: string[] = [],
-): Promise<ImportReport> {
-  const { records, files, invalid } = preview
-  // planned again: another tab may have stored a record since the preview
-  const stored = await storedRecords()
-  const plan = planImport(records, stored.records, stored.invalid)
-  const incoming = plan.conflicts.map((c) => c.incoming)
-  const replaced = choice.replace || choice.changed ? incoming : []
-  const put = choice.replace ? records : [...plan.added, ...replaced]
-  const invalidCounts = await writeImport({
-    put,
-    files,
-    // an equal record may come to a browser without its photo
-    photoOwners: choice.replace ? records : [...plan.added, ...plan.equal, ...replaced],
-    invalid,
-    dropPhotos: choice.replace
-      ? []
-      : droppedPhotos(
-          plan.conflicts.filter((c) => replaced.includes(c.incoming)).map((c) => c.stored),
-          replaced,
-        ).filter((p) => !keepPhotos.includes(p)),
-    replace: choice.replace ? { keepPhotos: keptPhotos(records, invalid, keepPhotos) } : undefined,
+): Promise<ImportOutcome> {
+  const { records, files, invalid, seen } = preview
+  const done = await writeImport((state) => {
+    // what Replace all deletes is what the user confirmed: another tab's record since the preview asks again
+    if (choice.replace && JSON.stringify(state) !== seen.store) return
+    const stored = validRecords(state.raw)
+    const plan = planImport(records, stored.records, stored.invalid)
+    const replaced = choice.replace
+      ? plan.conflicts
+      : choice.changed
+        ? plan.conflicts.filter((c) => seen.changed.get(c.stored.id) === JSON.stringify(c.stored))
+        : []
+    const incoming = replaced.map((c) => c.incoming)
+    return {
+      stored,
+      plan,
+      replaced: incoming,
+      put: choice.replace ? records : [...plan.added, ...incoming],
+      files,
+      // an equal record may come to a browser without its photo
+      photoOwners: choice.replace ? records : [...plan.added, ...plan.equal, ...incoming],
+      invalid,
+      dropPhotos: choice.replace
+        ? []
+        : droppedPhotos(
+            replaced.map((c) => c.stored),
+            incoming,
+          ).filter((p) => !keepPhotos.includes(p)),
+      replace: choice.replace ? { keepPhotos: keptPhotos(records, invalid, keepPhotos) } : undefined,
+    }
   })
+  if (!done) return { changed: previewOf(preview, await storeState(), keepPhotos) }
+  const { stored, plan, replaced } = done.written
   const added = choice.replace ? [...plan.added, ...plan.blocked] : plan.added
   const taken: ImportReport['taken'] = {}
   for (const r of [...added, ...replaced]) taken[r.kind] = (taken[r.kind] ?? 0) + 1
@@ -246,7 +270,7 @@ export async function commitImport(
     added: added.length,
     equal: plan.equal.length,
     replaced: replaced.length,
-    kept: choice.replace || choice.changed ? [] : plan.conflicts.map((c) => c.stored),
+    kept: choice.replace ? [] : plan.conflicts.filter((c) => !replaced.includes(c.incoming)).map((c) => c.stored),
     deleted: choice.replace ? goneIds(stored, records, invalid) : 0,
     taken,
     skipped: preview.skipped,
@@ -254,7 +278,7 @@ export async function commitImport(
     // Replace all cleared the invalid browser records that held their ids
     blocked: choice.replace ? [] : plan.blocked,
     repeated: preview.repeated,
-    invalid: invalidCounts,
+    invalid: done.invalid,
     said: (tr) => reportSaid(report, tr),
   }
   io.onStored?.()
@@ -262,7 +286,7 @@ export async function commitImport(
   const refs = await io.refs(choice.replace ? records : [...added, ...replaced])
   if (refs) report.notes.push({ name: (t) => t('References'), note: (_, i18n) => refs(i18n) })
   io.noteStorage()
-  return report
+  return { report }
 }
 
 /** The sentences after an export: the photos left out for the size limit and the invalid records in it. */
