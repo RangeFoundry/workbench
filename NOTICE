@@ -324,6 +324,7 @@ serwist 9.6.0 MIT
 set-cookie-parser 2.7.2 MIT
 sonic-boom 4.2.1 MIT
 split2 4.2.0 ISC
+sql.js 1.17.0 MIT
 tabbable 6.5.2 MIT
 tagged-tag 1.0.0 MIT
 thread-stream 4.2.0 MIT
