@@ -21,15 +21,8 @@ export async function storedPhotoIds() {
 }
 
 /** Each only where no record has its id, so a valid record is never overwritten. */
-export async function putInvalid(raw: unknown[]) {
-  const n = { added: 0, kept: 0, unstorable: 0 }
-  for (const r of raw) {
-    if (typeof (r as { id?: unknown } | null)?.id !== 'string') n.unstorable++
-    else if (await putRecordIfAbsent(r as UserRecord)) n.added++
-    else n.kept++
-  }
-  return n
-}
+export const putInvalid = (raw: unknown[]) =>
+  writeImport({ put: [], files: [], photoOwners: [], invalid: raw, dropPhotos: [] })
 
 /** The stored record `id` as written, unvalidated; undefined when absent. */
 export const storedRecord = async (id: string) => (await (await database()).records.get(id)) as UserRecord | undefined
@@ -148,6 +141,68 @@ export async function putRecordsWithPhotos(records: UserRecord[], files: Embedde
     await db.records.bulkPut(records)
   })
 }
+
+/** What an import writes: `put` with the photos of `photoOwners` that `files` carries, `invalid` where no record has the id; `replace` first deletes every stored record and every photo outside `keepPhotos`. */
+export interface ImportWrite {
+  put: UserRecord[]
+  files: EmbeddedFile[]
+  photoOwners: UserRecord[]
+  invalid: unknown[]
+  /** Photos to delete after the write when no stored record points at them any more. */
+  dropPhotos: string[]
+  replace?: { keepPhotos: string[] } | undefined
+}
+
+/** The `id` of a stored or imported value when it is text. */
+export const textId = (r: unknown) => {
+  const id = (r as { id?: unknown } | null)?.id
+  return typeof id === 'string' ? id : undefined
+}
+
+/** All or none in one transaction, so a full store or a closed tab never leaves a half-replaced browser; the counts of the invalid entries: stored, left out for an id a record has, without a text id. */
+export async function writeImport(w: ImportWrite) {
+  const wanted = new Set(photoIds(w.photoOwners))
+  const photos = w.files.filter((f) => wanted.has(f.id))
+  // built before the transaction: Dexie commits it at an await of anything but its own calls
+  const blobs = photos.map((f) => embeddedFileBlob(f))
+  const db = await database()
+  return db.transaction('rw', db.files, db.records, async () => {
+    if (w.replace) {
+      const keep = new Set(w.replace.keepPhotos)
+      await db.records.clear()
+      // the transaction's own table: an await of another promise would commit it
+      const keys = (await db.files.toCollection().primaryKeys()) as string[]
+      await db.files.bulkDelete(keys.filter((k) => !keep.has(k)))
+    }
+    await db.files.bulkPut(
+      blobs,
+      photos.map((f) => f.id),
+    )
+    await db.records.bulkPut(w.put)
+    const n = { added: 0, kept: 0, unstorable: 0 }
+    const taken = new Set((await db.records.toCollection().primaryKeys()).map(String))
+    const invalid: unknown[] = []
+    for (const r of w.invalid) {
+      const id = textId(r)
+      if (id === undefined) n.unstorable++
+      else if (taken.has(id)) n.kept++
+      else {
+        taken.add(id)
+        invalid.push(r)
+        n.added++
+      }
+    }
+    await db.records.bulkPut(invalid)
+    if (w.dropPhotos.length) {
+      const used = new Set(((await db.records.toArray()) as unknown[]).map(rawPhotoId))
+      await db.files.bulkDelete(w.dropPhotos.filter((p) => !used.has(p)))
+    }
+    return n
+  })
+}
+
+/** The ids of every photo kept in this browser, whether a record points at it or not. */
+export const storedPhotoKeys = async () => (await database()).files.toCollection().primaryKeys() as Promise<string[]>
 
 export const storedPhoto = async (id: string) => (await database()).files.get(id)
 
