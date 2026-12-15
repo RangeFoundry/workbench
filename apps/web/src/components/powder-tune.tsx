@@ -1222,7 +1222,7 @@ export function PowderTune() {
           if (!found.load) return
           setInterior(readTuneLoad(found.load))
           setAction(readTuneAction(found.load))
-          const own = s.filter((r) => r.data.strings.some((str) => str.load === found.load))
+          const own = s.filter((r) => r.data.strings.some((str) => str.load === found.load && !str.leftOutOfFits))
           const base = readTuneBase(found.load)
           const sessions = own.map((r) => r.id)
           // a user powder's stored fit makes the save a refit

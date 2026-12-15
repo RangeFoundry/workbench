@@ -117,9 +117,9 @@ export function loadStrings(sessions: readonly SessionRecord[]) {
       return charge === undefined ? [] : [{ str, string: tuneString(str, charge) }]
     }),
   )
+  const load = mapped[0]?.str.load
   const flagged = mapped.filter((m) => m.str.leftOutOfFits).map((m) => m.string)
   const kept = mapped.filter((m) => !m.str.leftOutOfFits)
-  const load = kept[0]?.str.load
   const pick = (same: boolean) => kept.filter((m) => (m.str.load === load) === same).map((m) => m.string)
   return { load, strings: pick(true), left: pick(false), flagged }
 }

@@ -3812,9 +3812,6 @@ msgstr "Leak area"
 msgid "holeDetection.learned"
 msgstr "learned"
 
-msgid "sessionSummary.leftOutOfFits"
-msgstr "Leave {name} out of powder fits"
-
 msgid "targetEditor.left"
 msgstr "left"
 
@@ -7485,9 +7482,6 @@ msgstr "The score of a hole in this ring."
 
 msgid "chargeTarget.toleranceNotReached"
 msgstr "The search did not reach its tolerance."
-
-msgid "sessionSummary.leftOutOfFitsHint"
-msgstr "The series stays in this session and its statistics."
 
 msgid "powderTune.sessionsNotRead"
 msgstr "The sessions of the link could not be read."

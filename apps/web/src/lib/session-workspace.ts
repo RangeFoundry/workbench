@@ -260,28 +260,6 @@ export function setStringNote(
   }
 }
 
-/** Leaves one series out of powder fits, or takes it back in. */
-export function setStringLeftOutOfFits(
-  workspace: SessionWorkspace,
-  stringIndex: number,
-  leftOut: boolean,
-  now = new Date(),
-): SessionWorkspace {
-  const strings = workspace.record.data.strings.map((s, si) => {
-    if (si !== stringIndex) return s
-    const { leftOutOfFits: _prev, ...rest } = s
-    return leftOut ? { ...rest, leftOutOfFits: true as const } : rest
-  })
-  return {
-    ...workspace,
-    record: {
-      ...workspace.record,
-      saved: nextSavedIso(workspace.record.saved, now),
-      data: { ...workspace.record.data, strings },
-    },
-  }
-}
-
 /** Updates one series's bullet mass in stored units (g); undefined or non-positive clears it. */
 export function setStringBulletMass(
   workspace: SessionWorkspace,
