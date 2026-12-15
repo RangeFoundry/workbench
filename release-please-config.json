@@ -1,12 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "release-type": "node",
-  "pull-request-header": "Release prepared from the commits since the last version.",
-  "include-component-in-tag": false,
   "bump-minor-pre-major": true,
   "bump-patch-for-minor-pre-major": true,
   "prerelease": true,
   "bootstrap-sha": "0bbffba12f4059c45eca2d1438400993cb82ad2e",
+  "include-component-in-tag": false,
+  "pull-request-title-pattern": "chore${scope}: release workbench v${version}",
+  "pull-request-header": "Release prepared from the commits since the last version.",
   "changelog-sections": [
     { "type": "feat", "section": "Features" },
     { "type": "fix", "section": "Bug fixes" },
@@ -24,19 +25,8 @@
     ".": {
       "component": "workbench",
       "extra-files": [
-        { "type": "json", "path": "packages/units/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "packages/statistics/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "packages/schema/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "packages/svg-drawings/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "packages/importers/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "packages/catalog/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "packages/ballistics/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "packages/catalog-files/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "packages/use-cases/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "apps/api/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "apps/cli/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "apps/web/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "apps/docs/package.json", "jsonpath": "$.version" }
+        { "type": "json", "path": "apps/*/package.json", "jsonpath": "$.version", "glob": true },
+        { "type": "json", "path": "packages/*/package.json", "jsonpath": "$.version", "glob": true }
       ]
     }
   }
