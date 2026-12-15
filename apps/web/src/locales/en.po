@@ -7507,6 +7507,9 @@ msgstr "The simulation reaches the target at about"
 msgid "dataSources.source"
 msgstr "The source"
 
+msgid "userData.sqliteNotLoaded"
+msgstr "The SQLite reader did not load. Open the file again once online."
+
 msgid "powderTune.noTemperatureSensitivity"
 msgstr "The strings are at two or more powder temperatures, but the powder has no temperature sensitivity. Give it one to fit the temperature factor."
 

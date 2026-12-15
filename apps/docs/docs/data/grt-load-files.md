@@ -138,7 +138,7 @@ Rules:
 
 ## ChamberSim Reloaded database (`ChamberSimReloaded.db`)
 
-The program keeps your own cartridges, bullets and powders in one SQLite file, `ChamberSimReloaded.db`, in its application data folder. File, Open or Import of that file shows the preview of a data file import (see [Export all and the whole-data import](record-model.md#export-all-and-the-whole-data-import)): merge or replace all.
+The program keeps your own cartridges, bullets and powders in one SQLite file, `ChamberSimReloaded.db`, in its application data folder. File, Import of that file shows the preview of a data file import (see [Export all and the whole-data import](record-model.md#export-all-and-the-whole-data-import)): merge or replace all. File, Open shows it too when the file holds more than one record of the page and what it carries; a file of one bullet opens that bullet on the bullet page.
 
 - The file is told by the SQLite header. [sql.js](https://github.com/sql-js/sql-js) reads it in the browser; it and its WebAssembly load only when such a file is read, and the offline layer keeps them after the first read.
 - The rows of the `projectile` and `propellant` tables that the program has not deleted (`geloescht` 0) are read as the record export above: the same mapping, rules and ids. Only tables are read, never a view.

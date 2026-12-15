@@ -35,4 +35,5 @@ export const parseGrtLoad = (text: string) => parseWith(() => readGrtLoad(text),
 export const parseCsrLoad = (text: string) => parseWith(() => readCsrLoad(text), 'ChamberSim Reloaded load file')
 
 /** A ChamberSim Reloaded bullet file's or record export's records, each checked with the user record schema. */
-export const parseCsrRecords = (text: string) => parseWith(() => readCsrRecords(text), 'ChamberSim Reloaded record file')
+export const parseCsrRecords = (text: string) =>
+  parseWith(() => readCsrRecords(text), 'ChamberSim Reloaded record file')

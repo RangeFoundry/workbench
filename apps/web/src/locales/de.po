@@ -10006,6 +10006,10 @@ msgstr "Die Simulation erreicht die Zielgröße bei etwa"
 msgid "dataSources.source"
 msgstr "Die Quelle"
 
+# en: "The SQLite reader did not load. Open the file again once online."
+msgid "userData.sqliteNotLoaded"
+msgstr "Der SQLite-Leser wurde nicht geladen. Öffnen Sie die Datei erneut, sobald Sie online sind."
+
 # en: "The strings are at two or more powder temperatures, but the powder has no temperature sensitivity. Give it one to fit the temperature factor."
 msgid "powderTune.noTemperatureSensitivity"
 msgstr "Die Schussreihen liegen bei zwei oder mehr Treibladungspulvertemperaturen, aber das Treibladungspulver hat keine Temperaturempfindlichkeit. Geben Sie eine an, um den Temperaturfaktor anzupassen."

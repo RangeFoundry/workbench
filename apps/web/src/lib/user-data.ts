@@ -23,6 +23,7 @@ export const tooLargeMessage = `The file is larger than ${maxFileBytes / 1e6} MB
 export const tooLargeRefusal = `${tooLargeMessage} Split it and import the parts.`
 export const notJsonMessage = 'The file is not JSON.'
 export const notDataFileMessage = 'The file is not a RangeFoundry data file.'
+export const sqliteNotLoadedMessage = 'The SQLite reader did not load. Open the file again once online.'
 
 /** Invalid records ride along under `invalid`, outside the format the schema reads. */
 export const userDataText = (records: UserRecord[], files?: EmbeddedFile[] | undefined, invalid?: InvalidRecord[]) =>
