@@ -105,21 +105,23 @@ export const sessionStrings = (sessions: readonly SessionRecord[]): TuneString[]
   sessions.flatMap((s) =>
     s.data.strings.flatMap((str) => {
       const charge = stringCharge(str)
-      return charge === undefined ? [] : [tuneString(str, charge)]
+      return charge === undefined || str.leftOutOfFits ? [] : [tuneString(str, charge)]
     }),
   )
 
-/** The load the first string names, which the fit keeps; other loads' strings are left out. */
+/** The load the first string names, which the fit keeps; other loads' strings and those the user left out of fits are left out. */
 export function loadStrings(sessions: readonly SessionRecord[]) {
   const mapped = sessions.flatMap((s) =>
     s.data.strings.flatMap((str) => {
       const charge = stringCharge(str)
-      return charge === undefined ? [] : [{ load: str.load, string: tuneString(str, charge) }]
+      return charge === undefined ? [] : [{ str, string: tuneString(str, charge) }]
     }),
   )
-  const load = mapped[0]?.load
-  const pick = (same: boolean) => mapped.filter((m) => (m.load === load) === same).map((m) => m.string)
-  return { load, strings: pick(true), left: pick(false) }
+  const load = mapped[0]?.str.load
+  const flagged = mapped.filter((m) => m.str.leftOutOfFits).map((m) => m.string)
+  const kept = mapped.filter((m) => !m.str.leftOutOfFits)
+  const pick = (same: boolean) => kept.filter((m) => (m.str.load === load) === same).map((m) => m.string)
+  return { load, strings: pick(true), left: pick(false), flagged }
 }
 
 export const fitStrings = (strings: readonly TuneString[]): ChronographString[] =>

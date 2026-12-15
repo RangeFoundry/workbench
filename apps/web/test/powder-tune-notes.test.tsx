@@ -32,7 +32,7 @@ const text = (props: Parameters<typeof TuneNotes>[0]) =>
 describe('the notes of the tuning route', () => {
   it('asks to save an unsaved load and runs no fit', () => {
     const html = text({
-      loaded: { strings, left: [], load: undefined },
+      loaded: { strings, left: [], flagged: [], load: undefined },
       interior: undefined,
       fit: { running: false },
     })
@@ -42,7 +42,7 @@ describe('the notes of the tuning route', () => {
 
   it('shows the fitted values of a saved load the workbench handed over', () => {
     const html = text({
-      loaded: { strings, left: [], load: saved },
+      loaded: { strings, left: [], flagged: [], load: saved },
       interior: load,
       fit: { fit: fitted, running: true },
     })
@@ -55,7 +55,7 @@ describe('the notes of the tuning route', () => {
 
   it('links a saved load nothing was handed over for to the workbench, and names the strings left out', () => {
     const html = text({
-      loaded: { strings, left: strings, load: saved },
+      loaded: { strings, left: strings, flagged: [], load: saved },
       interior: undefined,
       fit: { running: false },
     })

@@ -82,6 +82,16 @@ describe('the load of the strings', () => {
     expect(r.left).toEqual(loadStrings([session([at(2.6)])]).strings)
   })
 
+  it('leaves a string the user left out of fits out of the fit, lists it and keeps its load', () => {
+    const r = loadStrings([
+      session([{ ...at(2.5, 'user:a'), leftOutOfFits: true }, at(2.6, 'user:a'), at(2.7, 'user:b')]),
+    ])
+    expect(r.load).toBe('user:a')
+    expect(r.strings.map((s) => Math.round(s.charge * 1e5))).toEqual([260])
+    expect(r.flagged.map((s) => Math.round(s.charge * 1e5))).toEqual([250])
+    expect(r.left.map((s) => Math.round(s.charge * 1e5))).toEqual([270])
+  })
+
   it('names no load for strings fired before the load was saved', () => {
     const r = loadStrings([session([at(2.5), at(2.6)])])
     expect(r.load).toBeUndefined()

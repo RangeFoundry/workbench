@@ -2282,7 +2282,7 @@
                         ]
                       },
                       "heatOfExplosion": {
-                        "description": "Heat of explosion or energy content as the maker publishes it; `raw` keeps a printed J/g.",
+                        "description": "Heat of explosion or energy content as the maker publishes it (safety data sheet, data sheet or brochure); `raw` keeps a printed J/g.",
                         "anyOf": [
                           {
                             "type": "object",
@@ -6988,6 +6988,11 @@
                           "type": "string",
                           "maxLength": 2000,
                           "description": "Note on the string, plain text."
+                        },
+                        "leftOutOfFits": {
+                          "type": "boolean",
+                          "const": true,
+                          "description": "The user left the string out of powder fits; it stays in the session and its statistics."
                         },
                         "shots": {
                           "minItems": 1,

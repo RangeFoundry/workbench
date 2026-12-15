@@ -333,25 +333,24 @@ export function compareTable(r: CompareResult): string {
 const center = (name: string, c: { impetus: number; sigma: number; powders: number }) =>
   `  ${name} impetus ${Math.round(c.impetus)} J/kg sigma ${c.sigma.toFixed(3)} (${c.powders} powders)`
 
-/** Each powder's fitted energy, J/kg, and where its prior came from. */
-const fittedEnergyLines = (r: FitResult) =>
-  Object.entries(r.powders).flatMap(([id, p]) =>
-    p.energy ? [`  ${id} energy ${Math.round(p.energy.value)} J/kg (${p.energy.prior})`] : [],
-  )
-
-/** The centers of `--energy family` or the prior of `--energy published`, and each powder's fitted energy. */
-function energyFitLines(r: FitResult) {
+/** The centers of `--energy family` or the prior of `--energy published`, and each powder's fitted energy, J/kg. */
+function energyPriorLines(r: FitResult) {
   const f = r.energyFamily
   const p = r.energyPublished
-  if (f)
-    return [
-      `energy family: full weight at ${f.fullWeight.rows} rows over ${f.fullWeight.cartridges} cartridges`,
-      ...Object.entries(f.families).map(([name, c]) => center(name, c)),
-      center('pooled', f.pooled),
-      ...fittedEnergyLines(r),
-    ]
-  if (p) return [`energy published: sigma ${p.sigma} (${p.powders} powders)`, ...fittedEnergyLines(r)]
-  return []
+  if (!f && !p) return []
+  return [
+    ...(f
+      ? [
+          `energy family: full weight at ${f.fullWeight.rows} rows over ${f.fullWeight.cartridges} cartridges`,
+          ...Object.entries(f.families).map(([name, c]) => center(name, c)),
+          center('pooled', f.pooled),
+        ]
+      : []),
+    ...(p ? [`energy published: sigma ${p.sigma} (${p.powders} powders)`] : []),
+    ...Object.entries(r.powders).flatMap(([id, v]) =>
+      v.energy ? [`  ${id} energy ${Math.round(v.energy.value)} J/kg (${v.energy.prior})`] : [],
+    ),
+  ]
 }
 
 /** `fit` as text: the version, one line per fitted powder, the exponents of `--exponent family`, the pressure rows and the powders not fitted. */
@@ -386,7 +385,7 @@ export function fitTable(r: FitResult): string {
           ),
         ]
       : []),
-    ...energyFitLines(r),
+    ...energyPriorLines(r),
     ...pressureLines('', r.pressure),
     ...(notFitted.length > 0 ? [`not fitted: ${notFitted.join(', ')}`] : []),
     ...foldLines(r.folds),

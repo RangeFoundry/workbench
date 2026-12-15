@@ -391,6 +391,7 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 
 - Reload Swiss data sheet RS12 (EN).
 - Reload Swiss data sheet RS14 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS14/RS14-EN.pdf>
+- Reload Swiss, introduction RS14 (hints from the experts), 2022-10-18. <https://www.reload-swiss.com/en/about-us/tips-tricks/introduction-rs14>
 - Reload Swiss data sheet RS20 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS20/RS20-EN.pdf>
 - Reload Swiss data sheet RS24 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS24/RS24-EN.pdf>
 - Reload Swiss data sheet RS30 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS30/RS30-EN.pdf>
@@ -465,6 +466,7 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 ### Vihtavuori
 
 - Vihtavuori safety data sheet "N-Powder (Centralite)", revised 03/12/2025, version 2.
+- Vihtavuori IP brochure, 2022 (English). <https://vihtavuori.com/wp-content/uploads/2025/11/Vihtavuori-IP-brochure-2022_ENG.pdf>
 - Vihtavuori product page, 3N37. <https://vihtavuori.com/powder/3n37-powder/>
 - Vihtavuori product page, 3N38 powder. <https://vihtavuori.com/powder/3n38-powder/>
 - Vihtavuori product page, N310. <https://vihtavuori.com/powder/n310-handgun-powder/>
@@ -496,7 +498,6 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 - Vihtavuori tech blog, Powder grain shapes.
 - Vihtavuori, burning rate chart of current canister powders (11 brands). <https://vihtavuori.com/wp-content/uploads/2025/11/Vihtavuori_BurningRateChart_Tabloid.pdf>
 - Vihtavuori, contact information. <https://vihtavuori.com/company/vihtavuori/contact-information/>
-- Vihtavuori, Industrial Propellants brochure 2022 (EN). <https://vihtavuori.com/wp-content/uploads/2025/11/Vihtavuori-IP-brochure-2022_ENG.pdf>
 
 ### Western Powders
 

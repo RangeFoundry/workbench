@@ -34,11 +34,11 @@ interface PowderFitValue {
   pressureExponent?: number
   /** With pressure rows: its used rows that print a pressure. */
   pressureRows?: number
-  /** With `--energy prior`, `family` or `published`: the specific energy laid over the record, J/kg, and where its prior came from. */
-  energy?: { value: number; prior: PriorKind }
+  /** With `--energy prior`, `family` or `published`: the specific energy laid over the record, J/kg, its standard uncertainty where it was fitted, and where its prior came from. */
+  energy?: { value: number; standardUncertainty?: number; prior: PriorKind }
 }
 
-/** Where a powder's prior came from: its own thermochemistry, the median of its propellant base or of its family, the median of all, or its published heat of explosion. */
+/** Where a powder's prior came from: its own thermochemistry, the median of its propellant base or of its family, the median of all, or its maker's published heat of explosion. */
 type PriorKind = 'own' | 'base' | 'family' | 'pooled' | 'published'
 
 /** A fitted value with the chi square of its fit, data and prior rows. */
@@ -254,6 +254,7 @@ function fittedOf({ id, record, start }: Target, rows: readonly Row[], records: 
       energy && {
         energy: {
           value: recordEnergyOf(records, id) * (energy.value / energy.initial),
+          standardUncertainty: (energy.standardUncertainty / energy.initial) * scale * recordEnergyOf(records, id),
           prior: prior.prior,
         },
       }),
@@ -282,6 +283,22 @@ const impetusOf = (records: Records, id: string) => {
 /** Used rows and cartridges at which a powder's energy prior has the full family spread. */
 const fullWeight = { rows: 20, cartridges: 4 }
 
+/** Sigma of the log energy under `--energy published`; fixed before any result on real rows. */
+const publishedSigma = 0.05
+
+/** With `energy` `published`: per powder of `ids` whose record carries a `heatOfExplosion`, a prior on its log energy centered on it with {@link publishedSigma}; a powder without one keeps its record energy. */
+function publishedEnergyPriors(ids: readonly string[], records: Records) {
+  const priors = new Map(
+    ids.flatMap((id): [string, EnergyPrior][] => {
+      const heat = records.powders.get(id)?.heatOfExplosion?.value
+      return heat === undefined
+        ? []
+        : [[id, { ratio: heat / recordEnergyOf(records, id), sigma: publishedSigma, prior: 'published' }]]
+    }),
+  )
+  return { priors, summary: { sigma: publishedSigma, powders: priors.size } }
+}
+
 /** Fewest reference powders a family needs for its own center and spread. */
 const familyMinimum = 5
 
@@ -298,21 +315,6 @@ function centerOf(impetus: readonly number[]) {
     sigma: Math.max(spreadFloor, 1.4826 * deviation),
     powders: impetus.length,
   }
-}
-
-/** Sigma of the log energy prior of `--energy published`; fixed before any result on real rows. */
-export const publishedSigma = 0.05
-
-/** With `energy` `published`: per powder of `ids` with a `heatOfExplosion`, a prior on its log energy centered on that heat, sigma {@link publishedSigma}. */
-function publishedEnergyPriors(ids: readonly string[], records: Records) {
-  return new Map(
-    ids.flatMap((id): [string, EnergyPrior][] => {
-      const heat = records.powders.get(id)?.heatOfExplosion?.value
-      return heat === undefined
-        ? []
-        : [[id, { ratio: heat / recordEnergyOf(records, id), sigma: publishedSigma, prior: 'published' }]]
-    }),
-  )
 }
 
 /** With `energy` `family`: per powder of `ids` with used rows, a prior on its log energy centered on the median record impetus of its family's reference powders (the powders of full weight; with fewer than {@link familyMinimum} of them, all reference powders), with that set's spread times the root of its weight min(1, rows / 20, cartridges / 4), so it tightens as its usable data falls; a `Refusal` without a reference powder. */
@@ -584,8 +586,8 @@ export interface PowdersFit {
   priorLines?: string[]
   /** With `energy` `family`: the data of full prior weight, the fewest reference powders of a family, and the center and spread per family that has them and over all reference powders. */
   energyFamily?: ReturnType<typeof familyEnergyPriors>['summary']
-  /** With `energy` `published`: the prior sigma and the powders fitted under a published heat. */
-  energyPublished?: { sigma: number; powders: number }
+  /** With `energy` `published`: the sigma of the prior and the number of powders the rows name that have one. */
+  energyPublished?: ReturnType<typeof publishedEnergyPriors>['summary']
 }
 
 /** The options of {@link fitPowders}. */
@@ -666,21 +668,15 @@ const only = (ids: readonly string[], powders: readonly string[] | undefined) =>
 /** What a fit at the energies of `records` fits: the used rows, the powders, the energy priors with `energy` `family` or `published` and their summary, and the run. */
 function preparedFit(rows: readonly Row[], records: Records, model: InteriorModel, options: PowdersFitOptions) {
   const { used, ids } = usedAndIds(rows, records, model, options.splits ?? ['training'])
-  const fitted = only(ids, options.powders)
   const family = options.energy === 'family' ? familyEnergyPriors(ids, used, records) : undefined
-  const withRows = fitted.filter((id) => used.some((u) => u.row.powder === id))
-  const published = options.energy === 'published' ? publishedEnergyPriors(withRows, records) : undefined
+  const published = options.energy === 'published' ? publishedEnergyPriors(ids, records) : undefined
   const choices = {
     ...(family && { energyFamily: family.summary }),
-    ...(published && { energyPublished: { sigma: publishedSigma, powders: published.size } }),
+    ...(published && { energyPublished: published.summary }),
   }
-  const run = {
-    model,
-    velocitySigma: options.velocitySigma,
-    energy: family?.priors ?? published,
-    threads: options.threads,
-  }
-  return { records, used, fitted, choices, run }
+  const priors = family?.priors ?? published?.priors
+  const run = { model, velocitySigma: options.velocitySigma, energy: priors, threads: options.threads }
+  return { records, used, fitted: only(ids, options.powders), choices, run }
 }
 
 type Prepared = ReturnType<typeof preparedFit>

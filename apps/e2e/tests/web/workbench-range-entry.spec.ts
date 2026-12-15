@@ -170,6 +170,8 @@ test('on a phone a saved load opens on the charge, and picking the last card mov
   const first = loadForm(page).locator('section.panel').first()
   const second = loadForm(page).locator('section.panel').nth(1)
   await gotoHydrated(page, '/workbench?cartridge=308-win&bullet=fixture-bullet-168')
+  // the linked cartridge and bullet seat above the powder search: typed before them, the field moves out of view and hides its list
+  await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2, { timeout: 15_000 })
   const picker = loadForm(page).locator('[data-panel="powder"] > .panel-head input')
   await picker.fill('FP40')
   await page.getByRole('option', { name: /FP40/ }).first().click()

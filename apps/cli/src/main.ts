@@ -114,7 +114,7 @@ function fitOptions() {
     ),
     energy: new Option(
       '--energy <energy>',
-      "fit and --params fit-on-training: prior, each powder's energy is its prior from thermochemistry times one energy-level factor chosen on the training pressures and only the burn coefficient is fitted per powder; family, each powder's energy is fitted with its burn coefficient, under a prior on its family's median impetus (all reference powders' for a family with fewer than 5) that tightens as its used rows (below 20) or cartridges (below 4) fall; published, each powder with a published heat of explosion fits its energy with its burn coefficient under a prior centered on that heat (sigma 5 %), the others at the record energy",
+      "fit and --params fit-on-training: prior, each powder's energy is its prior from thermochemistry times one energy-level factor chosen on the training pressures and only the burn coefficient is fitted per powder; family, each powder's energy is fitted with its burn coefficient, under a prior on its family's median impetus (all reference powders' for a family with fewer than 5) that tightens as its used rows (below 20) or cartridges (below 4) fall; published, each powder whose record has a heatOfExplosion fits its energy with its burn coefficient under a prior centered on it (sigma 0.05 on the log), the others only their burn coefficient",
     ).choices(['prior', 'family', 'published']),
     folds: new Option(
       '--folds',

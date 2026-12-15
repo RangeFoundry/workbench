@@ -5088,6 +5088,10 @@ msgstr "links"
 msgid "powderTune.leftOutOtherLoad"
 msgstr "Ausgelassen: die Schussreihen einer anderen Laborierung bei {charges} {unit}"
 
+# en: "Left out, the strings you left out of fits at {charges} {unit}"
+msgid "powderTune.leftOutFlagged"
+msgstr "Ausgelassen: die Schussreihen, die Sie bei Anpassungen auslassen, bei {charges} {unit}"
+
 # en: "Length"
 msgid "bulletDesigner.length"
 msgstr "Länge"

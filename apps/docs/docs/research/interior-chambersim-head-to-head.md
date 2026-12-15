@@ -83,7 +83,7 @@ Errors in percent, on the 12 measured pressures:
 - Energy fixed at `heatOfExplosion`, burn coefficient refit: against the catalog records of the table above, the pressure median falls from 20.4 to 14.9 and the bias from +32 to +12, but the rms rises from 39.8 to 42.8, and the measured velocity rms from 2.7 to 6.7. The rifle powders come closer (N140 from +56 / +61 to +13 / +17, N120 in .458 SOCOM from +71 to +40, N133 from +14 / +24 to +7 / +15); the handgun powders overshoot (N340 in 9 mm Luger from +16 to +20 to -25 to -28, N320 from +32 to -15).
 - Failed guards, so no record was refit: N140 energy above 3.3 MJ/kg, no measured pressure under-predicted by more than 10 %, velocity held. Neither variant reaches the target, a pressure rms below 25 %.
 
-Reading: the energy M3 needs differs by barrel class, so the gap sits in a term the energy absorbs (heat loss, or the start pressure in short barrels), not in the energy level alone (confidence medium). The heat values and `fit --energy published` ([CLI](../cli.md#energy-under-a-published-heat-prior)) stay for studies; the powder records keep their fitted energies, so no prediction changes.
+Reading: the energy M3 needs differs by barrel class, so the gap sits in a term the energy absorbs (heat loss, or the start pressure in short barrels), not in the energy level alone (confidence medium). The heat values and `fit --energy published` ([CLI](../cli.md#energy-under-the-published-heat)) stay for studies; the powder records keep their fitted energies, so no prediction changes.
 
 ## Data basis
 

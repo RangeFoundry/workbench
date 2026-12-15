@@ -15,9 +15,6 @@
       "value": 0.6
     }
   },
-  "heatOfExplosion": {
-    "value": 3750000
-  },
   "composition": [
     {
       "name": "Cellulose nitrate",
@@ -44,6 +41,10 @@
       "unNumber": "UN0509"
     }
   ],
+  "heatOfExplosion": {
+    "value": 3750000,
+    "raw": "3750 J/g"
+  },
   "burnRateCharts": [
     {
       "chart": {
@@ -239,9 +240,9 @@
         "fields": ["burnRateCharts"]
       },
       {
-        "source": "vihtavuori-industrial-propellants-brochure-2022",
+        "source": "vihtavuori-ip-brochure-2022-eng",
         "url": "https://vihtavuori.com/wp-content/uploads/2025/11/Vihtavuori-IP-brochure-2022_ENG.pdf",
-        "retrieved": "2026-12-15",
+        "retrieved": "2026-12-14",
         "page": "5",
         "fields": ["heatOfExplosion"],
         "kind": "published"
