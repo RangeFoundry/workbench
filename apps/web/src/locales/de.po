@@ -5080,6 +5080,10 @@ msgstr "Leckfläche"
 msgid "holeDetection.learned"
 msgstr "gelernt"
 
+# en: "Leave {name} out of powder fits"
+msgid "sessionSummary.leftOutOfFits"
+msgstr "{name} beim Anpassen von Treibladungspulvern auslassen"
+
 # en: "left"
 msgid "targetEditor.left"
 msgstr "links"
@@ -5087,6 +5091,10 @@ msgstr "links"
 # en: "Left out, the strings of another load at {charges} {unit}"
 msgid "powderTune.leftOutOtherLoad"
 msgstr "Ausgelassen: die Schussreihen einer anderen Laborierung bei {charges} {unit}"
+
+# en: "Left out, the strings you left out of fits at {charges} {unit}"
+msgid "powderTune.leftOutFlagged"
+msgstr "Ausgelassen: die Schussreihen, die Sie bei Anpassungen auslassen, bei {charges} {unit}"
 
 # en: "Length"
 msgid "bulletDesigner.length"
@@ -9969,6 +9977,10 @@ msgstr "Die Wertung eines Schusslochs in diesem Ring."
 # en: "The search did not reach its tolerance."
 msgid "chargeTarget.toleranceNotReached"
 msgstr "Die Suche hat die geforderten Toleranzen nicht erreicht."
+
+# en: "The series stays in this session and its statistics."
+msgid "sessionSummary.leftOutOfFitsHint"
+msgstr "Die Serie bleibt in dieser Sitzung und in ihrer Statistik."
 
 # en: "The sessions of the link could not be read."
 msgid "powderTune.sessionsNotRead"

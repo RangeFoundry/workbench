@@ -141,6 +141,13 @@ describe('chronoSession weather, notes and refusals', () => {
     expectIssueAt(chronoSession, { ...fromFile, strings: [{ shots: [] }] }, 'strings.0.shots')
     expectIssueAt(chronoSession, { ...fromFile, provenance: { ...provenance, kind: 'computed' } }, 'provenance')
   })
+
+  it('keeps a string left out of powder fits and refuses another value for the flag', () => {
+    const string = { shots: [shot(800)], leftOutOfFits: true }
+    expect(chronoSession.parse({ ...fromFile, strings: [string] }).strings[0]).toEqual(string)
+    for (const leftOutOfFits of [false, 'fouled'])
+      expectIssueAt(chronoSession, { ...fromFile, strings: [{ ...string, leftOutOfFits }] }, 'strings.0.leftOutOfFits')
+  })
 })
 
 describe('chronoSession migration and per-series edits', () => {

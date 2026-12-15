@@ -1014,6 +1014,18 @@ export function TuneNotes({
           })}
         </p>
       )}
+      {loaded && loaded.flagged.length > 0 && (
+        <p className="note">
+          {i18n._({
+            id: 'powderTune.leftOutFlagged',
+            message: 'Left out, the strings you left out of fits at {charges} {unit}',
+            values: {
+              charges: loaded.flagged.map((s) => formatNumber(c.fromSi(s.charge), c.decimals)).join(', '),
+              unit: c.symbol,
+            },
+          })}
+        </p>
+      )}
       {temperature === 'sensitivity' && (
         <>
           <Message severity="warning">

@@ -1737,6 +1737,7 @@ export const shotString: z.ZodObject<{
         windSpeed: z.ZodOptional<QuantitySchema>;
     }>>;
     note: z.ZodOptional<z.ZodString>;
+    leftOutOfFits: z.ZodOptional<z.ZodLiteral<true>>;
     shots: z.ZodArray<typeof chronoShot>;
 }>;
 

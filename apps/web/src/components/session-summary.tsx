@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react'
-import { Badge, Button, Flex, Group, NativeSelect, Tabs, TextInput } from '@mantine/core'
+import { Badge, Button, Checkbox, Flex, Group, NativeSelect, Tabs, TextInput } from '@mantine/core'
 import type { VelocityUnit } from '@rangefoundry/importers'
 import { fromSi, toSi } from '@rangefoundry/schema'
 import { FileUp } from 'lucide-react'
@@ -31,6 +31,7 @@ import {
   saveSessionWorkspace,
   setShotExclusion,
   setStringBulletMass,
+  setStringLeftOutOfFits,
   setStringNote,
   workspaceToChronoImport,
 } from '../lib/session-workspace.ts'
@@ -497,6 +498,7 @@ function SeriesAnalysisAndNotes({
   level,
   onMassChange,
   onNoteChange,
+  onLeftOutChange,
 }: {
   stringIndex: number
   name: string
@@ -507,6 +509,7 @@ function SeriesAnalysisAndNotes({
   level: string
   onMassChange: (massGrams: number | undefined) => void
   onNoteChange: (note: string) => void
+  onLeftOutChange: (leftOut: boolean) => void
 }) {
   const { i18n } = useLingui()
   const v = system.velocity
@@ -574,6 +577,21 @@ function SeriesAnalysisAndNotes({
           onChange={(e) => onNoteChange(e.currentTarget.value)}
         />
       </div>
+      <Checkbox
+        id={`session-left-out-${stringIndex}`}
+        size={controlSize.row.toggle}
+        label={i18n._({
+          id: 'sessionSummary.leftOutOfFits',
+          message: 'Leave {name} out of powder fits',
+          values: { name },
+        })}
+        description={i18n._({
+          id: 'sessionSummary.leftOutOfFitsHint',
+          message: 'The series stays in this session and its statistics.',
+        })}
+        checked={!!series.leftOutOfFits}
+        onChange={(e) => onLeftOutChange(e.currentTarget.checked)}
+      />
       {metrics && (
         <div
           className="session-energy-row"
@@ -949,6 +967,7 @@ function SummaryView({
                     level={level}
                     onMassChange={(massGrams) => onChange(setStringBulletMass(workspace, k, massGrams))}
                     onNoteChange={(note) => onChange(setStringNote(workspace, k, note))}
+                    onLeftOutChange={(leftOut) => onChange(setStringLeftOutOfFits(workspace, k, leftOut))}
                   />
                   <PanelTable
                     label={i18n._({
