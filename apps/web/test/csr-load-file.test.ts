@@ -73,8 +73,8 @@ describe('ChamberSim Reloaded load files', () => {
 
   it('are told by their content, and no other file is', () => {
     const format = csr as LoadFileFormat
-    expect(format.detect(bytes(csrText()))).toBe(true)
-    expect(format.detect(bytes(`﻿  ${csrText()}`))).toBe(true)
+    expect(loadFormatOf(bytes(csrText()), [format])).toBe(format)
+    expect(loadFormatOf(bytes(`﻿  ${csrText()}`), [format])).toBe(format)
     expect(loadFormatOf(bytes(csrText()))?.name).toBe('ChamberSim Reloaded load file')
     expect(loadFormatOf(bytes(grtText))?.name).toBe('GRT load file')
     for (const other of [
@@ -86,7 +86,7 @@ describe('ChamberSim Reloaded load files', () => {
       '<!-- note --><?xml version="1.0"?><workbook/><ChamberSimReloaded/>',
       '<?xml version="1.0"?><!-- not closed <ChamberSimReloaded>',
     ])
-      expect(format.detect(bytes(other)), other).toBe(false)
+      expect(loadFormatOf(bytes(other), [format]), other).toBeUndefined()
   })
 
   it('are told after the comments and processing instructions the XML reader takes before the root', async () => {
@@ -98,7 +98,7 @@ describe('ChamberSim Reloaded load files', () => {
       `${declaration}\n<!-- saved by hand -->\n${body}`,
       `<!-- first -->${declaration}<?style a?>\n${long}\n${body}`,
     ]) {
-      expect(format.detect(bytes(text)), text.slice(0, 60)).toBe(true)
+      expect(loadFormatOf(bytes(text), [format]), text.slice(0, 60)).toBe(format)
       const read = await readLoadFile(bytes(text))
       expect(read.ok).toBe(true)
     }

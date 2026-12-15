@@ -18,7 +18,8 @@ export function rootIs(text: string, name: string) {
 export const grtLoadFormat: LoadFileFormat = {
   name: 'GRT load file',
   accept: { 'application/xml': ['.grtload'] },
-  detect: (bytes) => rootIs(new TextDecoder().decode(bytes), 'GordonsReloadingTool'),
+  reads: 'text',
+  detect: (text) => rootIs(text, 'GordonsReloadingTool'),
   // a plain import(): the reader is part of the chunk of a read, not of every route
-  parse: async (bytes) => (await import('./grt-load-file.ts')).parseGrtLoad(new TextDecoder().decode(bytes)),
+  parse: async (text) => (await import('./grt-load-file.ts')).parseGrtLoad(text),
 }

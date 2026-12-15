@@ -6,7 +6,13 @@ import { describe, expect, it } from 'vitest'
 import { type CardActions, FileCard } from '../src/components/import-entry.tsx'
 import { linguiOf } from '../src/i18n/lingui.ts'
 import { type ImportReply, type ImportRequest, importWorker } from '../src/lib/import-entry.ts'
-import { type LoadFileFormat, loadFileFormats, parseFiles, readLoadFile } from '../src/lib/load-file-formats.ts'
+import {
+  type LoadFileFormat,
+  loadFileFormats,
+  loadFormatOf,
+  parseFiles,
+  readLoadFile,
+} from '../src/lib/load-file-formats.ts'
 import { linkedRecordsOf, userDataText } from '../src/lib/user-data.ts'
 
 /** An invented GRT load file: one load of an invented cartridge, bullet and powder. */
@@ -80,8 +86,8 @@ describe('GRT load files', () => {
 
   it('are told by their content, and no other file is', () => {
     const format = grt as LoadFileFormat
-    expect(format.detect(bytes(grtText()))).toBe(true)
-    expect(format.detect(bytes(`\uFEFF  ${grtText()}`))).toBe(true)
+    expect(loadFormatOf(bytes(grtText()), [format])).toBe(format)
+    expect(loadFormatOf(bytes(`\uFEFF  ${grtText()}`), [format])).toBe(format)
     for (const other of [
       userDataText([load]),
       'Shot,Velocity (fps)\n1,2800\n2,2810',
@@ -90,7 +96,7 @@ describe('GRT load files', () => {
       `<!-- note --><?xml version="1.0"?><workbook/><GordonsReloadingTool/>`,
       `<?xml version="1.0"?><!-- not closed <GordonsReloadingTool>`,
     ])
-      expect(format.detect(bytes(other)), other).toBe(false)
+      expect(loadFormatOf(bytes(other), [format]), other).toBeUndefined()
   })
 
   it('are told after the comments and processing instructions the XML reader takes before the root', async () => {
@@ -102,7 +108,7 @@ describe('GRT load files', () => {
       `${declaration}\r\n<!-- saved by hand -->\r\n${body}`,
       `<!-- first -->${declaration}<?style a?>\n${long}\n${body}`,
     ]) {
-      expect(format.detect(bytes(text)), text.slice(0, 60)).toBe(true)
+      expect(loadFormatOf(bytes(text), [format]), text.slice(0, 60)).toBe(format)
       const read = await readLoadFile(bytes(text))
       expect(read.ok).toBe(true)
     }

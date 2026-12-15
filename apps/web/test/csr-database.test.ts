@@ -1,6 +1,7 @@
 import initSqlJs from 'sql.js'
 import { describe, expect, it } from 'vitest'
 import { readCsrDatabase } from '../src/lib/csr-database.ts'
+import { loadFormatOf, readLoadFile } from '../src/lib/load-file-formats.ts'
 
 /** An invented database in the program's table layout, cut to the columns the test needs. */
 async function database(projectile: 'table' | 'view' = 'table') {
@@ -39,5 +40,17 @@ describe('readCsrDatabase', () => {
   it('reads no view', async () => {
     const r = readCsrDatabase(await database('view'))
     expect(r.candidates.map((c) => c.name)).toEqual(['Testpowder Co TP 20'])
+  })
+
+  it('is told by its SQLite header and read through load-file formats', async () => {
+    const dbBytes = (await database()).export()
+    expect(loadFormatOf(dbBytes)?.name).toBe('ChamberSim Reloaded database')
+    const read = await readLoadFile(dbBytes)
+    if (!read.ok) throw new Error(read.reason)
+    expect(read.records.map((r) => [r.kind, r.name])).toEqual([
+      ['manufacturer', 'Inventa Arms'],
+      ['bullet', 'Match .308 168 gr'],
+      ['powder', 'Testpowder Co TP 20'],
+    ])
   })
 })

@@ -26,7 +26,7 @@ import { type UserRecord, type UserRecordKind, userRecord } from '@rangefoundry/
 import { recordOf } from './candidates.ts'
 import { readerErrorText } from './file-diagnostics.ts'
 import type { InvalidRecordDiagnostic } from './import-diagnostics.ts'
-import { type LoadFileFormat, loadFileFormats, loadFormatOf } from './load-file-formats.ts'
+import { type LoadFileFormat, loadFileFormats, readLoadFormat } from './load-file-formats.ts'
 import { type InvalidRecord, maxFileBytes, planImport, tooLargeRefusal, type WordedWarning } from './user-data.ts'
 
 /** A refusal, the app's English text or the table reader's code, carries the refusing load-file format and the reader's message as `detail`. */
@@ -174,9 +174,9 @@ const notText = 'The file is not UTF-8 or UTF-16 text; save it as UTF-8 (CSV UTF
 /** The extension is not read: size, load-file formats in order, a workbook by signature, then JSON or delimited text. */
 async function readFile(bytes: Uint8Array, formats: LoadFileFormat[]): Promise<FileRead> {
   if (bytes.byteLength > maxFileBytes) return { refusal: tooLargeRefusal }
-  const format = loadFormatOf(bytes, formats)
-  if (format) {
-    const p = await format.parse(bytes)
+  const found = await readLoadFormat(bytes, formats)
+  if (found) {
+    const { format, parsed: p } = found
     if (!p.ok) return { refusal: p.reason, format: format.name }
     const { records, warnings = [], unmapped = [] } = p
     const kinds: Partial<Record<UserRecordKind, number>> = {}
