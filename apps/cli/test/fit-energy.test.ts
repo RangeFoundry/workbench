@@ -6,7 +6,7 @@ import { fit, verify } from '../src/commands.ts'
 import { DataError } from '../src/errors.ts'
 import { loadRecords } from '../src/records.ts'
 import type { FitResult } from '../src/result.ts'
-import { fp40, options, sp20 } from './fit-rows.ts'
+import { fp40, options, type PowderJson, patchedRoot, sp20, sparse } from './fit-rows.ts'
 import { cliRoot, fixtureRoot, recordRoots, records, rowsCsv, writeRows } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
@@ -220,30 +220,18 @@ const referenceLoads = [
   ['6-5-creedmoor', 'fixture-bullet-264-130'],
 ]
 
-/** Three rows of sp20, too few to separate its energy from its burn coefficient. */
-const sparse = [
-  ['30-br', 2.0],
-  ['30-br', 2.4],
-  ['308-win', 2.2],
-].map(([cartridge, charge]) => ({
-  cartridge: cartridge as string,
-  powder: sp20,
-  charge: charge as number,
-  velocity: 0,
-}))
-
-/** A copy of the second record root with the energy of each named fixture powder set as given. */
-function withEnergies(energies: Record<string, number>): string {
-  const root = mkdtempSync(join(tmpdir(), 'cli-records-'))
-  cpSync(cliRoot, root, { recursive: true })
-  for (const [name, energy] of Object.entries(energies)) {
-    const path = join(root, `powders/fixture-powder-${name}.json`)
-    const powder = JSON.parse(readFileSync(path, 'utf8'))
-    powder.interior.energy.value = energy
-    writeFileSync(path, JSON.stringify(powder))
-  }
-  return root
-}
+/** A copy of the CLI record root with the energy of each named fixture powder set as given. */
+const withEnergies = (energies: Record<string, number>) =>
+  patchedRoot(
+    Object.fromEntries(
+      Object.entries(energies).map(([name, energy]) => [
+        `fixture-powder-${name}`,
+        (powder: PowderJson) => {
+          powder.interior.energy.value = energy
+        },
+      ]),
+    ),
+  )
 
 /** The single/ball family of five reference powders. */
 function expectSingleBall(family: NonNullable<FitResult['energyFamily']>['families'][string] | undefined) {

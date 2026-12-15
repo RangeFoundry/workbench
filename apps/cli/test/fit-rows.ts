@@ -1,5 +1,8 @@
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { Spec } from './fixture.ts'
-import { recordRoots, records, rowsCsv, writeRows } from './fixture.ts'
+import { cliRoot, recordRoots, records, rowsCsv, writeRows } from './fixture.ts'
 
 export const fp40 = 'fixture-powder-fp40'
 export const sp20 = 'fixture-powder-sp20'
@@ -44,3 +47,31 @@ export const options = {
   split: 'validation',
   final: false,
 } as const
+
+/** Three rows of sp20, too few to separate its energy from its burn coefficient. */
+export const sparse = [
+  ['30-br', 2.0],
+  ['30-br', 2.4],
+  ['308-win', 2.2],
+].map(([cartridge, charge]) => ({
+  cartridge: cartridge as string,
+  powder: sp20,
+  charge: charge as number,
+  velocity: 0,
+}))
+
+/** A powder record file as JSON, with the interior parameters the fixture powders have. */
+export type PowderJson = { interior: { energy: { value: number } }; heatOfExplosion?: { value: number } }
+
+/** A copy of the CLI record root with each named powder changed by its function. */
+export function patchedRoot(patches: Record<string, (powder: PowderJson) => void>): string {
+  const root = mkdtempSync(join(tmpdir(), 'cli-records-'))
+  cpSync(cliRoot, root, { recursive: true })
+  for (const [id, patch] of Object.entries(patches)) {
+    const path = join(root, `powders/${id}.json`)
+    const powder = JSON.parse(readFileSync(path, 'utf8'))
+    patch(powder)
+    writeFileSync(path, JSON.stringify(powder))
+  }
+  return root
+}

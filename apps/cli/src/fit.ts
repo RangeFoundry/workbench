@@ -668,7 +668,8 @@ function preparedFit(rows: readonly Row[], records: Records, model: InteriorMode
   const { used, ids } = usedAndIds(rows, records, model, options.splits ?? ['training'])
   const fitted = only(ids, options.powders)
   const family = options.energy === 'family' ? familyEnergyPriors(ids, used, records) : undefined
-  const published = options.energy === 'published' ? publishedEnergyPriors(fitted, records) : undefined
+  const withRows = fitted.filter((id) => used.some((u) => u.row.powder === id))
+  const published = options.energy === 'published' ? publishedEnergyPriors(withRows, records) : undefined
   const choices = {
     ...(family && { energyFamily: family.summary }),
     ...(published && { energyPublished: { sigma: publishedSigma, powders: published.size } }),

@@ -2282,7 +2282,7 @@
                         ]
                       },
                       "heatOfExplosion": {
-                        "description": "Heat of explosion as the safety data sheet states it; `raw` keeps a printed J/g.",
+                        "description": "Heat of explosion or energy content as the maker publishes it; `raw` keeps a printed J/g.",
                         "anyOf": [
                           {
                             "type": "object",
