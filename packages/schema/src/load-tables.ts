@@ -50,4 +50,4 @@ export const loadTables: z.ZodRecord<z.ZodString, typeof loadTable> = loadTables
 >
 
 /** The listed load tables by row file. */
-export type LoadTables = z.infer<typeof loadTables>
+export type LoadTables = Record<string, LoadTable>

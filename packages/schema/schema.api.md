@@ -1029,7 +1029,7 @@ export const loadTable: z.ZodObject<{
 }, z.core.$strict>;
 
 // @public
-export type LoadTables = z.infer<typeof loadTables>;
+export type LoadTables = Record<string, LoadTable>;
 
 // @public
 export const loadTables: z.ZodRecord<z.ZodString, typeof loadTable>;
