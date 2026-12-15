@@ -62,10 +62,7 @@ export function CaseList({
   const [unlistedNames] = useRecordNames('cartridges', unlisted)
   // the browser's groups first: a few rows would sit unseen behind the catalogue's
   const rows = useMemo(
-    () => [
-      ...userCaseRows(records, new Map(Object.entries({ ...unlistedNames, ...cartridgeNames }))),
-      ...catalogue,
-    ],
+    () => [...userCaseRows(records, new Map(Object.entries({ ...unlistedNames, ...cartridgeNames }))), ...catalogue],
     [records, unlistedNames, cartridgeNames, catalogue],
   )
   const [state, set, clear] = useListState()
