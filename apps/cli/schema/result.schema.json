@@ -1243,7 +1243,7 @@
               "additionalProperties": false
             },
             "pressure": {
-              "description": "With `--pressure-sigma`: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`.",
+              "description": "With `--pressure-sigma`, and in every refit at sigma 0.1 by basis: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`; a table whose `load-tables.json` entry has a `pressureExclusion` gives no pressure row.",
               "type": "object",
               "properties": {
                 "sigma": {
@@ -1279,6 +1279,18 @@
                     "additionalProperties": false
                   },
                   "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+                },
+                "excluded": {
+                  "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table without a training row that printed a pressure, as for a key no row names. Without such a table it is left out.",
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
                 }
               },
               "required": ["sigma", "by", "factors"],
@@ -1510,7 +1522,7 @@
                         "additionalProperties": false
                       },
                       "pressure": {
-                        "description": "With `--pressure-sigma`: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`.",
+                        "description": "With `--pressure-sigma`, and in every refit at sigma 0.1 by basis: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`; a table whose `load-tables.json` entry has a `pressureExclusion` gives no pressure row.",
                         "type": "object",
                         "properties": {
                           "sigma": {
@@ -1546,6 +1558,18 @@
                               "additionalProperties": false
                             },
                             "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+                          },
+                          "excluded": {
+                            "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table without a training row that printed a pressure, as for a key no row names. Without such a table it is left out.",
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
                           }
                         },
                         "required": ["sigma", "by", "factors"],
@@ -3726,7 +3750,7 @@
                   "additionalProperties": false
                 },
                 "pressure": {
-                  "description": "With `--pressure-sigma`: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`.",
+                  "description": "With `--pressure-sigma`, and in every refit at sigma 0.1 by basis: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`; a table whose `load-tables.json` entry has a `pressureExclusion` gives no pressure row.",
                   "type": "object",
                   "properties": {
                     "sigma": {
@@ -3762,6 +3786,18 @@
                         "additionalProperties": false
                       },
                       "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+                    },
+                    "excluded": {
+                      "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table without a training row that printed a pressure, as for a key no row names. Without such a table it is left out.",
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
                     }
                   },
                   "required": ["sigma", "by", "factors"],
@@ -5063,7 +5099,7 @@
                   "additionalProperties": false
                 },
                 "pressure": {
-                  "description": "With `--pressure-sigma`: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`.",
+                  "description": "With `--pressure-sigma`, and in every refit at sigma 0.1 by basis: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`; a table whose `load-tables.json` entry has a `pressureExclusion` gives no pressure row.",
                   "type": "object",
                   "properties": {
                     "sigma": {
@@ -5099,6 +5135,18 @@
                         "additionalProperties": false
                       },
                       "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+                    },
+                    "excluded": {
+                      "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table without a training row that printed a pressure, as for a key no row names. Without such a table it is left out.",
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
                     }
                   },
                   "required": ["sigma", "by", "factors"],
@@ -5783,7 +5831,7 @@
           "additionalProperties": false
         },
         "pressure": {
-          "description": "With `--pressure-sigma`: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`.",
+          "description": "With `--pressure-sigma`, and in every refit at sigma 0.1 by basis: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`; a table whose `load-tables.json` entry has a `pressureExclusion` gives no pressure row.",
           "type": "object",
           "properties": {
             "sigma": {
@@ -5819,6 +5867,18 @@
                 "additionalProperties": false
               },
               "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+            },
+            "excluded": {
+              "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table without a training row that printed a pressure, as for a key no row names. Without such a table it is left out.",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
             }
           },
           "required": ["sigma", "by", "factors"],
@@ -6175,7 +6235,7 @@
                         "additionalProperties": false
                       },
                       "pressure": {
-                        "description": "With `--pressure-sigma`: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`.",
+                        "description": "With `--pressure-sigma`, and in every refit at sigma 0.1 by basis: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`; a table whose `load-tables.json` entry has a `pressureExclusion` gives no pressure row.",
                         "type": "object",
                         "properties": {
                           "sigma": {
@@ -6211,6 +6271,18 @@
                               "additionalProperties": false
                             },
                             "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+                          },
+                          "excluded": {
+                            "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table without a training row that printed a pressure, as for a key no row names. Without such a table it is left out.",
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
                           }
                         },
                         "required": ["sigma", "by", "factors"],
@@ -6790,6 +6862,60 @@
         "velocitySigma": {
           "type": "number",
           "description": "Velocity sigma of each row, a fraction of its velocity."
+        },
+        "pressure": {
+          "description": "With `--pressure-sigma`, and in every refit at sigma 0.1 by basis: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`; a table whose `load-tables.json` entry has a `pressureExclusion` gives no pressure row.",
+          "type": "object",
+          "properties": {
+            "sigma": {
+              "type": "number",
+              "description": "Pressure sigma of each row, a fraction of its printed pressure over the factor of its key."
+            },
+            "by": {
+              "default": "basis",
+              "description": "The key of `--pressure-factor` a factor is computed per and applied by: `basis`, the pressure basis (`unstated` without one); `table`, the table label (`unstated` without one); `cartridge`; `table-cartridge`, `<table>/<cartridge>`. A result without it reads as `basis`.",
+              "type": "string",
+              "enum": ["basis", "table", "cartridge", "table-cartridge"]
+            },
+            "factors": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "factor": {
+                    "type": "number",
+                    "description": "The model peak pressure times this is what the rows of the key read: the exponential of the median log of printed over model peak pressure of its rows under the fit to velocities only."
+                  },
+                  "rows": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Pressure rows of the key of the powders fitted to velocities."
+                  }
+                },
+                "required": ["factor", "rows"],
+                "additionalProperties": false
+              },
+              "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+            },
+            "excluded": {
+              "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table without a training row that printed a pressure, as for a key no row names. Without such a table it is left out.",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          "required": ["sigma", "by", "factors"],
+          "additionalProperties": false
         },
         "powders": {
           "type": "object",
@@ -7909,7 +8035,7 @@
                   "additionalProperties": false
                 },
                 "pressure": {
-                  "description": "With `--pressure-sigma`: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`.",
+                  "description": "With `--pressure-sigma`, and in every refit at sigma 0.1 by basis: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`; a table whose `load-tables.json` entry has a `pressureExclusion` gives no pressure row.",
                   "type": "object",
                   "properties": {
                     "sigma": {
@@ -7945,6 +8071,18 @@
                         "additionalProperties": false
                       },
                       "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+                    },
+                    "excluded": {
+                      "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table without a training row that printed a pressure, as for a key no row names. Without such a table it is left out.",
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
                     }
                   },
                   "required": ["sigma", "by", "factors"],

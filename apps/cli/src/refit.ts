@@ -13,6 +13,9 @@ import { percentile } from './stats.ts'
 /** The velocity sigma of the powder step, that of `fit` by default. */
 export const refitVelocitySigma = 0.03
 
+/** The pressure sigma of the powder step, a fraction of the printed pressure, as `fit --pressure-sigma 0.1`. */
+const refitPressureSigma = 0.1
+
 /** Most constant steps before the final powder step: the first over the whole grid, each later one within a step of the last, until the constants repeat. */
 const rounds = 8
 
@@ -38,7 +41,7 @@ const startAxis: Axis = { values: steps(10, 70), stride: 5 }
 
 /** The params line of a refit's model version. */
 export const refitParams = (seed: number) =>
-  `refit profile velocity-sigma ${refitVelocitySigma} energy family rounds ${rounds} resamples ${resamples} seed ${seed}`
+  `refit profile velocity-sigma ${refitVelocitySigma} pressure-sigma ${refitPressureSigma} energy family rounds ${rounds} resamples ${resamples} seed ${seed}`
 
 /** Per row its absolute relative velocity error, undefined where the model gave none. */
 type Errors = readonly (number | undefined)[]
@@ -184,7 +187,7 @@ const rowsOf = (data: Data, cell: StartCell) => data.rows.filter((_, i) => data.
 /** The start-pressure grid of `cell`. */
 const startGrid = (cell: StartCell): Grid => ({ axes: [startAxis], today: [todayStartPressure(cell)] })
 
-/** The fit of the powders of the rows (or only those of `powders`) at `constants`: `fit --energy family`, each burn coefficient started at its value of `start`. */
+/** The fit of the powders of the rows (or only those of `powders`) at `constants`: `fit --energy family --pressure-sigma 0.1`, each burn coefficient started at its value of `start`. */
 function powderStep(
   { rows, records, model }: Data,
   constants: RefitConstants,
@@ -199,6 +202,7 @@ function powderStep(
     : records
   const fit = fitPowders(rows, { ...from, constants }, model, {
     velocitySigma: refitVelocitySigma,
+    pressureSigma: refitPressureSigma,
     energy: 'family',
     powders: start?.powders,
   })

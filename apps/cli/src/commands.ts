@@ -1005,5 +1005,6 @@ export async function refit(options: RefitOptions, spec = builtInName): Promise<
     powders: powders.powders,
     notFitted: powders.notFitted,
     ...(powders.energyFamily && { energyFamily: powders.energyFamily }),
+    ...(powders.pressure && { pressure: powders.pressure }),
   }
 }

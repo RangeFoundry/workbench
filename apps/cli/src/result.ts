@@ -137,10 +137,16 @@ const pressureFit = z
       .describe(
         'By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read.',
       ),
+    excluded: z
+      .record(z.string(), count)
+      .optional()
+      .describe(
+        'Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table without a training row that printed a pressure, as for a key no row names. Without such a table it is left out.',
+      ),
   })
   .optional()
   .describe(
-    'With `--pressure-sigma`: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`.',
+    'With `--pressure-sigma`, and in every refit at sigma 0.1 by basis: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`; a table whose `load-tables.json` entry has a `pressureExclusion` gives no pressure row.',
   )
 
 const impetusCenter = z.object({
@@ -733,7 +739,6 @@ const lossRows = {
 export const refitResult = fitResult
   .omit({
     exponent: true,
-    pressure: true,
     energy: true,
     energyPublished: true,
     folds: true,

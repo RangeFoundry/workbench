@@ -573,6 +573,8 @@ export interface PowdersFit {
     sigma: number
     by: PressureKey
     factors: Record<string, { factor: number; rows: number }>
+    /** Per table of `records.pressureExcluded`, the training rows whose printed pressure it dropped. */
+    excluded?: Record<string, number>
   }
   /** With `energy` `prior`: the chosen energy-level factor, the grid, the objective per factor, the rows of the objective and the kinds of prior taken. */
   energy?: {
@@ -608,16 +610,29 @@ interface PowdersFitOptions {
   threads?: FitThreads | undefined
 }
 
-/** The burn coefficient of each powder with interior parameters the rows name, fitted under `model` to its training rows that model can run, velocities corrected to the muzzle; `velocitySigma` is a fraction of the velocity; `exponent` `family` fits each at the pressure exponent its family chooses; with `pressureSigma`, a fraction of the pressure, the printed pressures over the factor of their key of `pressureFactor` (default the basis) join a second fit; `energy` `prior` takes each powder's energy from its prior impetus, `family` fits it under the prior of {@link familyEnergyPriors}, `published` under that of {@link publishedEnergyPriors}. */
+/** The burn coefficient of each powder with interior parameters the rows name, fitted under `model` to its training rows that model can run, velocities corrected to the muzzle; `velocitySigma` is a fraction of the velocity; `exponent` `family` fits each at the pressure exponent its family chooses; with `pressureSigma`, a fraction of the pressure, the printed pressures over the factor of their key of `pressureFactor` (default the basis) join a second fit, none from a table of `records.pressureExcluded`; `energy` `prior` takes each powder's energy from its prior impetus, `family` fits it under the prior of {@link familyEnergyPriors}, `published` under that of {@link publishedEnergyPriors}. */
 export function fitPowders(
   rows: readonly Row[],
   records: Records,
   model: InteriorModel,
   options: PowdersFitOptions,
 ): PowdersFit {
-  return options.energy === 'prior'
-    ? fitWithPrior(rows, records, model, options)
-    : fitAtRecordEnergy(rows, records, model, options)
+  const splits = options.splits ?? ['training']
+  const dropped = new Map([...(records.pressureExcluded ?? [])].map((table) => [table, 0]))
+  const fitted = rows.map((r) => {
+    const { table } = r
+    const n = table === undefined || r.pressure === undefined ? undefined : dropped.get(table)
+    if (table === undefined || n === undefined) return r
+    if (splits.includes(splitOf(r.cartridge))) dropped.set(table, n + 1)
+    return { ...r, pressure: undefined, pressureBasis: undefined }
+  })
+  const fit =
+    options.energy === 'prior'
+      ? fitWithPrior(fitted, records, model, options)
+      : fitAtRecordEnergy(fitted, records, model, options)
+  // a count of 0 shows a flagged key that matches no row's table, or a table without training pressures
+  const excluded = Object.fromEntries([...dropped].toSorted(([a], [b]) => compareKeys(a, b)))
+  return fit.pressure && dropped.size > 0 ? { ...fit, pressure: { ...fit.pressure, excluded } } : fit
 }
 
 /** The fits of the powders of `ids` at the exponent the choice `family` gives their family, or at the one {@link familyExponents} chooses without it. */
@@ -897,7 +912,12 @@ function fitWithPrior(
 ): PowdersFit {
   const splits = options.splits ?? ['training']
   const pressured = rows.filter((r) => r.pressure !== undefined && splits.includes(splitOf(r.cartridge)))
-  if (pressured.length === 0) throw new DataError('--energy prior needs training rows that print a pressure in bar')
+  if (pressured.length === 0)
+    throw new DataError(
+      records.pressureExcluded
+        ? '--energy prior needs training rows that print a pressure in bar, other than those of the tables load-tables.json excludes'
+        : '--energy prior needs training rows that print a pressure in bar',
+    )
   const named = namedPriors(rows, records)
   const { velocitySigma, exponent, threads } = options
   const at = {

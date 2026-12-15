@@ -4,7 +4,7 @@ import { loadModel } from '../src/model.ts'
 import { loadRecords } from '../src/records.ts'
 import type { FitResult } from '../src/result.ts'
 import { fp40, options, planted, sp20, sp21, specs } from './fit-rows.ts'
-import { recordRoots, rootWithEstimate, rowsCsv, type Spec, writeRows } from './fixture.ts'
+import { recordRoots, rootExcludingPressures, rootWithEstimate, rowsCsv, type Spec, writeRows } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
   (await import('./records-memo.ts')).memoRecords(await original<typeof import('@rangefoundry/catalog-files')>()),
@@ -190,6 +190,18 @@ function expectCartridgeFactors(pressure: FitResult['pressure']) {
   expect(pressure?.factors['308-win']?.factor).toBeCloseTo(0.8, 3)
 }
 
+/** Rows of sp21 whose pressures are printed 1.3 times further off than their transducer basis, from `table`. */
+const offBasis = (table: string) =>
+  [2.0, 2.2, 2.4].map((charge) => ({
+    cartridge: '308-win',
+    powder: sp21,
+    charge,
+    velocity: 0,
+    pressure: 1 / (1.1 * 1.3) - 1,
+    pressureBasis: 'transducer',
+    table,
+  }))
+
 describe('the pressure rows of a fit', () => {
   it('finds a factor per basis and leaves the burn coefficients at the record values', async () => {
     const r = await fit({ ...options, rows: pressureRows, pressureSigma: 0.05 })
@@ -200,23 +212,24 @@ describe('the pressure rows of a fit', () => {
   })
 
   it('moves the burn coefficient of a powder whose pressures are off its basis, and not the factor', async () => {
-    const off = ['308-win'].flatMap((cartridge) =>
-      [2.0, 2.2, 2.4].map((charge) => ({
-        cartridge,
-        powder: sp21,
-        charge,
-        velocity: 0,
-        pressure: 1 / (1.1 * 1.3) - 1,
-        pressureBasis: 'transducer',
-      })),
-    )
     const r = await fit({
       ...options,
-      rows: writeRows(rowsCsv([...pressureTraining, ...off])),
+      rows: writeRows(rowsCsv([...pressureTraining, ...offBasis('off-table')])),
       pressureSigma: 0.05,
     })
     expect(r.pressure?.factors.transducer?.factor).toBeCloseTo(1.1, 3)
     expect(r.powders[sp21]?.factor).toBeGreaterThan(1.03)
+  })
+
+  it('fits the velocities of a table load-tables.json excludes the pressures of, and not its pressures', async () => {
+    const r = await fit({
+      ...options,
+      records: [...recordRoots, rootExcludingPressures('off-table')],
+      rows: writeRows(rowsCsv([...pressureTraining, ...offBasis('off-table')])),
+      pressureSigma: 0.05,
+    })
+    expect(r.powders[sp21]?.factor).toBeCloseTo(1, 2)
+    expect(r.pressure?.excluded).toEqual({ 'off-table': 3 })
   })
 })
 

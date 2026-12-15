@@ -1025,10 +1025,11 @@ export const loadTable: z.ZodObject<{
     title: z.ZodString;
     url: z.ZodOptional<z.ZodURL>;
     retrieved: z.ZodISODate;
+    pressureExclusion: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>;
 
 // @public
-export type LoadTables = z.infer<typeof loadTables>;
+export type LoadTables = Record<string, LoadTable>;
 
 // @public
 export const loadTables: z.ZodRecord<z.ZodString, typeof loadTable>;
