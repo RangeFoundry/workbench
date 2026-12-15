@@ -1,5 +1,5 @@
 # Build context: repository root (docker build -f apps/api/Dockerfile .)
-FROM docker.io/library/node:26-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
+FROM docker.io/library/node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS build
 # pnpm as .github/pnpm/package-lock.json pins it; its native binary comes as an optional dependency, so no install script runs
 COPY .github/pnpm /opt/pnpm
 RUN cd /opt/pnpm && npm ci --ignore-scripts --no-audit --no-fund && ln -s /opt/pnpm/node_modules/.bin/pnpm /usr/local/bin/pnpm
@@ -46,7 +46,7 @@ COPY tooling/test-kit tooling/test-kit
 ARG E2E_RECORDS=""
 RUN pnpm --filter "@rangefoundry/api..." run build
 
-FROM docker.io/library/node:26-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
+FROM docker.io/library/node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
 # the Debian security fixes released after the pinned digest, which the image scan reports otherwise
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
   && rm -rf /var/lib/apt/lists/*
