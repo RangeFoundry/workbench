@@ -28,14 +28,14 @@ const appManifest = (basePath: string): Plugin => ({
   },
 })
 
-/** Fails a client output that holds a WebAssembly or ONNX file other than the served model files copied from public/models/ and sql.js's file, which only a ChamberSim Reloaded database read loads: a bundled one would join the script output the offline layer precaches. */
+/** Fails a client output that holds a WebAssembly or ONNX file other than the served model files copied from public/models/ and the lazily loaded runtimes of sql.js and onnxruntime-web: a bundled one would join the script output the offline layer precaches. */
 const noModelFiles: Plugin = {
   name: 'no-model-files',
   applyToEnvironment: (environment) => environment.name === 'client',
   writeBundle({ dir }) {
     const served = (file: string) =>
       (file.startsWith('models/') && existsSync(path.join(import.meta.dirname, 'public', file))) ||
-      /^assets\/sql-wasm-browser-[\w-]+\.wasm$/.test(file)
+      /^assets\/(sql-wasm-browser|ort-wasm-simd-threaded)-[\w-]+\.wasm$/.test(file)
     const found = dir ? globSync('**/*', { cwd: dir }).filter((f) => isModelFile(f) && !served(f)) : []
     if (found.length) this.error(`the client output holds ${found.join(', ')}`)
   },
@@ -48,7 +48,7 @@ const uiDist = path.join(import.meta.dirname, '../../packages/ui/dist')
 const prerenderPath = (page: string, base: string) =>
   base && (page === base || page.startsWith(`${base}/`)) ? `${base}${page}` : page
 
-/** The ONNX Runtime Web build that loads its WASM files from `wasmPaths`; the package's default build makes the bundler emit them (src/lib/onnx-model.ts). */
+/** The ONNX Runtime Web build that loads its WASM files from `wasmPaths`, which `src/lib/onnx-model.ts` supplies through Vite `?url` imports. */
 const onnxWasm = 'node_modules/onnxruntime-web/dist/ort.wasm.min.mjs'
 
 export default defineConfig(({ command }) => {

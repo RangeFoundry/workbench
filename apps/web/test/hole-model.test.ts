@@ -8,12 +8,17 @@ import { wasmSettings } from '../src/lib/onnx-model.ts'
 
 const site = new URL('../public/', import.meta.url)
 
-it('the hole model manifest parses and names the size and SHA-256 of the file its url serves under the base path', () => {
+it('the hole model manifest parses and names the size, SHA-256 and runtime version of the files the app serves', () => {
   const manifest = modelManifest.parse(JSON.parse(readFileSync(new URL('models/hole-model-0.1.0.json', site), 'utf8')))
   expect(manifest.file.url).toBe('models/hole-model-0.1.0.onnx')
   const file = readFileSync(new URL(manifest.file.url, site))
   expect(file.byteLength).toBe(manifest.file.bytes)
   expect(createHash('sha256').update(file).digest('hex')).toBe(manifest.file.sha256)
+  const { dependencies } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+    dependencies: Record<string, string>
+  }
+  expect(manifest.runtime.package).toBe('onnxruntime-web')
+  expect(manifest.runtime.version).toBe(dependencies['onnxruntime-web'])
 })
 
 const root = 'https://rangefoundry.github.io/workbench/next/'
@@ -29,7 +34,7 @@ const manifest = {
     sha256: 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
     bytes: 3,
   },
-  runtime: { package: 'onnxruntime-web', version: '1.31.1', wasmPaths: 'models/ort/', opset: 17 },
+  runtime: { package: 'onnxruntime-web', version: '1.31.1', opset: 17 },
   input: { holePx: 16, channels: 'rgb', range: [0, 1], sizeMultiple: 16 },
   output: { stride: 2, channels: 1, threshold: 0.35, sure: 0.6 },
   license: {
@@ -70,16 +75,16 @@ const files =
 
 function load(serve: Serve, open: ModelLoad['open'] = async () => run, signal = new AbortController().signal) {
   const fetched: string[] = []
-  const opened: string[] = []
+  const opened: number[] = []
   const reported: unknown[] = []
   const loader: ModelLoad = {
     fetch: (url, s) => {
       fetched.push(url.href)
       return serve(url.href, s)
     },
-    open: (model, wasmPaths) => {
-      opened.push(wasmPaths)
-      return open(model, wasmPaths)
+    open: (model) => {
+      opened.push(model.byteLength)
+      return open(model)
     },
     signal,
     report: (error) => reported.push(error),
@@ -117,12 +122,12 @@ describe('servedDetector', () => {
   it.each([
     ['', 'https://example.org/'],
     ['/workbench/next', 'https://rangefoundry.github.io/workbench/next/'],
-  ])('with base path "%s" loads the manifest, the model and the runtime under %s', async (base, at) => {
+  ])('with base path "%s" loads the manifest and the model under %s', async (base, at) => {
     const { loader, fetched, opened } = load(files(at, 'abc'))
     const { detector, fellBack } = await servedDetector(editionRoot(base, new URL(at).origin), loader)
     expect(fellBack).toBe(false)
     expect(fetched).toEqual([`${at}models/hole-model-0.1.0.json`, `${at}models/hole-model-0.1.0.onnx`])
-    expect(opened).toEqual([`${at}models/ort/`])
+    expect(opened).toEqual([3])
     expect((await detector.propose(request)).proposals).toMatchObject([{ x: 10.5, y: 10.5, confidence: 1 }])
   })
 
@@ -204,10 +209,10 @@ describe('servedDetector', () => {
 })
 
 describe('wasmSettings', () => {
-  it('runs the runtime on one thread from the given folder', () => {
-    expect(wasmSettings('http://localhost:4000/models/ort/')).toEqual({
-      wasmPaths: 'http://localhost:4000/models/ort/',
-      numThreads: 1,
-    })
+  it('runs the runtime on one thread from the bundled asset URLs', () => {
+    const settings = wasmSettings()
+    expect(settings.numThreads).toBe(1)
+    expect(settings.wasmPaths.mjs).toMatch(/ort-wasm-simd-threaded\.mjs$/)
+    expect(settings.wasmPaths.wasm).toMatch(/ort-wasm-simd-threaded\.wasm$/)
   })
 })

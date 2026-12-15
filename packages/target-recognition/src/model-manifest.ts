@@ -10,8 +10,8 @@ export type ModelManifest = {
   version: string
   /** The model file: `url` a path relative to the base path of the app edition that serves the manifest, `bytes` and `sha256` checked after the download. */
   file: { name: string; url: string; sha256: string; bytes: number }
-  /** The npm runtime package and the exact version the app pins, `wasmPaths` the folder it loads its WASM files from (relative like `url`), and the ONNX opset. */
-  runtime: { package: string; version: string; wasmPaths: string; opset: number }
+  /** The npm runtime package, the exact version the app pins, and the ONNX opset. */
+  runtime: { package: string; version: string; opset: number }
   /** `holePx` the working hole diameter in px, `range` the pixel values' minimum and maximum, `sizeMultiple` what width and height are padded to. */
   input: { holePx: number; channels: 'rgb' | 'bgr'; range: [number, number]; sizeMultiple: number }
   /** `stride` input px per heatmap cell; `threshold` (set on the validation split) drops lower peaks, a peak at `sure` or above maps to the sure confidence tier. */
@@ -35,7 +35,6 @@ const positiveInt = z.number().int().positive()
 const slug = z.string().regex(/^[a-z][a-z0-9-]*$/)
 // no scheme, leading slash or `..`, so each edition loads its own copy under its base path
 const relativeFile = z.string().regex(/^([\w-]+(\.[\w-]+)*\/)*[\w-]+(\.[\w-]+)*$/)
-const relativeFolder = z.string().regex(/^([\w-]+(\.[\w-]+)*\/)+$/)
 
 const scores = z
   .strictObject({
@@ -69,7 +68,6 @@ const shape = z.strictObject({
   runtime: z.strictObject({
     package: text,
     version: z.string().regex(/^\d+\.\d+\.\d+$/),
-    wasmPaths: relativeFolder,
     opset: positiveInt,
   }),
   input: z.strictObject({

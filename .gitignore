@@ -10,10 +10,9 @@ visual-check-out
 .schemathesis/
 /pages/
 /apps/web/public/api/
-# agent skills and setup state, installed per checkout, except the committed mantine-form skill
+# agent skills and setup state, installed per checkout
 /.agents/skills/
-/.claude/skills/*
-!/.claude/skills/mantine-form/
+/.claude/skills/
 /.benchkeeper/
 coverage
 packages/ui/src/locales/*.json

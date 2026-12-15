@@ -283,3 +283,27 @@ it('the built worker waits without a legacy cache until the New version dialog s
   await dispatch('message', { data: { type: 'SKIP_WAITING' } })
   expect(worker.state).toBe('activated')
 })
+
+it('the built worker stores models and ONNX WebAssembly in the models cache, and other assets including sql.js in the assets cache', async () => {
+  const { listeners, opened } = await runWorker()
+  const fetchCache = async (url: string) => {
+    opened.length = 0
+    const waits: Promise<unknown>[] = []
+    for (const listener of listeners.fetch ?? [])
+      listener({
+        request: new Request(url),
+        respondWith: (p: Promise<unknown>) => {
+          waits.push(p)
+        },
+        waitUntil: (p: Promise<unknown>) => {
+          waits.push(p)
+        },
+      })
+    await Promise.all(waits)
+    return [...new Set(opened)]
+  }
+  expect(await fetchCache(`${scope}models/hole-model-0.1.0.onnx`)).toEqual(['rangefoundry-workbench-models'])
+  expect(await fetchCache(`${scope}assets/ort-wasm-simd-threaded-abc.wasm`)).toEqual(['rangefoundry-workbench-models'])
+  expect(await fetchCache(`${scope}assets/ort-wasm-simd-threaded-abc.mjs`)).toEqual(['rangefoundry-workbench-assets'])
+  expect(await fetchCache(`${scope}assets/sql-wasm-browser-abc.wasm`)).toEqual(['rangefoundry-workbench-assets'])
+})

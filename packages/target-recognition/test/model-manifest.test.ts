@@ -68,13 +68,6 @@ const rejected: [string, object, object][] = [
     withFile({ url }),
     { code: 'invalid_format', format: 'regex', path: ['file', 'url'] },
   ]),
-  ...['/models/ort/', 'https://example.org/ort/', 'models/../ort/', 'models/ort'].map(
-    (wasmPaths): [string, object, object] => [
-      `${wasmPaths} as the WASM folder`,
-      { ...example, runtime: { ...example.runtime, wasmPaths } },
-      { code: 'invalid_format', format: 'regex', path: ['runtime', 'wasmPaths'] },
-    ],
-  ),
   [
     'no model license',
     { ...example, license: licenseWithoutModel },

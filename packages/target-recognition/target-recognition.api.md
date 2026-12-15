@@ -322,7 +322,6 @@ export type ModelManifest = {
     runtime: {
         package: string;
         version: string;
-        wasmPaths: string;
         opset: number;
     };
     input: {
