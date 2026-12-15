@@ -391,6 +391,7 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 
 - Reload Swiss data sheet RS12 (EN).
 - Reload Swiss data sheet RS14 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS14/RS14-EN.pdf>
+- Reload Swiss, introduction RS14 (hints from the experts), 2022-10-18. <https://www.reload-swiss.com/en/about-us/tips-tricks/introduction-rs14>
 - Reload Swiss data sheet RS20 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS20/RS20-EN.pdf>
 - Reload Swiss data sheet RS24 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS24/RS24-EN.pdf>
 - Reload Swiss data sheet RS30 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS30/RS30-EN.pdf>
