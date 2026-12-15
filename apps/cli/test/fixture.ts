@@ -36,6 +36,23 @@ export function rootWithEstimate(cartridge: string, value: number) {
   return root
 }
 
+/** A new records root whose `load-tables.json` lists `table` with a `pressureExclusion`. */
+export function rootExcludingPressures(table: string) {
+  const root = mkdtempSync(join(tmpdir(), 'cli-tables-'))
+  writeFileSync(
+    join(root, 'load-tables.json'),
+    JSON.stringify({
+      [table]: {
+        manufacturer: 'hodgdon',
+        title: 'A table whose pressures sit below independent measurements',
+        retrieved: '2026-01-01',
+        pressureExclusion: 'printed below independent measurements of the same loads',
+      },
+    }),
+  )
+  return root
+}
+
 /** A row of the synthetic set: the printed values are the model's, moved by `velocity` and `pressure`. */
 export interface Spec {
   cartridge: string

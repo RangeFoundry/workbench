@@ -7,6 +7,7 @@ import type {
   Cartridge,
   CatalogueCase,
   CatalogueCaseCapacity,
+  LoadTables,
   Powder,
   PublishedLoads,
 } from '@rangefoundry/schema'
@@ -30,6 +31,8 @@ export interface Records {
   constants?: RefitConstants | undefined
   /** A free run laid over each load built from these records; none for the published model. */
   freeRun?: FreeRun | undefined
+  /** The row files whose `load-tables.json` entry has a `pressureExclusion`: no fit takes their printed pressures. */
+  pressureExcluded?: ReadonlySet<string> | undefined
 }
 
 const byId = <T extends { id: string }>(list: T[]) => new Map(list.map((r) => [r.id, r]))
@@ -61,7 +64,9 @@ const catalogBundle = (): Bundle =>
 export const fullRoot = (roots: readonly string[]) => roots[0] !== undefined && holdsEveryKind(roots[0])
 
 /** Reads the records of `roots` as one set: a first root with every kind directory replaces the catalog bundle, other roots add their records to it, and without roots the bundle alone; a `NoInputError` for a root that is not a folder, a `DataError` for a record file that is not JSON. */
-export function readBundle(roots: readonly string[]): Pick<ReadRecordsResult, 'bundle' | 'errors' | 'publishedLoads'> {
+export function readBundle(
+  roots: readonly string[],
+): Pick<ReadRecordsResult, 'bundle' | 'errors' | 'publishedLoads' | 'loadTables'> {
   for (const [i, root] of roots.entries())
     if (!statSync(root, { throwIfNoEntry: false })?.isDirectory())
       // NOSONAR: the path is the argument the user gave
@@ -78,9 +83,15 @@ export function readBundle(roots: readonly string[]): Pick<ReadRecordsResult, 'b
   return read
 }
 
+/** The row files of `loadTables` whose entry has a `pressureExclusion`; undefined for none. */
+function pressureExcludedOf(loadTables: LoadTables | undefined): ReadonlySet<string> | undefined {
+  const files = Object.entries(loadTables ?? {}).flatMap(([file, t]) => (t.pressureExclusion ? [file] : []))
+  return files.length > 0 ? new Set(files) : undefined
+}
+
 /** The records of {@link readBundle} by id. */
 export function loadRecords(roots: readonly string[]): Records {
-  const { bundle, errors, publishedLoads } = readBundle(roots)
+  const { bundle, errors, publishedLoads, loadTables } = readBundle(roots)
   const cartridges = byId(bundle.cartridges)
   const capacitiesOf = new Map<string, CatalogueCaseCapacity[]>()
   for (const c of bundle.capacities) {
@@ -104,5 +115,6 @@ export function loadRecords(roots: readonly string[]): Records {
     cases,
     published: publishedLoads,
     issues: errors.length,
+    pressureExcluded: pressureExcludedOf(loadTables),
   }
 }

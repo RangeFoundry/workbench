@@ -608,16 +608,22 @@ interface PowdersFitOptions {
   threads?: FitThreads | undefined
 }
 
-/** The burn coefficient of each powder with interior parameters the rows name, fitted under `model` to its training rows that model can run, velocities corrected to the muzzle; `velocitySigma` is a fraction of the velocity; `exponent` `family` fits each at the pressure exponent its family chooses; with `pressureSigma`, a fraction of the pressure, the printed pressures over the factor of their key of `pressureFactor` (default the basis) join a second fit; `energy` `prior` takes each powder's energy from its prior impetus, `family` fits it under the prior of {@link familyEnergyPriors}, `published` under that of {@link publishedEnergyPriors}. */
+/** The burn coefficient of each powder with interior parameters the rows name, fitted under `model` to its training rows that model can run, velocities corrected to the muzzle; `velocitySigma` is a fraction of the velocity; `exponent` `family` fits each at the pressure exponent its family chooses; with `pressureSigma`, a fraction of the pressure, the printed pressures over the factor of their key of `pressureFactor` (default the basis) join a second fit, none from a table of `records.pressureExcluded`; `energy` `prior` takes each powder's energy from its prior impetus, `family` fits it under the prior of {@link familyEnergyPriors}, `published` under that of {@link publishedEnergyPriors}. */
 export function fitPowders(
   rows: readonly Row[],
   records: Records,
   model: InteriorModel,
   options: PowdersFitOptions,
 ): PowdersFit {
+  const excluded = records.pressureExcluded
+  const fitted = excluded
+    ? rows.map((r) =>
+        r.table !== undefined && excluded.has(r.table) ? { ...r, pressure: undefined, pressureBasis: undefined } : r,
+      )
+    : rows
   return options.energy === 'prior'
-    ? fitWithPrior(rows, records, model, options)
-    : fitAtRecordEnergy(rows, records, model, options)
+    ? fitWithPrior(fitted, records, model, options)
+    : fitAtRecordEnergy(fitted, records, model, options)
 }
 
 /** The fits of the powders of `ids` at the exponent the choice `family` gives their family, or at the one {@link familyExponents} chooses without it. */

@@ -109,6 +109,8 @@ export type ReadRecordsResult = {
   warnings: string[]
   /** By record file (`bullets/<id>.json`), the source record id of each provenance source, undefined for an embedded one. */
   citations: SourceIndex['citations']
+  /** The `load-tables.json` entries of every root by row file; undefined when no root has the file. */
+  loadTables?: LoadTables | undefined
 }
 
 /** The kind directories every full records root holds; `firings`, `range` and `event-types` may be missing. */
@@ -184,6 +186,7 @@ function readRoots(roots: string[], base: Bundle | undefined, dataSet = false): 
     errors: [...errors, ...checked.errors],
     warnings: checked.warnings,
     citations,
+    ...(loadTables && { loadTables }),
   }
 }
 

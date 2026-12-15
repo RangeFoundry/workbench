@@ -1025,6 +1025,7 @@ export const loadTable: z.ZodObject<{
     title: z.ZodString;
     url: z.ZodOptional<z.ZodURL>;
     retrieved: z.ZodISODate;
+    pressureExclusion: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>;
 
 // @public

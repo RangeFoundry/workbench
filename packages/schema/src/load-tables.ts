@@ -8,6 +8,13 @@ const loadTableParser = z.strictObject({
   title: source.shape.title.unwrap(),
   url: source.shape.url,
   retrieved: z.iso.date(),
+  pressureExclusion: z
+    .string()
+    .min(1)
+    .describe(
+      "Why fits leave out the table's printed pressures; its velocities still count. Absent: they join a fit that takes pressures.",
+    )
+    .optional(),
 })
 
 /**
@@ -22,6 +29,8 @@ export const loadTable: z.ZodObject<
     title: z.ZodString
     url: z.ZodOptional<z.ZodURL>
     retrieved: z.ZodISODate
+    /** Why fits leave out the table's printed pressures, its velocities still counting. */
+    pressureExclusion: z.ZodOptional<z.ZodString>
   },
   z.core.$strict
 > = loadTableParser satisfies Exact<typeof loadTable, typeof loadTableParser>

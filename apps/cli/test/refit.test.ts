@@ -18,8 +18,14 @@ const truth = {
 
 const training = ['30-br', '308-win', '30-06-spring', '6-5-creedmoor']
 
+// the rows of 30-br print the pressure of the planted truth, so the refit's pressure rows leave the planted constants where they are
+const printsPressure = (cartridge: string) =>
+  cartridge === '30-br' ? { pressure: 0, pressureBasis: 'transducer' } : {}
+
 const specs: Spec[] = [
-  ...training.flatMap((cartridge) => [2.0, 2.2, 2.4, 2.6].map((charge) => ({ cartridge, charge, velocity: 0 }))),
+  ...training.flatMap((cartridge) =>
+    [2.0, 2.2, 2.4, 2.6].map((charge) => ({ cartridge, charge, velocity: 0, ...printsPressure(cartridge) })),
+  ),
   ...training.flatMap((cartridge) =>
     [2.0, 2.2, 2.4].map((charge) => ({
       cartridge,
@@ -88,6 +94,10 @@ describe('refit', () => {
     expect(Object.keys(startPressure).toSorted()).toEqual(['handgun/lead', 'rifle/jacketed'])
     expect(Object.keys(r.powders)).toEqual(['fixture-powder-fp40'])
     expect(r.notFitted).toEqual({ 'fixture-powder-sp20': 'noUsableRow' })
+  })
+
+  it('fits the printed pressures of the training rows with the velocities', () => {
+    expect(r.pressure?.factors.transducer?.rows).toBe(4)
   })
 
   it('writes the seed and an interval around each start pressure, in the committed schema', () => {
