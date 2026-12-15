@@ -43,6 +43,12 @@ path = "packages/catalog/sets/chambersim-reloaded/**"
 SPDX-FileCopyrightText = "the ChamberSim Reloaded contributors"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
+# ChamberSim Reloaded's measured loads, unchanged, with our mapping (apps/cli/validation/chambersim-measured/README.md, NOTICE).
+[[annotations]]
+path = "apps/cli/validation/chambersim-measured/**"
+SPDX-FileCopyrightText = "the ChamberSim Reloaded contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
 # The invented test fixture records: the project's own data, under the catalog's data license.
 [[annotations]]
 path = "tooling/test-kit/records/**"

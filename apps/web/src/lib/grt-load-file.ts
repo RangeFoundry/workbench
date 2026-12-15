@@ -1,5 +1,5 @@
 /** Load files of other programs read into user records, loaded by their format's `parse` only when such a file is read. */
-import { readCsrLoad, readGrtLoad } from '@rangefoundry/importers'
+import { readCsrLoad, readCsrRecords, readGrtLoad } from '@rangefoundry/importers'
 import { type UserRecord, userRecord } from '@rangefoundry/schema'
 import { z } from 'zod'
 import { recordOf } from './candidates.ts'
@@ -33,3 +33,6 @@ export const parseGrtLoad = (text: string) => parseWith(readGrtLoad, 'GRT load f
 
 /** A ChamberSim Reloaded load file's records, each checked with the user record schema. */
 export const parseCsrLoad = (text: string) => parseWith(readCsrLoad, 'ChamberSim Reloaded load file', text)
+
+/** A ChamberSim Reloaded bullet file's or record export's records, each checked with the user record schema. */
+export const parseCsrRecords = (text: string) => parseWith(readCsrRecords, 'ChamberSim Reloaded record file', text)

@@ -22,6 +22,11 @@ format. Its set.json names the converted commit and states the attribution and t
 These records are ChamberSim Reloaded's data, not the project's; the catalog license does not
 apply to them.
 
+The files in apps/cli/validation/chambersim-measured/ are the measured loads of the same project
+database (data/measurements/ at commit 721b2d55e03eb46077e19fc033bc4a30ec683c04), unchanged, and a
+mapping of ours, all licensed under CC BY-SA 4.0 (LICENSES/CC-BY-SA-4.0.txt). Their README names
+the source and what the mapping adds.
+
 ---
 
 The hole detection model files (apps/web/public/models/hole-model-*.onnx) are licensed under

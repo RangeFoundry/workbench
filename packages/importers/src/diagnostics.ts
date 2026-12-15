@@ -191,6 +191,7 @@ export type FileDiagnostic = ReaderDiagnostic<
   | 'noRoot'
   | 'rootNotLoad'
   | 'noLoad'
+  | 'noRecords'
   | 'cfbSectorOutsideChain'
   | 'cfbTooShort'
   | 'cfbEndsBefore'

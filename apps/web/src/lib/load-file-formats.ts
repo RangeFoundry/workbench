@@ -2,6 +2,7 @@
 import { type EmbeddedFile, type UserRecord, userDataFormat } from '@rangefoundry/schema'
 import { english, type LinguiSay, type Say, type Translator } from '../i18n/translate.ts'
 import { csrLoadFormat } from './csr-load-format.ts'
+import { csrRecordsFormat } from './csr-records-format.ts'
 import { grtLoadFormat } from './grt-load-format.ts'
 import { nth } from './nth.ts'
 import { maxFileBytes, type ParsedUserFile, parseUserDataFile, tooLargeMessage } from './user-data.ts'
@@ -33,6 +34,7 @@ export const loadFileFormats: LoadFileFormat[] = [
   },
   grtLoadFormat,
   csrLoadFormat,
+  csrRecordsFormat,
 ]
 
 /** The first format of `formats` that detects `bytes`, none for a file over `maxFileBytes`. */

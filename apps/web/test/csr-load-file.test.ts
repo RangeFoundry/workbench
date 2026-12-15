@@ -167,3 +167,35 @@ it('reads ten ChamberSim Reloaded files, skips a broken one and imports the rest
   expect(done).toMatchObject({ type: 'committed', written: 0 })
   expect(h.stored()).toHaveLength(22)
 })
+
+describe('ChamberSim Reloaded bullet files and record exports', () => {
+  const bulletFile = JSON.stringify({
+    format: 'ChamberSimReloaded bullets',
+    version: 1,
+    manufacturer: 'Inventa Arms',
+    bullets: [{ pname: 'Match BT .284 162 gr', gdia: 7.21, glen: 33.4, gmass: 162 }],
+  })
+  const powderRecord = JSON.stringify({ mname: 'Testpowder Co', pname: 'TP 20', Ba: 0.61, Qex: 3900, pcd: 905 })
+  const caliberRecords = JSON.stringify([{ cipname: '7.1 x 48 Testcal', L3: 48 }])
+
+  it('are told by their content and read into valid records, and no other file is', async () => {
+    for (const [text, kinds] of [
+      [bulletFile, ['manufacturer', 'bullet']],
+      [powderRecord, ['powder']],
+      [caliberRecords, ['cartridge']],
+    ] as const) {
+      expect(loadFormatOf(bytes(text))?.name, text).toBe('ChamberSim Reloaded records')
+      const read = await readLoadFile(bytes(text))
+      if (!read.ok) throw new Error(read.reason)
+      expect(read.records.map((r) => r.kind)).toEqual(kinds)
+    }
+    for (const other of [
+      userDataText([load]),
+      JSON.stringify({ pname: 'no table' }),
+      JSON.stringify([{ name: 'other' }]),
+      '[]',
+      csrText(),
+    ])
+      expect(loadFormatOf(bytes(other))?.name, other).not.toBe('ChamberSim Reloaded records')
+  })
+})

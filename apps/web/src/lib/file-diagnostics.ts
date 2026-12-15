@@ -63,6 +63,7 @@ const fileMessages: Record<FileDiagnostic['code'], Message> = {
   noRoot: msg('no root element'),
   rootNotLoad: msg('The root element is not {root}.'),
   noLoad: msg('The file holds no load.'),
+  noRecords: msg('The file holds no ChamberSim Reloaded record.'),
   cfbSectorOutsideChain: msg('not an XLS workbook: sector index {index} lies outside its chain of {length}'),
   cfbTooShort: msg('not an XLS workbook: the file is shorter than its 512-byte header'),
   cfbEndsBefore: msg('not an XLS workbook: the file ends before byte {byte}'),
