@@ -629,7 +629,7 @@ export function fitPowders(
     options.energy === 'prior'
       ? fitWithPrior(fitted, records, model, options)
       : fitAtRecordEnergy(fitted, records, model, options)
-  // a count of 0 shows a flagged key that matches no row's table
+  // a count of 0 shows a flagged key that matches no row's table, or a table without training pressures
   const excluded = Object.fromEntries([...dropped].toSorted(([a], [b]) => compareKeys(a, b)))
   return fit.pressure && dropped.size > 0 ? { ...fit, pressure: { ...fit.pressure, excluded } } : fit
 }

@@ -141,7 +141,7 @@ const pressureFit = z
       .record(z.string(), count)
       .optional()
       .describe(
-        'Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table no row names. Without such a table it is left out.',
+        'Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table without a training row that printed a pressure, as for a key no row names. Without such a table it is left out.',
       ),
   })
   .optional()
