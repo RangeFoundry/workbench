@@ -142,6 +142,7 @@ test('Export all writes the stored records and photo as the golden file, which I
   })
 
   // Open on the same file in a browser with a record it lacks: Replace all leaves the browser holding the file alone
+  await dialog.getByRole('button', { name: 'Close' }).last().click()
   const extra = { ...firearm, id: '0c1d2e3f-4a5b-4c6d-8e7f-8a9b0c1d2e3f', name: 'Extra' }
   await putRecords(fresh, [extra])
   await (await barButton(fresh, 'File')).click()
