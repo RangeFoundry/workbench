@@ -1,6 +1,5 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
-import { english } from '../src/i18n/translate.ts'
 import { commitImport, readImport } from '../src/lib/data-files.ts'
 import { type ImportReply, importWorker } from '../src/lib/import-entry.ts'
 import { userDataText } from '../src/lib/user-data.ts'
@@ -29,9 +28,7 @@ it('a data file import leaves a valid record out where an invalid record has its
   const io = { noteStorage: () => {}, refs: async () => undefined }
   const report = await commitImport(preview, { replace: false, changed: true }, io)
   expect(report.added + report.replaced).toBe(0)
-  expect(report.said(english).held).toBe(
-    '1 record not imported because an invalid browser record has its id: Valid design. Download it raw and delete it under Open, Invalid records, then import again.',
-  )
+  expect(report.blocked.map((r) => r.id)).toEqual([valid.id])
   expect(await storedRaw()).toEqual({ records: [], invalid: [asInvalid] })
 })
 

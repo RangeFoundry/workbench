@@ -6,7 +6,14 @@ import { english } from '../src/i18n/translate.ts'
 import { commitImport, exportNotes, type ImportChoice, type ImportFile, readImport } from '../src/lib/data-files.ts'
 import { exportAllText, validRecords } from '../src/lib/user-data.ts'
 import type { Worded } from '../src/lib/wording.ts'
-import { putPhoto, putRecords, storedPhoto, storedPhotoKeys, storedRecords } from '../src/platform/user-store.ts'
+import {
+  putInvalid,
+  putPhoto,
+  putRecords,
+  storedPhoto,
+  storedPhotoKeys,
+  storedRecords,
+} from '../src/platform/user-store.ts'
 import { deleteUserDb } from './user-db-reset.ts'
 
 const saved = '2026-10-13T10:00:00.000Z'
@@ -55,13 +62,8 @@ const ids = async () => (await storedRecords()).records.map((r) => r.id).sort()
 it('stores two files and reports their records once', async () => {
   const { io, report } = await run([file('one.json', [a]), file('two.json', [b], [bad])])
   expect(io.onStored).toHaveBeenCalledOnce()
-  expect(report.said(english)).toEqual({
-    summary: '2 records added, 0 replaced, 0 already in this browser, 0 deleted, 0 files skipped.',
-    invalid: '1 invalid record restored.',
-    held: '',
-    kept: '',
-  })
-  expect(report.taken).toEqual({ bullet: 2 })
+  expect(report).toMatchObject({ added: 2, replaced: 0, equal: 0, deleted: 0, kept: [], taken: { bullet: 2 } })
+  expect(report.invalid).toEqual({ added: 1, kept: 0, unstorable: 0 })
 })
 
 it('writes nothing until the preview is imported, and counts each kind against the browser', async () => {
@@ -69,7 +71,6 @@ it('writes nothing until the preview is imported, and counts each kind against t
   const preview = await readImport([file('all.json', [a, b, c])])
   expect(await ids()).toEqual([b.id, a.id].sort())
   expect(preview.kinds).toEqual({ bullet: { file: 3, added: 1, equal: 1, changed: 1, blocked: 0 } })
-  expect(preview.changed).toEqual([b.id])
 })
 
 it('skips a file that cannot be read with its reason and imports the others', async () => {
@@ -90,13 +91,9 @@ it('merge keeps the browser copies that differ unless asked to replace them', as
     [bad, { name: 'no id' }],
   )
   const kept = await run([again])
-  expect(kept.report.said(english)).toEqual({
-    summary: '0 records added, 0 replaced, 0 already in this browser, 0 deleted, 0 files skipped.',
-    invalid:
-      '0 invalid records restored, 1 left out because a browser record has their id, 1 left out without a text id.',
-    held: '',
-    kept: '2 browser records kept as they were, the file has other content for them: A, B.',
-  })
+  expect(kept.report).toMatchObject({ added: 0, replaced: 0, equal: 0 })
+  expect(kept.report.kept.map((r) => r.name)).toEqual(['A', 'B'])
+  expect(kept.report.invalid).toEqual({ added: 0, kept: 1, unstorable: 1 })
   expect((await storedRecords()).records.map((r) => r.name).sort()).toEqual(['A', 'B'])
 
   const replaced = await run([again], { replace: false, changed: true })
@@ -108,12 +105,8 @@ it('imports a record once: equal again adds nothing, a repeated id with other co
   await run([file('one.json', [a])])
   const { preview, report } = await run([file('one.json', [a]), file('two.json', [{ ...c, id: a.id, name: 'C' }])])
   expect(preview.records).toHaveLength(1)
-  expect(report.said(english).summary).toBe(
-    '0 records added, 0 replaced, 1 already in this browser, 0 deleted, 0 files skipped.',
-  )
-  expect(report.said(english).held).toBe(
-    '1 record left out because an earlier file of this import has its id with other content: C.',
-  )
+  expect(report).toMatchObject({ added: 0, equal: 1 })
+  expect(report.repeated.map((r) => r.name)).toEqual(['C'])
 })
 
 it('notes the records that refer to what the browser lacks, once every file is stored', async () => {
@@ -193,9 +186,30 @@ describe('a file with photos', () => {
     const report = await commitImport(preview, { replace: true }, io, ['shown'])
     expect(await ids()).toEqual([s1.id, b.id].sort())
     expect((await storedPhotoKeys()).sort()).toEqual(['p1', 'shown'])
-    expect(report.said(english).summary).toBe(
-      '2 records added, 0 replaced, 0 already in this browser, 3 deleted, 0 files skipped.',
-    )
+    expect(report).toMatchObject({ added: 2, deleted: 3 })
+  })
+
+  it('Replace all keeps the photo of an invalid sheet the file brings back', async () => {
+    const badSheet = { ...s2, data: { photo: 'p2', groups: 'not a list' } }
+    await putInvalid([badSheet])
+    await putPhoto('p2', new Blob(['old']))
+    const exported = exportAllText([b], [], validRecords([badSheet]).invalid)
+    if (!exported.ok) throw new Error(exported.reason)
+    const bytes = new TextEncoder().encode(exported.text)
+    const preview = await readImport([{ name: 'bad.json', read: async () => bytes }])
+    expect(preview.gone.photos).toBe(0)
+    await commitImport(preview, { replace: true }, { noteStorage: vi.fn(), refs: noRefs })
+    expect(await storedPhotoKeys()).toEqual(['p2'])
+  })
+
+  it('Merge that replaces a sheet drops its old photo, but never the one the page shows', async () => {
+    await putRecords([s1, s2])
+    await putPhoto('p1', new Blob(['one']))
+    await putPhoto('p2', new Blob(['two']))
+    const moved = [sheet(s1.id, 'n1'), sheet(s2.id, 'n2')]
+    const preview = await readImport([withPhotos('new.json', moved, [photo('n1'), photo('n2')])])
+    await commitImport(preview, { replace: false, changed: true }, { noteStorage: vi.fn(), refs: noRefs }, ['p2'])
+    expect((await storedPhotoKeys()).sort()).toEqual(['n1', 'n2', 'p2'])
   })
 
   it('Replace all deletes nothing when the store fills up', async () => {

@@ -2462,8 +2462,12 @@
   "Records of the files by kind": "Datensätze der Dateien nach Art",
   "Records taken by kind": "Übernommene Datensätze nach Art",
   "Replace all": "Alles ersetzen",
-  "Replace all deletes {records} records and {photos} photos of this browser that the files do not hold, and writes the {count} records of the files over the browser copies. This cannot be undone.": "Alles ersetzen löscht {records} Datensätze und {photos} Fotos dieses Browsers, die nicht in den Dateien sind, und schreibt die {count} Datensätze der Dateien über die Browserkopien. Das lässt sich nicht rückgängig machen.",
   "Replace all…": "Alles ersetzen…",
   "Taken": "Übernommen",
-  "This browser keeps only what the files hold: deletes {records} records and {photos} photos that are not in them.": "Dieser Browser behält nur, was die Dateien enthalten: löscht {records} Datensätze und {photos} Fotos, die nicht darin sind."
+  "Replace all deletes {records} and {photos} of this browser that the files do not hold, and writes the files over the browser copies. This cannot be undone.": "Alles ersetzen löscht {records} und {photos} dieses Browsers, die nicht in den Dateien sind, und schreibt die Dateien über die Browserkopien. Das lässt sich nicht rückgängig machen.",
+  "This browser keeps only what the files hold: deletes {records} and {photos} that are not in them.": "Dieser Browser behält nur, was die Dateien enthalten: löscht {records} und {photos}, die nicht darin sind.",
+  "{count} photo|{count} photos": {
+    "one": "{count} Foto",
+    "other": "{count} Fotos"
+  }
 }

@@ -21,15 +21,8 @@ export async function storedPhotoIds() {
 }
 
 /** Each only where no record has its id, so a valid record is never overwritten. */
-export async function putInvalid(raw: unknown[]) {
-  const n = { added: 0, kept: 0, unstorable: 0 }
-  for (const r of raw) {
-    if (typeof (r as { id?: unknown } | null)?.id !== 'string') n.unstorable++
-    else if (await putRecordIfAbsent(r as UserRecord)) n.added++
-    else n.kept++
-  }
-  return n
-}
+export const putInvalid = (raw: unknown[]) =>
+  writeImport({ put: [], files: [], photoOwners: [], invalid: raw, dropPhotos: [] })
 
 /** The stored record `id` as written, unvalidated; undefined when absent. */
 export const storedRecord = async (id: string) => (await (await database()).records.get(id)) as UserRecord | undefined
@@ -160,12 +153,13 @@ export interface ImportWrite {
   replace?: { keepPhotos: string[] } | undefined
 }
 
-const textId = (r: unknown) => {
+/** The `id` of a stored or imported value when it is text. */
+export const textId = (r: unknown) => {
   const id = (r as { id?: unknown } | null)?.id
   return typeof id === 'string' ? id : undefined
 }
 
-/** All or none in one transaction, so a full store or a closed tab never leaves a half-replaced browser; the counts of the invalid entries as `putInvalid` gives them. */
+/** All or none in one transaction, so a full store or a closed tab never leaves a half-replaced browser; the counts of the invalid entries: stored, left out for an id a record has, without a text id. */
 export async function writeImport(w: ImportWrite) {
   const wanted = new Set(photoIds(w.photoOwners))
   const photos = w.files.filter((f) => wanted.has(f.id))

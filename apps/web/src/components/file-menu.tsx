@@ -39,7 +39,7 @@ import { download } from '../lib/download.ts'
 import { errorText } from '../lib/error-text.ts'
 import { pickFiles, readHandleText, saveAs, saveToFolder, tableFormats, writeHandleText } from '../lib/file-access.ts'
 import { installNoticeDue } from '../lib/install-notice.ts'
-import { loadFileFormats, type Noted, notedOf, readLoadFile, readNote } from '../lib/load-file-formats.ts'
+import { loadFileFormats, loadFormatOf, type Noted, notedOf, readLoadFile, readNote } from '../lib/load-file-formats.ts'
 import { shownManufacturerRefs } from '../lib/manufacturers.ts'
 import { backQuietly, guardNavigation, guardPop } from '../lib/navigation-guard.ts'
 import { newId } from '../lib/new-id.ts'
@@ -482,11 +482,12 @@ async function writeRecordFile(o: {
   return saveAs(text, recordFileName(name), ready)
 }
 
-/** The file of Open: its one record of `kind`, `collection` when it holds more than that record and what it carries (Import takes it), or the message that says why not. */
+/** The file of Open: its one record of `kind`, `collection` for a data file that holds more than that record and what it carries (Import takes it), or the message that says why not. */
 async function readOpened<K extends UserRecordKind>(file: File, kind: K) {
   const text = await read(file)
+  const bytes = text === undefined ? undefined : new TextEncoder().encode(text)
   const parsed: ParsedUserFile =
-    text === undefined ? { ok: false, reason: tooLargeMessage } : await readLoadFile(new TextEncoder().encode(text))
+    bytes === undefined ? { ok: false, reason: tooLargeMessage } : await readLoadFile(bytes)
   if (!parsed.ok) {
     const { reason } = parsed
     const problem: Said = ({ t, ...tr }) =>
@@ -502,8 +503,10 @@ async function readOpened<K extends UserRecordKind>(file: File, kind: K) {
     ? new Set([only, ...linkedRecordsOf(only, parsed.records), ...makerRecordsOf(only, parsed.records)])
     : undefined
   const more = parsed.records.some((r) => !carried?.has(r)) || (parsed.invalid?.length ?? 0) > 0
-  if (mine.length > 1 || more) return { collection: true as const }
-  if (!only) {
+  // another program's load file keeps opening its one record of the page
+  const data = bytes !== undefined && loadFormatOf(bytes) === loadFileFormats[0]
+  if (data && (mine.length > 1 || more)) return { collection: true as const }
+  if (!only || mine.length !== 1) {
     const problem: Said = ({ t }) =>
       t('{file} holds {count} {kind}; Open takes a file with one, Import takes collections.', {
         file: file.name,
@@ -939,6 +942,8 @@ function FileMenuOf<K extends UserRecordKind>({
   /** The data files of an import, read and planned, until the user imports or cancels; then the report. */
   const [preview, setPreview] = useState<ImportPreview>()
   const [importing, setImporting] = useState(false)
+  /** Why the last Import or Replace all of the preview wrote nothing, shown in its dialog. */
+  const [importFailure, setImportFailure] = useState<Said>()
   const [report, setReport] = useState<Report>()
   const [tables, setTables] = useState<TablesEntry>()
   const openButton = useRef<HTMLButtonElement>(null)
@@ -1499,27 +1504,34 @@ function FileMenuOf<K extends UserRecordKind>({
 
   // a plain import() like the Import entry's: the data file import runs only after a pick or a paste
   async function importTexts(files: ImportFile[]) {
+    setImportFailure(undefined)
     setPreview(await (await import('../lib/data-files.ts')).readImport(files, pagePhotos()))
   }
 
   /** Writes the previewed files; Replace all offers Export all first and asks with the counts of what it deletes. */
   async function commitPreview(choice: ImportChoice) {
     if (!preview) return
-    if (choice.replace) {
-      // Skip export (or Escape) goes on to the question, where Cancel keeps everything
-      if (
-        (await confirmDialog({
-          title: t('Export all records of this browser to a file before replacing them?'),
-          confirmLabel: t('Export first'),
-          cancelLabel: t('Skip export'),
-        })) &&
-        !(await exportAll())
-      )
-        return setMessage(plain(msg('Not replaced: the export was not saved.')))
-      if (!(await ask(replaceAllQuestion(preview, tr), t('Replace all')))) return
-    }
-    setImporting(true)
+    setImportFailure(undefined)
     try {
+      if (choice.replace) {
+        // Skip export (or Escape) goes on to the question, where Cancel keeps everything
+        if (
+          preview.stored > 0 &&
+          (await confirmDialog({
+            title: t('Export all records of this browser to a file before replacing them?'),
+            confirmLabel: t('Export first'),
+            cancelLabel: t('Skip export'),
+          })) &&
+          !(await exportAll())
+        )
+          return setImportFailure(
+            () =>
+              ({ t }: Shown) =>
+                t('Not replaced: the export was not saved.'),
+          )
+        if (!(await ask(replaceAllQuestion(preview, tr), t('Replace all')))) return
+      }
+      setImporting(true)
       const written = await (await import('../lib/data-files.ts')).commitImport(
         preview,
         choice,
@@ -1528,7 +1540,14 @@ function FileMenuOf<K extends UserRecordKind>({
       )
       setPreview(undefined)
       setReport(written)
-      if (choice.replace && id.current && !preview.records.some((r) => r.id === id.current)) unsavedNow()
+      const gone = choice.replace && !preview.records.some((r) => r.id === id.current)
+      if (gone && saved?.file.endsWith(' (browser)')) unsavedNow()
+    } catch (e) {
+      setImportFailure(
+        () =>
+          ({ t }: Shown) =>
+            t('Import failed: {error}', { error: storeErrorText(e, t) }),
+      )
     } finally {
       setImporting(false)
     }
@@ -1707,10 +1726,12 @@ function FileMenuOf<K extends UserRecordKind>({
         report={report}
         kindNames={kindNames}
         busy={importing}
-        onImport={(choice) => act(msg('Import failed: {error}'), () => commitPreview(choice))()}
+        failure={shownLine(importFailure, { ...tr, i18n })}
+        onImport={(choice) => void commitPreview(choice)}
         onClose={() => {
           setPreview(undefined)
           setReport(undefined)
+          setImportFailure(undefined)
         }}
       />
       <AppModal

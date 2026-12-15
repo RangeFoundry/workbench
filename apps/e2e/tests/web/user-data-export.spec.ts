@@ -147,14 +147,14 @@ test('Export all writes the stored records and photo as the golden file, which I
   await (await barButton(fresh, 'File')).click()
   await fresh.getByRole('menuitem', { name: 'Open file…' }).click()
   await dialog.getByRole('radio', { name: /^Replace all/ }).check()
-  await expect(dialog.getByText(/deletes 1 records and 0 photos/)).toBeVisible()
+  await expect(dialog.getByText(/deletes 1 record and 0 photos/)).toBeVisible()
   await dialog.getByRole('button', { name: 'Replace all…' }).click()
   await fresh
     .getByRole('dialog', { name: 'Export all records of this browser to a file before replacing them?' })
     .getByRole('button', { name: 'Skip export' })
     .click()
   await fresh
-    .getByRole('dialog', { name: /^Replace all deletes 1 records and 0 photos/ })
+    .getByRole('dialog', { name: /^Replace all deletes 1 record and 0 photos/ })
     .getByRole('button', { name: 'Replace all' })
     .click()
   await expect(dialog.getByText(/1 deleted/)).toBeVisible()

@@ -1,6 +1,6 @@
 /** The data file import (read, preview, write) and Export all of the File menu, which loads them on use (`file-menu.tsx`). */
 import type { EmbeddedFile, UserRecord, UserRecordKind } from '@rangefoundry/schema'
-import { storedPhotoKeys, storedRecords, writeImport } from '@/platform/user-store.ts'
+import { rawPhotoId, storedPhotoKeys, storedRecords, textId, writeImport } from '@/platform/user-store.ts'
 import type { Translator } from '../i18n/translate.ts'
 import { errorText } from './error-text.ts'
 import { type FileNote, parseFiles } from './load-file-formats.ts'
@@ -26,8 +26,8 @@ export interface ImportPreview {
   /** Records left out: an earlier file of the import has their id with other content. */
   repeated: UserRecord[]
   kinds: Partial<Record<UserRecordKind, KindCount>>
-  /** The ids of the browser records with other content, which Merge keeps unless the user replaces them. */
-  changed: string[]
+  /** How many records, valid or not, the browser holds. */
+  stored: number
   /** What Replace all deletes: browser records (valid or not) whose id no record or entry of the files has, and photos no record of the files or the page keeps. */
   gone: { records: number; photos: number }
 }
@@ -115,10 +115,24 @@ function reportSaid(report: ImportReport, { t, tn }: Translator) {
 /** A file to import: its name and its bytes, read when its turn comes (undefined when it is too large). */
 export type ImportFile = { name: string; read: () => Promise<Uint8Array | undefined> }
 
-const textId = (r: unknown) => {
-  const id = (r as { id?: unknown } | null)?.id
-  return typeof id === 'string' ? id : undefined
+type Stored = Awaited<ReturnType<typeof storedRecords>>
+
+/** The browser records, valid or not, that Replace all deletes or swaps for an invalid entry of the files. */
+function goneIds({ records: valid, invalid: held }: Stored, records: UserRecord[], invalid: unknown[]) {
+  const ids = new Set(records.map((r) => r.id))
+  const raw = new Set(invalid.map(textId))
+  return [
+    ...valid.filter((r) => !ids.has(r.id)),
+    ...held.filter((i) => i.id === undefined || (!ids.has(i.id) && !raw.has(i.id))),
+  ].length
 }
+
+/** The photos Replace all keeps: those the files' records and invalid entries point at, and the page's. */
+const keptPhotos = (records: UserRecord[], invalid: unknown[], page: string[]) => [
+  ...photoIds(records),
+  ...invalid.flatMap((i) => rawPhotoId(i) ?? []),
+  ...page,
+]
 
 function kindCounts(records: UserRecord[], plan: ReturnType<typeof planImport>) {
   const kinds: Partial<Record<UserRecordKind, KindCount>> = {}
@@ -167,8 +181,7 @@ export async function readImport(files: ImportFile[], keepPhotos: string[] = [])
   }
   const stored = await storedRecords()
   const plan = planImport(records, stored.records, stored.invalid)
-  const ids = new Set([...records.map((r) => r.id), ...invalid.map(textId)])
-  const kept = new Set([...photoIds(records), ...keepPhotos])
+  const kept = new Set(keptPhotos(records, invalid, keepPhotos))
   const photos = await storedPhotoKeys()
   return {
     records,
@@ -178,10 +191,9 @@ export async function readImport(files: ImportFile[], keepPhotos: string[] = [])
     notes,
     repeated,
     kinds: kindCounts(records, plan),
-    changed: plan.conflicts.map((c) => c.stored.id),
+    stored: stored.records.length + stored.invalid.length,
     gone: {
-      records: [...stored.records.map((r) => r.id), ...stored.invalid.map((i) => i.id)].filter((id) => !ids.has(id))
-        .length,
+      records: goneIds(stored, records, invalid),
       photos: photos.filter((p) => !kept.has(p)).length,
     },
   }
@@ -209,7 +221,6 @@ export async function commitImport(
   const incoming = plan.conflicts.map((c) => c.incoming)
   const replaced = choice.replace || choice.changed ? incoming : []
   const put = choice.replace ? records : [...plan.added, ...replaced]
-  const ids = new Set([...records.map((r) => r.id), ...invalid.map(textId)])
   const invalidCounts = await writeImport({
     put,
     files,
@@ -222,7 +233,7 @@ export async function commitImport(
           plan.conflicts.filter((c) => replaced.includes(c.incoming)).map((c) => c.stored),
           replaced,
         ).filter((p) => !keepPhotos.includes(p)),
-    replace: choice.replace ? { keepPhotos: [...photoIds(records), ...keepPhotos] } : undefined,
+    replace: choice.replace ? { keepPhotos: keptPhotos(records, invalid, keepPhotos) } : undefined,
   })
   const added = choice.replace ? [...plan.added, ...plan.blocked] : plan.added
   const taken: ImportReport['taken'] = {}
@@ -232,9 +243,7 @@ export async function commitImport(
     equal: plan.equal.length,
     replaced: replaced.length,
     kept: choice.replace || choice.changed ? [] : plan.conflicts.map((c) => c.stored),
-    deleted: choice.replace
-      ? [...stored.records.map((r) => r.id), ...stored.invalid.map((i) => i.id)].filter((id) => !ids.has(id)).length
-      : 0,
+    deleted: choice.replace ? goneIds(stored, records, invalid) : 0,
     taken,
     skipped: preview.skipped,
     notes: [...preview.notes],
@@ -245,7 +254,8 @@ export async function commitImport(
     said: (tr) => reportSaid(report, tr),
   }
   io.onStored?.()
-  const refs = await io.refs([...added, ...replaced])
+  // after Replace all a kept record may name one that went
+  const refs = await io.refs(choice.replace ? records : [...added, ...replaced])
   if (refs) report.notes.push({ name: (t) => t('References'), note: (_, i18n) => refs(i18n) })
   io.noteStorage()
   return report

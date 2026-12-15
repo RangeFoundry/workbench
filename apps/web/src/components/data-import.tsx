@@ -1,6 +1,6 @@
 /** The Import dialog of data files: the preview with counts per kind and the Merge or Replace all choice, then the report. */
 import { useLingui } from '@lingui/react'
-import { Button, Checkbox, Group, Radio, Stack, Table } from '@mantine/core'
+import { Button, Checkbox, Group, Radio, Stack, Table, Text } from '@mantine/core'
 import type { UserRecordKind } from '@rangefoundry/schema'
 import { useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
@@ -185,8 +185,8 @@ function ImportPreviewView({
                 value="replace"
                 label={t('Replace all')}
                 description={t(
-                  'This browser keeps only what the files hold: deletes {records} records and {photos} photos that are not in them.',
-                  { records: preview.gone.records, photos: preview.gone.photos },
+                  'This browser keeps only what the files hold: deletes {records} and {photos} that are not in them.',
+                  goneWords(preview, tn),
                 )}
               />
             </Stack>
@@ -209,11 +209,17 @@ function ImportPreviewView({
   )
 }
 
+/** The records and photos Replace all deletes, as counted words. */
+const goneWords = (preview: ImportPreview, tn: Translator['tn']) => ({
+  records: tn(preview.gone.records, '{count} record', '{count} records'),
+  photos: tn(preview.gone.photos, '{count} photo', '{count} photos'),
+})
+
 /** The question before Replace all deletes, with the counts in words. */
-export const replaceAllQuestion = (preview: ImportPreview, { t }: Pick<Translator, 't'>) =>
+export const replaceAllQuestion = (preview: ImportPreview, { t, tn }: Pick<Translator, 't' | 'tn'>) =>
   t(
-    'Replace all deletes {records} records and {photos} photos of this browser that the files do not hold, and writes the {count} records of the files over the browser copies. This cannot be undone.',
-    { records: preview.gone.records, photos: preview.gone.photos, count: preview.records.length },
+    'Replace all deletes {records} and {photos} of this browser that the files do not hold, and writes the files over the browser copies. This cannot be undone.',
+    goneWords(preview, tn),
   )
 
 const reportColumns: ['taken', Message][] = [['taken', msg('Taken')]]
@@ -255,6 +261,7 @@ export function ImportDialog({
   report,
   kindNames,
   busy,
+  failure,
   onImport,
   onClose,
 }: {
@@ -262,6 +269,8 @@ export function ImportDialog({
   report: Report | undefined
   kindNames: Record<UserRecordKind, Message>
   busy: boolean
+  /** Why the last Import or Replace all wrote nothing; empty for none. */
+  failure: string
   onImport: (choice: ImportChoice) => void
   onClose: () => void
 }) {
@@ -276,6 +285,9 @@ export function ImportDialog({
         <ImportPreviewView preview={preview} kindNames={kindNames} busy={busy} onImport={onImport} onCancel={onClose} />
       )}
       {!preview && report && <ImportReportView report={report} kindNames={kindNames} onClose={onClose} />}
+      <Text size="sm" c="var(--danger)" role="alert" mt="sm">
+        {failure}
+      </Text>
     </AppModal>
   )
 }
