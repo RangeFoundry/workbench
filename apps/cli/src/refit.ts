@@ -14,7 +14,7 @@ import { percentile } from './stats.ts'
 export const refitVelocitySigma = 0.03
 
 /** The pressure sigma of the powder step, a fraction of the printed pressure, as `fit --pressure-sigma 0.1`. */
-export const refitPressureSigma = 0.1
+const refitPressureSigma = 0.1
 
 /** Most constant steps before the final powder step: the first over the whole grid, each later one within a step of the last, until the constants repeat. */
 const rounds = 8

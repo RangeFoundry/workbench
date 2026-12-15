@@ -43,7 +43,7 @@ export function rootExcludingPressures(table: string) {
     join(root, 'load-tables.json'),
     JSON.stringify({
       [table]: {
-        manufacturer: 'hodgdon',
+        manufacturer: 'fixture-powder',
         title: 'A table whose pressures sit below independent measurements',
         retrieved: '2026-01-01',
         pressureExclusion: 'printed below independent measurements of the same loads',

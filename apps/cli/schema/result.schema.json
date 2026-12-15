@@ -1279,6 +1279,18 @@
                     "additionalProperties": false
                   },
                   "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+                },
+                "excluded": {
+                  "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table no row names. Without such a table it is left out.",
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
                 }
               },
               "required": ["sigma", "by", "factors"],
@@ -1546,6 +1558,18 @@
                               "additionalProperties": false
                             },
                             "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+                          },
+                          "excluded": {
+                            "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table no row names. Without such a table it is left out.",
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
                           }
                         },
                         "required": ["sigma", "by", "factors"],
@@ -3762,6 +3786,18 @@
                         "additionalProperties": false
                       },
                       "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+                    },
+                    "excluded": {
+                      "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table no row names. Without such a table it is left out.",
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
                     }
                   },
                   "required": ["sigma", "by", "factors"],
@@ -5099,6 +5135,18 @@
                         "additionalProperties": false
                       },
                       "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+                    },
+                    "excluded": {
+                      "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table no row names. Without such a table it is left out.",
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
                     }
                   },
                   "required": ["sigma", "by", "factors"],
@@ -5819,6 +5867,18 @@
                 "additionalProperties": false
               },
               "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+            },
+            "excluded": {
+              "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table no row names. Without such a table it is left out.",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
             }
           },
           "required": ["sigma", "by", "factors"],
@@ -6211,6 +6271,18 @@
                               "additionalProperties": false
                             },
                             "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+                          },
+                          "excluded": {
+                            "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table no row names. Without such a table it is left out.",
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
                           }
                         },
                         "required": ["sigma", "by", "factors"],
@@ -6828,6 +6900,18 @@
                 "additionalProperties": false
               },
               "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+            },
+            "excluded": {
+              "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table no row names. Without such a table it is left out.",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
             }
           },
           "required": ["sigma", "by", "factors"],
@@ -7987,6 +8071,18 @@
                         "additionalProperties": false
                       },
                       "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+                    },
+                    "excluded": {
+                      "description": "Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table no row names. Without such a table it is left out.",
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
                     }
                   },
                   "required": ["sigma", "by", "factors"],

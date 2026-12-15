@@ -137,6 +137,12 @@ const pressureFit = z
       .describe(
         'By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read.',
       ),
+    excluded: z
+      .record(z.string(), count)
+      .optional()
+      .describe(
+        'Per table whose `load-tables.json` entry has a `pressureExclusion`, the training rows whose printed pressure was dropped; 0 for a table no row names. Without such a table it is left out.',
+      ),
   })
   .optional()
   .describe(

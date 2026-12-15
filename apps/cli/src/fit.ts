@@ -573,6 +573,8 @@ export interface PowdersFit {
     sigma: number
     by: PressureKey
     factors: Record<string, { factor: number; rows: number }>
+    /** Per table of `records.pressureExcluded`, the training rows whose printed pressure it dropped. */
+    excluded?: Record<string, number>
   }
   /** With `energy` `prior`: the chosen energy-level factor, the grid, the objective per factor, the rows of the objective and the kinds of prior taken. */
   energy?: {
@@ -615,15 +617,21 @@ export function fitPowders(
   model: InteriorModel,
   options: PowdersFitOptions,
 ): PowdersFit {
-  const excluded = records.pressureExcluded
-  const fitted = excluded
-    ? rows.map((r) =>
-        r.table !== undefined && excluded.has(r.table) ? { ...r, pressure: undefined, pressureBasis: undefined } : r,
-      )
-    : rows
-  return options.energy === 'prior'
-    ? fitWithPrior(fitted, records, model, options)
-    : fitAtRecordEnergy(fitted, records, model, options)
+  const splits = options.splits ?? ['training']
+  const dropped = new Map([...(records.pressureExcluded ?? [])].map((table) => [table, 0]))
+  const fitted = rows.map((r) => {
+    const n = r.table === undefined || r.pressure === undefined ? undefined : dropped.get(r.table)
+    if (n === undefined) return r
+    if (splits.includes(splitOf(r.cartridge))) dropped.set(r.table as string, n + 1)
+    return { ...r, pressure: undefined, pressureBasis: undefined }
+  })
+  const fit =
+    options.energy === 'prior'
+      ? fitWithPrior(fitted, records, model, options)
+      : fitAtRecordEnergy(fitted, records, model, options)
+  // a count of 0 shows a flagged key that matches no row's table
+  const excluded = Object.fromEntries([...dropped].toSorted(([a], [b]) => compareKeys(a, b)))
+  return fit.pressure && dropped.size > 0 ? { ...fit, pressure: { ...fit.pressure, excluded } } : fit
 }
 
 /** The fits of the powders of `ids` at the exponent the choice `family` gives their family, or at the one {@link familyExponents} chooses without it. */
@@ -903,7 +911,12 @@ function fitWithPrior(
 ): PowdersFit {
   const splits = options.splits ?? ['training']
   const pressured = rows.filter((r) => r.pressure !== undefined && splits.includes(splitOf(r.cartridge)))
-  if (pressured.length === 0) throw new DataError('--energy prior needs training rows that print a pressure in bar')
+  if (pressured.length === 0)
+    throw new DataError(
+      records.pressureExcluded
+        ? '--energy prior needs training rows that print a pressure in bar, other than those of the tables load-tables.json excludes'
+        : '--energy prior needs training rows that print a pressure in bar',
+    )
   const named = namedPriors(rows, records)
   const { velocitySigma, exponent, threads } = options
   const at = {

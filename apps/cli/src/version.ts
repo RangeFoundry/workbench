@@ -8,13 +8,14 @@ import type { Row } from './rows.ts'
 /** The hex SHA-256 of `data`, the encoding of every hash of a model version. */
 export const sha256 = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex')
 
-/** The records the rows name, with the capacity or case the run takes for each cartridge, as `<kind>/<id>` lines. */
+/** The records the rows name, with the capacity or case the run takes for each cartridge, as `<kind>/<id>` lines, and each table of `records.pressureExcluded` the rows name. */
 function recordLines(rows: readonly Row[], records: Records): string[] {
   const lines = new Set<string>()
   const add = (kind: string, record: { id: string } | undefined) => {
     if (record) lines.add(`${kind}/${record.id} ${sha256(JSON.stringify(record))}`)
   }
-  for (const { cartridge, bullet, powder } of rows) {
+  for (const { cartridge, bullet, powder, table } of rows) {
+    if (table !== undefined && records.pressureExcluded?.has(table)) lines.add(`pressure-excluded/${table}`)
     add('cartridge', records.cartridges.get(cartridge))
     add('bullet', records.bullets.get(bullet))
     add('powder', records.powders.get(powder))

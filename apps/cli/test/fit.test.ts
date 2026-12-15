@@ -229,6 +229,7 @@ describe('the pressure rows of a fit', () => {
       pressureSigma: 0.05,
     })
     expect(r.powders[sp21]?.factor).toBeCloseTo(1, 2)
+    expect(r.pressure?.excluded).toEqual({ 'off-table': 3 })
   })
 })
 
