@@ -27,6 +27,13 @@ database (data/measurements/ at commit 721b2d55e03eb46077e19fc033bc4a30ec683c04)
 mapping of ours, all licensed under CC BY-SA 4.0 (LICENSES/CC-BY-SA-4.0.txt). Their README names
 the source and what the mapping adds.
 
+The case capacity records in packages/catalog/records/capacities/*-chambersim-reloaded.json are
+converted from the caliber records (data/calibers/, case volume V, at commit
+721b2d55e03eb46077e19fc033bc4a30ec683c04) of the same ChamberSim Reloaded project database,
+licensed under CC BY-SA 4.0 (LICENSES/CC-BY-SA-4.0.txt). Water capacities are converted from
+grains to grams, and records whose V was computed from a cartridge or chamber drawing carry
+fromDrawing: true.
+
 ---
 
 The hole detection model files (apps/web/public/models/hole-model-*.onnx) are licensed under

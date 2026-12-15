@@ -1,0 +1,20 @@
+{
+  "id": "264-win-mag-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:264-win-mag",
+  "waterCapacity": {
+    "value": 5.3135,
+    "raw": "82 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "note": "Caliber record 264-win-mag.json (origin: en.wikipedia.org): Dimensions from the Wikipedia infobox (published cartridge drawing values); bore area from the bullet diameter; L1, L2, shoulder angle from the SAAMI Z299.4 cartridge drawing"
+      }
+    ]
+  }
+}

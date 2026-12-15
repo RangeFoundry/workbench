@@ -375,6 +375,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:338-rcm-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

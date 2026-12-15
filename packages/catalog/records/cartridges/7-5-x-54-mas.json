@@ -363,6 +363,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:7-5-x-54-mas-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

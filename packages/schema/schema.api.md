@@ -298,6 +298,7 @@ export const caseCapacity: z.ZodObject<{
     caseCondition: z.ZodOptional<z.ZodEnum<z.core.util.ToEnum<'new' | 'fired' | 'sized'>>>;
     primerState: z.ZodOptional<z.ZodEnum<z.core.util.ToEnum<'primed-spent' | 'unprimed'>>>;
     fillLevel: z.ZodOptional<z.ZodEnum<z.core.util.ToEnum<'mouth'>>>;
+    fromDrawing: z.ZodOptional<z.ZodLiteral<true>>;
     note: z.ZodOptional<z.ZodString>;
     provenance: z.ZodOptional<typeof provenance>;
 }>;

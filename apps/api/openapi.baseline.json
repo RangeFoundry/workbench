@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "RangeFoundry API",
-    "version": "0.1.2",
-    "description": "Records of cartridges, components and competitions, and the exterior and interior ballistics models. Quantities are SI (m, kg, s, Pa, K, rad) unless a field names another unit. Results are simulations, not load data. [Source code of this version](https://github.com/RangeFoundry/workbench/tree/api-v0.1.2) (AGPL-3.0-or-later)."
+    "version": "0.3.1",
+    "description": "Records of cartridges, components and competitions, and the exterior and interior ballistics models. Quantities are SI (m, kg, s, Pa, K, rad) unless a field names another unit. Results are simulations, not load data. [Source code of this version](https://github.com/RangeFoundry/workbench/tree/v0.3.1) (AGPL-3.0-or-later)."
   },
   "tags": [
     {
@@ -1999,6 +1999,11 @@
                             "type": "string",
                             "enum": ["mouth"],
                             "description": "How high the water was filled. Absent: not stated, the mouth is taken."
+                          },
+                          "fromDrawing": {
+                            "type": "boolean",
+                            "const": true,
+                            "description": "Computed from a cartridge or chamber drawing rather than measured with water."
                           },
                           "note": {
                             "type": "string",
@@ -20811,6 +20816,11 @@
                                   "type": "string",
                                   "enum": ["mouth"],
                                   "description": "How high the water was filled. Absent: not stated, the mouth is taken."
+                                },
+                                "fromDrawing": {
+                                  "type": "boolean",
+                                  "const": true,
+                                  "description": "Computed from a cartridge or chamber drawing rather than measured with water."
                                 },
                                 "note": {
                                   "type": "string",

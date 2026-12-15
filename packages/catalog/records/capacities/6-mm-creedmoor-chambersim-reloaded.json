@@ -1,0 +1,20 @@
+{
+  "id": "6-mm-creedmoor-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:6-mm-creedmoor",
+  "waterCapacity": {
+    "value": 3.4019,
+    "raw": "52.5 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "note": "Caliber record 6-mm-creedmoor.json (origin: en.wikipedia.org): Dimensions from the Wikipedia infobox (published cartridge drawing values); bore area from the bullet diameter (bullet diameter corrected to 6.17 mm); Pmax 435 MPa (C.I.P.), SAAMI 62,000 psi (Wikipedia) (checked against the original database, 2026-10-10); neck diameter H1/H2: the 6.5 Creedmoor ne"
+      }
+    ]
+  }
+}

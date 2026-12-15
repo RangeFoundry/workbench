@@ -376,6 +376,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:224-valkyrie-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

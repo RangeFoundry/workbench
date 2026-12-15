@@ -1,0 +1,10 @@
+{
+  "id": "chambersim-reloaded-calibers",
+  "title": "ChamberSim Reloaded project database, caliber records (data/calibers/)",
+  "publisher": "ChamberSim Reloaded project database contributors",
+  "edition": "commit 721b2d55 (2026-12-14)",
+  "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/721b2d55e03eb46077e19fc033bc4a30ec683c04/data/calibers",
+  "license": "CC-BY-SA-4.0",
+  "origin": "community",
+  "note": "ChamberSim Reloaded project database, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Water capacities converted from data/calibers/*.json V (grains H2O to grams at 0.06479891 g/gr); values computed from drawings carry fromDrawing: true."
+}

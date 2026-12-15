@@ -1,0 +1,20 @@
+{
+  "id": "26-nosler-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:26-nosler",
+  "waterCapacity": {
+    "value": 6.0587,
+    "raw": "93.5 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "note": "Caliber record 26-nosler.json (origin: en.wikipedia.org): Dimensions from the Wikipedia infobox (published cartridge drawing values); bore area from the bullet diameter; L1, L2, shoulder angle, extractor groove and rim thickness from the SAAMI Z299.4 cartridge drawing"
+      }
+    ]
+  }
+}

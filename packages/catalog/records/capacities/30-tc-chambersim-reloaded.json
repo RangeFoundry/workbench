@@ -1,0 +1,20 @@
+{
+  "id": "30-tc-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:30-tc",
+  "waterCapacity": {
+    "value": 3.4991,
+    "raw": "54 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "note": "Caliber record 30-tc.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1); case capacity from Wikipedia (54.0 gr H2O) (checked against the original database, 2026-10-10)"
+      }
+    ]
+  }
+}

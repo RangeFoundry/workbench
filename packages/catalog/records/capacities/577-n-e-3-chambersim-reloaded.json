@@ -1,0 +1,20 @@
+{
+  "id": "577-n-e-3-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:577-n-e-3",
+  "waterCapacity": {
+    "value": 12.0072,
+    "raw": "185.3 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "note": "Caliber record 577-n-e-3.json (origin: en.wikipedia.org): Dimensions from the Wikipedia infobox (published cartridge drawing values); bore area from the bullet diameter"
+      }
+    ]
+  }
+}

@@ -373,6 +373,9 @@
       "value": 34.22
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:26-nosler-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -3643,6 +3643,11 @@
                     ],
                     "description": "How high the water was filled. Absent: not stated, the mouth is taken."
                   },
+                  "fromDrawing": {
+                    "type": "boolean",
+                    "const": true,
+                    "description": "Computed from a cartridge or chamber drawing rather than measured with water."
+                  },
                   "note": {
                     "type": "string",
                     "minLength": 1,

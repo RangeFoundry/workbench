@@ -1,0 +1,20 @@
+{
+  "id": "7-mm-rem-sa-ultra-mag-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:7-mm-rem-sa-ultra-mag",
+  "waterCapacity": {
+    "value": 4.7044,
+    "raw": "72.6 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "note": "Caliber record 7-mm-rem-sa-ultra-mag.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1); case capacity from Wikipedia (72.6 gr H2O) (checked against the original database, 2026-10-10)"
+      }
+    ]
+  }
+}

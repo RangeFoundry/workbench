@@ -208,6 +208,9 @@
       "value": 104.89
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:450-n-e-3-1-4-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

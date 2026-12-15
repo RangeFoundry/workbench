@@ -208,6 +208,9 @@
       "value": 172.11
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:577-n-e-3-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

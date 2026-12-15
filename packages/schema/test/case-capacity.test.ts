@@ -42,6 +42,8 @@ describe('CaseCapacity', () => {
     expectIssueAt(caseCapacity, { ...user, primerState: 'primed' }, 'primerState')
     expectIssueAt(caseCapacity, { ...user, fillLevel: 'shoulder' }, 'fillLevel')
     expect(catalogueCaseCapacity.parse({ ...catalogue, primerState: 'unprimed' }).primerState).toBe('unprimed')
+    expect(catalogueCaseCapacity.parse({ ...catalogue, fromDrawing: true }).fromDrawing).toBe(true)
+    expectIssueAt(caseCapacity, { ...catalogue, fromDrawing: false }, 'fromDrawing')
   })
 
   it('needs an id in a catalogue record, which names catalogue records only', () => {

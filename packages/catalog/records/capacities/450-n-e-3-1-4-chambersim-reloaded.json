@@ -1,0 +1,20 @@
+{
+  "id": "450-n-e-3-1-4-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:450-n-e-3-1-4",
+  "waterCapacity": {
+    "value": 8.4239,
+    "raw": "130 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "note": "Caliber record 450-n-e-3-1-4.json (origin: en.wikipedia.org): Dimensions from the Wikipedia infobox (published cartridge drawing values); bore area from the bullet diameter"
+      }
+    ]
+  }
+}

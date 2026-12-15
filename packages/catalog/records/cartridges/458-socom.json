@@ -376,6 +376,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:458-socom-chambersim-reloaded",
     "primerSize": "large-pistol"
   },
   "provenance": {

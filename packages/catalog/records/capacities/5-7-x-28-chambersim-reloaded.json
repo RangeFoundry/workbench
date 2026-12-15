@@ -1,0 +1,20 @@
+{
+  "id": "5-7-x-28-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:5-7-x-28",
+  "waterCapacity": {
+    "value": 0.9007,
+    "raw": "13.9 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "note": "Caliber record 5-7-x-28.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1); case capacity from Wikipedia (13.9 gr H2O) (checked against the original database, 2026-10-10)"
+      }
+    ]
+  }
+}

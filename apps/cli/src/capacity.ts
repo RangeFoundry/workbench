@@ -74,7 +74,9 @@ export function estimateCapacities(records: Records) {
   const pairs = [...records.capacities].flatMap(([id, c]) => {
     const cartridge = records.cartridges.get(id)
     const outline = cartridge && outlineVolume(cartridge)
-    return outline && !isEstimatedCapacity(c) ? [{ capacity: milliliters(c.waterCapacity.value), outline }] : []
+    return outline && !isEstimatedCapacity(c) && !c.fromDrawing
+      ? [{ capacity: milliliters(c.waterCapacity.value), outline }]
+      : []
   })
   const fill = fillFactor(pairs)
   const note = `Outline volume times ${fill.factor.toFixed(4)}, the median of capacity over outline volume of ${fill.cartridges} cartridges with a capacity record; leave-one-out root mean square error ${(100 * fill.looRms).toFixed(1)} %.`

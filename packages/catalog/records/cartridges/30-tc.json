@@ -374,6 +374,9 @@
       "value": 47.51
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:30-tc-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

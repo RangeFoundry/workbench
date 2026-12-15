@@ -1,0 +1,20 @@
+{
+  "id": "32-win-spec-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:32-win-spec",
+  "waterCapacity": {
+    "value": 2.916,
+    "raw": "45 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "note": "Caliber record 32-win-spec.json (origin: en.wikipedia.org): Dimensions from the Wikipedia infobox (published cartridge drawing values); bore area from the bullet diameter"
+      }
+    ]
+  }
+}

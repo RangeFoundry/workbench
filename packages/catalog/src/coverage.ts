@@ -15,6 +15,7 @@ const identity = new Set([
   'productLine',
   'caliber',
   'cartridge',
+  'fromDrawing',
   'note',
   'nameOnly',
 ])

@@ -69,9 +69,20 @@ describe('estimateCapacities', () => {
     expect(estimate && isEstimatedCapacity(estimate)).toBe(true)
   })
 
-  it('leaves out a cartridge with a capacity record, and fits the factor on those only', () => {
+  it('leaves out a cartridge with a capacity record, and fits the factor on measured or published ones only', () => {
     expect(byCartridge.has('308-match')).toBe(false)
     expect(fill.cartridges).toBe(records.capacities.size)
+    const cap308 = records.capacities.get('308-match') as never
+    const withDrawing = {
+      ...records,
+      capacities: new Map(records.capacities).set('308-match', {
+        ...(cap308 as object),
+        fromDrawing: true as const,
+      } as never),
+    }
+    const after = estimateCapacities(withDrawing)
+    expect(after.fill.cartridges).toBe(records.capacities.size - 1)
+    expect(after.estimates.some((e) => e.cartridge === 'catalogue:308-match')).toBe(false)
   })
 })
 

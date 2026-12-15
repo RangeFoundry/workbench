@@ -266,6 +266,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:458-lott-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

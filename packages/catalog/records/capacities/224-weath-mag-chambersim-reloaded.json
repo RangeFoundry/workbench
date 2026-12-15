@@ -1,0 +1,20 @@
+{
+  "id": "224-weath-mag-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:224-weath-mag",
+  "waterCapacity": {
+    "value": 2.5855,
+    "raw": "39.9 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "note": "Caliber record 224-weath-mag.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1); case capacity from Wikipedia (39.9 gr H2O) (checked against the original database, 2026-10-10)"
+      }
+    ]
+  }
+}

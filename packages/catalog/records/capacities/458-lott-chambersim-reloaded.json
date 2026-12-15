@@ -1,0 +1,20 @@
+{
+  "id": "458-lott-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:458-lott",
+  "waterCapacity": {
+    "value": 7.1279,
+    "raw": "110 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "note": "Caliber record 458-lott.json (origin: en.wikipedia.org): Dimensions from the Wikipedia infobox (published cartridge drawing values); bore area from the bullet diameter; Pmax 62,500 psi (Wikipedia) (checked against the original database, 2026-10-10)"
+      }
+    ]
+  }
+}
