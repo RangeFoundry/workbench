@@ -3818,6 +3818,9 @@ msgstr "left"
 msgid "powderTune.leftOutOtherLoad"
 msgstr "Left out, the strings of another load at {charges} {unit}"
 
+msgid "powderTune.leftOutFlagged"
+msgstr "Left out, the strings you left out of fits at {charges} {unit}"
+
 msgid "bulletDesigner.length"
 msgstr "Length"
 

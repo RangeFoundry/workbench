@@ -6989,6 +6989,11 @@
                           "maxLength": 2000,
                           "description": "Note on the string, plain text."
                         },
+                        "leftOutOfFits": {
+                          "type": "boolean",
+                          "const": true,
+                          "description": "The user left the string out of powder fits; it stays in the session and its statistics."
+                        },
                         "shots": {
                           "minItems": 1,
                           "maxItems": 5000,

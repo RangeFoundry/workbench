@@ -1,7 +1,7 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 
-import { Anchor, Button } from '@mantine/core'
+import { Anchor, Button, Checkbox } from '@mantine/core'
 import type { VelocityUnit } from '@rangefoundry/importers'
 import { chronoSession, type SessionRecord, toSi, userRecord } from '@rangefoundry/schema'
 import { type Dispatch, type ReactNode, type SetStateAction, useRef, useState } from 'react'
@@ -26,6 +26,7 @@ import {
   simulatedCurve,
   stringCharge,
   withCharge,
+  withLeftOut,
 } from '../lib/measurements.ts'
 import { newId } from '../lib/new-id.ts'
 import { nth } from '../lib/nth.ts'
@@ -41,6 +42,8 @@ import { SessionNotes } from './load-notes.tsx'
 import { PanelTable } from './scroll-region.tsx'
 import { ErrorNote } from './states.tsx'
 import { useResult } from './workbench-context.ts'
+
+type SessionString = SessionRecord['data']['strings'][number]
 
 /** A step of the last run as the Ladder & Chrono tab needs it; `label` is the step relative to the main charge. */
 type MeasuredStep = SimulatedStep & { n: number; label?: string | undefined }
@@ -384,13 +387,13 @@ export function Measurements({
     return d !== undefined ? [`${withUnit('length', system, toSi('length', d.value))} (${s.name})`] : []
   })
 
-  function mapString(id: string, i: number, value: string) {
+  function editString(id: string, i: number, edit: (s: SessionString) => SessionString) {
     setSessions((all) =>
       all.map((s) => {
         if (s.id !== id) return s
         const strings = [...s.data.strings]
         const current = strings[i]
-        if (current) strings[i] = withCharge(current, value === '' ? undefined : Number(value))
+        if (current) strings[i] = edit(current)
         return { ...s, data: { ...s.data, strings } }
       }),
     )
@@ -593,7 +596,10 @@ export function Measurements({
                   id={`${idPrefix}-series-${s.id}-${i}`}
                   value={at === undefined ? '' : String(step?.charge ?? at)}
                   disabled={!steps}
-                  onChange={(e) => mapString(s.id, i, e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value
+                    editString(s.id, i, (x) => withCharge(x, value === '' ? undefined : Number(value)))
+                  }}
                 >
                   <option value="">{t('Not used')}</option>
                   {runSteps.map((st) => (
@@ -608,6 +614,17 @@ export function Measurements({
                     <option value={String(at)}>{t('{charge} (not in this run)', { charge: charge(at) })}</option>
                   )}
                 </select>
+                {at !== undefined && (
+                  <Checkbox
+                    size={controlSize.row.toggle}
+                    label={t('Leave {name} out of powder fits', { name })}
+                    checked={!!str.leftOutOfFits}
+                    onChange={(e) => {
+                      const on = e.currentTarget.checked
+                      editString(s.id, i, (x) => withLeftOut(x, on))
+                    }}
+                  />
+                )}
                 {(str.conditions || str.note) && (
                   <p className="note">
                     {[conditionsText(str.conditions, system, t), str.note].filter((x) => x).join('. ')}

@@ -1345,6 +1345,7 @@
   "Not saved to a file": "Nicht in einer Datei gespeichert",
   "Leave this page? Changes not saved to a file are lost.": "Diese Seite verlassen? Nicht in einer Datei gespeicherte Änderungen gehen verloren.",
   "Leave": "Verlassen",
+  "Leave {name} out of powder fits": "{name} beim Anpassen von Treibladungspulvern auslassen",
   "Forward is not available while changes are not saved to a file.": "Vorwärts ist nicht verfügbar, solange Änderungen nicht in einer Datei gespeichert sind.",
   "Stayed on this page to keep the changes not saved to a file.": "Auf dieser Seite geblieben, um die nicht in einer Datei gespeicherten Änderungen zu behalten.",
   "Shared link not opened: {reason}": "Geteilter Link nicht geöffnet: {reason}",

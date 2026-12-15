@@ -21,6 +21,12 @@ export function withCharge(s: SessionString, kg: number | undefined): SessionStr
   return kg === undefined ? rest : { ...rest, variation: { kind: 'charge', value: { value: storedMass(kg) } } }
 }
 
+/** `s` left out of powder fits, or taken back in. */
+export function withLeftOut(s: SessionString, leftOut: boolean): SessionString {
+  const { leftOutOfFits: _, ...rest } = s
+  return leftOut ? { ...rest, leftOutOfFits: true } : rest
+}
+
 /** `charges[i]` in kg; texts are cut to the schema's caps. */
 export function sessionOf(
   name: string,

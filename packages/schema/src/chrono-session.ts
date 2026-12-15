@@ -74,6 +74,10 @@ const shotStringParser = z.object({
     .describe('The weather at this string, where it differs from the session or was entered by hand.')
     .optional(),
   note: text(2000).describe('Note on the string, plain text.').optional(),
+  leftOutOfFits: z
+    .literal(true)
+    .describe('The user left the string out of powder fits; it stays in the session and its statistics.')
+    .optional(),
   shots: z.array(chronoShot).min(1).max(5000).describe('Shots of the string in file order.'),
 })
 
@@ -93,6 +97,7 @@ export const shotString: z.ZodObject<{
     }>
   >
   note: z.ZodOptional<z.ZodString>
+  leftOutOfFits: z.ZodOptional<z.ZodLiteral<true>>
   shots: z.ZodArray<typeof chronoShot>
 }> = shotStringParser satisfies Exact<typeof shotString, typeof shotStringParser>
 
