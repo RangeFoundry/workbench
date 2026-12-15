@@ -36,7 +36,7 @@ export function reasonText(reason: string, { i18n }: Wording) {
   if (reason === sqliteNotLoadedMessage)
     return i18n._({
       id: 'userData.sqliteNotLoaded',
-      message: 'The SQLite reader did not load. Open the file again once online.',
+      message: 'The SQLite reader did not load. Check the connection and read the file again.',
     })
   // zod's `✖` and `→ at` lines, then the problem count on the last line only: no `m` flag, since a key in the file may carry a line of its own into a message.
   if (!/^(?:\w+: )?✖ /.test(reason)) return translateMessage(reason, i18n)

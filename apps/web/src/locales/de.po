@@ -10006,9 +10006,9 @@ msgstr "Die Simulation erreicht die Zielgröße bei etwa"
 msgid "dataSources.source"
 msgstr "Die Quelle"
 
-# en: "The SQLite reader did not load. Open the file again once online."
+# en: "The SQLite reader did not load. Check the connection and read the file again."
 msgid "userData.sqliteNotLoaded"
-msgstr "Der SQLite-Leser wurde nicht geladen. Öffnen Sie die Datei erneut, sobald Sie online sind."
+msgstr "Der SQLite-Leser wurde nicht geladen. Prüfen Sie die Verbindung und lesen Sie die Datei erneut."
 
 # en: "The strings are at two or more powder temperatures, but the powder has no temperature sensitivity. Give it one to fit the temperature factor."
 msgid "powderTune.noTemperatureSensitivity"
