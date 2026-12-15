@@ -179,6 +179,18 @@ Four detailed fields carry the kernel and the safety data sheet (each needs prov
 | `heatOfExplosion` | The safety data sheet's heat of explosion, stored in J/kg like every specific energy; a printed J/g value stays in `raw`.                                                                                                                          |
 | `transport`       | One entry per UN or NA number of the safety data sheet: `unNumber` (`UN0161`, or a US NA number such as `NA3178`) and `hazardClass`, the class or division as printed (`1.3C`, `1`, `4.1`); a compatibility group follows a class 1 division only. |
 
+### Base rule
+
+A catalog powder with a `composition` carries the `propellantBase` its composition gives, by CAS number. An ingredient counts when listed with a maximum above 0. Nitroguanidine (556-88-7) makes it triple base, nitroglycerin (55-63-0) without it double base, nitrocellulose (9004-70-0) without either single base. `compositionBase` of `@rangefoundry/schema` reads it, the family priors of the CLI use it for a powder without a base, and `data:validate` fails a catalog powder whose base differs from it. The composition is the one the maker's safety data sheet prints for the powder, or for a family of powders the maker puts it in. A base the rule sets or changes cites that sheet as a `derived` source. A powder without a composition keeps the maker's own word for its base, or none.
+
+The rule applies to every maker alike, with no threshold:
+
+- A safety data sheet lists its hazardous ingredients by CAS number with a range, whatever the country's rules it follows, so it reads the same for every maker that publishes one. Base words differ even between documents of one maker. Hodgdon's product page gives 700-X "Base: Single", while Hodgdon's sheet for it is titled "Double Base Powders" and lists nitroglycerin 15-40 %. Reload Swiss calls RS40 "single-based" with an "impregnation using nitro-glycerine", and its sheet lists nitroglycerin 8-12 %.
+- The model uses the base for the powder's energy: the energy prior of a fit and the family prior pool by it. Nitroglycerin adds energy wherever it sits in the grain.
+- A threshold would be a number without a source. Norma 200 (below 5 %) and Alliant American Select (2 % in Alliant's guide) are double base.
+
+A family sheet counts for the powders its maker or distributor ties to it: on its cover, in a safety data sheet index, or by a product page's link. A family band that starts at 0 (Alliant's Reloder sheets, Hodgdon's spherical sheet) cannot show nitroglycerin in one powder; the rule still reads it as double base. A maker word that disagrees with the sheet stays on the record as a `note`, with its source. Data sets keep their source's values and are exempt.
+
 A user powder (`userPowder` in `packages/schema/src/user-data.ts`) is the powder designer's record: `origin: 'user'`, an optional `provenanceKind` (burn-law parameters need `fitted`), an optional `draft` (`powderDraft` in `packages/schema/src/overrides.ts`: the powder fields entered so far in stored units, each optional, without the powder record's bounds) and an optional `fit`. The record's `name` is the powder's name. The designer builds a `Powder` from the draft and checks it against `powder`.
 
 ## Fit of a user powder

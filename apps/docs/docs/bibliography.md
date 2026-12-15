@@ -149,6 +149,7 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 - Alliant Reloader's Guide 2023, metallic tables.
 - Alliant Powder Reloader's Guide 2023.
 - Alliant Powder SDS "15-25 Smokeless Powder", revision 03/01/2017, version 2.0. <https://www.alliantpowder.com/downloads/sds/15-25_Smokeless_Powder.pdf>
+- Alliant safety data sheet "Power Pro Series Smokeless Powders", revision 03/11/2015, version 1.0. <https://www.alliantpowder.com/downloads/sds/PowerProSeries.pdf>
 - Alliant Powder SDS "30-40 Smokeless Powder", revision 03/01/2017, version 2.1.
 - Alliant Powder online reloading data, Reloder 16. <https://www.alliantpowder.com/reloaders/Powder.aspx?powderid=41>
 - Alliant Powder online reloading data, Reloder 23. <https://www.alliantpowder.com/reloaders/Powder.aspx?powderid=39>
@@ -316,6 +317,15 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 - Hodgdon safety data sheet "Spherical Powders", February 2022 cover. <https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-hodgdon-spherical-powders-sds.pdf>
 - IMR safety data sheet "Single Base Powders", February 2022 cover. <https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-imr-single-base-sds.pdf>
 - Ramshot SDS "Double Base Powders - Ramshot", March 2022, TAC (inner sheet St. Marks Powder, revision 10, 12/11/2021). <https://hodgdonpowderco.com/wp-content/uploads/2023/06/2022-Ramshot-TAC-SDS.pdf>
+- Accurate SDS 4100, March 2022 (inner sheet EURENCO PB Clermont "Double base propellant powder", FDS 2.2, January 2022). <https://hodgdonpowderco.com/wp-content/uploads/2023/06/2022-Accurate-4100-SDS.pdf>
+- Accurate SDS 5744, March 2022 (inner sheet General Dynamics OTS Canada SDS-18F022, revision 1, January 2020). <https://hodgdonpowderco.com/wp-content/uploads/2023/06/2022-Accurate-5744-SDS.pdf>
+- Accurate SDS LT-30 and LT-32, March 2022 (inner sheet General Dynamics OTS Canada SDS-18M003, revision 1, February 2020). <https://hodgdonpowderco.com/wp-content/uploads/2023/06/2022-Accurate-LT30-LT32-SDS.pdf>
+- Accurate SDS "Double Base Powders" No. 11FS and TCM (inner sheet St. Marks Powder, revision 10, 12/11/2021). <https://hodgdonpowderco.com/wp-content/uploads/2023/09/2022-accurate-no-11-tcm-sds.pdf>
+- Hodgdon safety data sheets index. <https://hodgdonpowderco.com/safety-data-sheets>
+- Hodgdon SDS "Extruded Rifle Powders" Benchmark, February 2022 (inner sheet Thales Australia "Propellant BM2", Chemwatch 4693-84, 2019-01-31).
+- Hodgdon SDS "Double Base Powders" Hi-Skor 700X and 800X, February 2022 (inner sheet General Dynamics OTS Canada SDS-18E001, revision 2, 2020-01-28). <https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-hodgdon-700x-sds.pdf>
+- Hodgdon SDS "Double Base Powders" Clays, Universal and International, February 2022 (inner sheet General Dynamics OTS Canada SDS-E18003, revision 1, 2020-01-28). <https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-clays-family-sds.pdf>
+- Hodgdon SDS "Trail Boss", February 2022 (inner sheet Thales Australia "Propellant Trail Boss", Chemwatch 4638-27, version 11.1, 2019-11-01). <https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-trail-boss-sds.pdf>
 - Hodgdon Powder Company, locations page. <https://hodgdonpowderco.com/locations/>
 
 ### Hornady Manufacturing
@@ -327,6 +337,8 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 ### IMR
 
 - IMR SDS "Single Base Powders", February 2022 (inner sheet General Dynamics OTS Canada Valleyfield, SDS-19C001 rev. 1).
+- IMR SDS "Single Base Powders" IMR 8208 XBR, February 2022 (inner sheet Thales Australia "Propellant AR22 Series", Chemwatch 5189-29). <https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-imr-8208xbr-sds.pdf>
+- IMR SDS "Double Base Powders" Blue, Green, Red and UnEqual, February 2022 (inner sheet General Dynamics OTS Canada SDS-18E001, revision 2, 2020-01-28). <https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-imr-red-blue-green-sds.pdf>
 
 ### Lapua
 
@@ -358,6 +370,14 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 - Norma product page, Norma 217. <https://www.norma-ammunition.com/products/components/gunpowder/norma-217---20902175>
 - Norma product page, Norma MRP. <https://www.norma-ammunition.com/products/components/gunpowder/norma-mrp---20902155>
 - Norma product page, Norma URP. <https://www.norma-ammunition.com/products/components/gunpowder/norma-urp---20902195>
+- Norma safety data sheet, Propellant N 200. <https://www.munitionsmanufaktur.de/files/munitionsmanufaktur/sicherheitshinweise/Norma/MSDS%20Propellant%20N%20200.pdf>
+- Norma safety data sheet, Propellant N 201. <https://www.munitionsmanufaktur.de/files/munitionsmanufaktur/sicherheitshinweise/Norma/MSDS%20Propellant%20N%20201.pdf>
+- Norma safety data sheet, Propellant N 202. <https://www.munitionsmanufaktur.de/files/munitionsmanufaktur/sicherheitshinweise/Norma/MSDS%20Propellant%20N%20202.pdf>
+- Norma safety data sheet, Propellant N 203 B. <https://www.munitionsmanufaktur.de/files/munitionsmanufaktur/sicherheitshinweise/Norma/MSDS%20Propellant%20N%20203%20B.pdf>
+- Norma safety data sheet, Propellant N 204. <https://www.munitionsmanufaktur.de/files/munitionsmanufaktur/sicherheitshinweise/Norma/MSDS%20Propellant%20N%20204.pdf>
+- Norma safety data sheet, Propellant N 217. <https://www.munitionsmanufaktur.de/files/munitionsmanufaktur/sicherheitshinweise/Norma/MSDS%20Propellant%20N%20217.pdf>
+- Norma safety data sheet, Propellant N MRP. <https://www.munitionsmanufaktur.de/files/munitionsmanufaktur/sicherheitshinweise/Norma/MSDS%20Propellant%20N%20MRP.pdf>
+- Norma safety data sheet, Propellant N URP. <https://www.munitionsmanufaktur.de/files/munitionsmanufaktur/sicherheitshinweise/Norma/MSDS%20Propellant%20N%20URP.pdf>
 - Norma reloading data web pages, 2026-10-13.
 - Norma, burning rate chart (reloading page). <https://www.norma-ammunition.com/reloading>
 - Norma, imprint. <https://www.norma-ammunition.com/about-norma/impressum>
@@ -383,6 +403,20 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 - Reload Swiss data sheet RS70 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS70/RS70-EN.pdf>
 - Reload Swiss data sheet RS76 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS76/RS76-EN.pdf>
 - Reload Swiss data sheet RS80 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS80/RS80-EN.pdf>
+- Reload Swiss safety data sheet RS12 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS12/RS12-Safety-data-sheet-EN.pdf>
+- Reload Swiss safety data sheet RS14 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS14/RS14-Safety-data-sheet-EN.pdf>
+- Reload Swiss safety data sheet RS20 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS20/RS20-Safety-data-sheet-EN.pdf>
+- Reload Swiss safety data sheet RS24 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS24/RS24-Safety-data-sheet-EN.pdf>
+- Reload Swiss safety data sheet RS30 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS30/RS30-Safety-data-sheet-EN.pdf>
+- Reload Swiss safety data sheet RS36 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS36/RS36-Safety-data-sheet-EN.pdf>
+- Reload Swiss safety data sheet RS40 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS40/RS40-Safety-data-sheet-EN.pdf>
+- Reload Swiss safety data sheet RS50 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS50/RS50-Safety-data-sheet-EN.pdf>
+- Reload Swiss safety data sheet RS52 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS52/RS52-Safety-data-sheet-EN.pdf>
+- Reload Swiss safety data sheet RS60 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS60/RS60-Safety-data-sheet-EN.pdf>
+- Reload Swiss safety data sheet RS62 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS62/RS62-Safety-data-sheet-EN.pdf>
+- Reload Swiss safety data sheet RS70 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS70/RS70-Safety-data-sheet-EN.pdf>
+- Reload Swiss safety data sheet RS76 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS76/RS76-Safety-data-sheet-EN.pdf>
+- Reload Swiss safety data sheet RS80 (EN). <https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS80/RS80-Safety-data-sheet-EN.pdf>
 - Reload Swiss loading data web table, 2026-10-12.
 - Reload Swiss, burn rate chart (Abbrenngeschwindigkeit). <https://www.reload-swiss.com/Reload%20Swiss/Service/Reload-Swiss-Burn-rate-chart.pdf>
 - Reload Swiss, career page. <https://www.reload-swiss.com/en/about-us/career>

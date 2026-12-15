@@ -4,6 +4,42 @@
   "name": "Trail Boss",
   "aliases": ["Hodgdon Trail Boss"],
   "country": "AU",
+  "propellantBase": "single",
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 70,
+      "max": 100,
+      "raw": ">70"
+    },
+    {
+      "name": "Dibutyl phthalate",
+      "cas": "84-74-2",
+      "min": 0,
+      "max": 15,
+      "raw": "<15"
+    },
+    {
+      "name": "Diphenylamine",
+      "cas": "122-39-4",
+      "min": 0,
+      "max": 2,
+      "raw": "<2"
+    },
+    {
+      "name": "Inorganic potassium compounds",
+      "min": 0,
+      "max": 5,
+      "raw": "<5"
+    },
+    {
+      "name": "Additives, not hazardous",
+      "min": 0,
+      "max": 1,
+      "raw": "<1"
+    }
+  ],
   "scope": ["rifle", "handgun"],
   "interior": {
     "model": "m3",
@@ -88,6 +124,22 @@
         "url": "https://www.adiworldclass.com.au/contact/",
         "retrieved": "2026-10-19",
         "fields": ["country"]
+      },
+      {
+        "source": "hodgdon-sds-trail-boss-february-2022",
+        "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-trail-boss-sds.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": ["propellantBase"],
+        "kind": "derived"
+      },
+      {
+        "source": "hodgdon-sds-trail-boss-february-2022",
+        "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-trail-boss-sds.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": ["composition"],
+        "kind": "published"
       }
     ]
   }

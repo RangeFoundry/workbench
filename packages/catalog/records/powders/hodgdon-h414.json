@@ -4,6 +4,7 @@
   "name": "H414",
   "country": "US",
   "grainForm": "ball",
+  "propellantBase": "double",
   "bulkDensity": {
     "value": 0.9803
   },
@@ -214,6 +215,14 @@
         "source": "lovex-reloading-guide-2019-edition-1-explosia",
         "page": "55",
         "fields": ["burnRateCharts"]
+      },
+      {
+        "source": "hodgdon-sds-spherical-powders-february-2022",
+        "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-hodgdon-spherical-powders-sds.pdf",
+        "retrieved": "2026-12-14",
+        "page": "pp. 2-3",
+        "fields": ["propellantBase"],
+        "kind": "derived"
       }
     ]
   }

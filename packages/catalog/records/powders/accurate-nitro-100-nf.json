@@ -6,6 +6,99 @@
   "scope": ["shotgun"],
   "grainForm": "ball",
   "propellantBase": "double",
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 50,
+      "max": 100
+    },
+    {
+      "name": "Nitroglycerin",
+      "cas": "55-63-0",
+      "min": 0,
+      "max": 40,
+      "raw": "≤40"
+    },
+    {
+      "name": "Dibutyl phthalate",
+      "cas": "84-74-2",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "Polyester adipate",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "Ethyl centralite",
+      "cas": "85-98-3",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "Rosin",
+      "cas": "8050-09-7",
+      "min": 0,
+      "max": 5,
+      "raw": "8050-09-07 as printed"
+    },
+    {
+      "name": "Akardite II",
+      "cas": "13114-72-2",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "Potassium nitrate",
+      "cas": "7757-79-1",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "Potassium sulfate",
+      "cas": "7778-80-5",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "Ethyl acetate",
+      "cas": "141-78-6",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "Diphenylamine",
+      "cas": "122-39-4",
+      "min": 0,
+      "max": 1.5
+    },
+    {
+      "name": "N-Nitrosodiphenylamine",
+      "cas": "86-30-6",
+      "min": 0,
+      "max": 1.5
+    },
+    {
+      "name": "Tin dioxide",
+      "cas": "18282-10-5",
+      "min": 0,
+      "max": 1.5
+    },
+    {
+      "name": "Calcium carbonate",
+      "cas": "1317-65-3",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "Graphite",
+      "cas": "7782-42-5",
+      "min": 0,
+      "max": 1
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -111,6 +204,14 @@
         "retrieved": "2026-11-15",
         "fields": ["scope"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/",
+        "kind": "published"
+      },
+      {
+        "source": "accurate-sds-double-base-powders-accurate-may",
+        "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/06/2022-Accurate-Double-Base-St-Marks-SDS.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": ["composition"],
         "kind": "published"
       }
     ]

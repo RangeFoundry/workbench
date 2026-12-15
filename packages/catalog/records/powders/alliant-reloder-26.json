@@ -5,6 +5,7 @@
   "country": "US",
   "scope": ["rifle"],
   "grainForm": "extruded",
+  "propellantBase": "double",
   "perforation": "single",
   "composition": [
     {
@@ -193,6 +194,14 @@
         "page": "section 9",
         "fields": ["perforation"],
         "kind": "published"
+      },
+      {
+        "source": "alliant-safety-data-sheet-for-reloder-17-26-33",
+        "url": "https://www.alliantpowder.com/downloads/sds/Reloder_17_26_33_50_SDS_NA.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": ["propellantBase"],
+        "kind": "derived"
       }
     ]
   }

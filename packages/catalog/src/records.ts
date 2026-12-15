@@ -19,7 +19,7 @@ import type {
   TargetFace,
   TargetMapping,
 } from '@rangefoundry/schema'
-import { parseRef } from '@rangefoundry/schema'
+import { compositionBase, parseRef } from '@rangefoundry/schema'
 import { checkCaliberClasses } from './caliber-classes.ts'
 import { checkConfidence } from './confidence.ts'
 import { checkCoverage, type FieldClassKind } from './coverage.ts'
@@ -113,6 +113,17 @@ function checkConfidenceClasses(bundle: Bundle, errors: string[]) {
   for (const record of bundle.capacities)
     for (const error of checkConfidence(record, makerOf(record.caseManufacturer)))
       errors.push(`capacities/${record.id}.json: ${error}`)
+}
+
+/** Each powder with a composition carries the base the composition gives ({@link compositionBase}). */
+function checkPropellantBases(bundle: Bundle, errors: string[]) {
+  for (const p of bundle.powders) {
+    const base = compositionBase(p)
+    if (base !== undefined && p.propellantBase !== base)
+      errors.push(
+        `powders/${p.id}.json: propellantBase is ${p.propellantBase ?? 'unset'}, its composition makes it ${base} base`,
+      )
+  }
 }
 
 /** Every field of the source-backed kinds that needs a source has one, bullets, powders and manufacturers by their field classes; the third-party kinds have provenance. */
@@ -247,6 +258,8 @@ export function checkRecords({ bundle, published, loadTables, singleRoot, dataSe
   }
   checkSourceCoverage(bundle, errors)
   checkConfidenceClasses(bundle, errors)
+  // a data set keeps its source's base
+  if (!dataSet) checkPropellantBases(bundle, errors)
   // a published-load file holds third-party data and needs provenance, the permanent rule beside the kinds in checkSourceCoverage
   for (const { folder, file } of published)
     if (!file.provenance) errors.push(`loads/${folder}/${file.id}.json: needs provenance`)
