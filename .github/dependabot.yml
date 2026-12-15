@@ -1,5 +1,7 @@
 # Weekly version updates, one group per ecosystem for minor and patch updates; a major opens its own pull request
-# per dependency, for its own review. Security updates are grouped the same way, in the *-security groups, and
+# per dependency, for its own review, and a failing major does not hold back the patches, unless five version-update
+# pull requests of the entry are open: GitHub's default limit then holds back new ones, the group included, until one
+# is merged or closed. Security updates are grouped the same way, in the *-security groups, and
 # come at once (repository settings), except that pnpm
 # installs no release younger than three days: a fix that new needs an entry in minimumReleaseAgeExclude of
 # pnpm-workspace.yaml. Three days of cooldown let a broken or malicious release be pulled first
