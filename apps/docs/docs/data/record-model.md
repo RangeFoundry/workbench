@@ -176,7 +176,7 @@ Four detailed fields carry the kernel and the safety data sheet (each needs prov
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `perforation`     | `none`, `single` or `multi`: the holes through a kernel as the maker states them.                                                                                                                                                                  |
 | `grainDimensions` | The kernel's `length`, `diameter`, `web` and `perforationDiameter`, each a quantity in mm and optional, at least one given.                                                                                                                        |
-| `heatOfExplosion` | The safety data sheet's heat of explosion, stored in J/kg like every specific energy; a printed J/g value stays in `raw`.                                                                                                                          |
+| `heatOfExplosion` | The heat of explosion or energy content the maker publishes (safety or data sheet, brochure), stored in J/kg like every specific energy; a printed J/g value stays in `raw`.                                                                       |
 | `transport`       | One entry per UN or NA number of the safety data sheet: `unNumber` (`UN0161`, or a US NA number such as `NA3178`) and `hazardClass`, the class or division as printed (`1.3C`, `1`, `4.1`); a compatibility group follows a class 1 division only. |
 
 ### Base rule
