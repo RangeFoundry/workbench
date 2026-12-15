@@ -61,7 +61,9 @@ const serwist = new Serwist({
       },
     },
     {
-      matcher: ({ url }) => underScope(url, '') && isModelFile(url.pathname),
+      matcher: ({ url }) =>
+        (underScope(url, 'models/') && isModelFile(url.pathname)) ||
+        (underScope(url, 'assets/') && /\/ort-wasm-[\w-]+\.wasm$/.test(url.pathname)),
       handler: new CacheFirst({
         cacheName: `${workbenchCacheId}-models`,
         plugins: [keepAtMost(runtimeCacheLimits.models)],
