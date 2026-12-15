@@ -1,11 +1,10 @@
 import 'fake-indexeddb/auto'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, expect, it } from 'vitest'
 import { english } from '../src/i18n/translate.ts'
-import { type ImportReport, importTexts } from '../src/lib/data-files.ts'
+import { commitImport, readImport } from '../src/lib/data-files.ts'
 import { type ImportReply, importWorker } from '../src/lib/import-entry.ts'
 import { userDataText } from '../src/lib/user-data.ts'
 import { putInvalid, putRecords, storedRecords } from '../src/platform/user-store.ts'
-import { defined } from './defined.ts'
 import { deleteUserDb } from './user-db-reset.ts'
 import { valid } from './user-store-contract/invalid-records.ts'
 
@@ -26,16 +25,10 @@ const storedRaw = async () => {
 it('a data file import leaves a valid record out where an invalid record has its id', async () => {
   const asInvalid = await invalidOfValid()
   const bytes = new TextEncoder().encode(userDataText([valid]))
-  const show = vi.fn<(report: ImportReport) => void>()
-  await importTexts([{ name: 'data.json', read: async () => bytes }], {
-    noteStorage: () => {},
-    fail: () => {},
-    show,
-    refs: async () => undefined,
-  })
-  const report = defined(show.mock.calls[0]?.[0])
-  expect(report.added).toBe(0)
-  expect(report.conflicts).toEqual([])
+  const preview = await readImport([{ name: 'data.json', read: async () => bytes }])
+  const io = { noteStorage: () => {}, refs: async () => undefined }
+  const report = await commitImport(preview, { replace: false, changed: true }, io)
+  expect(report.added + report.replaced).toBe(0)
   expect(report.said(english).held).toBe(
     '1 record not imported because an invalid browser record has its id: Valid design. Download it raw and delete it under Open, Invalid records, then import again.',
   )

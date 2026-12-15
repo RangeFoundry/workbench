@@ -3,10 +3,10 @@ import type { EmbeddedFile, UserRecord } from '@rangefoundry/schema'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { linguiOf } from '../src/i18n/lingui.ts'
 import { english } from '../src/i18n/translate.ts'
-import { exportNotes, type ImportFile, type ImportReport, importTexts } from '../src/lib/data-files.ts'
+import { commitImport, exportNotes, type ImportChoice, type ImportFile, readImport } from '../src/lib/data-files.ts'
 import { exportAllText, validRecords } from '../src/lib/user-data.ts'
 import type { Worded } from '../src/lib/wording.ts'
-import { putRecords, storedPhoto, storedRecords } from '../src/platform/user-store.ts'
+import { putPhoto, putRecords, storedPhoto, storedPhotoKeys, storedRecords } from '../src/platform/user-store.ts'
 import { deleteUserDb } from './user-db-reset.ts'
 
 const saved = '2026-10-13T10:00:00.000Z'
@@ -41,87 +41,93 @@ function file(name: string, records: UserRecord[], raw: unknown[] = []): ImportF
   return { name, read: async () => bytes }
 }
 
-function run(files: ImportFile[], refs = async (_: UserRecord[]): Promise<Worded | undefined> => undefined) {
-  const io = {
-    onStored: vi.fn(),
-    noteStorage: vi.fn(),
-    fail: vi.fn<(said: (tr: typeof english) => string) => void>(),
-    show: vi.fn<(report: ImportReport) => void>(),
-    refs,
-  }
-  return { io, done: importTexts(files, io) }
+const noRefs = async (_: UserRecord[]): Promise<Worded | undefined> => undefined
+
+/** Reads `files`, then writes them as `choice` says. */
+async function run(files: ImportFile[], choice: ImportChoice = { replace: false, changed: false }, refs = noRefs) {
+  const io = { onStored: vi.fn(), noteStorage: vi.fn(), refs }
+  const preview = await readImport(files)
+  return { io, preview, report: await commitImport(preview, choice, io) }
 }
 
+const ids = async () => (await storedRecords()).records.map((r) => r.id).sort()
+
 it('stores two files and reports their records once', async () => {
-  const { io, done } = run([file('one.json', [a]), file('two.json', [b], [bad])])
-  await done
-  expect(io.fail).not.toHaveBeenCalled()
+  const { io, report } = await run([file('one.json', [a]), file('two.json', [b], [bad])])
   expect(io.onStored).toHaveBeenCalledOnce()
-  const report = io.show.mock.calls[0]?.[0]
-  expect(report?.said(english)).toEqual({
-    summary: '2 records added, 0 already in this browser, 0 files skipped.',
+  expect(report.said(english)).toEqual({
+    summary: '2 records added, 0 replaced, 0 already in this browser, 0 deleted, 0 files skipped.',
     invalid: '1 invalid record restored.',
     held: '',
-    conflicts: '',
+    kept: '',
   })
+  expect(report.taken).toEqual({ bullet: 2 })
 })
 
-it('a read failure on a later file refreshes the lists and states what was stored', async () => {
-  const broken: ImportFile = {
-    name: 'broken.json',
-    read: () => Promise.reject(new Error('disk gone')),
-  }
-  const { io, done } = run([file('three.json', [c]), broken])
-  await done
-  expect(io.show).not.toHaveBeenCalled()
-  expect(io.onStored).toHaveBeenCalledOnce()
-  expect(io.fail.mock.calls[0]?.[0](english)).toBe('Import stored 1 record, then failed on broken.json: disk gone')
+it('writes nothing until the preview is imported, and counts each kind against the browser', async () => {
+  await putRecords([a, { ...b, name: 'B old' }])
+  const preview = await readImport([file('all.json', [a, b, c])])
+  expect(await ids()).toEqual([b.id, a.id].sort())
+  expect(preview.kinds).toEqual({ bullet: { file: 3, added: 1, equal: 1, changed: 1, blocked: 0 } })
+  expect(preview.changed).toEqual([b.id])
 })
 
-it('says the conflicts and the invalid records left out in the plural', async () => {
-  await run([file('one.json', [a, b], [bad])]).done
-  const { io, done } = run([
-    file(
-      'again.json',
-      [
-        { ...a, name: 'A2' },
-        { ...b, name: 'B2' },
-      ],
-      [bad, { name: 'no id' }],
-    ),
-  ])
-  await done
-  expect(io.show.mock.calls[0]?.[0]?.said(english)).toEqual({
-    summary: '0 records added, 0 already in this browser, 0 files skipped.',
+it('skips a file that cannot be read with its reason and imports the others', async () => {
+  const broken: ImportFile = { name: 'broken.json', read: () => Promise.reject(new Error('disk gone')) }
+  const { report } = await run([file('three.json', [c]), broken])
+  expect(report.skipped).toEqual([{ name: 'broken.json', reason: 'disk gone' }])
+  expect(await ids()).toEqual([c.id])
+})
+
+it('merge keeps the browser copies that differ unless asked to replace them', async () => {
+  await run([file('one.json', [a, b], [bad])])
+  const again = file(
+    'again.json',
+    [
+      { ...a, name: 'A2' },
+      { ...b, name: 'B2' },
+    ],
+    [bad, { name: 'no id' }],
+  )
+  const kept = await run([again])
+  expect(kept.report.said(english)).toEqual({
+    summary: '0 records added, 0 replaced, 0 already in this browser, 0 deleted, 0 files skipped.',
     invalid:
       '0 invalid records restored, 1 left out because a browser record has their id, 1 left out without a text id.',
     held: '',
-    conflicts: '2 records have the id of a browser record with other content: A, B. Replace the browser copies?',
+    kept: '2 browser records kept as they were, the file has other content for them: A, B.',
   })
+  expect((await storedRecords()).records.map((r) => r.name).sort()).toEqual(['A', 'B'])
+
+  const replaced = await run([again], { replace: false, changed: true })
+  expect(replaced.report.replaced).toBe(2)
+  expect((await storedRecords()).records.map((r) => r.name).sort()).toEqual(['A2', 'B2'])
+})
+
+it('imports a record once: equal again adds nothing, a repeated id with other content is left out', async () => {
+  await run([file('one.json', [a])])
+  const { preview, report } = await run([file('one.json', [a]), file('two.json', [{ ...c, id: a.id, name: 'C' }])])
+  expect(preview.records).toHaveLength(1)
+  expect(report.said(english).summary).toBe(
+    '0 records added, 0 replaced, 1 already in this browser, 0 deleted, 0 files skipped.',
+  )
+  expect(report.said(english).held).toBe(
+    '1 record left out because an earlier file of this import has its id with other content: C.',
+  )
 })
 
 it('notes the records that refer to what the browser lacks, once every file is stored', async () => {
   const d = bullet('3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f', 'D')
   const seen: string[][] = []
-  const { io, done } = run([file('d.json', [d])], (added) => {
+  const { report } = await run([file('d.json', [d])], undefined, (added) => {
     seen.push(added.map((r) => r.name))
     return Promise.resolve(() => 'D names a missing manufacturer.')
   })
-  await done
   expect(seen).toEqual([['D']])
-  const notes = io.show.mock.calls[0]?.[0]?.notes ?? []
-  expect(notes.map((n) => [n.name(english.t), n.note(english.t, linguiOf('en'))])).toContainEqual([
+  expect(report.notes.map((n) => [n.name(english.t), n.note(english.t, linguiOf('en'))])).toContainEqual([
     'References',
     'D names a missing manufacturer.',
   ])
-})
-
-it('says a failure before any record without a count to refresh', async () => {
-  const broken: ImportFile = { name: 'x.json', read: () => Promise.reject(new Error('gone')) }
-  const { io, done } = run([broken])
-  await done
-  expect(io.onStored).not.toHaveBeenCalled()
-  expect(io.fail.mock.calls[0]?.[0](english)).toBe('Import stored 0 records, then failed on x.json: gone')
 })
 
 describe('a file with photos', () => {
@@ -165,25 +171,40 @@ describe('a file with photos', () => {
   it('stores none of its records and photos when the store fills up, and all once it has room', async () => {
     await putRecords([a])
     fullOnSecondPhoto()
-    const full = run([file()])
-    await full.done
-    expect(full.io.fail).toHaveBeenCalledOnce()
-    expect((await storedRecords()).records.map((r) => r.id)).toEqual([a.id])
+    await expect(run([file()])).rejects.toThrow()
+    expect(await ids()).toEqual([a.id])
     expect(await storedPhoto('p1')).toBeUndefined()
-    expect(await storedPhoto('p2')).toBeUndefined()
 
     vi.restoreAllMocks()
-    const { io, done } = run([file()])
-    await done
-    expect(io.fail).not.toHaveBeenCalled()
-    expect((await storedRecords()).records.map((r) => r.id)).toEqual([
-      '00000000-0000-4000-8000-000000007341',
-      '00000000-0000-4000-8000-000000007342',
-      '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
-      '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d',
-    ])
+    await run([file()])
+    expect(await ids()).toEqual([s1.id, s2.id, b.id, a.id].sort())
     expect((await storedPhoto('p1'))?.size).toBe(3)
     expect((await storedPhoto('p2'))?.size).toBe(3)
+  })
+
+  it('Replace all leaves the browser holding the file alone, and the photos the page shows', async () => {
+    await putRecords([a, c, s2])
+    await putPhoto('p2', new Blob(['old']))
+    await putPhoto('shown', new Blob(['page']))
+    await putPhoto('orphan', new Blob(['x']))
+    const preview = await readImport([withPhotos('s1.json', [s1, b], [photo('p1')])], ['shown'])
+    expect(preview.gone).toEqual({ records: 3, photos: 2 })
+    const io = { onStored: vi.fn(), noteStorage: vi.fn(), refs: noRefs }
+    const report = await commitImport(preview, { replace: true }, io, ['shown'])
+    expect(await ids()).toEqual([s1.id, b.id].sort())
+    expect((await storedPhotoKeys()).sort()).toEqual(['p1', 'shown'])
+    expect(report.said(english).summary).toBe(
+      '2 records added, 0 replaced, 0 already in this browser, 3 deleted, 0 files skipped.',
+    )
+  })
+
+  it('Replace all deletes nothing when the store fills up', async () => {
+    await putRecords([a, c])
+    fullOnSecondPhoto()
+    const preview = await readImport([file()])
+    const io = { onStored: vi.fn(), noteStorage: vi.fn(), refs: noRefs }
+    await expect(commitImport(preview, { replace: true }, io)).rejects.toThrow()
+    expect(await ids()).toEqual([a.id, c.id].sort())
   })
 })
 

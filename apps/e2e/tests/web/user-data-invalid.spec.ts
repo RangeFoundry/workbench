@@ -79,6 +79,7 @@ test('an invalid record is deleted after a confirmation and Import restores it',
   await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: 'Import…' }).click()
   const report = page.getByRole('dialog', { name: 'Import' })
+  await report.getByRole('button', { name: 'Import', exact: true }).click()
   await expect(report.getByText('1 invalid record restored.')).toBeVisible()
   await report.getByRole('button', { name: 'Close' }).last().click()
   await (await barButton(page, 'File')).click()

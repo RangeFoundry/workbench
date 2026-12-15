@@ -331,6 +331,16 @@ The web app keeps user records, target photos and the workspace folder's handle 
 - After another tab's upgrade or delete the connection closes and stays closed; the next store call opens it again. After a delete that open creates the database again.
 - `apps/e2e/tests/web/user-store.ts` seeds and reads the database with raw IndexedDB, so the end-to-end tests check the layout from outside the app.
 
+## Export all and the whole-data import
+
+Export all writes every record of the browser store, the target photos and the invalid records into one user data file (`rangefoundry-user-data`). That file fills the whole browser again in one go: from File, Import or Paste JSON, and from File, Open when the file holds more than the one record of the page and what it carries.
+
+1. The preview writes nothing yet (`readImport` in `apps/web/src/lib/data-files.ts`). It lists the skipped files with their reasons and the notes of each file. It counts the records of each kind: in the file, new, already here with the same content, and here with other content. A record is matched by its `id`; equal content is never written twice. A later file of the same import that repeats an id with other content is left out and named.
+2. Merge adds the new records and keeps the browser copies that differ, unless "Also replace" is ticked. Replace all leaves the browser holding the files alone. It deletes every record (valid or invalid) and every photo the files do not hold, but keeps the photos of the record the page shows. Before Replace all, the app offers Export all of the current browser, then asks with the counts of what goes.
+3. One IndexedDB transaction writes the choice (`writeImport` in `apps/web/src/platform/user-store.ts`), so a full store leaves the browser as it was. The report then says what was taken by kind, what was replaced, kept, deleted and skipped, and why.
+
+Browser settings (units, open load tabs, saved column maps, the typed conditions of the range day) are not records and stay out of the file. The conditions of each fired step are part of its load.
+
 ## Decisions
 
 - The record attribute is `origin` with the values `catalogue`, `user` and `shared`.

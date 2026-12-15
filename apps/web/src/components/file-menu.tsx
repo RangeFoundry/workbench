@@ -33,7 +33,7 @@ import {
 } from '@/platform/user-store.ts'
 import { useTranslation } from '../i18n/language.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
-import type { ImportFile, ImportReport as Report } from '../lib/data-files.ts'
+import type { ImportChoice, ImportFile, ImportPreview, ImportReport as Report } from '../lib/data-files.ts'
 import { dateTimeText, localDay } from '../lib/dates.ts'
 import { download } from '../lib/download.ts'
 import { errorText } from '../lib/error-text.ts'
@@ -66,12 +66,13 @@ import {
 } from '../lib/user-data.ts'
 import { reasonText, refNote } from '../lib/user-data-wording.ts'
 import { holdsSkipped, ownsFile, recordFileName } from '../lib/user-file-names.ts'
-import { droppedPhotos, embedFiles, photoIds } from '../lib/user-photos.ts'
+import { embedFiles, photoIds } from '../lib/user-photos.ts'
 import type { Worded } from '../lib/wording.ts'
 import { canPickFolder, chooseFolder, folderAllowed, forgetFolder, restoreFolder } from '../lib/workspace-folder.ts'
 import { useAddress, usePageHost } from '../platform/page-host.tsx'
 import { AppModal } from './app-modal.tsx'
 import { confirmDialog } from './confirm.tsx'
+import { ImportDialog, replaceAllQuestion } from './data-import.tsx'
 import { focusBack } from './focus-back.ts'
 import type { ImportEntry, TablesEntry } from './import-entry.tsx'
 import { useReportOptions } from './report-host.ts'
@@ -481,7 +482,7 @@ async function writeRecordFile(o: {
   return saveAs(text, recordFileName(name), ready)
 }
 
-/** The file of Open: its one record of `kind`, or the message that says why not. */
+/** The file of Open: its one record of `kind`, `collection` when it holds more than that record and what it carries (Import takes it), or the message that says why not. */
 async function readOpened<K extends UserRecordKind>(file: File, kind: K) {
   const text = await read(file)
   const parsed: ParsedUserFile =
@@ -497,7 +498,12 @@ async function readOpened<K extends UserRecordKind>(file: File, kind: K) {
   }
   const mine = parsed.records.filter((r): r is Of<K> => r.kind === kind)
   const [only] = mine
-  if (!only || mine.length !== 1) {
+  const carried = only
+    ? new Set([only, ...linkedRecordsOf(only, parsed.records), ...makerRecordsOf(only, parsed.records)])
+    : undefined
+  const more = parsed.records.some((r) => !carried?.has(r)) || (parsed.invalid?.length ?? 0) > 0
+  if (mine.length > 1 || more) return { collection: true as const }
+  if (!only) {
     const problem: Said = ({ t }) =>
       t('{file} holds {count} {kind}; Open takes a file with one, Import takes collections.', {
         file: file.name,
@@ -723,59 +729,6 @@ function FileStatus({
   )
 }
 
-function ImportReport({ report, onClose, onReplace }: { report: Report; onClose: () => void; onReplace: () => void }) {
-  const tr = useTranslation()
-  const { i18n } = useLingui()
-  const { t } = tr
-  const said = report.said(tr)
-  const nothing = report.added + report.equal === 0 && !said.invalid && !said.conflicts
-  return (
-    <>
-      <p>{nothing ? t('Nothing was imported.') : said.summary}</p>
-      {said.invalid && <p>{said.invalid}</p>}
-      {said.held && <p>{said.held}</p>}
-      {report.skipped.length > 0 && (
-        <ul className="file-skipped">
-          {report.skipped.map((s) => (
-            <li key={s.name}>
-              <strong>{s.name}</strong>: <span className="file-reason">{reasonText(s.reason, { ...tr, i18n })}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {report.skipped.length > 0 && (
-        <p>
-          {t(
-            'Open or paste what Save or Copy JSON wrote. Import takes what Export all wrote. A chronograph file belongs to a load: add it in the Ladder & Chrono tab of the workbench.',
-          )}
-        </p>
-      )}
-      {report.notes.length > 0 && (
-        <ul className="file-skipped">
-          {report.notes.map((n) => (
-            <li key={n.name(t)}>
-              <strong>{n.name(t)}</strong>: <span className="file-reason">{n.note(t, i18n)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {said.conflicts ? (
-        <>
-          <p>{said.conflicts}</p>
-          <Group>
-            <Button onClick={onReplace}>{t('Replace')}</Button>
-            <Button variant="default" onClick={onClose}>
-              {t('Keep browser copies')}
-            </Button>
-          </Group>
-        </>
-      ) : (
-        <Button onClick={onClose}>{t('Close')}</Button>
-      )}
-    </>
-  )
-}
-
 function SavedList<R extends UserRecord>({
   list,
   kind,
@@ -983,6 +936,9 @@ function FileMenuOf<K extends UserRecordKind>({
   const message = shownLine(lineSaid, { ...tr, i18n })
   const failure = shownLine(failureSaid, { ...tr, i18n })
   const [folder, setFolder] = useState<{ handle: FileSystemDirectoryHandle; allowed: boolean }>()
+  /** The data files of an import, read and planned, until the user imports or cancels; then the report. */
+  const [preview, setPreview] = useState<ImportPreview>()
+  const [importing, setImporting] = useState(false)
   const [report, setReport] = useState<Report>()
   const [tables, setTables] = useState<TablesEntry>()
   const openButton = useRef<HTMLButtonElement>(null)
@@ -1387,6 +1343,13 @@ function FileMenuOf<K extends UserRecordKind>({
     setFailure(({ t, ...tr }) => t('Not written: {reason}', { reason: reasonText(reason, { t, ...tr }) }))
   }
 
+  /** The shown record, gone from the browser, becomes unsaved work. */
+  function unsavedNow() {
+    setSaved(undefined)
+    initial.current = ''
+    known.current = undefined
+  }
+
   async function remove(records: Of<K>[], question: string) {
     if (!records.length || !(await ask(question, t('Delete')))) return
     await deleteRecords(records.map((r) => r.id))
@@ -1394,11 +1357,7 @@ function FileMenuOf<K extends UserRecordKind>({
     setList((l) => l?.filter((r) => !records.includes(r)))
     // the shown record opened from the browser has no other copy now: it becomes unsaved work
     const only = saved?.file.endsWith(' (browser)') && records.some((r) => r.id === id.current)
-    if (only) {
-      setSaved(undefined)
-      initial.current = ''
-      known.current = undefined
-    }
+    if (only) unsavedNow()
     setMessage(({ t }) =>
       t('Deleted {what} from this browser; {rest}.', {
         what:
@@ -1482,6 +1441,11 @@ function FileMenuOf<K extends UserRecordKind>({
     const [picked] = await pickFiles(false, ready)
     if (!picked) return
     const opened = await readOpened(picked.file, kind)
+    if ('collection' in opened) {
+      const { routeImport } = await import('./import-entry.tsx')
+      await routeImport([picked], setTables, importData)
+      return
+    }
     if ('problem' in opened) {
       setMessage(opened.problem)
       return
@@ -1530,15 +1494,44 @@ function FileMenuOf<K extends UserRecordKind>({
     return r !== undefined
   }
 
+  /** The photos the page shows, which an import never deletes. */
+  const pagePhotos = () => photoIds([current()])
+
   // a plain import() like the Import entry's: the data file import runs only after a pick or a paste
   async function importTexts(files: ImportFile[]) {
-    await (await import('../lib/data-files.ts')).importTexts(files, {
-      onStored,
-      noteStorage: () => void noteStorage(),
-      fail: setFailure,
-      show: setReport,
-      refs: (added) => refsOf(added, i18n),
-    })
+    setPreview(await (await import('../lib/data-files.ts')).readImport(files, pagePhotos()))
+  }
+
+  /** Writes the previewed files; Replace all offers Export all first and asks with the counts of what it deletes. */
+  async function commitPreview(choice: ImportChoice) {
+    if (!preview) return
+    if (choice.replace) {
+      // Skip export (or Escape) goes on to the question, where Cancel keeps everything
+      if (
+        (await confirmDialog({
+          title: t('Export all records of this browser to a file before replacing them?'),
+          confirmLabel: t('Export first'),
+          cancelLabel: t('Skip export'),
+        })) &&
+        !(await exportAll())
+      )
+        return setMessage(plain(msg('Not replaced: the export was not saved.')))
+      if (!(await ask(replaceAllQuestion(preview, tr), t('Replace all')))) return
+    }
+    setImporting(true)
+    try {
+      const written = await (await import('../lib/data-files.ts')).commitImport(
+        preview,
+        choice,
+        { onStored, noteStorage: () => void noteStorage(), refs: (added) => refsOf(added, i18n) },
+        pagePhotos(),
+      )
+      setPreview(undefined)
+      setReport(written)
+      if (choice.replace && id.current && !preview.records.some((r) => r.id === id.current)) unsavedNow()
+    } finally {
+      setImporting(false)
+    }
   }
 
   const importData = (files: File[]) =>
@@ -1555,30 +1548,6 @@ function FileMenuOf<K extends UserRecordKind>({
     // a plain import() after the pick: the picker needs the click's activation, and it keeps the Import entry out of the first load of every route with a File menu
     const { routeImport } = await import('./import-entry.tsx')
     await routeImport(picked, setTables, importData)
-  }
-
-  async function replace() {
-    if (!report) return
-    const incoming = report.conflicts.map((c) => c.incoming)
-    await putRecordsWithPhotos(incoming, report.files, incoming)
-    // a replaced sheet photo is left unreferenced; the page's record keeps its photo until the page shows the replaced one (`onStored`)
-    const used = await storedPhotoIds()
-    const left = droppedPhotos(
-      report.conflicts.map((c) => c.stored),
-      [current()],
-    ).filter((p) => !used.has(p))
-    for (const p of left) deletePhoto(p).catch(() => {})
-    onStored?.()
-    setReport(undefined)
-    const refs = await refsOf(incoming, i18n)
-    setMessage(({ tn, i18n }) =>
-      tn(
-        report.conflicts.length,
-        'Replaced {count} browser record. {refs}',
-        'Replaced {count} browser records. {refs}',
-        { refs: refs?.(i18n) ?? '' },
-      ).trimEnd(),
-    )
   }
 
   async function browserRecords() {
@@ -1733,15 +1702,17 @@ function FileMenuOf<K extends UserRecordKind>({
           focusBack(openButton.current, '.page-bar .page-bar-toggle')
         }}
       />
-      <AppModal opened={report !== undefined} onClose={() => setReport(undefined)} title={t('Import')}>
-        {report && (
-          <ImportReport
-            report={report}
-            onClose={() => setReport(undefined)}
-            onReplace={act(msg('Replace failed: {error}'), replace)}
-          />
-        )}
-      </AppModal>
+      <ImportDialog
+        preview={preview}
+        report={report}
+        kindNames={kindNames}
+        busy={importing}
+        onImport={(choice) => act(msg('Import failed: {error}'), () => commitPreview(choice))()}
+        onClose={() => {
+          setPreview(undefined)
+          setReport(undefined)
+        }}
+      />
       <AppModal
         opened={list !== undefined}
         onClose={() => setList(undefined)}

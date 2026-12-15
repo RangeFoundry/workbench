@@ -130,7 +130,34 @@ test('Export all writes the stored records and photo as the golden file, which I
   }, text)
   await (await barButton(fresh, 'File')).click()
   await fresh.getByRole('menuitem', { name: 'Import…' }).click()
-  await expect(fresh.getByRole('dialog', { name: 'Import' })).toBeVisible()
+  const dialog = fresh.getByRole('dialog', { name: 'Import' })
+  // the preview writes nothing until Import
+  await expect(dialog.getByRole('row', { name: /^firearms 1 1 0 0$/ })).toBeVisible()
+  expect(await storedContent(fresh)).toEqual({ records: [], files: [] })
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click()
+  await expect(dialog.getByText(/^4 records added/)).toBeVisible()
+  expect(await storedContent(fresh)).toEqual({
+    records: [maker, sheet, firearm, bullet],
+    files: [photo],
+  })
+
+  // Open on the same file in a browser with a record it lacks: Replace all leaves the browser holding the file alone
+  const extra = { ...firearm, id: '0c1d2e3f-4a5b-4c6d-8e7f-8a9b0c1d2e3f', name: 'Extra' }
+  await putRecords(fresh, [extra])
+  await (await barButton(fresh, 'File')).click()
+  await fresh.getByRole('menuitem', { name: 'Open file…' }).click()
+  await dialog.getByRole('radio', { name: /^Replace all/ }).check()
+  await expect(dialog.getByText(/deletes 1 records and 0 photos/)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Replace all…' }).click()
+  await fresh
+    .getByRole('dialog', { name: 'Export all records of this browser to a file before replacing them?' })
+    .getByRole('button', { name: 'Skip export' })
+    .click()
+  await fresh
+    .getByRole('dialog', { name: /^Replace all deletes 1 records and 0 photos/ })
+    .getByRole('button', { name: 'Replace all' })
+    .click()
+  await expect(dialog.getByText(/1 deleted/)).toBeVisible()
   expect(await storedContent(fresh)).toEqual({
     records: [maker, sheet, firearm, bullet],
     files: [photo],

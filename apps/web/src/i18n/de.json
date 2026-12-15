@@ -1363,10 +1363,6 @@
     "one": "{count} ungültiger Datensatz ist darin unverändert enthalten.",
     "other": "{count} ungültige Datensätze sind darin unverändert enthalten."
   },
-  "Import stored {count} record, then failed on {name}: {error}|Import stored {count} records, then failed on {name}: {error}": {
-    "one": "Import: {count} Datensatz gespeichert, dann bei {name} fehlgeschlagen: {error}",
-    "other": "Import: {count} Datensätze gespeichert, dann bei {name} fehlgeschlagen: {error}"
-  },
   "The workspace folder could not be restored; choose it again.": "Der Arbeitsordner konnte nicht wiederhergestellt werden; wählen Sie ihn erneut.",
   "This browser": "Dieser Browser",
   "Saved {kind}…": "Gespeicherte {kind}…",
@@ -1378,7 +1374,6 @@
   "Choose workspace folder…": "Arbeitsordner wählen…",
   "Forget workspace folder": "Arbeitsordner vergessen",
   ", folder {name}": ", Ordner {name}",
-  "{added} records added, {equal} already in this browser, {skipped} files skipped.": "{added} Datensätze hinzugefügt, {equal} bereits in diesem Browser, {skipped} Dateien übersprungen.",
   "{count} invalid record restored|{count} invalid records restored": {
     "one": "{count} ungültiger Datensatz wiederhergestellt",
     "other": "{count} ungültige Datensätze wiederhergestellt"
@@ -1389,11 +1384,6 @@
     "one": "{count} Datensatz nicht importiert, weil ein ungültiger Browserdatensatz seine ID hat: {names}. Lade ihn unter Öffnen, Ungültige Datensätze roh herunter, lösche ihn und importiere erneut.",
     "other": "{count} Datensätze nicht importiert, weil ungültige Browserdatensätze ihre IDs haben: {names}. Lade sie unter Öffnen, Ungültige Datensätze roh herunter, lösche sie und importiere erneut."
   },
-  "{count} record has the id of a browser record with other content: {names}. Replace the browser copy?|{count} records have the id of a browser record with other content: {names}. Replace the browser copies?": {
-    "one": "{count} Datensatz hat die ID eines Browserdatensatzes mit anderem Inhalt: {names}. Browserkopie ersetzen?",
-    "other": "{count} Datensätze haben die ID eines Browserdatensatzes mit anderem Inhalt: {names}. Browserkopien ersetzen?"
-  },
-  "Keep browser copies": "Browserkopien behalten",
   "saved {date}, based on {name}": "gespeichert {date}, basiert auf {name}",
   "saved {date}": "gespeichert {date}",
   "None yet; Save and Import keep records here.": "Noch keine; Speichern und Import legen Datensätze hier ab.",
@@ -1433,10 +1423,6 @@
     "one": "{count} Datensatz nach {file} exportiert. {notes}",
     "other": "{count} Datensätze nach {file} exportiert. {notes}"
   },
-  "Replaced {count} browser record. {refs}|Replaced {count} browser records. {refs}": {
-    "one": "{count} Browserdatensatz ersetzt. {refs}",
-    "other": "{count} Browserdatensätze ersetzt. {refs}"
-  },
   "Delete the invalid record {label} from this browser? This cannot be undone.": "Den ungültigen Datensatz {label} aus diesem Browser löschen? Das kann nicht rückgängig gemacht werden.",
   "Deleted the invalid record {label} from this browser.": "Der ungültige Datensatz {label} wurde aus diesem Browser gelöscht.",
   "Downloaded the load file for the API.": "Die Laborierungsdatei für die API wurde heruntergeladen.",
@@ -1461,7 +1447,6 @@
   "Choosing the folder failed: {error}": "Ordnerwahl fehlgeschlagen: {error}",
   "Forget failed: {error}": "Vergessen fehlgeschlagen: {error}",
   "Import": "Import",
-  "Replace failed: {error}": "Ersetzen fehlgeschlagen: {error}",
   "Saved {kind} in this browser": "Gespeicherte {kind} in diesem Browser",
   "Delete failed: {error}": "Löschen fehlgeschlagen: {error}",
   "Delete all failed: {error}": "Löschen aller fehlgeschlagen: {error}",
@@ -2441,5 +2426,44 @@
   "The combined session could not be validated.": "Die zusammengeführte Sitzung konnte nicht geprüft werden.",
   "Edits could not be saved in this browser and will be lost on reload.": "Änderungen konnten in diesem Browser nicht gespeichert werden und gehen beim Neuladen verloren.",
   "Ladder & Chrono": "Leiter & Chrono",
-  "Compare powders…": "Treibladungspulver vergleichen…"
+  "Compare powders…": "Treibladungspulver vergleichen…",
+  "{added} records added, {replaced} replaced, {equal} already in this browser, {deleted} deleted, {skipped} files skipped.": "{added} Datensätze hinzugefügt, {replaced} ersetzt, {equal} bereits in diesem Browser, {deleted} gelöscht, {skipped} Dateien übersprungen.",
+  "{count} browser record kept as it was, the file has other content for it: {names}.|{count} browser records kept as they were, the file has other content for them: {names}.": {
+    "one": "{count} Browserdatensatz unverändert behalten, die Datei hat anderen Inhalt dafür: {names}.",
+    "other": "{count} Browserdatensätze unverändert behalten, die Datei hat anderen Inhalt dafür: {names}."
+  },
+  "{count} invalid record in the files: restored as it is where no browser record has its id.|{count} invalid records in the files: restored as they are where no browser record has their id.": {
+    "one": "{count} ungültiger Datensatz in den Dateien: wird unverändert wiederhergestellt, wo kein Browserdatensatz seine ID hat.",
+    "other": "{count} ungültige Datensätze in den Dateien: werden unverändert wiederhergestellt, wo kein Browserdatensatz ihre ID hat."
+  },
+  "{count} record is held by an invalid browser record of its id: Merge leaves it out, Replace all takes it.|{count} records are held by invalid browser records of their ids: Merge leaves them out, Replace all takes them.": {
+    "one": "{count} Datensatz ist durch einen ungültigen Browserdatensatz mit seiner ID belegt: Zusammenführen lässt ihn aus, Alles ersetzen übernimmt ihn.",
+    "other": "{count} Datensätze sind durch ungültige Browserdatensätze mit ihren IDs belegt: Zusammenführen lässt sie aus, Alles ersetzen übernimmt sie."
+  },
+  "{count} record left out because an earlier file of this import has its id with other content: {names}.|{count} records left out because an earlier file of this import has their ids with other content: {names}.": {
+    "one": "{count} Datensatz ausgelassen, weil eine frühere Datei dieses Imports seine ID mit anderem Inhalt hat: {names}.",
+    "other": "{count} Datensätze ausgelassen, weil eine frühere Datei dieses Imports ihre IDs mit anderem Inhalt hat: {names}."
+  },
+  "Adds the new records. Records already here stay as they are.": "Fügt die neuen Datensätze hinzu. Datensätze, die schon hier sind, bleiben unverändert.",
+  "Already here": "Schon hier",
+  "Also replace the {count} browser record that differs|Also replace the {count} browser records that differ": {
+    "one": "Auch den {count} abweichenden Browserdatensatz ersetzen",
+    "other": "Auch die {count} abweichenden Browserdatensätze ersetzen"
+  },
+  "Cancel": "Abbrechen",
+  "Different": "Abweichend",
+  "Export all records of this browser to a file before replacing them?": "Vor dem Ersetzen alle Datensätze dieses Browsers in eine Datei exportieren?",
+  "How to import": "Art des Imports",
+  "In the file": "In der Datei",
+  "Merge into this browser": "In diesen Browser zusammenführen",
+  "New": "Neu",
+  "Not replaced: the export was not saved.": "Nicht ersetzt: Der Export wurde nicht gespeichert.",
+  "Nothing to import.": "Nichts zu importieren.",
+  "Records of the files by kind": "Datensätze der Dateien nach Art",
+  "Records taken by kind": "Übernommene Datensätze nach Art",
+  "Replace all": "Alles ersetzen",
+  "Replace all deletes {records} records and {photos} photos of this browser that the files do not hold, and writes the {count} records of the files over the browser copies. This cannot be undone.": "Alles ersetzen löscht {records} Datensätze und {photos} Fotos dieses Browsers, die nicht in den Dateien sind, und schreibt die {count} Datensätze der Dateien über die Browserkopien. Das lässt sich nicht rückgängig machen.",
+  "Replace all…": "Alles ersetzen…",
+  "Taken": "Übernommen",
+  "This browser keeps only what the files hold: deletes {records} records and {photos} photos that are not in them.": "Dieser Browser behält nur, was die Dateien enthalten: löscht {records} Datensätze und {photos} Fotos, die nicht darin sind."
 }
