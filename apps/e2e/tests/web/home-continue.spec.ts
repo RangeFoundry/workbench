@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, type Route, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { inversions, type Stop } from './tab-order.ts'
 import { putRecords } from './user-store.ts'
@@ -21,20 +21,47 @@ const load = (n: number) => ({
   },
 })
 
-/** Opens the home page with `records` in the browser store and the layout shifts summed from the start. */
+/** Opens the home page with `records` in the browser store and sums layout shifts from the settled prerendered frame across hydration and the Continue line filling in. */
 async function openHome(page: Page, records: object[]) {
-  await page.addInitScript(() => {
-    const w = window as unknown as { shift: number; shifts: PerformanceObserver }
-    w.shift = 0
-    w.shifts = new PerformanceObserver((list) => {
-      for (const e of list.getEntries() as unknown as { value: number }[]) w.shift += e.value
-    })
-    w.shifts.observe({ type: 'layout-shift', buffered: true })
-  })
-  await gotoHydrated(page, '/')
   if (records.length > 0) {
-    await putRecords(page, records)
     await gotoHydrated(page, '/')
+    await putRecords(page, records)
+  }
+  // hold scripts until the prerendered shell and fonts have painted, so streaming HTML and font swaps never mix with Continue's shift
+  const held: Route[] = []
+  let released = false
+  const routeScripts = (route: Route) =>
+    released || route.request().resourceType() !== 'script' ? route.fallback() : void held.push(route)
+  await page.route('**/*', routeScripts)
+  const release = async () => {
+    if (released) return
+    released = true
+    await Promise.allSettled(held.splice(0).map((r) => r.continue()))
+    await page.unroute('**/*', routeScripts).catch(() => {})
+  }
+  try {
+    await page.goto('./', { waitUntil: 'commit' })
+    await page.waitForFunction(
+      () =>
+        document.readyState !== 'loading' &&
+        [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every((l) => l.sheet !== null),
+    )
+    const hydratedBefore = await page.evaluate(async () => {
+      await document.fonts.ready
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+      const w = window as unknown as { shift: number; shifts: PerformanceObserver }
+      w.shift = 0
+      w.shifts = new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as unknown as { value: number }[]) w.shift += e.value
+      })
+      w.shifts.observe({ type: 'layout-shift' })
+      return document.documentElement.hasAttribute('data-hydrated')
+    })
+    expect(hydratedBefore).toBe(false)
+    await release()
+    await page.locator('html[data-hydrated]:not(:has(main h1:not([data-hydrated])))').waitFor({ state: 'attached' })
+  } finally {
+    await release()
   }
   const strip = page.getByRole('navigation', { name: 'Continue' })
   await expect(strip.locator(records.length > 0 ? 'a' : 'p').first()).toBeVisible()
