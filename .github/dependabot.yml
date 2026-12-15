@@ -13,6 +13,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
+    commit-message: { prefix: chore, include: scope }
     directory: /
     schedule:
       interval: weekly
@@ -31,6 +32,7 @@ updates:
       - dependency-name: typescript
         update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
+    commit-message: { prefix: chore, include: scope }
     directories: [/, /.github/actions/*]
     schedule:
       interval: weekly
@@ -62,6 +64,7 @@ updates:
       # onnxruntime follows the onnxruntime-web version of the model manifest (pyproject.toml): bump both by hand
       - dependency-name: onnxruntime
   - package-ecosystem: docker
+    commit-message: { prefix: chore, include: scope }
     directories: [/apps/api, /apps/docs, /.devcontainer]
     schedule:
       interval: weekly

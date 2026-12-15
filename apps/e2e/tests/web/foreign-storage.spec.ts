@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { gotoHydrated } from './nav.ts'
+import { readyManufacturerField } from './manufacturer-field.ts'
 import { settingsEntry, storeUnits } from './units.ts'
 
 // The origin also serves other sites, and a second build may keep its storage under the `next:` prefix: the app's saves and deletes leave both alone.
@@ -81,11 +81,7 @@ test('saving, deleting and Settings leave the storage of a next: build and of an
 }) => {
   await page.goto('./')
   await seedForeign(page)
-  // the catalogue's list answered: a name is committed at once, not after a retry
-  const listed = page.waitForResponse((r) => r.url().endsWith('/api/catalogue/index.json'))
-  await gotoHydrated(page, '/bullets/designer')
-  await (await listed).finished()
-  const field = page.getByRole('combobox', { name: 'Manufacturer' })
+  const field = await readyManufacturerField(page)
   // leaving the field keeps the typed name as a user manufacturer
   await field.fill('Gone')
   await field.blur()

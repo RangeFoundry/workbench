@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { barButton } from './bar.ts'
 import { showGerman } from './german.ts'
+import { readyManufacturerField } from './manufacturer-field.ts'
 import { based, exported, gotoHydrated } from './nav.ts'
 import { settingsEntry, storeUnits } from './units.ts'
 
@@ -113,11 +114,7 @@ test('with unsaved firearm edits Settings and Units open the dialog without a qu
 test('the Manufacturers section of Data deletes a user manufacturer that no record or open field names', async ({
   page,
 }) => {
-  // the catalogue's list answered: a name is committed at once, not after a retry
-  const listed = page.waitForResponse((r) => r.url().endsWith('/api/catalogue/index.json'))
-  await gotoHydrated(page, '/bullets/designer')
-  await (await listed).finished()
-  const field = page.getByRole('combobox', { name: 'Manufacturer' })
+  const field = await readyManufacturerField(page)
   // the first name stays in the browser when the text is changed after leaving the field
   await field.fill('Gone')
   await field.blur()

@@ -217,3 +217,17 @@ jobs:
       node-version: "26"
       build-command: pnpm run build
       environment: npm
+
+  # Names the release "<repository> v<version>" and rewrites its notes as one flat list (LandinHaus/handbook decision
+  # 0020). A job of its own, so a failed rename reruns alone and holds back nothing else.
+  finish:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.released == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: LandinHaus/workflows/actions/finish-release@ad3f8c6a16b9a28a3d2638d8731f9b058c7339b2 # v0.10.1
+        with:
+          tag: ${{ needs.release-please.outputs.tag }}

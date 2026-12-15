@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { gotoHydrated } from './nav.ts'
+import { readyManufacturerField } from './manufacturer-field.ts'
 import { storeUnits } from './units.ts'
 import { storedContent } from './user-store.ts'
 
@@ -10,14 +10,7 @@ test.beforeEach(({ page }) => storeUnits(page))
 test('a save through the page creates rangefoundry-user-data at version 1 with three stores and no index', async ({
   page,
 }) => {
-  // the catalogue's list answered: a name is committed at once, not after a retry
-  const listed = page.waitForResponse((r) => r.url().endsWith('/api/catalogue/index.json'))
-  await gotoHydrated(page, '/bullets/designer')
-  await (await listed).finished()
-  const field = page.getByRole('combobox', { name: 'Manufacturer' })
-  // the options show once the catalogue's list is in the field
-  await field.focus()
-  await expect(page.getByRole('listbox', { name: 'Manufacturer' }).getByRole('option').first()).toBeVisible()
+  const field = await readyManufacturerField(page)
   // in WebKit a render between fill's insert and its input event empties the field; key presses have no such gap
   await field.pressSequentially('Layout')
   // leaving the field keeps the typed name as a user manufacturer
