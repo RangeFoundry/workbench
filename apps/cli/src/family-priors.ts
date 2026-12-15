@@ -1,4 +1,4 @@
-import type { Powder } from '@rangefoundry/schema'
+import { compositionBase, type Powder } from '@rangefoundry/schema'
 import { percentile } from '@rangefoundry/statistics'
 import { familyOf } from './unseen.ts'
 
@@ -38,17 +38,7 @@ const median = (values: readonly number[]) =>
     0.5,
   )
 
-const nitroglycerin = '55-63-0'
-const nitrocellulose = '9004-70-0'
-
-/** The base the safety data sheet's composition implies, by CAS number: nitroglycerin listed is double base, nitrocellulose without it single base; undefined otherwise. */
-function compositionBase(powder: Powder) {
-  const listed = (cas: string) => powder.composition?.some((c) => c.cas === cas && c.max > 0)
-  if (listed(nitroglycerin)) return 'double'
-  return listed(nitrocellulose) ? 'single' : undefined
-}
-
-/** The family a prior pools by: {@link familyOf}, a missing base taken from the composition and a missing grain form `extruded` for a perforated kernel. */
+/** The family a prior pools by: {@link familyOf}, a missing base taken from the composition by the base rule ({@link compositionBase}) and a missing grain form `extruded` for a perforated kernel. */
 const priorFamily = (powder: Powder) =>
   familyOf({
     propellantBase: powder.propellantBase ?? compositionBase(powder),

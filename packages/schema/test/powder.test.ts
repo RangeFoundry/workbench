@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { powder } from '../src/index.ts'
+import { compositionBase, powder } from '../src/index.ts'
 
 const base = {
   id: 'test-powder',
@@ -142,6 +142,21 @@ describe('powder kernel and safety data sheet fields', () => {
   it('rejects a compatibility group on a class other than 1 or without a division', () => {
     for (const hazardClass of ['4.1C', '1C'])
       expect(paths({ ...base, transport: [{ unNumber: 'UN3178', hazardClass }] })).toEqual(['transport.0.hazardClass'])
+  })
+})
+
+/** The base of a composition listing each CAS number with its maximum. */
+const baseOf = (...cas: [string, number][]) =>
+  compositionBase({ composition: cas.map(([c, max]) => ({ name: c, cas: c, min: 0, max })) })
+
+describe('compositionBase', () => {
+  it('reads the base from the energetic ingredients listed', () => {
+    expect(baseOf(['9004-70-0', 100])).toBe('single')
+    expect(baseOf(['9004-70-0', 85], ['55-63-0', 40])).toBe('double')
+    expect(baseOf(['9004-70-0', 30], ['55-63-0', 20], ['556-88-7', 55])).toBe('triple')
+    expect(baseOf(['9004-70-0', 100], ['55-63-0', 0])).toBe('single')
+    expect(baseOf(['122-39-4', 2])).toBeUndefined()
+    expect(compositionBase({})).toBeUndefined()
   })
 })
 

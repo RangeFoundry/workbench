@@ -20,6 +20,28 @@
   "heatOfExplosion": {
     "value": 3950000
   },
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 95,
+      "max": 95,
+      "raw": "95.0 %"
+    },
+    {
+      "name": "Camphor",
+      "cas": "76-22-2",
+      "min": 1.2,
+      "max": 1.2,
+      "raw": "1.2 %"
+    },
+    {
+      "name": "Nonhazardous additions, not named",
+      "min": 0,
+      "max": 3.8,
+      "raw": "the rest, not ranged"
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -91,7 +113,7 @@
         "publisher": "Reload Swiss",
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS36/RS36-EN.pdf",
         "retrieved": "2026-10-13",
-        "fields": ["name", "grainForm", "propellantBase"],
+        "fields": ["name", "grainForm"],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint"
       },
       {
@@ -129,6 +151,28 @@
         "fields": ["grainDimensions", "heatOfExplosion"],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
         "kind": "published"
+      },
+      {
+        "title": "Reload Swiss safety data sheet RS36 (EN)",
+        "publisher": "Reload Swiss",
+        "edition": "version 1, revision 03.10.2022",
+        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS36/RS36-Safety-data-sheet-EN.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "page": "section 3",
+        "fields": ["composition"],
+        "kind": "published"
+      },
+      {
+        "title": "Reload Swiss safety data sheet RS36 (EN)",
+        "publisher": "Reload Swiss",
+        "edition": "version 1, revision 03.10.2022",
+        "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS36/RS36-Safety-data-sheet-EN.pdf",
+        "retrieved": "2026-12-14",
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "page": "section 3",
+        "fields": ["propellantBase"],
+        "kind": "derived"
       }
     ]
   }

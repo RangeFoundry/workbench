@@ -4,6 +4,36 @@
   "name": "AR2208",
   "aliases": ["Hodgdon Varget"],
   "country": "AU",
+  "propellantBase": "single",
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 60,
+      "max": 100,
+      "raw": ">60"
+    },
+    {
+      "name": "2,4-Dinitrotoluene",
+      "cas": "121-14-2",
+      "min": 0,
+      "max": 15,
+      "raw": "<15"
+    },
+    {
+      "name": "Diphenylamine",
+      "cas": "122-39-4",
+      "min": 0,
+      "max": 1,
+      "raw": "<1"
+    },
+    {
+      "name": "Not hazardous, not named",
+      "min": 0,
+      "max": 5,
+      "raw": "<5"
+    }
+  ],
   "scope": ["rifle"],
   "interior": {
     "model": "m3",
@@ -88,6 +118,22 @@
         "url": "https://www.adiworldclass.com.au/contact/",
         "retrieved": "2026-10-19",
         "fields": ["country"]
+      },
+      {
+        "source": "hodgdon-sds-extruded-rifle-powders-february-2022",
+        "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-extruded-rifle-hodgdon-sds.pdf",
+        "retrieved": "2026-12-14",
+        "page": "sections 1, 3",
+        "fields": ["propellantBase"],
+        "kind": "derived"
+      },
+      {
+        "source": "hodgdon-sds-extruded-rifle-powders-february-2022",
+        "url": "https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-extruded-rifle-hodgdon-sds.pdf",
+        "retrieved": "2026-12-14",
+        "page": "sections 1, 3",
+        "fields": ["composition"],
+        "kind": "published"
       }
     ]
   }

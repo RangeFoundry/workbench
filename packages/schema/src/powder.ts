@@ -405,3 +405,18 @@ export const powder: z.ZodObject<{
 
 /** A powder record: grain form, composition, thermochemistry and M3 interior parameters. */
 export interface Powder extends z.infer<typeof powder> {}
+
+/**
+ * The propellant base a composition gives, by the base rule of the record model, each ingredient
+ * counted when listed with a maximum above 0: nitroguanidine (CAS 556-88-7) is triple base,
+ * nitroglycerin (CAS 55-63-0) without it double base, nitrocellulose (CAS 9004-70-0) without either single
+ * base; undefined without any of them. A catalog powder with a composition carries this base.
+ */
+export function compositionBase({
+  composition,
+}: Pick<Powder, 'composition'>): 'single' | 'double' | 'triple' | undefined {
+  const listed = (cas: string) => composition?.some((c) => c.cas === cas && c.max > 0) ?? false
+  if (listed('556-88-7')) return 'triple'
+  if (listed('55-63-0')) return 'double'
+  return listed('9004-70-0') ? 'single' : undefined
+}

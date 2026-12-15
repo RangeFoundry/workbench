@@ -3,6 +3,39 @@
   "manufacturer": "alliant",
   "name": "Reloder 23",
   "aliases": ["Alliant Reloder TS23"],
+  "propellantBase": "double",
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "Nitroglycerin",
+      "cas": "55-63-0",
+      "min": 0,
+      "max": 18
+    },
+    {
+      "name": "Diisopentyl phthalate",
+      "cas": "605-50-5",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "Diphenylamine",
+      "cas": "122-39-4",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "N,N'-diethyl-N,N'-diphenylurea",
+      "cas": "85-98-3",
+      "min": 0,
+      "max": 2
+    }
+  ],
   "scope": ["rifle"],
   "burnRateCharts": [
     {
@@ -124,6 +157,22 @@
         "run": {
           "version": "40b22919fd09b0cb"
         }
+      },
+      {
+        "source": "alliant-safety-data-sheet-reloder-series",
+        "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": ["propellantBase"],
+        "kind": "derived"
+      },
+      {
+        "source": "alliant-safety-data-sheet-reloder-series",
+        "url": "https://www.alliantpowder.com/downloads/sds/Reloder_Series_SDS.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": ["composition"],
+        "kind": "published"
       }
     ]
   }

@@ -4,6 +4,39 @@
   "name": "Power Pro 300-MP",
   "scope": ["rifle", "handgun"],
   "grainForm": "ball",
+  "propellantBase": "double",
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 54,
+      "max": 96
+    },
+    {
+      "name": "Nitroglycerin",
+      "cas": "55-63-0",
+      "min": 4,
+      "max": 40
+    },
+    {
+      "name": "Rosin",
+      "cas": "8050-09-7",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "name": "Diphenylamine",
+      "cas": "122-39-4",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "N,N'-diethyl-N,N'-diphenylurea",
+      "cas": "85-98-3",
+      "min": 0,
+      "max": 1
+    }
+  ],
   "burnRateCharts": [
     {
       "chart": {
@@ -55,6 +88,22 @@
         "retrieved": "2026-11-15",
         "fields": ["grainForm", "scope"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
+        "kind": "published"
+      },
+      {
+        "source": "alliant-safety-data-sheet-power-pro-series",
+        "url": "https://www.alliantpowder.com/downloads/sds/PowerProSeries.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": ["propellantBase"],
+        "kind": "derived"
+      },
+      {
+        "source": "alliant-safety-data-sheet-power-pro-series",
+        "url": "https://www.alliantpowder.com/downloads/sds/PowerProSeries.pdf",
+        "retrieved": "2026-12-14",
+        "page": "section 3",
+        "fields": ["composition"],
         "kind": "published"
       }
     ]

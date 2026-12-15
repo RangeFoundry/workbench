@@ -519,6 +519,9 @@ export const competitionEvent: z.ZodObject<{
 }, z.core.$strict>;
 
 // @public
+export function compositionBase(input: Pick<Powder, 'composition'>): 'single' | 'double' | 'triple' | undefined;
+
+// @public
 export type ConfidenceClass = 'high' | 'medium' | 'low';
 
 // @public
