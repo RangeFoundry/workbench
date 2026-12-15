@@ -4,10 +4,9 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "scripts": {
-    "dev": "pnpm run prerender-list && pnpm run lingui:compile && pnpm run model-runtime && vite dev --port 3000",
-    "build": "pnpm run prerender-list && pnpm run lingui:compile && pnpm run model-runtime && vite build && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/service-worker.mts",
+    "dev": "pnpm run prerender-list && pnpm run lingui:compile && vite dev --port 3000",
+    "build": "pnpm run prerender-list && pnpm run lingui:compile && vite build && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/service-worker.mts",
     "typecheck": "lingui check sync --clean --overwrite && pnpm run lingui:compile && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/lingui-outdated.mts && tsc --noEmit && tsc --noEmit -p tsconfig.sw.json",
-    "model-runtime": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/model-runtime.mts",
     "prerender-list": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/prerender-list.mts",
     "i18n": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/i18n.mts",
     "dark-tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/dark-tokens.mts",

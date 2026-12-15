@@ -94,9 +94,3 @@ SPDX-License-Identifier = "OFL-1.1"
 path = "packages/design-tokens/fonts/**"
 SPDX-FileCopyrightText = "2021 The Albert Sans Project Authors (https://github.com/usted/Albert-Sans)"
 SPDX-License-Identifier = "OFL-1.1"
-
-# Agent skill with its own license file (.claude/skills/mantine-form/LICENSE).
-[[annotations]]
-path = ".claude/skills/mantine-form/**"
-SPDX-FileCopyrightText = "2026 Mantine"
-SPDX-License-Identifier = "MIT"

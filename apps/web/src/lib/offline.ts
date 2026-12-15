@@ -1,6 +1,6 @@
 export const offlinePage = '/offline'
 
-/** A WebAssembly or ONNX file: the model runtime and the model load from outside the client output (`src/lib/onnx-model.ts`), so no script output holds one. */
+/** A WebAssembly or ONNX file: loaded on demand and kept out of the precache (`src/lib/onnx-model.ts`, `src/lib/csr-database.ts`). */
 export const isModelFile = (file: string) => /\.(wasm|onnx)$/.test(file)
 
 /** The prefix of the service worker's caches: Serwist names its precache `rangefoundry-workbench-precache-v2-<scope>`. */

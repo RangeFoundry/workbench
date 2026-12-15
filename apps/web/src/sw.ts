@@ -61,6 +61,13 @@ const serwist = new Serwist({
       },
     },
     {
+      matcher: ({ url }) => underScope(url, '') && isModelFile(url.pathname),
+      handler: new CacheFirst({
+        cacheName: `${workbenchCacheId}-models`,
+        plugins: [keepAtMost(runtimeCacheLimits.models)],
+      }),
+    },
+    {
       matcher: ({ url }) => underScope(url, 'assets/'),
       handler: new CacheFirst({
         cacheName: `${workbenchCacheId}-assets`,
@@ -70,13 +77,6 @@ const serwist = new Serwist({
     {
       matcher: ({ url }) => underScope(url, 'api/') && url.pathname.endsWith('.json'),
       handler: new StaleWhileRevalidate({ cacheName: workbenchRecordsCache }),
-    },
-    {
-      matcher: ({ url }) => underScope(url, '') && isModelFile(url.pathname),
-      handler: new CacheFirst({
-        cacheName: `${workbenchCacheId}-models`,
-        plugins: [keepAtMost(runtimeCacheLimits.models)],
-      }),
     },
   ],
 })
