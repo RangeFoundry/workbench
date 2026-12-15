@@ -333,16 +333,22 @@ export function compareTable(r: CompareResult): string {
 const center = (name: string, c: { impetus: number; sigma: number; powders: number }) =>
   `  ${name} impetus ${Math.round(c.impetus)} J/kg sigma ${c.sigma.toFixed(3)} (${c.powders} powders)`
 
-/** The centers of `--energy family` and each powder's fitted energy, J/kg. */
-function energyFamilyLines(r: FitResult) {
+/** The centers of `--energy family` or the prior of `--energy published`, and each powder's fitted energy, J/kg. */
+function energyPriorLines(r: FitResult) {
   const f = r.energyFamily
-  if (!f) return []
+  const p = r.energyPublished
+  if (!f && !p) return []
   return [
-    `energy family: full weight at ${f.fullWeight.rows} rows over ${f.fullWeight.cartridges} cartridges`,
-    ...Object.entries(f.families).map(([name, c]) => center(name, c)),
-    center('pooled', f.pooled),
-    ...Object.entries(r.powders).flatMap(([id, p]) =>
-      p.energy ? [`  ${id} energy ${Math.round(p.energy.value)} J/kg (${p.energy.prior})`] : [],
+    ...(f
+      ? [
+          `energy family: full weight at ${f.fullWeight.rows} rows over ${f.fullWeight.cartridges} cartridges`,
+          ...Object.entries(f.families).map(([name, c]) => center(name, c)),
+          center('pooled', f.pooled),
+        ]
+      : []),
+    ...(p ? [`energy published: sigma ${p.sigma} (${p.powders} powders)`] : []),
+    ...Object.entries(r.powders).flatMap(([id, v]) =>
+      v.energy ? [`  ${id} energy ${Math.round(v.energy.value)} J/kg (${v.energy.prior})`] : [],
     ),
   ]
 }
@@ -379,7 +385,7 @@ export function fitTable(r: FitResult): string {
           ),
         ]
       : []),
-    ...energyFamilyLines(r),
+    ...energyPriorLines(r),
     ...pressureLines('', r.pressure),
     ...(notFitted.length > 0 ? [`not fitted: ${notFitted.join(', ')}`] : []),
     ...foldLines(r.folds),

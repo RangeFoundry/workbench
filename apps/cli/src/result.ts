@@ -173,6 +173,16 @@ const energyFamily = z
     "With `--energy family`: each powder's energy is fitted with its burn coefficient, under a Gaussian prior on its log centered on its family's median impetus (or `pooled`) over its own gamma minus 1.",
   )
 
+const energyPublished = z
+  .object({
+    sigma: z.number().describe('Sigma of the log energy of each prior, fixed in the build.'),
+    powders: count.describe('Powders the rows name whose record has a `heatOfExplosion`, each with a prior.'),
+  })
+  .optional()
+  .describe(
+    'With `--energy published`: each powder whose record has a `heatOfExplosion` fits its energy with its burn coefficient under a Gaussian prior on its log centered on that value; the others fit their burn coefficient only, at the record energy.',
+  )
+
 const interval = z.object({
   basis: z
     .enum(['training', foldPool])
@@ -227,6 +237,7 @@ const fitSummary = z.object({
     .optional()
     .describe('With `--energy prior`.'),
   energyFamily,
+  energyPublished,
 })
 
 const evaluation = z.object({
@@ -655,16 +666,22 @@ export const fitResult = z.object({
             value: z
               .number()
               .describe(
-                "Specific energy laid over the record, J/kg: with `--energy prior` the prior impetus times the energy-level factor of `energy.factor`, over the record's `interior.gamma` minus 1; with `--energy family` the fitted energy.",
+                "Specific energy laid over the record, J/kg: with `--energy prior` the prior impetus times the energy-level factor of `energy.factor`, over the record's `interior.gamma` minus 1; with `--energy family` or `published` the fitted energy.",
+              ),
+            standardUncertainty: z
+              .number()
+              .optional()
+              .describe(
+                'With `--energy family` or `published`: its standard uncertainty, J/kg, scaled up by the root of the chi square per degree where that is above 1.',
               ),
             prior: z
-              .enum(['own', 'base', 'family', 'pooled'])
+              .enum(['own', 'base', 'family', 'pooled', 'published'])
               .describe(
-                "Where the prior impetus came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders.",
+                "Where the prior came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders; `published`, the `heatOfExplosion` of its record.",
               ),
           })
           .optional()
-          .describe('With `--energy prior` or `--energy family`.'),
+          .describe('With `--energy prior`, `family` or `published`.'),
       }),
     )
     .describe('By powder id: each powder fitted on its own.'),
@@ -694,6 +711,7 @@ export const fitResult = z.object({
       "With `--energy prior`: each powder's energy is its prior impetus times one energy-level factor shared by all powders, over its `interior.gamma` minus 1, chosen on the training pressures; per powder only the burn coefficient is fitted.",
     ),
   energyFamily,
+  energyPublished,
   folds,
 })
 
@@ -712,56 +730,66 @@ const lossRows = {
   rows: count.describe('Training rows the model ran at every value the last step searched, the rows of the loss.'),
 }
 
-export const refitResult = fitResult.omit({ exponent: true, pressure: true, energy: true, folds: true }).extend({
-  format: format('refit'),
-  command: z.literal('refit'),
-  seed: z
-    .int()
-    .nonnegative()
-    .max(0xffffffff)
-    .describe('Seed of the cartridge bootstrap of the start-pressure intervals.'),
-  constants: z
-    .object({
-      rounds: z
-        .object({
-          run: count.describe(
-            'Constant steps run: the first over the whole grid, each later one mostly within a step of the one before.',
-          ),
-          converged: z
-            .boolean()
-            .describe('The last step kept the constants of the one before; false where the most steps ran out first.'),
-        })
-        .describe('The constant steps of the refit.'),
-      resistance: z.object({
-        stress: z
-          .object({ value: z.number().nonnegative(), today: z.number(), bound: gridBound })
-          .describe(
-            'Friction stress in bar, the unit of `interior.resistance.stress`: the chosen value and the value the powder records share.',
-          ),
-        oversize: z
-          .object({ value: z.number().nonnegative(), today: z.number(), bound: gridBound })
-          .describe('Oversize coefficient per percent: the chosen value and the value the powder records share.'),
-        ...lossRows,
-      }),
-      startPressure: z
-        .partialRecord(
-          z.enum(startCells),
-          z.object({
-            value: z.number().positive().describe('Chosen start pressure, MPa.'),
-            today: z.number().describe('The value of `defaultStartPressure`, MPa.'),
-            interval: z
-              .tuple([z.number(), z.number()])
-              .nullable()
-              .describe('95 % cartridge bootstrap interval, MPa, with the powders held; null without a resample.'),
-            cartridges: count.describe('Training cartridges of its rows.'),
-            ...lossRows,
-            bound: gridBound,
-          }),
-        )
-        .describe('By `<barrel class>/<construction>`; a cell without a training row the model ran keeps its rule.'),
-    })
-    .describe('The constants of the last constant step, which an evaluation with `--fit` lays over the records.'),
-})
+export const refitResult = fitResult
+  .omit({
+    exponent: true,
+    pressure: true,
+    energy: true,
+    energyPublished: true,
+    folds: true,
+  })
+  .extend({
+    format: format('refit'),
+    command: z.literal('refit'),
+    seed: z
+      .int()
+      .nonnegative()
+      .max(0xffffffff)
+      .describe('Seed of the cartridge bootstrap of the start-pressure intervals.'),
+    constants: z
+      .object({
+        rounds: z
+          .object({
+            run: count.describe(
+              'Constant steps run: the first over the whole grid, each later one mostly within a step of the one before.',
+            ),
+            converged: z
+              .boolean()
+              .describe(
+                'The last step kept the constants of the one before; false where the most steps ran out first.',
+              ),
+          })
+          .describe('The constant steps of the refit.'),
+        resistance: z.object({
+          stress: z
+            .object({ value: z.number().nonnegative(), today: z.number(), bound: gridBound })
+            .describe(
+              'Friction stress in bar, the unit of `interior.resistance.stress`: the chosen value and the value the powder records share.',
+            ),
+          oversize: z
+            .object({ value: z.number().nonnegative(), today: z.number(), bound: gridBound })
+            .describe('Oversize coefficient per percent: the chosen value and the value the powder records share.'),
+          ...lossRows,
+        }),
+        startPressure: z
+          .partialRecord(
+            z.enum(startCells),
+            z.object({
+              value: z.number().positive().describe('Chosen start pressure, MPa.'),
+              today: z.number().describe('The value of `defaultStartPressure`, MPa.'),
+              interval: z
+                .tuple([z.number(), z.number()])
+                .nullable()
+                .describe('95 % cartridge bootstrap interval, MPa, with the powders held; null without a resample.'),
+              cartridges: count.describe('Training cartridges of its rows.'),
+              ...lossRows,
+              bound: gridBound,
+            }),
+          )
+          .describe('By `<barrel class>/<construction>`; a cell without a training row the model ran keeps its rule.'),
+      })
+      .describe('The constants of the last constant step, which an evaluation with `--fit` lays over the records.'),
+  })
 
 /** The result of `refit`. */
 export type RefitResult = z.infer<typeof refitResult>

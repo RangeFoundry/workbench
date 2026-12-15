@@ -72,8 +72,8 @@ export interface Options {
   pressureFactor?: PressureKey | undefined
   /** `family` fits each burn coefficient at the pressure exponent its powder family chooses; default the record's. */
   exponent?: 'family' | undefined
-  /** `prior`: each powder's energy is its prior times one energy-level factor chosen on the training pressures; `family`: each powder's energy is fitted with its burn coefficient under a prior on its family's impetus that tightens as its usable rows and cartridges fall; default the record's. */
-  energy?: 'prior' | 'family' | undefined
+  /** `prior`: each powder's energy is its prior times one energy-level factor chosen on the training pressures; `family`: each powder's energy is fitted with its burn coefficient under a prior on its family's impetus that tightens as its usable rows and cartridges fall; `published`: under a prior on its maker's published heat of explosion, where its record has one; default the record's. */
+  energy?: 'prior' | 'family' | 'published' | undefined
   /** `verify`: adds the error of each used row of the split. */
   perRow?: boolean | undefined
   /** Grouped cross-validation by cartridge over the training and validation splits ({@link foldsOf}): each fold scored by a fit on the other folds; `verify` takes no `params` or `fit` with it, and ignores `split`. */
@@ -202,19 +202,29 @@ type Published = NonNullable<VerifyResult['published']>
 
 type Prepared = ReturnType<typeof prepare>
 
-/** The params line of a fit run's version: its velocity sigma, whether it chose the exponent per family, its pressure sigma and key, and its energy priors or `family`. */
+/** The params line of a fit run's version: its velocity sigma, whether it chose the exponent per family, its pressure sigma and key, and its energy priors, `family` or `published`. */
 function paramsLine(
   velocitySigma: number,
   family: boolean,
   pressure: { sigma: number; by: string } | undefined,
-  energy: readonly string[] | 'family' | undefined,
+  energy: EnergyMode,
 ) {
   return `params fit-on-training velocity-sigma ${velocitySigma}${family ? ' exponent family' : ''}${pressure ? ` pressure-sigma ${pressure.sigma} pressure-factor ${pressure.by}` : ''}${energyLine(energy)}`
 }
 
-/** The energy part of a params line: none, `family`, or a hash of the energy prior lines. */
-function energyLine(energy: readonly string[] | 'family' | undefined) {
-  if (energy === 'family') return ' energy family'
+/** How a fit set the energy: the lines of `--energy prior`, the mode `family` or `published`, or not at all. */
+type EnergyMode = readonly string[] | 'family' | 'published' | undefined
+
+/** The energy mode of a fit result. */
+function energyModeOf(result: Pick<FitResult, 'energyFamily' | 'energyPublished'>, prior: () => EnergyMode) {
+  if (result.energyFamily) return 'family'
+  if (result.energyPublished) return 'published'
+  return prior()
+}
+
+/** The energy part of a params line: none, `family`, `published`, or a hash of the energy prior lines. */
+function energyLine(energy: EnergyMode) {
+  if (energy === 'family' || energy === 'published') return ` energy ${energy}`
   if (energy === undefined) return ''
   // the prior lines come from records the rows may not name, which the records lines of the version leave out; the family prior reads only powders the rows name
   return ` energy prior ${sha256(energy.toSorted(compareKeys).join('\n'))}`
@@ -224,7 +234,7 @@ function energyLine(energy: readonly string[] | 'family' | undefined) {
 function summaryOf(
   fitted: Pick<
     FitResult,
-    'velocitySigma' | 'powders' | 'notFitted' | 'exponent' | 'pressure' | 'energy' | 'energyFamily'
+    'velocitySigma' | 'powders' | 'notFitted' | 'exponent' | 'pressure' | 'energy' | 'energyFamily' | 'energyPublished'
   >,
 ): NonNullable<Evaluation['fit']> {
   const reasons = Object.values(fitted.notFitted)
@@ -247,6 +257,7 @@ function summaryOf(
     ...(fitted.pressure && { pressure: fitted.pressure }),
     ...(fitted.energy && { energy: { factor: fitted.energy.factor } }),
     ...(fitted.energyFamily && { energyFamily: fitted.energyFamily }),
+    ...(fitted.energyPublished && { energyPublished: fitted.energyPublished }),
   }
 }
 
@@ -274,6 +285,7 @@ function familyChoice(path: string, data: Prepared, model: Model, velocitySigma:
   if (!saved.exponent) throw new Refusal('the --family fit was run without --exponent family')
   if (saved.energy) throw new Refusal('the --family fit was run with --energy prior')
   if (saved.energyFamily) throw new Refusal('the --family fit was run with --energy family')
+  if (saved.energyPublished) throw new Refusal('the --family fit was run with --energy published')
   if (saved.velocitySigma !== velocitySigma)
     throw new Refusal(`the --family fit has velocity sigma ${saved.velocitySigma}, this run ${velocitySigma}`)
   // the version fingerprints the model and fit sources, so an equal one means this build makes the same choice
@@ -325,13 +337,14 @@ function fitOf(options: FitOptions, data: Prepared, model: Model, splits: readon
     exponent: result.exponent,
     energy: result.energy,
     energyFamily: result.energyFamily,
+    energyPublished: result.energyPublished,
     velocitySigma,
     records: withFit(data.records, result),
     params: paramsLine(
       velocitySigma,
       exponent !== undefined,
       result.pressure,
-      result.energyFamily ? 'family' : result.priorLines,
+      energyModeOf(result, () => result.priorLines),
     ),
     summary: summaryOf({ ...result, velocitySigma }),
   }
@@ -377,7 +390,7 @@ function screenOf(path: string, data: Prepared, model: Model) {
     saved.velocitySigma,
     saved.exponent !== undefined,
     saved.pressure,
-    saved.energyFamily ? 'family' : saved.energy && priorLines(data.rows, data.records),
+    energyModeOf(saved, () => saved.energy && priorLines(data.rows, data.records)),
   )
   return {
     records: withFit(data.records, saved),
@@ -961,6 +974,7 @@ export async function fit(options: FitOptions, spec = builtInName): Promise<FitR
     notFitted: fitted.notFitted,
     ...(fitted.energy && { energy: fitted.energy }),
     ...(fitted.energyFamily && { energyFamily: fitted.energyFamily }),
+    ...(fitted.energyPublished && { energyPublished: fitted.energyPublished }),
     ...(folds && { folds }),
   }
 }

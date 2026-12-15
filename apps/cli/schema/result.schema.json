@@ -1377,6 +1377,24 @@
               },
               "required": ["fullWeight", "familyMinimum", "families", "pooled"],
               "additionalProperties": false
+            },
+            "energyPublished": {
+              "description": "With `--energy published`: each powder whose record has a `heatOfExplosion` fits its energy with its burn coefficient under a Gaussian prior on its log centered on that value; the others fit their burn coefficient only, at the record energy.",
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "description": "Sigma of the log energy of each prior, fixed in the build."
+                },
+                "powders": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Powders the rows name whose record has a `heatOfExplosion`, each with a prior."
+                }
+              },
+              "required": ["sigma", "powders"],
+              "additionalProperties": false
             }
           },
           "required": ["velocitySigma", "powders", "notFitted"],
@@ -1625,6 +1643,24 @@
                           }
                         },
                         "required": ["fullWeight", "familyMinimum", "families", "pooled"],
+                        "additionalProperties": false
+                      },
+                      "energyPublished": {
+                        "description": "With `--energy published`: each powder whose record has a `heatOfExplosion` fits its energy with its burn coefficient under a Gaussian prior on its log centered on that value; the others fit their burn coefficient only, at the record energy.",
+                        "type": "object",
+                        "properties": {
+                          "sigma": {
+                            "type": "number",
+                            "description": "Sigma of the log energy of each prior, fixed in the build."
+                          },
+                          "powders": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991,
+                            "description": "Powders the rows name whose record has a `heatOfExplosion`, each with a prior."
+                          }
+                        },
+                        "required": ["sigma", "powders"],
                         "additionalProperties": false
                       }
                     },
@@ -3824,6 +3860,24 @@
                   },
                   "required": ["fullWeight", "familyMinimum", "families", "pooled"],
                   "additionalProperties": false
+                },
+                "energyPublished": {
+                  "description": "With `--energy published`: each powder whose record has a `heatOfExplosion` fits its energy with its burn coefficient under a Gaussian prior on its log centered on that value; the others fit their burn coefficient only, at the record energy.",
+                  "type": "object",
+                  "properties": {
+                    "sigma": {
+                      "type": "number",
+                      "description": "Sigma of the log energy of each prior, fixed in the build."
+                    },
+                    "powders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Powders the rows name whose record has a `heatOfExplosion`, each with a prior."
+                    }
+                  },
+                  "required": ["sigma", "powders"],
+                  "additionalProperties": false
                 }
               },
               "required": ["velocitySigma", "powders", "notFitted"],
@@ -5143,6 +5197,24 @@
                   },
                   "required": ["fullWeight", "familyMinimum", "families", "pooled"],
                   "additionalProperties": false
+                },
+                "energyPublished": {
+                  "description": "With `--energy published`: each powder whose record has a `heatOfExplosion` fits its energy with its burn coefficient under a Gaussian prior on its log centered on that value; the others fit their burn coefficient only, at the record energy.",
+                  "type": "object",
+                  "properties": {
+                    "sigma": {
+                      "type": "number",
+                      "description": "Sigma of the log energy of each prior, fixed in the build."
+                    },
+                    "powders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Powders the rows name whose record has a `heatOfExplosion`, each with a prior."
+                    }
+                  },
+                  "required": ["sigma", "powders"],
+                  "additionalProperties": false
                 }
               },
               "required": ["velocitySigma", "powders", "notFitted"],
@@ -5813,17 +5885,21 @@
                 "maximum": 9007199254740991
               },
               "energy": {
-                "description": "With `--energy prior` or `--energy family`.",
+                "description": "With `--energy prior`, `family` or `published`.",
                 "type": "object",
                 "properties": {
                   "value": {
                     "type": "number",
-                    "description": "Specific energy laid over the record, J/kg: with `--energy prior` the prior impetus times the energy-level factor of `energy.factor`, over the record's `interior.gamma` minus 1; with `--energy family` the fitted energy."
+                    "description": "Specific energy laid over the record, J/kg: with `--energy prior` the prior impetus times the energy-level factor of `energy.factor`, over the record's `interior.gamma` minus 1; with `--energy family` or `published` the fitted energy."
+                  },
+                  "standardUncertainty": {
+                    "description": "With `--energy family` or `published`: its standard uncertainty, J/kg, scaled up by the root of the chi square per degree where that is above 1.",
+                    "type": "number"
                   },
                   "prior": {
                     "type": "string",
-                    "enum": ["own", "base", "family", "pooled"],
-                    "description": "Where the prior impetus came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders."
+                    "enum": ["own", "base", "family", "pooled", "published"],
+                    "description": "Where the prior came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders; `published`, the `heatOfExplosion` of its record."
                   }
                 },
                 "required": ["value", "prior"],
@@ -5981,6 +6057,24 @@
             }
           },
           "required": ["fullWeight", "familyMinimum", "families", "pooled"],
+          "additionalProperties": false
+        },
+        "energyPublished": {
+          "description": "With `--energy published`: each powder whose record has a `heatOfExplosion` fits its energy with its burn coefficient under a Gaussian prior on its log centered on that value; the others fit their burn coefficient only, at the record energy.",
+          "type": "object",
+          "properties": {
+            "sigma": {
+              "type": "number",
+              "description": "Sigma of the log energy of each prior, fixed in the build."
+            },
+            "powders": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Powders the rows name whose record has a `heatOfExplosion`, each with a prior."
+            }
+          },
+          "required": ["sigma", "powders"],
           "additionalProperties": false
         },
         "folds": {
@@ -6214,6 +6308,24 @@
                           }
                         },
                         "required": ["fullWeight", "familyMinimum", "families", "pooled"],
+                        "additionalProperties": false
+                      },
+                      "energyPublished": {
+                        "description": "With `--energy published`: each powder whose record has a `heatOfExplosion` fits its energy with its burn coefficient under a Gaussian prior on its log centered on that value; the others fit their burn coefficient only, at the record energy.",
+                        "type": "object",
+                        "properties": {
+                          "sigma": {
+                            "type": "number",
+                            "description": "Sigma of the log energy of each prior, fixed in the build."
+                          },
+                          "powders": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991,
+                            "description": "Powders the rows name whose record has a `heatOfExplosion`, each with a prior."
+                          }
+                        },
+                        "required": ["sigma", "powders"],
                         "additionalProperties": false
                       }
                     },
@@ -6740,17 +6852,21 @@
                 "maximum": 9007199254740991
               },
               "energy": {
-                "description": "With `--energy prior` or `--energy family`.",
+                "description": "With `--energy prior`, `family` or `published`.",
                 "type": "object",
                 "properties": {
                   "value": {
                     "type": "number",
-                    "description": "Specific energy laid over the record, J/kg: with `--energy prior` the prior impetus times the energy-level factor of `energy.factor`, over the record's `interior.gamma` minus 1; with `--energy family` the fitted energy."
+                    "description": "Specific energy laid over the record, J/kg: with `--energy prior` the prior impetus times the energy-level factor of `energy.factor`, over the record's `interior.gamma` minus 1; with `--energy family` or `published` the fitted energy."
+                  },
+                  "standardUncertainty": {
+                    "description": "With `--energy family` or `published`: its standard uncertainty, J/kg, scaled up by the root of the chi square per degree where that is above 1.",
+                    "type": "number"
                   },
                   "prior": {
                     "type": "string",
-                    "enum": ["own", "base", "family", "pooled"],
-                    "description": "Where the prior impetus came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders."
+                    "enum": ["own", "base", "family", "pooled", "published"],
+                    "description": "Where the prior came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders; `published`, the `heatOfExplosion` of its record."
                   }
                 },
                 "required": ["value", "prior"],
@@ -7926,6 +8042,24 @@
                     }
                   },
                   "required": ["fullWeight", "familyMinimum", "families", "pooled"],
+                  "additionalProperties": false
+                },
+                "energyPublished": {
+                  "description": "With `--energy published`: each powder whose record has a `heatOfExplosion` fits its energy with its burn coefficient under a Gaussian prior on its log centered on that value; the others fit their burn coefficient only, at the record energy.",
+                  "type": "object",
+                  "properties": {
+                    "sigma": {
+                      "type": "number",
+                      "description": "Sigma of the log energy of each prior, fixed in the build."
+                    },
+                    "powders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Powders the rows name whose record has a `heatOfExplosion`, each with a prior."
+                    }
+                  },
+                  "required": ["sigma", "powders"],
                   "additionalProperties": false
                 }
               },

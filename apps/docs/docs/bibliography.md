@@ -466,6 +466,7 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 ### Vihtavuori
 
 - Vihtavuori safety data sheet "N-Powder (Centralite)", revised 03/12/2025, version 2.
+- Vihtavuori IP brochure, 2022 (English). <https://vihtavuori.com/wp-content/uploads/2025/11/Vihtavuori-IP-brochure-2022_ENG.pdf>
 - Vihtavuori product page, 3N37. <https://vihtavuori.com/powder/3n37-powder/>
 - Vihtavuori product page, 3N38 powder. <https://vihtavuori.com/powder/3n38-powder/>
 - Vihtavuori product page, N310. <https://vihtavuori.com/powder/n310-handgun-powder/>

@@ -41,6 +41,10 @@
       "unNumber": "UN0509"
     }
   ],
+  "heatOfExplosion": {
+    "value": 3700000,
+    "raw": "3700 J/g"
+  },
   "burnRateCharts": [
     {
       "chart": {
@@ -223,6 +227,14 @@
         "source": "lovex-reloading-guide-2019-edition-1-explosia",
         "page": "55",
         "fields": ["burnRateCharts"]
+      },
+      {
+        "source": "vihtavuori-ip-brochure-2022-eng",
+        "url": "https://vihtavuori.com/wp-content/uploads/2025/11/Vihtavuori-IP-brochure-2022_ENG.pdf",
+        "retrieved": "2026-12-14",
+        "page": "5",
+        "fields": ["heatOfExplosion"],
+        "kind": "published"
       }
     ]
   }
