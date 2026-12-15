@@ -1,6 +1,7 @@
 import { fitPowderPooled, type PooledSession, PowderFitError, type PowderFitReason } from '@rangefoundry/ballistics'
 import { compareKeys, fromSi, type Powder, toSi } from '@rangefoundry/schema'
 import { InputError, nth, percentile as sortedPercentile } from '@rangefoundry/statistics'
+import { speedClassBurnForm } from './burn-form-prior.ts'
 import { DataError, Refusal } from './errors.ts'
 import { type InteriorModel, loadOf, outcomes, predict, printedStructure } from './evaluate.ts'
 import { type Records, withoutEstimates } from './records.ts'
@@ -36,6 +37,8 @@ interface PowderFitValue {
   pressureRows?: number
   /** With `--energy prior` or `family`: the specific energy laid over the record, J/kg, and where its prior impetus came from. */
   energy?: { value: number; prior: PriorKind }
+  /** With `burnForm` `speed-class`: the two-stage burn-form prior laid over the record. */
+  burnForm?: NonNullable<Powder['interior']>['burnForm']
 }
 
 /** Where a powder's prior impetus came from: its own thermochemistry, the median of its propellant base or of its family, or the median of all. */
@@ -44,8 +47,8 @@ type PriorKind = 'own' | 'base' | 'family' | 'pooled'
 /** A fitted value with the chi square of its fit, data and prior rows. */
 export type Fitted = PowderFitValue & { chiSquare: number }
 
-/** The exponents `--exponent family` chooses from, the grid of the study, exact from integers. */
-const exponentGrid = [7, 8, 9, 10, 11, 12, 13].map((k) => k / 10)
+/** The exponents `--exponent family` chooses from, covering physical sub-unity exponents down to 0.65, exact from integers. */
+const exponentGrid = [65, 70, 75, 80, 90, 100, 110, 120, 130].map((k) => k / 100)
 
 /** Weight of the pooled term in a family's choice, in powders; fixed before any result on real rows. */
 const shrinkage = 5
@@ -580,6 +583,10 @@ interface PowdersFitOptions {
   family?: FamilyChoice | undefined
   pressureSigma?: number | undefined
   pressureFactor?: PressureKey | undefined
+  /** With `pressureSigma`: fit pressures directly at factor 1 instead of dividing by the velocity-fit median ratio. */
+  directPressure?: boolean | undefined
+  /** Lay the speed-class progressivity burn-form prior over each powder before fitting. */
+  burnForm?: 'speed-class' | undefined
   energy?: 'prior' | 'family' | undefined
   /** The splits whose rows are fitted; default `training`. */
   splits?: readonly Split[] | undefined
@@ -589,16 +596,42 @@ interface PowdersFitOptions {
   threads?: FitThreads | undefined
 }
 
-/** The burn coefficient of each powder with interior parameters the rows name, fitted under `model` to its training rows that model can run, velocities corrected to the muzzle; `velocitySigma` is a fraction of the velocity; `exponent` `family` fits each at the pressure exponent its family chooses; with `pressureSigma`, a fraction of the pressure, the printed pressures over the factor of their key of `pressureFactor` (default the basis) join a second fit; `energy` `prior` takes each powder's energy from its prior impetus, `family` fits it under the prior of {@link familyEnergyPriors}. */
+/** `records` with the speed-class burn-form prior laid over every powder that has interior parameters. */
+function withSpeedClassBurnForm(records: Records): Records {
+  const powders = new Map(records.powders)
+  for (const [id, powder] of powders) {
+    if (!powder.interior) continue
+    powders.set(id, { ...powder, interior: { ...powder.interior, burnForm: speedClassBurnForm(powder) } })
+  }
+  return { ...records, powders }
+}
+
+/** Attaches the applied burn-form prior to each fitted powder when `burnForm` is enabled. */
+function attachBurnForms(fit: PowdersFit, records: Records, enabled: boolean): PowdersFit {
+  if (!enabled) return fit
+  const powders = Object.fromEntries(
+    Object.entries(fit.powders).map(([id, value]) => {
+      const form = records.powders.get(id)?.interior?.burnForm
+      return [id, form ? { ...value, burnForm: form } : value]
+    }),
+  )
+  return { ...fit, powders }
+}
+
+/** The burn coefficient of each powder with interior parameters the rows name, fitted under `model` to its training rows that model can run, velocities corrected to the muzzle; `velocitySigma` is a fraction of the velocity; `exponent` `family` fits each at the pressure exponent its family chooses; with `pressureSigma`, a fraction of the pressure, the printed pressures over the factor of their key of `pressureFactor` (default the basis, or 1 with `directPressure`) join a second fit; `energy` `prior` takes each powder's energy from its prior impetus, `family` fits it under the prior of {@link familyEnergyPriors}. */
 export function fitPowders(
   rows: readonly Row[],
   records: Records,
   model: InteriorModel,
   options: PowdersFitOptions,
 ): PowdersFit {
-  return options.energy === 'prior'
-    ? fitWithPrior(rows, records, model, options)
-    : fitAtRecordEnergy(rows, records, model, options)
+  const useBurnForm = options.burnForm === 'speed-class'
+  const prepared = useBurnForm ? withSpeedClassBurnForm(records) : records
+  const fit =
+    options.energy === 'prior'
+      ? fitWithPrior(rows, prepared, model, options)
+      : fitAtRecordEnergy(rows, prepared, model, options)
+  return attachBurnForms(fit, prepared, useBurnForm)
 }
 
 /** The fits of the powders of `ids` at the exponent the choice `family` gives their family, or at the one {@link familyExponents} chooses without it. */
@@ -612,17 +645,32 @@ function exponentChoice(
   return familyExponents(ids, records, fitAt(gridExponents))
 }
 
-/** The fit with the printed pressures: per key of `settings.factor` (default the basis) the factor of the `used` rows against the fit to the velocities, and the fit of `fitAt` with the pressures over those factors. */
+/** Unit pressure factors (1.0) per key `by` of the pressured rows, used when `directPressure` fits pressures without rescaling. */
+function unitPressureFactors(used: readonly Used[], fit: ReturnType<typeof fittedAndNot>, by: PressureKey) {
+  const counts = new Map<string, number>()
+  for (const { row: r } of used) {
+    if (r.pressure === undefined || !Object.hasOwn(fit.powders, r.powder)) continue
+    const key = keyOf[by](r)
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return Object.fromEntries(
+    [...counts].toSorted(([a], [b]) => compareKeys(a, b)).map(([key, rows]) => [key, { factor: 1, rows }]),
+  )
+}
+
+/** The fit with the printed pressures: per key of `settings.factor` (default the basis) the factor of the `used` rows against the fit to the velocities (or 1 when `direct` is set), and the fit of `fitAt` with the pressures over those factors. */
 function pressureFit(
   used: readonly Used[],
   velocities: { records: Records; fit: ReturnType<typeof fittedAndNot> },
-  settings: { model: InteriorModel; sigma: number; factor: PressureKey | undefined },
+  settings: { model: InteriorModel; sigma: number; factor: PressureKey | undefined; direct?: boolean | undefined },
   fitAt: (pressure: PressureRun) => Map<string, Fitted | NotFitted>,
 ) {
-  const { sigma } = settings
+  const { sigma, direct } = settings
   const by = settings.factor ?? 'basis'
   // the factor is what the key has in common against the model fitted to velocities (the measuring method, the source, what the model lacks), so the pressure rows move a powder's burn coefficient only by its own deviation from the median of its key; fitted together with the pressures, the burn coefficients would take part of that common offset
-  const factors = pressureFactors(used, velocities, settings.model, by)
+  const factors = direct
+    ? unitPressureFactors(used, velocities.fit, by)
+    : pressureFactors(used, velocities, settings.model, by)
   const pressure = {
     sigma,
     by,
@@ -689,24 +737,34 @@ function fittedFrom(prep: Prepared, options: PowdersFitOptions, fitAt: FitAt): P
   const { fit, pressure } = pressureFit(
     used,
     { records, fit: velocities },
-    { model, sigma: pressureSigma, factor: options.pressureFactor },
+    { model, sigma: pressureSigma, factor: options.pressureFactor, direct: options.directPressure },
     (p) => nth(fitAt([family?.exponentOf], p), 0),
   )
   return { ...fit, ...choices, pressure }
 }
 
-/** The prior impetus of a powder of `records`, J/kg, and its kind; a `DataError` without a powder with a thermochemistry. */
+/** Own impetus of a powder: thermochemistry impetus when present, else (gamma - 1) times published heat of explosion. */
+function ownImpetusOf(powder: Powder): number | undefined {
+  const impetus = powder.thermochemistry?.impetus.value
+  if (impetus !== undefined) return impetus
+  if (powder.heatOfExplosion !== undefined && powder.interior !== undefined)
+    return (powder.interior.gamma - 1) * powder.heatOfExplosion.value
+  return undefined
+}
+
+/** The prior impetus of a powder of `records`, J/kg, and its kind; a `DataError` without a powder with a thermochemistry or published heat of explosion. */
 function priorsOf(records: Records) {
-  const own = [...records.powders.values()].flatMap((p) =>
-    p.thermochemistry ? [{ base: p.propellantBase, impetus: p.thermochemistry.impetus.value }] : [],
-  )
+  const own = [...records.powders.values()].flatMap((p) => {
+    const impetus = ownImpetusOf(p)
+    return impetus !== undefined ? [{ base: p.propellantBase, impetus }] : []
+  })
   const pooled = percentile(
     own.map((o) => o.impetus),
     0.5,
   )
   if (pooled === undefined) throw new DataError('--energy prior needs a powder record with a thermochemistry')
   return (powder: Powder): { value: number; prior: PriorKind } => {
-    const impetus = powder.thermochemistry?.impetus.value
+    const impetus = ownImpetusOf(powder)
     if (impetus !== undefined) return { value: impetus, prior: 'own' }
     const ofBase = own.filter((o) => o.base !== undefined && o.base === powder.propellantBase)
     const base = percentile(
@@ -914,6 +972,7 @@ export function withFit(
         vivacity: { value: number }
         pressureExponent?: number | undefined
         energy?: { value: number } | undefined
+        burnForm?: NonNullable<Powder['interior']>['burnForm'] | undefined
       }
     >
     notFitted: Record<string, NotFitted>
@@ -934,6 +993,7 @@ export function withFit(
           ...(fitted.energy && {
             energy: { ...powder.interior.energy, value: fitted.energy.value },
           }),
+          ...(fitted.burnForm && { burnForm: fitted.burnForm }),
         },
       })
   }
