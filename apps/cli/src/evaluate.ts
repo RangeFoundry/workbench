@@ -95,6 +95,43 @@ function seatInputs(row: Row, cartridge: Cartridge, bullet: Bullet, records: Rec
   return { dimensions, chamber, water: water.grams, barrel: row.barrel, coal }
 }
 
+const solidDensityByText: readonly [RegExp, number][] = [
+  [/\b(als|aluminium|aluminum)\b/i, 5.2],
+  [/\b(ntx|btlf|tin|zinc|frangible)\b/i, 7.4],
+  [/\b(tsx|ttsx|lrx|gmx|cx|e-tip|naturalis|blade|fox|hdb|barnes)\b/i, 8.96],
+  [/\b(lc|lead|cast|swaged|lswc|lrn|lfn|lwc)\b|\(l\)/i, 11.34],
+]
+
+const solidDensityByStructure: Readonly<Record<string, number>> = {
+  monolithic: 8.96,
+  cast: 11.34,
+  swaged: 11.34,
+  lead: 11.34,
+  plated: 11.2,
+}
+
+/** Upper physical solid metal density g/cm3 (pure copper 8.96, thin-jacketed lead 11.1, pure lead 11.34) for capping grooved or hollow smooth outlines. */
+function effectiveSolidDensity(structure: string | undefined, text: string) {
+  for (const [pattern, density] of solidDensityByText) if (pattern.test(text)) return density
+  return (structure !== undefined ? solidDensityByStructure[structure] : undefined) ?? 11.1
+}
+
+/** Volume behind the seated bullet in cm3, capping assumed smooth-outline intrusion on `nameOnly` bullets at solid metal mass over density. */
+function solidCappedVolumeBehindCm3(
+  row: Row,
+  bullet: Bullet,
+  volumes: { caseCm3: number | undefined; behindCm3: number; outlineMm3: number },
+) {
+  const { caseCm3, behindCm3, outlineMm3 } = volumes
+  if (!bullet.nameOnly || caseCm3 === undefined || !(outlineMm3 > 0)) return behindCm3
+  const struct = printedStructure(row) ?? bullet.construction?.structure
+  const rho = effectiveSolidDensity(struct, row.printedBullet ?? bullet.name)
+  const maxMetalMm3 = (bullet.mass.value / rho) * 1000
+  if (!(outlineMm3 > maxMetalMm3)) return behindCm3
+  const displacedCm3 = Math.max(0, caseCm3 - behindCm3)
+  return caseCm3 - displacedCm3 * (maxMetalMm3 / outlineMm3)
+}
+
 /** The volume behind the seated bullet (m3), the bullet travel (m) and what a free run reads of the seated bullet of a row, or why they are not known. */
 function seated(
   row: Row,
@@ -114,8 +151,13 @@ function seated(
       by: { kind: 'overallLength', value: inputs.coal },
     })
     if (!s.volumeBehindBullet || !s.travel) return 'noCaseCapacity'
+    const behindCm3 = solidCappedVolumeBehindCm3(row, bullet, {
+      caseCm3: s.caseVolume?.value,
+      behindCm3: s.volumeBehindBullet.value,
+      outlineMm3: s.outline.volume,
+    })
     return {
-      volume: toSi('volume', s.volumeBehindBullet.value),
+      volume: toSi('volume', behindCm3),
       travel: toSi('length', s.travel.value),
       bullet: {
         jump: s.jump.value === undefined ? undefined : toSi('length', s.jump.value),

@@ -6,9 +6,9 @@ import type { PublishedLoads } from '@rangefoundry/schema'
 import { describe, expect, it, vi } from 'vitest'
 import { compare, verify } from '../src/commands.ts'
 import { Refusal, UsageError } from '../src/errors.ts'
-import { atMuzzle, predict } from '../src/evaluate.ts'
+import { atMuzzle, loadOf, predict } from '../src/evaluate.ts'
 import { run } from '../src/main.ts'
-import { fillInputs, lengthModel, rowsFromPublished, standInId } from '../src/published-rows.ts'
+import { classifyStandInProfile, fillInputs, lengthModel, rowsFromPublished, standInId } from '../src/published-rows.ts'
 import { loadRecords } from '../src/records.ts'
 import { result } from '../src/result.ts'
 import type { Row } from '../src/rows.ts'
@@ -293,6 +293,76 @@ describe('the inputs published rows do not carry', () => {
       own,
     )
     expect(rows.map((r) => r.barrel)).toEqual([500, 600, 700, 600, 610, undefined])
+  })
+})
+
+describe('stand-in profile strata', () => {
+  const base: Row = {
+    line: 1,
+    cartridge: '308-match',
+    bullet: 'fixture-bullet-168',
+    powder: 'fixture-powder-fp40',
+    charge: 2,
+    velocity: 800,
+  }
+
+  it('separates blunt handgun, monolithic copper, wadcutter and light-core stand-in lengths', () => {
+    const own = loadRecords(recordRoots)
+    const lm = lengthModel(own.bullets.values())
+    if (!lm) throw new Error('expected lengthModel')
+    expect(lm(9.525, 9.03, { caseLengthMm: 19.15, printedBullet: 'LC FP' })).toBeCloseTo(16.5, 0)
+    expect(lm(9.525, 9.03, { caseLengthMm: 19.15, printedBullet: 'HDY XTP' })).toBeGreaterThan(17.0)
+    expect(lm(9.59, 9.07, { caseLengthMm: 29.34, printedBullet: 'HBWC' })).toBeLessThan(15.5)
+    expect(lm(10.886, 7.82, { caseLengthMm: 51.18, printedBullet: 'SMK HPBT' })).toBeCloseTo(30.9, 0)
+    expect(lm(10.886, 7.82, { caseLengthMm: 51.18, printedBullet: 'Barnes TTSX' })).toBeGreaterThan(33.5)
+    expect(lm(3.7, 7.82, { caseLengthMm: 51.18, printedBullet: 'Lapua ALS' })).toBeGreaterThan(18.0)
+    expect(lm(2.268, 5.69, { caseLengthMm: 43.18, printedBullet: 'Hornady NTX' })).toBeGreaterThan(13.5)
+    expect(classifyStandInProfile(11.48, { caseLengthMm: 22.81, printedBullet: 'Barnes TAC-XP Copper' })).toBe(
+      'handgun-monolithic',
+    )
+    const rows = fillInputs(
+      [
+        { ...base, bullet: standInId('308-match', 10.886), bulletMass: 10.886, printedBullet: 'Barnes TTSX' },
+        { ...base, bullet: standInId('308-match', 10.886), bulletMass: 10.886, printedBullet: 'SMK HPBT' },
+      ],
+      own,
+    )
+    expect(rows.map((r) => r.bullet)).toEqual([
+      'stand-in-308-match-10886mg-rifle-monolithic',
+      'stand-in-308-match-10886mg',
+    ])
+  })
+})
+
+describe('solid-volume cap on seated bullet intrusion', () => {
+  it('caps smooth-outline displaced bullet volume at solid metal mass over density', () => {
+    const own = loadRecords(recordRoots)
+    own.bullets.set('grooved-mono-test', {
+      id: 'grooved-mono-test',
+      manufacturer: 'stand-in',
+      name: 'Grooved Copper 150',
+      nameOnly: true,
+      mass: { value: 9.72 },
+      diameter: { value: 7.823 },
+      length: { value: 36.0 },
+      construction: { raw: 'Solid copper', structure: 'monolithic' },
+      provenance: { kind: 'derived', sources: [{ title: 'Synthetic grooved copper bullet' }] },
+    })
+    const row: Row = {
+      line: 1,
+      cartridge: '308-match',
+      bullet: 'grooved-mono-test',
+      powder: 'fixture-powder-fp40',
+      charge: 2,
+      velocity: 800,
+      coal: 68,
+      barrel: 600,
+    }
+    const copperLoad = loadOf(row, own)
+    const leadLoad = loadOf({ ...row, printedBullet: 'Lead Cast' }, own)
+    if (typeof copperLoad === 'string' || typeof leadLoad === 'string') throw new Error('expected valid loads')
+    expect(copperLoad.chamber.volume).toBeGreaterThan(2.8e-6)
+    expect(leadLoad.chamber.volume).toBeGreaterThan(copperLoad.chamber.volume)
   })
 })
 

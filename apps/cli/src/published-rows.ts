@@ -1,6 +1,7 @@
 import { cartridgeBulletDiameterMm } from '@rangefoundry/ballistics'
 import type { Bullet, Cartridge, PublishedLoads } from '@rangefoundry/schema'
 import { parseRef } from '@rangefoundry/schema'
+import { printedConstruction } from './printed-construction.ts'
 import type { Records } from './records.ts'
 import type { Row } from './rows.ts'
 import { percentile } from './stats.ts'
@@ -19,8 +20,28 @@ export interface PublishedRows {
 
 const id = (ref: string) => parseRef(ref)?.id ?? ref
 
-/** The id of the stand-in bullet of a cartridge and a printed bullet mass (g). */
-export const standInId = (cartridge: string, mass: number) => `stand-in-${cartridge}-${Math.round(mass * 1000)}mg`
+/** Stand-in profile classes separating pointed rifle, blunt handgun, wadcutter and non-lead core densities. */
+export type StandInProfile =
+  | 'wadcutter'
+  | 'handgun-lead'
+  | 'handgun-jacketed'
+  | 'handgun-monolithic'
+  | 'rifle-lead'
+  | 'rifle-monolithic'
+  | 'rifle-light-core'
+  | 'rifle-zinc-core'
+
+/** Optional row context for stand-in bullet length estimation: case length L3 (mm) and printed bullet text. */
+export interface StandInContext {
+  caseLengthMm?: number | undefined
+  printedBullet?: string | undefined
+}
+
+/** The id of the stand-in bullet of a cartridge, a printed bullet mass (g), and an optional non-default profile. */
+export const standInId = (cartridge: string, mass: number, profile?: StandInProfile) =>
+  profile && profile !== 'rifle-lead'
+    ? `stand-in-${cartridge}-${Math.round(mass * 1000)}mg-${profile}`
+    : `stand-in-${cartridge}-${Math.round(mass * 1000)}mg`
 
 /** Maker tables only, never one customers sent (`producedBy: customer`), and no row for a load without a powder record or a cartridge outside `cartridges`: `charge`, `velocity` (as printed, at the printed point) and `coal` from their `value`, `pressure` only with a value in bar (a crusher figure keeps its velocity only) and `pressureBasis` from its `method` (`unstated` without), `muzzleDistance` (m) from `velocity.point.distance`, `barrel` and `bullet` (else {@link standInId} with the printed mass as `bulletMass`), `printedBullet` the bullet as printed, `table` the file id, `line` the charge's position in its file. */
 export function rowsFromPublished(files: readonly PublishedLoads[], cartridges?: ReadonlySet<string>): PublishedRows {
@@ -104,59 +125,130 @@ function fileRows(file: PublishedLoads, cartridge: string, skip: (reason: SkipRe
 const cartridgeValue = (c: Cartridge | undefined, symbol: string) =>
   c?.values.find((v) => v.symbol === symbol && v.side === 'cartridge')?.value
 
-type Vector = [number, number, number]
+const monoMakers = new Set(['barnes', 'cutting-edge', 'hammer', 'lehigh', 'fox', 'peregrine'])
+const pointedWords =
+  /\b(eld|vld|hpbt|bthp|scenar|berger|matchking|smk|tmk|a-max|v-max|sst|accubond|ballistic tip|partition|sbt|spbt|fmjbt|bt)\b/i
+const bluntWords = /\b(fp|fn|swc|lswc|rn|lrn|fmj-rn|xtp|jhp|hst|gold dot|tmj|tc|flat|round nose|berry|acme|missouri)\b/i
+const monoWords =
+  /\b(tsx|ttsx|lrx|gmx|cx|e-tip|naturalis|blade|fox|hdb|barnes|cutting edge|hammer|lehigh|copper|solid)\b/i
+const leadWords = /\b(lc|lead|cast|swaged|lswc|lrn|lfn|lwc)\b|\(l\)/i
 
-/** The determinant of the 3 x 3 matrix of columns `a`, `b`, `c`. */
-const det = ([a0, a1, a2]: Vector, [b0, b1, b2]: Vector, [c0, c1, c2]: Vector) =>
-  a0 * (b1 * c2 - b2 * c1) - b0 * (a1 * c2 - a2 * c1) + c0 * (a1 * b2 - a2 * b1)
+const specialCoreRules: readonly [RegExp, StandInProfile][] = [
+  [/\b(als|aluminium|aluminum)\b/i, 'rifle-light-core'],
+  [/\b(ntx|btlf|tin|zinc|varmint grenade|frangible)\b/i, 'rifle-zinc-core'],
+  [/\b(wc|hbwc|dewc|wadcutter)\b/i, 'wadcutter'],
+]
 
-/** The bullet length (mm) for a mass (g) and diameter (mm): the log-linear least-squares fit ln L = a + b ln m + c ln d over every bullet record with a length, from the normal equations; undefined with fewer than 3 such records or a singular system. */
-export function lengthModel(bullets: Iterable<Bullet>): ((mass: number, diameter: number) => number) | undefined {
-  const points = [...bullets].flatMap((b) =>
-    b.length && b.diameter
-      ? [
-          {
-            x: [1, Math.log(b.mass.value), Math.log(b.diameter.value)] as Vector,
-            y: Math.log(b.length.value),
-          },
-        ]
-      : [],
-  )
-  if (points.length < 3) return undefined
-  // the columns of X'X and X'y
-  const column = (j: 0 | 1 | 2): Vector => {
-    const out: Vector = [0, 0, 0]
-    for (const { x } of points) for (const i of [0, 1, 2] as const) out[i] += x[i] * x[j]
-    return out
+/** Whether `diameterMm` and `caseLen` match a short handgun chambering or non-pointed wide bore. */
+function isShortOrBluntCase(diameterMm: number, caseLen: number | undefined, nonPointed: boolean): boolean {
+  if (caseLen !== undefined && caseLen <= 36 && diameterMm >= 7.5) return true
+  return nonPointed && diameterMm >= 8.9 && (caseLen ?? 50) <= 42
+}
+
+/** Whether `diameterMm` and `context` describe a handgun or short blunt-bullet load. */
+function isHandgunStandIn(diameterMm: number, context: StandInContext | undefined, text: string): boolean {
+  if (!context) return false
+  const nonPointed = !pointedWords.test(text)
+  if (isShortOrBluntCase(diameterMm, context.caseLengthMm, nonPointed)) return true
+  return nonPointed && bluntWords.test(text) && (context.caseLengthMm ?? 35) <= 46
+}
+
+/** Classifies a catalog or stand-in bullet into a bounding-cylinder density stratum. */
+export function classifyStandInProfile(diameterMm: number, context?: StandInContext): StandInProfile {
+  const text = context?.printedBullet ?? ''
+  for (const [pattern, profile] of specialCoreRules) if (pattern.test(text)) return profile
+  const isMono = printedConstruction(text) === 'monolithic' || monoWords.test(text)
+  if (!isHandgunStandIn(diameterMm, context, text)) return isMono ? 'rifle-monolithic' : 'rifle-lead'
+  if (isMono) return 'handgun-monolithic'
+  return leadWords.test(text) ? 'handgun-lead' : 'handgun-jacketed'
+}
+
+const bluntForms = new Set(['flat-nose', 'round-nose'])
+const leadStructures = new Set(['cast', 'swaged'])
+
+/** Stratum of a catalog bullet record from its structure, maker and ogive form. */
+function bulletStratum(b: Bullet): 'rifle-lead' | 'rifle-monolithic' | 'handgun-lead' {
+  const struct = b.construction?.structure ?? ''
+  if (struct === 'monolithic' || monoMakers.has(b.manufacturer)) return 'rifle-monolithic'
+  if (leadStructures.has(struct) || b.manufacturer === 'missouri-bullet' || bluntForms.has(b.ogive?.form ?? ''))
+    return 'handgun-lead'
+  return 'rifle-lead'
+}
+
+/** Bounding-cylinder density g/cm3 of a bullet record, with its stratum from construction, ogive and maker. */
+function recordStratum(
+  b: Bullet,
+): { stratum: 'rifle-lead' | 'rifle-monolithic' | 'handgun-lead'; rhoCyl: number } | undefined {
+  if (!b.length || !b.diameter || b.nameOnly) return undefined
+  const areaCm2 = (Math.PI / 4) * (b.diameter.value / 10) ** 2
+  const rhoCyl = b.mass.value / (areaCm2 * (b.length.value / 10))
+  return rhoCyl > 2.5 && rhoCyl < 12.5 ? { stratum: bulletStratum(b), rhoCyl } : undefined
+}
+
+/** The bullet length (mm) for a mass (g), diameter (mm) and optional stand-in context, from mass-conserving bounding-cylinder densities calibrated per construction and profile stratum; undefined with fewer than 3 bullet records with a length. */
+export function lengthModel(
+  bullets: Iterable<Bullet>,
+): ((mass: number, diameter: number, context?: StandInContext) => number) | undefined {
+  const strata: Record<'rifle-lead' | 'rifle-monolithic' | 'handgun-lead', number[]> = {
+    'rifle-lead': [],
+    'rifle-monolithic': [],
+    'handgun-lead': [],
   }
-  const [c0, c1, c2] = [column(0), column(1), column(2)]
-  const rhs: Vector = [0, 0, 0]
-  for (const { x, y } of points) for (const i of [0, 1, 2] as const) rhs[i] += x[i] * y
-  const d = det(c0, c1, c2)
-  if (Math.abs(d) < 1e-9) return undefined
-  const a = det(rhs, c1, c2) / d
-  const b = det(c0, rhs, c2) / d
-  const c = det(c0, c1, rhs) / d
-  return (mass: number, diameter: number) => Math.exp(a + b * Math.log(mass) + c * Math.log(diameter))
+  const all: number[] = []
+  for (const b of bullets) {
+    const item = recordStratum(b)
+    if (!item) continue
+    strata[item.stratum].push(item.rhoCyl)
+    all.push(item.rhoCyl)
+  }
+  if (all.length < 3) return undefined
+  const pooled = percentile(all, 0.5) ?? 7.34
+  const rifleMono = percentile(strata['rifle-monolithic'], 0.5) ?? pooled * 0.9
+  const rifleLead = percentile(strata['rifle-lead'], 0.5) ?? Math.min(7.34, rifleMono * 1.12)
+  const handgunLead = percentile(strata['handgun-lead'], 0.5) ?? rifleLead * 1.22
+  const densities: Record<StandInProfile, number> = {
+    wadcutter: handgunLead * 1.13,
+    'handgun-lead': handgunLead,
+    'handgun-jacketed': handgunLead * 0.95,
+    'handgun-monolithic': rifleMono * 1.11,
+    'rifle-lead': rifleLead,
+    'rifle-monolithic': rifleMono,
+    'rifle-light-core': rifleLead * 0.56,
+    'rifle-zinc-core': rifleLead * 0.78,
+  }
+  return (mass: number, diameter: number, context?: StandInContext) => {
+    const profile = classifyStandInProfile(diameter, context)
+    const areaCm2 = (Math.PI / 4) * (diameter / 10) ** 2
+    return (mass / (densities[profile] * areaCm2)) * 10
+  }
 }
 
-/** As `apps/docs/docs/models/validation.md` takes them: a stand-in bullet per cartridge and printed mass ({@link standInId}: the cartridge's smallest G1, the printed mass and the length of {@link lengthModel}; no construction or drag, so a stand-in row printed at a distance stays uncorrected), and a row without a barrel length the median printed barrel of its cartridge, else 610 mm for a case (L3) longer than 33 mm and 120 mm for a shorter one; adds the stand-ins to `records.bullets`. */
+/** As `apps/docs/docs/models/validation.md` takes them: a stand-in bullet per cartridge, printed mass and profile ({@link standInId}: the cartridge's smallest G1, the printed mass and the length of {@link lengthModel}; no construction or drag, so a stand-in row printed at a distance stays uncorrected), and a row without a barrel length the median printed barrel of its cartridge, else 610 mm for a case (L3) longer than 33 mm and 120 mm for a shorter one; adds the stand-ins to `records.bullets`. */
 export function fillInputs(rows: readonly Row[], records: Records): Row[] {
-  addStandIns(rows, records)
-  return withBarrels(rows, records)
+  const withBullets = addStandIns(rows, records)
+  return withBarrels(withBullets, records)
 }
 
-/** Adds to `records.bullets` the stand-in bullet of each row that names one without a record. */
-function addStandIns(rows: readonly Row[], records: Records) {
+/** Adds to `records.bullets` the stand-in bullet of each row that names one without a record and returns rows pointing to their profile-specific stand-in id. */
+function addStandIns(rows: readonly Row[], records: Records): Row[] {
   const length = lengthModel(records.bullets.values())
-  for (const row of rows) {
-    if (records.bullets.has(row.bullet) || !row.bullet.startsWith('stand-in-')) continue
+  return rows.map((row) => {
+    if (!row.bullet.startsWith('stand-in-')) return row
     const cartridge = records.cartridges.get(row.cartridge)
     const diameter = cartridge && cartridgeBulletDiameterMm(cartridge)
     const mass = row.bulletMass
-    if (diameter === undefined || mass === undefined || !length) continue
-    records.bullets.set(row.bullet, standIn(row.bullet, mass, diameter, length(mass, diameter)))
-  }
+    if (diameter === undefined || mass === undefined || !length) return row
+    const context: StandInContext = {
+      caseLengthMm: cartridgeValue(cartridge, 'L3'),
+      printedBullet: row.printedBullet,
+    }
+    const profile = classifyStandInProfile(diameter, context)
+    const bulletId =
+      row.bullet === standInId(row.cartridge, mass) ? standInId(row.cartridge, mass, profile) : row.bullet
+    if (!records.bullets.has(bulletId))
+      records.bullets.set(bulletId, standIn(bulletId, mass, diameter, length(mass, diameter, context)))
+    return bulletId === row.bullet ? row : { ...row, bullet: bulletId }
+  })
 }
 
 /** The barrel (mm) of a case (L3) in mm: 610 longer than 33 mm, else 120; undefined without a case length. */
