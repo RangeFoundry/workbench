@@ -67,8 +67,12 @@ options:
                                a prior on its family's median impetus (all
                                reference powders' for a family with fewer than
                                5) that tightens as its used rows (below 20) or
-                               cartridges (below 4) fall (choices: "prior",
-                               "family")
+                               cartridges (below 4) fall; published, each powder
+                               with a published heat of explosion fits its
+                               energy with its burn coefficient under a prior
+                               centered on that heat (sigma 5 %), the others at
+                               the record energy (choices: "prior", "family",
+                               "published")
   --folds                      cross-validate over 5 folds of the cartridges of
                                the training and validation splits (the fold of a
                                cartridge is its place, mod 5, in the order of
