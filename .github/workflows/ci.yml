@@ -228,7 +228,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: LandinHaus/workflows/.github/workflows/gates.yml@515380403d2d58c0a6bca0918746ab1a2e46e0ef # v0.4.0
+    uses: LandinHaus/workflows/.github/workflows/gates.yml@03c846446f0cb835b9bcba0bf3ae56f07d11a2ad # v0.7.1
     with:
       dependency-review: false
 
