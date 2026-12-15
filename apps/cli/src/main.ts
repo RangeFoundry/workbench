@@ -38,7 +38,7 @@ interface Values {
   exponent?: 'family' | undefined
   pressureSigma?: number | undefined
   pressureFactor?: string | undefined
-  energy?: 'prior' | 'family' | undefined
+  energy?: 'prior' | 'family' | 'published' | undefined
   fit?: string | undefined
   family?: string | undefined
   folds?: true | undefined
@@ -114,8 +114,8 @@ function fitOptions() {
     ),
     energy: new Option(
       '--energy <energy>',
-      "fit and --params fit-on-training: prior, each powder's energy is its prior from thermochemistry times one energy-level factor chosen on the training pressures and only the burn coefficient is fitted per powder; family, each powder's energy is fitted with its burn coefficient, under a prior on its family's median impetus (all reference powders' for a family with fewer than 5) that tightens as its used rows (below 20) or cartridges (below 4) fall",
-    ).choices(['prior', 'family']),
+      "fit and --params fit-on-training: prior, each powder's energy is its prior from thermochemistry times one energy-level factor chosen on the training pressures and only the burn coefficient is fitted per powder; family, each powder's energy is fitted with its burn coefficient, under a prior on its family's median impetus (all reference powders' for a family with fewer than 5) that tightens as its used rows (below 20) or cartridges (below 4) fall; published, each powder with a published heat of explosion fits its energy with its burn coefficient under a prior centered on that heat (sigma 5 %), the others at the record energy",
+    ).choices(['prior', 'family', 'published']),
     folds: new Option(
       '--folds',
       'cross-validate over 5 folds of the cartridges of the training and validation splits (the fold of a cartridge is its place, mod 5, in the order of the SHA-256 of 2026-11-14/<cartridge id>); each fold is scored by a fit, with the fit options, on the other four, and the result holds each fold and all folds together; the test split is not read; verify takes no --split, --params or --fit with it',

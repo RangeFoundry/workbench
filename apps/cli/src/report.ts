@@ -333,18 +333,25 @@ export function compareTable(r: CompareResult): string {
 const center = (name: string, c: { impetus: number; sigma: number; powders: number }) =>
   `  ${name} impetus ${Math.round(c.impetus)} J/kg sigma ${c.sigma.toFixed(3)} (${c.powders} powders)`
 
-/** The centers of `--energy family` and each powder's fitted energy, J/kg. */
-function energyFamilyLines(r: FitResult) {
+/** Each powder's fitted energy, J/kg, and where its prior came from. */
+const fittedEnergyLines = (r: FitResult) =>
+  Object.entries(r.powders).flatMap(([id, p]) =>
+    p.energy ? [`  ${id} energy ${Math.round(p.energy.value)} J/kg (${p.energy.prior})`] : [],
+  )
+
+/** The centers of `--energy family` or the prior of `--energy published`, and each powder's fitted energy. */
+function energyFitLines(r: FitResult) {
   const f = r.energyFamily
-  if (!f) return []
-  return [
-    `energy family: full weight at ${f.fullWeight.rows} rows over ${f.fullWeight.cartridges} cartridges`,
-    ...Object.entries(f.families).map(([name, c]) => center(name, c)),
-    center('pooled', f.pooled),
-    ...Object.entries(r.powders).flatMap(([id, p]) =>
-      p.energy ? [`  ${id} energy ${Math.round(p.energy.value)} J/kg (${p.energy.prior})`] : [],
-    ),
-  ]
+  const p = r.energyPublished
+  if (f)
+    return [
+      `energy family: full weight at ${f.fullWeight.rows} rows over ${f.fullWeight.cartridges} cartridges`,
+      ...Object.entries(f.families).map(([name, c]) => center(name, c)),
+      center('pooled', f.pooled),
+      ...fittedEnergyLines(r),
+    ]
+  if (p) return [`energy published: sigma ${p.sigma} (${p.powders} powders)`, ...fittedEnergyLines(r)]
+  return []
 }
 
 /** `fit` as text: the version, one line per fitted powder, the exponents of `--exponent family`, the pressure rows and the powders not fitted. */
@@ -379,7 +386,7 @@ export function fitTable(r: FitResult): string {
           ),
         ]
       : []),
-    ...energyFamilyLines(r),
+    ...energyFitLines(r),
     ...pressureLines('', r.pressure),
     ...(notFitted.length > 0 ? [`not fitted: ${notFitted.join(', ')}`] : []),
     ...foldLines(r.folds),

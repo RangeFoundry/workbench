@@ -14,6 +14,9 @@
       "value": 1.3
     }
   },
+  "heatOfExplosion": {
+    "value": 4000000
+  },
   "composition": [
     {
       "name": "Cellulose nitrate",
@@ -210,6 +213,14 @@
         "source": "lovex-reloading-guide-2019-edition-1-explosia",
         "page": "55",
         "fields": ["burnRateCharts"]
+      },
+      {
+        "source": "vihtavuori-industrial-propellants-brochure-2022",
+        "url": "https://vihtavuori.com/wp-content/uploads/2025/11/Vihtavuori-IP-brochure-2022_ENG.pdf",
+        "retrieved": "2026-12-15",
+        "page": "5",
+        "fields": ["heatOfExplosion"],
+        "kind": "published"
       }
     ]
   }

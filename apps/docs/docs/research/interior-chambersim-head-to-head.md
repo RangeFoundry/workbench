@@ -67,15 +67,27 @@ no change. Documented as a finding, not adopted. On velocity, over the loads bot
 
 Recommendations, each its own change:
 
-- Fit the energy of the Vihtavuori powders under a prior from the maker's published energy content, as CSR uses it, and score the refit on these 12 measured pressures (confidence medium).
+- Fit the energy of the Vihtavuori powders under a prior from the maker's published energy content, as CSR uses it, and score the refit on these 12 measured pressures: run, and not adopted ([energy prior](#energy-prior)).
 - Keep the 29 measured loads as an outside check of each powder refit, run as here: the rows stay outside the repository (confidence medium).
 - The `chamberVolume` limit refuses 78 of the 227 maker maximum loads of N140 and N150 in .308 Win., so the powder fit cannot use such compressed loads either (confidence high for the count, low for the effect on the fit).
 
 The two models' scores on the measured loads are not equally independent: CSR picked the burn form of N110 on the proof house load, and the DEVA N140 pressures led to its burn-form references (`analysis/form_references.json`). M3's fit read none of these loads, as far as the repository shows. On the reference loads both have fitted the same makers' tables, so neither score is held out.
 
+## Energy prior
+
+The follow-up of the first recommendation (RangeFoundry/workbench#381), run outside the repository by the method above with guards fixed before the run. The 29 Vihtavuori records carry the energy content of page 5 of Vihtavuori's Industrial Propellants brochure 2022 as `heatOfExplosion` (N140: 3.70 MJ/kg against a record energy of 2.87 MJ/kg). M3 was fitted on the training split, held out the validation split and the 29 measured loads, and scored on the 12 measured pressures.
+
+Errors in percent, on the 12 measured pressures:
+
+- Energy prior on `heatOfExplosion`, sigma 0.05 (`--energy published`): the velocity rows pull the energy below the record value, not up to the center (N140 from 2.87 to 2.61 MJ/kg against a center of 3.70). Pressure rms 84.2 against 82.3 of the default fit on the same split.
+- Energy fixed at `heatOfExplosion`, burn coefficient refit: against the catalog records of the table above, the pressure median falls from 20.4 to 14.9 and the bias from +32 to +12, but the rms rises from 39.8 to 42.8, and the measured velocity rms from 2.7 to 6.7. The rifle powders come closer (N140 from +56 / +61 to +13 / +17, N120 in .458 SOCOM from +71 to +40, N133 from +14 / +24 to +7 / +15); the handgun powders overshoot (N340 in 9 mm Luger from +16 to +20 to -25 to -28, N320 from +32 to -15).
+- Failed guards, so no record was refit: N140 energy above 3.3 MJ/kg, no measured pressure under-predicted by more than 10 %, velocity held. Neither variant reaches the target, a pressure rms below 25 %.
+
+Reading: the energy M3 needs differs by barrel class, so the gap sits in a term the energy absorbs (heat loss, or the start pressure in short barrels), not in the energy level alone (confidence medium). The heat values and `fit --energy published` ([CLI](../cli.md#energy-under-a-published-heat-prior)) stay for studies; the powder records keep their fitted energies, so no prediction changes.
+
 ## Data basis
 
-public. CSR's measured loads (CC BY-SA 4.0, https://github.com/Schildkroet/ChamberSim-Reloaded/tree/721b2d55e03eb46077e19fc033bc4a30ec683c04/data/measurements), Vihtavuori's public reloading data file and Hodgdon's 2021 Annual Manual (a public PDF of hodgdonpowderco.com). No load row is copied here; only the aggregate errors are.
+public. CSR's measured loads (CC BY-SA 4.0, https://github.com/Schildkroet/ChamberSim-Reloaded/tree/721b2d55e03eb46077e19fc033bc4a30ec683c04/data/measurements), Vihtavuori's public reloading data file, its Industrial Propellants brochure 2022 (https://vihtavuori.com/wp-content/uploads/2025/11/Vihtavuori-IP-brochure-2022_ENG.pdf) and Hodgdon's 2021 Annual Manual (a public PDF of hodgdonpowderco.com). No load row is copied here; only the aggregate errors are.
 
 ## Where in the app
 

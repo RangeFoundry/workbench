@@ -263,7 +263,7 @@ _Avoid_: `base` (on a powder)
 `grainDimensions`: the kernel's `length`, `diameter`, `web` (the thinnest burning distance) and `perforationDiameter`, in mm, as the maker states them; at least one is given.
 
 **Heat of explosion**:
-`heatOfExplosion`: the heat of explosion the safety data sheet states, J/kg on the record (a printed J/g value stays in `raw`). Not the computed `thermochemistry`.
+`heatOfExplosion`: the heat of explosion or energy content the maker publishes (safety or data sheet, brochure), J/kg on the record (a printed J/g value stays in `raw`). Not the computed `thermochemistry`.
 
 **Transport classification**:
 `transport`: the safety data sheet's transport entries, one per UN or NA number: `unNumber` (`UN0161`, or a US NA number such as `NA3178`) and `hazardClass`, the class or division as printed (`1.3C`, `1`, `4.1`); a compatibility group follows a class 1 division only.

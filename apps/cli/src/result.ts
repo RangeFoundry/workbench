@@ -173,6 +173,16 @@ const energyFamily = z
     "With `--energy family`: each powder's energy is fitted with its burn coefficient, under a Gaussian prior on its log centered on its family's median impetus (or `pooled`) over its own gamma minus 1.",
   )
 
+const energyPublished = z
+  .object({
+    sigma: fraction.describe('Sigma of the prior on the log energy.'),
+    powders: count.describe('Fitted powders with a `heatOfExplosion`, each fitted under the prior.'),
+  })
+  .optional()
+  .describe(
+    'With `--energy published`: each powder with a `heatOfExplosion` fits its energy with its burn coefficient, under a Gaussian prior on its log centered on that heat; the others fit only the burn coefficient at the record energy.',
+  )
+
 const interval = z.object({
   basis: z
     .enum(['training', foldPool])
@@ -227,6 +237,7 @@ const fitSummary = z.object({
     .optional()
     .describe('With `--energy prior`.'),
   energyFamily,
+  energyPublished,
 })
 
 const evaluation = z.object({
@@ -655,16 +666,18 @@ export const fitResult = z.object({
             value: z
               .number()
               .describe(
-                "Specific energy laid over the record, J/kg: with `--energy prior` the prior impetus times the energy-level factor of `energy.factor`, over the record's `interior.gamma` minus 1; with `--energy family` the fitted energy.",
+                "Specific energy laid over the record, J/kg: with `--energy prior` the prior impetus times the energy-level factor of `energy.factor`, over the record's `interior.gamma` minus 1; with `--energy family` or `--energy published` the fitted energy.",
               ),
             prior: z
-              .enum(['own', 'base', 'family', 'pooled'])
+              .enum(['own', 'base', 'family', 'pooled', 'published'])
               .describe(
-                "Where the prior impetus came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders.",
+                "Where the prior came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders; `published`, its `heatOfExplosion`.",
               ),
           })
           .optional()
-          .describe('With `--energy prior` or `--energy family`.'),
+          .describe(
+            'With `--energy prior`, `--energy family` or `--energy published` (a powder with a `heatOfExplosion`).',
+          ),
       }),
     )
     .describe('By powder id: each powder fitted on its own.'),
@@ -694,6 +707,7 @@ export const fitResult = z.object({
       "With `--energy prior`: each powder's energy is its prior impetus times one energy-level factor shared by all powders, over its `interior.gamma` minus 1, chosen on the training pressures; per powder only the burn coefficient is fitted.",
     ),
   energyFamily,
+  energyPublished,
   folds,
 })
 
