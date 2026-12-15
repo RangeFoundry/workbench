@@ -373,6 +373,9 @@
       "value": 85.16
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:10-3-x-68-mag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

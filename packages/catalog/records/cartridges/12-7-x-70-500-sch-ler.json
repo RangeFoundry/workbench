@@ -369,6 +369,9 @@
       "value": 129.62
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:12-7-x-70-500-sch-ler-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

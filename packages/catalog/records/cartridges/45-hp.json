@@ -233,6 +233,9 @@
       "value": 101.33
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:45-hp-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

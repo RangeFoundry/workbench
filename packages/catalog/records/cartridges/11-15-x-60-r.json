@@ -303,6 +303,9 @@
       "value": 100.62
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:11-15-x-60-r-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

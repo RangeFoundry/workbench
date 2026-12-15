@@ -381,6 +381,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:465-h-h-belt-mag-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

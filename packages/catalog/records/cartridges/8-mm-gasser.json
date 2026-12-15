@@ -203,6 +203,9 @@
       "value": 50.24
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:8-mm-gasser-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -1,0 +1,26 @@
+{
+  "id": "6mm-br-norma-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:6mm-br-norma",
+  "waterCapacity": {
+    "value": 2.4494,
+    "raw": "37.8 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 6mm-br-norma.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1)"
+      }
+    ]
+  }
+}

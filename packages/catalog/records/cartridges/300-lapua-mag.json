@@ -344,6 +344,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:300-lapua-mag-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

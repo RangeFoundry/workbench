@@ -376,6 +376,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:220-swift-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

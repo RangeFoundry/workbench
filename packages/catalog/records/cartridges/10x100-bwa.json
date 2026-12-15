@@ -367,6 +367,9 @@
       "value": 83.15
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:10x100-bwa-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

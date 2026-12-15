@@ -368,6 +368,9 @@
       "value": 39.85
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:284-shehane-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

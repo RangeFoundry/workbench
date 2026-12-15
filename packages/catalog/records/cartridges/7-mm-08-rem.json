@@ -376,6 +376,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:7-mm-08-rem-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

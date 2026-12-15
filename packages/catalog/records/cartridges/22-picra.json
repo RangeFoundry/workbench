@@ -311,6 +311,9 @@
       "note": "Present on the official CIP sheet at import; not yet checked by hand."
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:22-picra-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

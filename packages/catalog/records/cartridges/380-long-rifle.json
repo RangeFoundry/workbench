@@ -203,6 +203,9 @@
       "value": 63.62
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:380-long-rifle-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

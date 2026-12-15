@@ -342,6 +342,9 @@
       "value": 34.29
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:6-5-mm-d-b-g-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

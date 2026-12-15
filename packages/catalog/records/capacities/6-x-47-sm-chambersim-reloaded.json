@@ -1,0 +1,26 @@
+{
+  "id": "6-x-47-sm-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:6-x-47-sm",
+  "waterCapacity": {
+    "value": 3.1103,
+    "raw": "48 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 6-x-47-sm.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1); groove diameter 6.17 mm (Wikipedia, 6 mm BR family) (checked against the original database, 2026-10-10)"
+      }
+    ]
+  }
+}

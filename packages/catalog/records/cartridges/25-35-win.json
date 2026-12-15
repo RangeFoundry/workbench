@@ -331,6 +331,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:25-35-win-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

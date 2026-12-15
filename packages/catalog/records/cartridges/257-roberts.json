@@ -370,6 +370,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:257-roberts-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

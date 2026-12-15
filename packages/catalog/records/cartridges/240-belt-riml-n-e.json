@@ -341,6 +341,9 @@
       "value": 29.95
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:240-belt-riml-n-e-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

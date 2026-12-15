@@ -322,6 +322,9 @@
       "value": 52.4
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:8-x-51-r-lebel-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -350,6 +350,9 @@
       "value": 86.96
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:416-barrett-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

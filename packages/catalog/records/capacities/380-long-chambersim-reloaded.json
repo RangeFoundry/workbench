@@ -1,0 +1,26 @@
+{
+  "id": "380-long-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:380-long",
+  "waterCapacity": {
+    "value": 1.1858,
+    "raw": "18.3 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 380-long.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1)"
+      }
+    ]
+  }
+}

@@ -284,6 +284,9 @@
       "value": 101.18
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:577-450-sld-mart-h-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

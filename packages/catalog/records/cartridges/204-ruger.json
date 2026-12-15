@@ -368,6 +368,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:204-ruger-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

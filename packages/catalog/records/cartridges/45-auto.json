@@ -236,6 +236,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:45-auto-chambersim-reloaded",
     "primerSize": "large-pistol"
   },
   "provenance": {

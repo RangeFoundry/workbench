@@ -355,6 +355,9 @@
       "value": 47.32
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-62-ukm-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

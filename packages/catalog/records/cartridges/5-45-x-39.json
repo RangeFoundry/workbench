@@ -350,6 +350,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:5-45-x-39-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

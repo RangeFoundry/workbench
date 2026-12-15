@@ -233,6 +233,9 @@
       "value": 101.33
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:450-sch-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -236,6 +236,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:454-casull-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

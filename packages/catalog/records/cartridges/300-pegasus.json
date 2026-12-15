@@ -369,6 +369,9 @@
       "value": 47.45
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:300-pegasus-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

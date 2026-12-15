@@ -189,6 +189,9 @@
       "value": 49.02
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:310-cadet-rifle-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

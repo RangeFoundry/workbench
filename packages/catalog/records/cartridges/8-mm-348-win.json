@@ -335,6 +335,9 @@
       "value": 51.52
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:8-mm-348-win-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

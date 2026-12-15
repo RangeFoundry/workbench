@@ -374,6 +374,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:6-8-mm-rem-spc-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

@@ -374,6 +374,9 @@
       "value": 32.98
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:6-3-x-57-far-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

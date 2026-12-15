@@ -237,6 +237,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:7-65-mm-browning-chambersim-reloaded",
     "primerSize": "small-pistol"
   },
   "provenance": {

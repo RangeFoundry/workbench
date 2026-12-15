@@ -375,6 +375,9 @@
       "value": 56.95
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:338-win-short-mag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

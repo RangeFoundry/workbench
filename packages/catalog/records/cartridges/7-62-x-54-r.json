@@ -344,6 +344,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:7-62-x-54-r-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

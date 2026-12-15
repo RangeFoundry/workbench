@@ -231,6 +231,9 @@
       "value": 24.28
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:297-230-morris-lg-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -247,6 +247,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:350-legend-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

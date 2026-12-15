@@ -363,6 +363,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:7-x-57-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

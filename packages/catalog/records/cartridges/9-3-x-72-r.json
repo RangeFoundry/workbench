@@ -242,6 +242,9 @@
       "value": 64.96
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:9-3-x-72-r-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

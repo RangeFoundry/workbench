@@ -309,6 +309,9 @@
       "value": 66.51
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:9-3-x-53-r-finnish-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

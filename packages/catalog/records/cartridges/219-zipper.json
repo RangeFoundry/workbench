@@ -303,6 +303,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:219-zipper-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

@@ -373,6 +373,9 @@
       "value": 57.03
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:338-blaser-mag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

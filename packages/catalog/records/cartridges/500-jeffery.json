@@ -344,6 +344,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:500-jeffery-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

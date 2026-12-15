@@ -363,6 +363,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:5-6-x-50-mag-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

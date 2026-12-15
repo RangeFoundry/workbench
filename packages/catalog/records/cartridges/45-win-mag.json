@@ -235,6 +235,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:45-win-mag-chambersim-reloaded",
     "primerSize": "large-pistol"
   },
   "provenance": {

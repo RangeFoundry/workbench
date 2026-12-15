@@ -363,6 +363,9 @@
       "value": 47.04
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:30-rem-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

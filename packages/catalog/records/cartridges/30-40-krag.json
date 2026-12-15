@@ -329,6 +329,9 @@
       "value": 47.06
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:30-40-krag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

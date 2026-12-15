@@ -375,6 +375,9 @@
       "value": 47.38
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-82-warbird-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

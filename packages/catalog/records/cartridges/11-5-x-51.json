@@ -263,6 +263,9 @@
       "value": 101.54
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:11-5-x-51-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

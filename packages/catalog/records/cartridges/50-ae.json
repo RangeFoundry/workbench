@@ -235,6 +235,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:50-ae-chambersim-reloaded",
     "primerSize": "large-pistol"
   },
   "provenance": {

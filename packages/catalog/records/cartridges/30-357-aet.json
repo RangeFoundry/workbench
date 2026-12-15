@@ -338,6 +338,9 @@
       "value": 47.67
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:30-357-aet-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

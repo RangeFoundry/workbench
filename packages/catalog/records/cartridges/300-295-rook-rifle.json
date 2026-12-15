@@ -189,6 +189,9 @@
       "value": 43.01
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:300-295-rook-rifle-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

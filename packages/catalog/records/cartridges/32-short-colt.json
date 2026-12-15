@@ -216,6 +216,9 @@
       "value": 48.39
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:32-short-colt-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

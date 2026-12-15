@@ -284,6 +284,9 @@
       "value": 39.04
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:280-fl-n-e-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

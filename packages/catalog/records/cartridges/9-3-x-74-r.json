@@ -323,6 +323,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:9-3-x-74-r-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

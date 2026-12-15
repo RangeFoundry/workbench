@@ -367,6 +367,9 @@
       "value": 40.31
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-x-61-super-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

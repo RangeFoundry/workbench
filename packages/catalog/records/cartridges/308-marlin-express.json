@@ -369,6 +369,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:308-marlin-express-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

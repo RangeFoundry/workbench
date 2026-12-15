@@ -383,6 +383,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:300-aac-blackout-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

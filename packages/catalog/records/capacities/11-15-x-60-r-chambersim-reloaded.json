@@ -1,0 +1,26 @@
+{
+  "id": "11-15-x-60-r-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:11-15-x-60-r",
+  "waterCapacity": {
+    "value": 5.7477,
+    "raw": "88.7 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 11-15-x-60-r.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1)"
+      }
+    ]
+  }
+}

@@ -371,6 +371,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:416-weath-mag-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

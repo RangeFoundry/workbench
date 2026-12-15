@@ -1,0 +1,26 @@
+{
+  "id": "400-350-n-e-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:400-350-n-e",
+  "waterCapacity": {
+    "value": 5.0025,
+    "raw": "77.2 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 400-350-n-e.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1)"
+      }
+    ]
+  }
+}

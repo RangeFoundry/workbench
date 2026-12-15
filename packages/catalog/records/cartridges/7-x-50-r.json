@@ -303,6 +303,9 @@
       "value": 40.54
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-x-50-r-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

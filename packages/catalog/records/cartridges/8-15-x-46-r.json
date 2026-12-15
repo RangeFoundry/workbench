@@ -322,6 +322,9 @@
       "value": 49.34
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:8-15-x-46-r-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

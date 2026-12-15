@@ -221,6 +221,9 @@
       "value": 70.88
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:366-tkm-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

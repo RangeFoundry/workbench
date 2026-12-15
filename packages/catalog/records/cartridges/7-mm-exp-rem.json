@@ -369,6 +369,9 @@
       "value": 40.39
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-mm-exp-rem-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

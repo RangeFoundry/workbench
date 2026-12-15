@@ -375,6 +375,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:7-x-64-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

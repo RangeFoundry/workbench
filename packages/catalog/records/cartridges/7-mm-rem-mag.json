@@ -381,6 +381,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:7-mm-rem-mag-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

@@ -371,6 +371,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:30-06-spring-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

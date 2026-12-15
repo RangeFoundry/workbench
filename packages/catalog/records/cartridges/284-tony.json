@@ -362,6 +362,9 @@
       "value": 39.74
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:284-tony-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

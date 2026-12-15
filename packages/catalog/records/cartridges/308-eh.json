@@ -375,6 +375,9 @@
       "value": 47.51
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:308-eh-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

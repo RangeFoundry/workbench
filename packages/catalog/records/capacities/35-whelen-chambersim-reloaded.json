@@ -1,0 +1,26 @@
+{
+  "id": "35-whelen-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:35-whelen",
+  "waterCapacity": {
+    "value": 4.8275,
+    "raw": "74.5 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 35-whelen.json (origin: en.wikipedia.org): Dimensions from the Wikipedia infobox (published cartridge drawing values); bore area from the bullet diameter; case capacity estimated from the outline; L1, L2, shoulder angle, extractor groove and rim thickness from the SAAMI Z299.4 cartridge drawing"
+      }
+    ]
+  }
+}

@@ -375,6 +375,9 @@
       "value": 40.39
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-mm-zentile-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -380,6 +380,9 @@
       "value": 70.27
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:375-blaser-mag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

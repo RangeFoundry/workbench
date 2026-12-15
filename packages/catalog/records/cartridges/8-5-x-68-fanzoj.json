@@ -374,6 +374,9 @@
       "value": 56.95
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:8-5-x-68-fanzoj-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

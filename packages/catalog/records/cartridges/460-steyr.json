@@ -376,6 +376,9 @@
       "value": 104.94
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:460-steyr-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

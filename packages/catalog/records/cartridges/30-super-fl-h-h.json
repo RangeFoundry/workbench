@@ -284,6 +284,9 @@
       "value": 47.27
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:30-super-fl-h-h-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

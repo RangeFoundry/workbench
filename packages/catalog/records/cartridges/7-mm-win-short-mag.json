@@ -369,6 +369,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:7-mm-win-short-mag-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

@@ -290,6 +290,9 @@
       "value": 108.57
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:500-465-n-e-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

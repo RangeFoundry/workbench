@@ -380,6 +380,9 @@
       "note": "Present on the official CIP sheet at import; not yet checked by hand."
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:510-dtc-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

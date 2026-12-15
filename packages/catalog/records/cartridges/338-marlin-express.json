@@ -372,6 +372,9 @@
       "value": 56.95
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:338-marlin-express-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -240,6 +240,9 @@
       "note": "Present on the official CIP sheet at import; not yet checked by hand."
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:9-x-18-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

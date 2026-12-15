@@ -374,6 +374,9 @@
       "value": 29.52
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:6-x-51-atzl-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

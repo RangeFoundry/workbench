@@ -302,6 +302,9 @@
       "value": 86.61
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:416-rigby-n-2-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

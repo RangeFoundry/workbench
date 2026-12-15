@@ -338,6 +338,9 @@
       "value": 63.52
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:350-rigby-mag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

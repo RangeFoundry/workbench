@@ -329,6 +329,9 @@
       "value": 38.93
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:275-belt-n-e-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

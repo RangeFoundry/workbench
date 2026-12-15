@@ -278,6 +278,9 @@
       "value": 159.04
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:577-sld-snider-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

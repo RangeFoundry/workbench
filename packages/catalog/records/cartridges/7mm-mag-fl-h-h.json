@@ -284,6 +284,9 @@
       "value": 38.05
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7mm-mag-fl-h-h-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

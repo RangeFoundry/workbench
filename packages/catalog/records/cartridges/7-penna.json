@@ -244,6 +244,9 @@
       "value": 37.4
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-penna-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

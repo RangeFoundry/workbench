@@ -310,6 +310,9 @@
       "value": 14.8
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:17-wsm-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

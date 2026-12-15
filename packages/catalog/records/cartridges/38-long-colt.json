@@ -222,6 +222,9 @@
       "value": 62.45
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:38-long-colt-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

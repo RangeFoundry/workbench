@@ -223,6 +223,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:8-mm-lebel-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

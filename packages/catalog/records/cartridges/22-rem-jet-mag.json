@@ -331,6 +331,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:22-rem-jet-mag-chambersim-reloaded",
     "primerSize": "small-pistol"
   },
   "provenance": {

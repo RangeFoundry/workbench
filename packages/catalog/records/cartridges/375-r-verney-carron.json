@@ -334,6 +334,9 @@
       "value": 69.98
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:375-r-verney-carron-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

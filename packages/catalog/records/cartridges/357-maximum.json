@@ -223,6 +223,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:357-maximum-chambersim-reloaded",
     "primerSize": "small-pistol",
     "primerMagnum": true
   },

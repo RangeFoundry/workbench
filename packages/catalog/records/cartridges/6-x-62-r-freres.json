@@ -290,6 +290,9 @@
       "value": 29.25
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:6-x-62-r-freres-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

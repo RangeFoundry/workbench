@@ -376,6 +376,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:17-rem-fireball-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

@@ -233,6 +233,9 @@
       "value": 63.81
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:360-buckhammer-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

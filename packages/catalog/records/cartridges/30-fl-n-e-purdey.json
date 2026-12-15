@@ -309,6 +309,9 @@
       "value": 47.27
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:30-fl-n-e-purdey-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

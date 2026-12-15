@@ -315,6 +315,9 @@
       "value": 47.52
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:30-06-r-stief-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

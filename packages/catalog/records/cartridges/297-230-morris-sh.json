@@ -238,6 +238,9 @@
       "value": 24.28
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:297-230-morris-sh-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

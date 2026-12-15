@@ -374,6 +374,9 @@
       "value": 70.16
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:375-h-lderlin-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

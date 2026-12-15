@@ -223,6 +223,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:38-spl-wad-cut-chambersim-reloaded",
     "primerSize": "small-pistol"
   },
   "provenance": {

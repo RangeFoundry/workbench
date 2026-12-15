@@ -316,6 +316,9 @@
       "value": 48.07
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:303-sporting-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

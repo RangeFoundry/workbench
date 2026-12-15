@@ -223,6 +223,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:45-s-w-schofield-chambersim-reloaded",
     "primerSize": "large-pistol"
   },
   "provenance": {

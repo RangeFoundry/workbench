@@ -234,6 +234,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:45-gap-chambersim-reloaded",
     "primerSize": "small-pistol"
   },
   "provenance": {

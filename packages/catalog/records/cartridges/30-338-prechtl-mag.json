@@ -360,6 +360,9 @@
       "value": 47.51
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:30-338-prechtl-mag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

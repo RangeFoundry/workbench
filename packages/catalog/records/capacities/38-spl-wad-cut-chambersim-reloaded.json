@@ -1,0 +1,26 @@
+{
+  "id": "38-spl-wad-cut-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:38-spl-wad-cut",
+  "waterCapacity": {
+    "value": 1.4709,
+    "raw": "22.7 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 38-spl-wad-cut.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1)"
+      }
+    ]
+  }
+}

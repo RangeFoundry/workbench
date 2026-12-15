@@ -232,6 +232,9 @@
       "value": 62.61
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:9-mm-far-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -374,6 +374,9 @@
       "note": "Present on the official CIP sheet at import; not yet checked by hand."
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:5-6-x-39-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

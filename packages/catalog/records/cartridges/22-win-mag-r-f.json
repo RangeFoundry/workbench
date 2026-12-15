@@ -207,6 +207,9 @@
       "value": 25.03
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:22-win-mag-r-f-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

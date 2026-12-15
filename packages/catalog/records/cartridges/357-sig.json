@@ -359,6 +359,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:357-sig-chambersim-reloaded",
     "primerSize": "small-pistol"
   },
   "provenance": {

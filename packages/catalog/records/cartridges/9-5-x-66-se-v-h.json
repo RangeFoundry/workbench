@@ -369,6 +369,9 @@
       "value": 70.16
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:9-5-x-66-se-v-h-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

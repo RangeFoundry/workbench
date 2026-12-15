@@ -226,6 +226,9 @@
       "value": 79.55
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:10-mm-far-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

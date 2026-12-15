@@ -288,6 +288,9 @@
       "value": 40.29
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-x-67-r-luyven-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

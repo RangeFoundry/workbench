@@ -308,6 +308,9 @@
       "value": 56.95
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:8-5-x-75-r-scheiring-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

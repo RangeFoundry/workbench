@@ -216,6 +216,9 @@
       "value": 63.89
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:380-long-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

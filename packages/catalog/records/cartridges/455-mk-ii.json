@@ -217,6 +217,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:455-mk-ii-chambersim-reloaded",
     "primerSize": "large-pistol"
   },
   "provenance": {

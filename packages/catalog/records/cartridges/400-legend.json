@@ -233,6 +233,9 @@
       "value": 79.55
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:400-legend-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

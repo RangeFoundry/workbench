@@ -354,6 +354,9 @@
       "value": 47.51
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:300-blacktornado-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -325,6 +325,9 @@
       "value": 33.18
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:256-mag-gibbs-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

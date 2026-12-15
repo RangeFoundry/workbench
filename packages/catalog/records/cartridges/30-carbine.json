@@ -245,6 +245,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:30-carbine-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

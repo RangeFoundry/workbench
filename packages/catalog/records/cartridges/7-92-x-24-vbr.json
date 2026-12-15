@@ -254,6 +254,9 @@
       "value": 47.4
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-92-x-24-vbr-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

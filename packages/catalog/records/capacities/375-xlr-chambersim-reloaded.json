@@ -1,0 +1,26 @@
+{
+  "id": "375-xlr-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:375-xlr",
+  "waterCapacity": {
+    "value": 7.3871,
+    "raw": "114 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 375-xlr.json (origin: cip-bobp.org)"
+      }
+    ]
+  }
+}

@@ -374,6 +374,9 @@
       "value": 57.03
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:8-5-x-55-blaser-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

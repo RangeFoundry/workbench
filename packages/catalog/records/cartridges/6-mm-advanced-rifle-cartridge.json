@@ -370,6 +370,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:6-mm-advanced-rifle-cartridge-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

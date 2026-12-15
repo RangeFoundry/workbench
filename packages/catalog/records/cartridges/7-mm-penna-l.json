@@ -245,6 +245,9 @@
       "value": 37.4
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-mm-penna-l-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

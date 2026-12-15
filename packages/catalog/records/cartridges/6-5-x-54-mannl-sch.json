@@ -370,6 +370,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:6-5-x-54-mannl-sch-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

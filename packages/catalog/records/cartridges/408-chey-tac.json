@@ -364,6 +364,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:408-chey-tac-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

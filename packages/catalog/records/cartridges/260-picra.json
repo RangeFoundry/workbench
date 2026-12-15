@@ -351,6 +351,9 @@
       "value": 34.52
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:260-picra-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

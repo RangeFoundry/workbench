@@ -330,6 +330,9 @@
       "value": 40.28
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:275-h-v-rigby-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

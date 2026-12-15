@@ -344,6 +344,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:7-x-33-sako-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

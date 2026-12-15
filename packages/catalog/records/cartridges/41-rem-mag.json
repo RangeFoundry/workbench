@@ -223,6 +223,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:41-rem-mag-chambersim-reloaded",
     "primerSize": "large-pistol"
   },
   "provenance": {

@@ -259,6 +259,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:450-marlin-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

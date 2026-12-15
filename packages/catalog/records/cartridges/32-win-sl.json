@@ -222,6 +222,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:32-win-sl-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

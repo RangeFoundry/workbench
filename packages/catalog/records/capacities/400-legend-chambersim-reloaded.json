@@ -1,0 +1,26 @@
+{
+  "id": "400-legend-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:400-legend",
+  "waterCapacity": {
+    "value": 2.903,
+    "raw": "44.8 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 400-legend.json (origin: en.wikipedia.org): Dimensions from the Wikipedia infobox (published cartridge drawing values); bore area from the bullet diameter; case capacity estimated from the outline"
+      }
+    ]
+  }
+}

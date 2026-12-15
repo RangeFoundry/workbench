@@ -356,6 +356,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:300-h-h-mag-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

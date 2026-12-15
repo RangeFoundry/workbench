@@ -362,6 +362,9 @@
       "value": 50.3
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:8-x-51-mauser-k-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

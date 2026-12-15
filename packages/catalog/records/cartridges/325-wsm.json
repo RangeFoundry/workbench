@@ -375,6 +375,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:325-wsm-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

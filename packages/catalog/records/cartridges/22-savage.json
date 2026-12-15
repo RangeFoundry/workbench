@@ -317,6 +317,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:22-savage-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

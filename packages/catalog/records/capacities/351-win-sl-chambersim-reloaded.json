@@ -1,0 +1,26 @@
+{
+  "id": "351-win-sl-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:351-win-sl",
+  "waterCapacity": {
+    "value": 1.8014,
+    "raw": "27.8 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 351-win-sl.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1)"
+      }
+    ]
+  }
+}

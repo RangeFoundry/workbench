@@ -335,6 +335,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:450-rigby-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

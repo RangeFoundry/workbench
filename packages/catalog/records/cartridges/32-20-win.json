@@ -316,6 +316,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:32-20-win-chambersim-reloaded",
     "primerSize": "small-pistol"
   },
   "provenance": {

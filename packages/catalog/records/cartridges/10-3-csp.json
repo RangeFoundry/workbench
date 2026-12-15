@@ -362,6 +362,9 @@
       "value": 85.16
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:10-3-csp-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

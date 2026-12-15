@@ -376,6 +376,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:35-whelen-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

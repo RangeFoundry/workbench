@@ -373,6 +373,9 @@
       "value": 57.22
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:338-378-weath-mag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

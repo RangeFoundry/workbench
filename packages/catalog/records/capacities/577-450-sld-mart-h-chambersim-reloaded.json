@@ -1,0 +1,26 @@
+{
+  "id": "577-450-sld-mart-h-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:577-450-sld-mart-h",
+  "waterCapacity": {
+    "value": 8.0415,
+    "raw": "124.1 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 577-450-sld-mart-h.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1)"
+      }
+    ]
+  }
+}

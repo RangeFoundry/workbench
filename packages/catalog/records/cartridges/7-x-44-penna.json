@@ -374,6 +374,9 @@
       "note": "Present on the official CIP sheet at import; not yet checked by hand."
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-x-44-penna-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

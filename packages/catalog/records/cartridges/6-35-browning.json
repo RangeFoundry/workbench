@@ -244,6 +244,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:6-35-browning-chambersim-reloaded",
     "primerSize": "small-pistol"
   },
   "provenance": {

@@ -322,6 +322,9 @@
       "value": 51.78
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:8-x-65-rs-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

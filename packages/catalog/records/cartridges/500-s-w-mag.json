@@ -250,6 +250,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:500-s-w-mag-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

@@ -329,6 +329,9 @@
       "value": 28.46
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:244-h-h-mag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

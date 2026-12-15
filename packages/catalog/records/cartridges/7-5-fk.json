@@ -370,6 +370,9 @@
       "value": 46.33
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-5-fk-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

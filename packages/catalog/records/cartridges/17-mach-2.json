@@ -319,6 +319,9 @@
       "value": 14.8
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:17-mach-2-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -342,6 +342,9 @@
       "value": 129.72
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:12-7-x-108-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -223,6 +223,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:44-s-w-russian-chambersim-reloaded",
     "primerSize": "large-pistol"
   },
   "provenance": {

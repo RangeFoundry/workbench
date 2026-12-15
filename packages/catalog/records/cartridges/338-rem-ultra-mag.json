@@ -364,6 +364,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:338-rem-ultra-mag-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

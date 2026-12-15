@@ -355,6 +355,9 @@
       "value": 33.69
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:6-5-x-51-r-arisaka-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

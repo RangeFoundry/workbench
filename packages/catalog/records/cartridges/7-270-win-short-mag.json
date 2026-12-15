@@ -367,6 +367,9 @@
       "value": 40.42
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-270-win-short-mag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

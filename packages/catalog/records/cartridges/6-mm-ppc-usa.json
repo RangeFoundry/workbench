@@ -370,6 +370,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:6-mm-ppc-usa-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

@@ -216,6 +216,9 @@
       "value": 63.1
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:380-short-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

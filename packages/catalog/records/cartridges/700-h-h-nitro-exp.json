@@ -215,6 +215,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:700-h-h-nitro-exp-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

@@ -369,6 +369,9 @@
       "value": 47.07
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:300-cr-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

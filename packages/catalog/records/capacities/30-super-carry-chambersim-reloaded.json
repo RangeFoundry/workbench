@@ -1,0 +1,26 @@
+{
+  "id": "30-super-carry-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:30-super-carry",
+  "waterCapacity": {
+    "value": 0.7776,
+    "raw": "12 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 30-super-carry.json (origin: en.wikipedia.org): Dimensions from the Wikipedia infobox (published cartridge drawing values); bore area from the bullet diameter; case capacity estimated from the outline"
+      }
+    ]
+  }
+}

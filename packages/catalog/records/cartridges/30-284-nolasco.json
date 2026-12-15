@@ -369,6 +369,9 @@
       "value": 47.51
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:30-284-nolasco-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

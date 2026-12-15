@@ -223,6 +223,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:480-ruger-chambersim-reloaded",
     "primerSize": "large-pistol"
   },
   "provenance": {

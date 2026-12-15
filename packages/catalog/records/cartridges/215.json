@@ -336,6 +336,9 @@
       "value": 24.01
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:215-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

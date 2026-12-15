@@ -330,6 +330,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:218-bee-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

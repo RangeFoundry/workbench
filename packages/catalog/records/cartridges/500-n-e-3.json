@@ -208,6 +208,9 @@
       "value": 130.52
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:500-n-e-3-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

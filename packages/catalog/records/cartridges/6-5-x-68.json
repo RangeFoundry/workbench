@@ -374,6 +374,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:6-5-x-68-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

@@ -374,6 +374,9 @@
       "value": 40.39
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-mm-blaser-mag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

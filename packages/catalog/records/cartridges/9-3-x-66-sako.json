@@ -363,6 +363,9 @@
       "value": 66.31
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:9-3-x-66-sako-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -329,6 +329,9 @@
       "value": 47.38
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-62-x-53-r-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

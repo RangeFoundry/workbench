@@ -322,6 +322,9 @@
       "value": 40.29
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-x-75-r-se-v-h-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -369,6 +369,9 @@
       "value": 29.52
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:6-mm-br-far-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

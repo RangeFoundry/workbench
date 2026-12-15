@@ -330,6 +330,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:22-hornet-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

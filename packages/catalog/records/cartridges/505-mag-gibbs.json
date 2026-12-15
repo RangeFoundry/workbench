@@ -331,6 +331,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:505-mag-gibbs-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

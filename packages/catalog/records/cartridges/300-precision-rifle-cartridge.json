@@ -375,6 +375,9 @@
       "value": 47.4
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:300-precision-rifle-cartridge-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

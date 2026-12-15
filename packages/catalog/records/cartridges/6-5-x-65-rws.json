@@ -349,6 +349,9 @@
       "value": 34.52
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:6-5-x-65-rws-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -244,6 +244,9 @@
       "value": 47.4
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:30-court-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

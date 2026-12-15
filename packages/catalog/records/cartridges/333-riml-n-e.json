@@ -312,6 +312,9 @@
       "value": 52.81
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:333-riml-n-e-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

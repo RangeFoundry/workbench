@@ -193,6 +193,9 @@
       "value": 24.07
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:22-short-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

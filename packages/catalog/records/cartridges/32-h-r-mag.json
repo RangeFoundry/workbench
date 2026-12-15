@@ -223,6 +223,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:32-h-r-mag-chambersim-reloaded",
     "primerSize": "small-pistol"
   },
   "provenance": {

@@ -208,6 +208,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:45-70-govt-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

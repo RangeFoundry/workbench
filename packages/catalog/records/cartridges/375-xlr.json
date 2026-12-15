@@ -353,6 +353,9 @@
       "value": 70.16
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:375-xlr-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

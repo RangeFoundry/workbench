@@ -362,6 +362,9 @@
       "value": 33.94
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:6-5-x-54-mauser-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

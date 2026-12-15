@@ -362,6 +362,9 @@
       "value": 70.32
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:375-chey-tac-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

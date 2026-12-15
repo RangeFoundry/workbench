@@ -200,6 +200,9 @@
       "value": 47.87
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:30-super-carry-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

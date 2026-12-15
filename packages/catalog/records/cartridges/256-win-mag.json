@@ -330,6 +330,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:256-win-mag-chambersim-reloaded",
     "primerSize": "small-pistol"
   },
   "provenance": {

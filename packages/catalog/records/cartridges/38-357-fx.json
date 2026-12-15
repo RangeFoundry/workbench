@@ -179,6 +179,9 @@
       "value": 62.42
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:38-357-fx-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

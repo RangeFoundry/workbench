@@ -222,6 +222,9 @@
       "value": 95.14
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:11-mm-73-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -324,6 +324,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:44-40-win-chambersim-reloaded",
     "primerSize": "large-pistol"
   },
   "provenance": {

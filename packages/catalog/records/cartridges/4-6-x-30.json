@@ -395,6 +395,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:4-6-x-30-chambersim-reloaded",
     "primerSize": "small-rifle"
   },
   "provenance": {

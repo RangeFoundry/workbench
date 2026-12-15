@@ -369,6 +369,9 @@
       "value": 70.27
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:375-swiss-p-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

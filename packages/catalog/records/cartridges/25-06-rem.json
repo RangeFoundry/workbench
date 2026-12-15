@@ -376,6 +376,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:25-06-rem-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

@@ -374,6 +374,9 @@
       "value": 56.95
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:8-5-mm-messner-mag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

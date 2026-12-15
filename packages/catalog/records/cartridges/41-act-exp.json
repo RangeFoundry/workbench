@@ -247,6 +247,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:41-act-exp-chambersim-reloaded",
     "primerSize": "small-pistol"
   },
   "provenance": {

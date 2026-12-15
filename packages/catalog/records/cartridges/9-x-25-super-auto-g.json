@@ -351,6 +351,9 @@
       "value": 62.61
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:9-x-25-super-auto-g-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

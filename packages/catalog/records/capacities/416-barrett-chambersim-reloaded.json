@@ -1,0 +1,26 @@
+{
+  "id": "416-barrett-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:416-barrett",
+  "waterCapacity": {
+    "value": 12.9598,
+    "raw": "200 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 416-barrett.json (origin: cip-bobp.org): C.I.P. Tab I sheet (rev. 2025-05-13); V estimated from the geometry"
+      }
+    ]
+  }
+}

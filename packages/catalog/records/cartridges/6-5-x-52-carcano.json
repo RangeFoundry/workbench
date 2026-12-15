@@ -375,6 +375,9 @@
       "value": 35.05
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:6-5-x-52-carcano-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

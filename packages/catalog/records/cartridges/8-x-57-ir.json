@@ -330,6 +330,9 @@
       "value": 50.3
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:8-x-57-ir-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

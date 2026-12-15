@@ -234,6 +234,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:9-mm-steyr-chambersim-reloaded",
     "primerSize": "small-pistol"
   },
   "provenance": {

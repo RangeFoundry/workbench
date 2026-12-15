@@ -364,6 +364,9 @@
       "value": 63.42
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:357-auto-mag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

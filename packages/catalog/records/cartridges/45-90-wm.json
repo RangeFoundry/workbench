@@ -207,6 +207,9 @@
       "value": 104.25
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:45-90-wm-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

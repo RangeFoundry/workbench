@@ -362,6 +362,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:6-xc-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

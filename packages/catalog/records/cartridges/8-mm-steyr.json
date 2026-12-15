@@ -233,6 +233,9 @@
       "value": 50.55
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:8-mm-steyr-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

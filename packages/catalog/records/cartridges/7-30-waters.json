@@ -330,6 +330,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:7-30-waters-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

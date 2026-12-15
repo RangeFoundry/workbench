@@ -337,6 +337,9 @@
       "value": 47.52
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:30-06-ackley-improved-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

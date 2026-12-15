@@ -231,6 +231,9 @@
       "value": 48.03
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:320-long-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

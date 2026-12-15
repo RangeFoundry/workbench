@@ -369,6 +369,9 @@
       "value": 47.52
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:30-06-court-cartry-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

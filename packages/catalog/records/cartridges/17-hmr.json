@@ -302,6 +302,9 @@
       "value": 14.8
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:17-hmr-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

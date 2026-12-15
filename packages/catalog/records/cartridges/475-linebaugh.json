@@ -228,6 +228,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:475-linebaugh-chambersim-reloaded",
     "primerSize": "large-pistol"
   },
   "provenance": {

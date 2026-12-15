@@ -362,6 +362,9 @@
       "value": 40.47
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-mm-se-v-h-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

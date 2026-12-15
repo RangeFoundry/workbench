@@ -1,0 +1,26 @@
+{
+  "id": "219-zipper-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:219-zipper",
+  "waterCapacity": {
+    "value": 2.3004,
+    "raw": "35.5 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 219-zipper.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1)"
+      }
+    ]
+  }
+}

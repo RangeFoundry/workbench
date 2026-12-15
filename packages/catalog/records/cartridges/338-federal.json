@@ -369,6 +369,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:338-federal-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

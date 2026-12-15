@@ -1,0 +1,26 @@
+{
+  "id": "222-r-stief-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:222-r-stief",
+  "waterCapacity": {
+    "value": 1.8144,
+    "raw": "28 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 222-r-stief.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1); bullet diameter 5.7 mm (as the .222 Remington) (checked against the original database, 2026-10-10)"
+      }
+    ]
+  }
+}

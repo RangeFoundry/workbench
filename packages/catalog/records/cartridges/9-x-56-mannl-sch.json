@@ -363,6 +363,9 @@
       "value": 64.04
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:9-x-56-mannl-sch-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

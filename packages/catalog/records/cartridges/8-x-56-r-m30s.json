@@ -330,6 +330,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:8-x-56-r-m30s-chambersim-reloaded",
     "primerSize": "large-rifle"
   },
   "provenance": {

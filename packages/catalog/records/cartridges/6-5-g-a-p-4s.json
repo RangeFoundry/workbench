@@ -354,6 +354,9 @@
       "value": 34.81
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:6-5-g-a-p-4s-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -332,6 +332,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:404-riml-n-e-chambersim-reloaded",
     "primerSize": "large-rifle",
     "primerMagnum": true
   },

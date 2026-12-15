@@ -363,6 +363,9 @@
       "value": 14.95
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:17-libra-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

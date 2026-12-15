@@ -373,6 +373,9 @@
       "value": 86.38
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:416-taylor-mag-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

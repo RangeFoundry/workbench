@@ -362,6 +362,9 @@
       "value": 38.52
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:277-gs-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -216,6 +216,9 @@
       "value": 101.6
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:450-short-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

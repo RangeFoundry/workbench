@@ -364,6 +364,9 @@
       "value": 63.51
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:38-45-acp-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -1,0 +1,26 @@
+{
+  "id": "45-75-win-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:45-75-win",
+  "waterCapacity": {
+    "value": 4.8729,
+    "raw": "75.2 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 45-75-win.json (origin: cip-bobp.org): V estimated from the sheet geometry (wall 0.45 mm, head 0.50 x P1)"
+      }
+    ]
+  }
+}

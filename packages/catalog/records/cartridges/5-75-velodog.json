@@ -228,6 +228,9 @@
       "value": 24.94
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:5-75-velodog-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -276,6 +276,9 @@
       "value": 87.42
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:10-40-ord-it-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -235,6 +235,9 @@
       "value": 62.85
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:38-spl-amu-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

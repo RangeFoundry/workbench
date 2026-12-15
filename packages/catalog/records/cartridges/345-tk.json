@@ -229,6 +229,9 @@
       "value": 60.55
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:345-tk-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

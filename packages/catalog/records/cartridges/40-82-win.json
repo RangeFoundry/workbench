@@ -305,6 +305,9 @@
       "value": 83.33
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:40-82-win-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

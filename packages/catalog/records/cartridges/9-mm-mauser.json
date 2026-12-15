@@ -232,6 +232,9 @@
       "value": 62.61
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:9-mm-mauser-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

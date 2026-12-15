@@ -227,6 +227,9 @@
       "value": 500.23
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:4-bore-rifle-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

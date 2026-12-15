@@ -252,6 +252,7 @@
     }
   ],
   "defaults": {
+    "capacity": "catalogue:7-65-long-chambersim-reloaded",
     "primerSize": "small-pistol"
   },
   "provenance": {

@@ -1,0 +1,26 @@
+{
+  "id": "22-long-rifle-chambersim-reloaded",
+  "origin": "catalogue",
+  "cartridge": "catalogue:22-long-rifle",
+  "waterCapacity": {
+    "value": 0.2333,
+    "raw": "3.6 gr H2O"
+  },
+  "fromDrawing": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-calibers",
+        "retrieved": "2026-12-14",
+        "fields": ["waterCapacity"],
+        "kind": "computed",
+        "lowered": {
+          "class": "low",
+          "reason": "computed from cartridge drawing geometry"
+        },
+        "note": "Caliber record 22-long-rifle.json (origin: en.wikipedia.org): Dimensions from the Wikipedia infobox (published cartridge drawing values); bore area from the bullet diameter; case capacity estimated from the outline; Pmax 170 MPa (C.I.P., Wikipedia) (checked against the original database, 2026-10-10)"
+      }
+    ]
+  }
+}

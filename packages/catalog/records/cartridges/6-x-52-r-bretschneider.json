@@ -335,6 +335,9 @@
       "value": 29.25
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:6-x-52-r-bretschneider-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

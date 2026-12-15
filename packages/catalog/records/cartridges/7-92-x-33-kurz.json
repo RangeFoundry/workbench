@@ -360,6 +360,9 @@
       "value": 51.78
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7-92-x-33-kurz-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -374,6 +374,9 @@
       "value": 89.07
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:10-75-x-68-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

@@ -322,6 +322,9 @@
       "value": 52.53
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:8-x-50-r-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [

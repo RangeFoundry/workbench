@@ -344,6 +344,9 @@
       "value": 39.91
     }
   ],
+  "defaults": {
+    "capacity": "catalogue:7x49-gjw-chambersim-reloaded"
+  },
   "provenance": {
     "kind": "published",
     "sources": [
