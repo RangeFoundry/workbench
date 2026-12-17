@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/RangeFoundry/workbench/compare/v0.4.1...v0.4.2) (2026-12-17)
+
+
+### Bug fixes
+
+* **deps:** bump semver in pnpm-lock.yaml ([#417](https://github.com/RangeFoundry/workbench/issues/417)) ([d9aad7a](https://github.com/RangeFoundry/workbench/commit/d9aad7a9c91d32ed2322d5081da6d5401ab5c8cc))
+
 ## [0.4.1](https://github.com/RangeFoundry/workbench/compare/v0.4.0...v0.4.1) (2026-12-15)
 
 
