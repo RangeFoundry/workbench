@@ -407,7 +407,10 @@ function addRun(root: Root, o: RowsOptions, env: NodeJS.ProcessEnv, io: Io) {
     )
     .action(async (name, values) => {
       const { runOperation } = await import('./operations.ts')
-      const answer = await runOperation(name, values.input, rootsOf(values.records, env), io.stderr)
+      const answer = await runOperation(name, values.input, rootsOf(values.records, env), {
+        warn: io.stderr,
+        tty: io.tty && values.json !== true,
+      })
       io.stdout(`${JSON.stringify(answer, null, 2)}\n`)
     })
   command.exitOverride(usageError(command))

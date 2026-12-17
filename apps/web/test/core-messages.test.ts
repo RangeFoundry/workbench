@@ -3,6 +3,7 @@ import { setupI18n } from '@lingui/core'
 import { buildOpenApi } from '@rangefoundry/api/openapi'
 import { pressureMethod } from '@rangefoundry/schema'
 import { advisoryText } from '@rangefoundry/use-cases'
+import { refusalTemplates } from '@rangefoundry/use-cases/advisories'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { limitCheck, type Warning } from '../../../packages/use-cases/dist/limits.js'
@@ -12,6 +13,7 @@ import { linguiOf, loadLingui } from '../src/i18n/lingui.ts'
 import type { Catalogue } from '../src/i18n/translate.ts'
 import { coreMessages, installCoreMessages, type WarningCode, warningMessages } from '../src/lib/core-message-table.ts'
 import { translateMessage } from '../src/lib/core-messages.ts'
+import { refusalWords } from '../src/lib/refusal-words.ts'
 import { linkReasonText, readLink, shareLink } from '../src/lib/share-link.ts'
 import { parseUserDataFile, userDataText } from '../src/lib/user-data.ts'
 import { reasonText } from '../src/lib/user-data-wording.ts'
@@ -376,6 +378,12 @@ describe('the warnings of an interior answer', () => {
   it('maps every rule of the registry', () => {
     for (const { name } of Object.values(advisoryText)) {
       expect(translateMessage(name, markerLingui), name).toBe('MAPPED')
+    }
+  })
+
+  it('keeps the refusal templates of use-cases/advisories in step with refusal-words.ts', () => {
+    for (const [code, text] of Object.entries(refusalTemplates)) {
+      expect(refusalWords[code]?.message, code).toBe(text)
     }
   })
 

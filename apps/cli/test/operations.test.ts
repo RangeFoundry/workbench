@@ -25,7 +25,7 @@ function bodyFile(name: string, body: unknown) {
 }
 
 /** Runs the command line and returns the exit code and what it wrote. */
-async function cli(args: string[], env: NodeJS.ProcessEnv = {}) {
+async function cli(args: string[], env: NodeJS.ProcessEnv = {}, tty = false) {
   let stdout = ''
   let stderr = ''
   const code = await run(args, env, {
@@ -35,7 +35,7 @@ async function cli(args: string[], env: NodeJS.ProcessEnv = {}) {
     stderr: (t) => {
       stderr += t
     },
-    tty: false,
+    tty,
   })
   return { code, stdout, stderr }
 }
@@ -138,6 +138,46 @@ describe('run offline: refusals of the route and the run', () => {
       params: { powder: 'fixture-powder-fp40' },
     })
     expect(error.answer.statusCode).toBe(422)
+  })
+
+  it('formats 422 model refusals as sentences on a terminal while keeping --json unchanged', async () => {
+    const densityBody = {
+      ...(defined(operation('interior/charge-target')).example as object),
+      powder: 'fixture-powder-fp40',
+      target: { kind: 'loadRatio', value: 0.9 },
+    }
+    const densityFile = bodyFile('density-tty', densityBody)
+    const densityArgs = ['run', 'interior/charge-target', '--input', densityFile, '--records', fixtureRoot]
+
+    const ttyTyped = await cli(densityArgs, {}, true)
+    expect(ttyTyped.code).toBe(1)
+    expect(ttyTyped.stderr).toBe('refused: powder fixture-powder-fp40 has no bulk density\n')
+
+    const jsonOnTty = await cli([...densityArgs, '--json'], {}, true)
+    expect(jsonOnTty.code).toBe(1)
+    expect(errorOf(jsonOnTty.stderr).message).toBe('powderWithoutBulkDensity (powder: fixture-powder-fp40)')
+
+    const unreachableBody = structuredClone(defined(operation('interior/charge-target')).example) as {
+      target: Record<string, unknown>
+    }
+    unreachableBody.target = { kind: 'muzzleVelocity', value: 9000 }
+    const ttyUnreachable = await cli(
+      ['run', 'interior/charge-target', '--input', bodyFile('unreachable-tty', unreachableBody)],
+      {},
+      true,
+    )
+    expect(ttyUnreachable.code).toBe(1)
+    expect(ttyUnreachable.stderr).toBe('refused: The target is above the reachable range.\n')
+
+    const overVolume = structuredClone(defined(operation('interior')).example) as {
+      load: { charge: number }
+    }
+    overVolume.load.charge = 0.05
+    const ttyInterior = await cli(['run', 'interior', '--input', bodyFile('chamber-tty', overVolume)], {}, true)
+    expect(ttyInterior.code).toBe(1)
+    expect(ttyInterior.stderr).toBe(
+      'refused: The charge does not fit the chamber: the solid powder and its covolume fill the usable case volume. Lower the charge or enter a larger usable case volume.\n',
+    )
   })
 })
 

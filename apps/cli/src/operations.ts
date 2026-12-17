@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import type { Bundle } from '@rangefoundry/catalog'
 import { errorAnswer, inlineRunner, jsonSchema, operation, operations, RecordNotFound } from '@rangefoundry/use-cases'
+import { chargeRefusalText, formatRefusal, interiorReasonText } from '@rangefoundry/use-cases/advisories'
 import { buildCatalogue, type Catalogue, openCatalogue } from '@rangefoundry/use-cases/catalog'
 import { z } from 'zod'
 import { DataError, NoInputError, Refusal, UsageError } from './errors.ts'
@@ -73,7 +74,7 @@ export async function runOperation(
   name: string,
   input: string,
   roots: readonly string[],
-  warn: (text: string) => void,
+  { warn, tty = false }: { warn: (text: string) => void; tty?: boolean },
 ): Promise<unknown> {
   const op = operation(name)
   if (!op) throw new UsageError(`unknown operation ${name}: one of ${operations.map((o) => o.name).join(', ')}`)
@@ -92,21 +93,67 @@ export async function runOperation(
     if (!known) throw error
     answer = { status: known.status, payload: known.body }
   }
-  if (answer.status !== 200) throw refusalOf(answer)
+  if (answer.status !== 200) throw refusalOf(answer, tty)
   return answer.payload
 }
+
+/** A typed refusal `{ code, params }` carried on a 422 answer or a truing `detail`. */
+const typedDiagnostic = z.object({
+  code: z.string(),
+  params: z.record(z.string(), z.unknown()),
+})
 
 /** The fields of an answer other than 200 that a refusal names. */
 const refusalBody = z.object({
   message: z.string().optional(),
+  code: z.string().optional(),
+  reason: z.string().optional(),
   field: z.string().optional(),
   params: z.record(z.string(), z.unknown()).optional(),
+  detail: typedDiagnostic.optional(),
+  failure: z.object({ reason: z.string(), field: z.string().optional() }).optional(),
 })
 
-/** The refusal of an answer other than 200: its message (else its status), its field and its parameters. */
-function refusalOf({ status, payload }: { status: number; payload: unknown }) {
-  const { message, field, params } = refusalBody.parse(payload)
+type RefusalBody = z.infer<typeof refusalBody>
+
+const lookup = (table: Readonly<Record<string, string>>, key: string): string | undefined =>
+  Object.hasOwn(table, key) ? table[key] : undefined
+
+const withField = (text: string, field?: string) => (field === undefined ? text : `${text} (${field})`)
+
+/** Human-readable sentence for an interior or charge-solver `reason`, or undefined when the raw message already holds one. */
+function reasonSentence({ message, reason, field, failure }: RefusalBody): string | undefined {
+  if (reason === undefined) return
+  const interior = message === `interior: ${reason}` ? lookup(interiorReasonText, reason) : undefined
+  if (interior !== undefined) return withField(interior, field)
+  if (reason === 'noValidRun' && failure) {
+    const failed = lookup(interiorReasonText, failure.reason)
+    if (failed !== undefined) return `${chargeRefusalText.noValidRun} ${withField(failed, failure.field)}`
+  }
+  if (message === `charge solver: ${reason}`) return lookup(chargeRefusalText, reason)
+}
+
+/** Human-readable sentence for a 422 model refusal on a terminal, or undefined to keep the raw message. */
+function ttyRefusalText(body: RefusalBody): string | undefined {
+  const { code, field, params, detail, message } = body
+  if (code !== undefined) {
+    const typed = formatRefusal({ code, params: params ?? {} })
+    if (typed !== undefined) return withField(typed, field)
+  }
+  const fromReason = reasonSentence(body)
+  if (fromReason !== undefined) return fromReason
+  const fromDetail = detail && formatRefusal(detail)
+  if (fromDetail !== undefined) return `${message ?? 'refused'} (${fromDetail})`
+}
+
+/** The refusal of an answer other than 200: formatted on a terminal for 422 refusals, else its message, field and parameters. */
+function refusalOf({ status, payload }: { status: number; payload: unknown }, tty: boolean) {
+  const parsed = refusalBody.parse(payload)
+  if (tty && status === 422) {
+    const worded = ttyRefusalText(parsed)
+    if (worded !== undefined) return new Refusal(worded, { answer: payload })
+  }
+  const { message, field, params } = parsed
   const text = message ?? `answer ${status}`
-  const named = field === undefined ? text : `${text} (${field})`
-  return new Refusal(withParams(named, params ?? {}), { answer: payload })
+  return new Refusal(withParams(withField(text, field), params ?? {}), { answer: payload })
 }

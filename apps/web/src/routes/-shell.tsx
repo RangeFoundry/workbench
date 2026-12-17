@@ -159,8 +159,8 @@ const railPages = [
 const railHrefs = railPages.map((p) => p.href)
 const rangePage = sections[1].pages[2]
 
-/** Metric or US units in one click; a metric preset other than the common one stays as it is. */
-function UnitsSwitch() {
+/** Metric or US units in one click, keeping custom unit overrides; a metric preset other than the common one stays as it is. */
+export function UnitsSwitch() {
   const { choice, choose } = useUnits()
   const { i18n } = useLingui()
   return (
@@ -171,7 +171,7 @@ function UnitsSwitch() {
       className="rail-units"
       aria-label={i18n._({ id: 'shell.units', message: 'Units' })}
       value={choice.preset === 'us' ? 'us' : 'metric'}
-      onChange={(v) => choose({ preset: v === 'us' ? 'us' : 'metric-grains', overrides: {} })}
+      onChange={(v) => choose({ preset: v === 'us' ? 'us' : 'metric-grains', overrides: choice.overrides })}
       data={[
         { value: 'metric', label: i18n._({ id: 'shell.metric', message: 'Metric' }) },
         { value: 'us', label: i18n._({ id: 'shell.us', message: 'US' }) },

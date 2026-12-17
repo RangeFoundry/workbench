@@ -84,12 +84,16 @@ function createUnitsStore() {
     for (const l of listeners) l()
   }
   const choose = (next: UnitChoice) => {
+    const overrides: UnitChoice['overrides'] = Object.fromEntries(
+      Object.entries(next.overrides).filter(([q, id]) => presetUnitIds[next.preset][q as Quantity] !== id),
+    )
+    const choice: UnitChoice = { preset: next.preset, overrides }
     // a choice with overrides is the custom variant: saved apart, so a preset does not lose it
-    const isCustom = hasOverrides(next)
-    set(isCustom ? { choice: next, custom: next } : { choice: next })
+    const isCustom = hasOverrides(choice)
+    set(isCustom ? { choice, custom: choice } : { choice })
     try {
-      localStorage.setItem(unitsKey, JSON.stringify(next))
-      if (isCustom) localStorage.setItem(customUnitsKey, JSON.stringify(next))
+      localStorage.setItem(unitsKey, JSON.stringify(choice))
+      if (isCustom) localStorage.setItem(customUnitsKey, JSON.stringify(choice))
     } catch {}
   }
   units = { ...units, choose }
@@ -230,13 +234,7 @@ export function UnitsForm() {
   // four segments do not fit a phone in a row
   const narrow = useMediaQuery('(width < 36em)')
   const isCustom = hasOverrides(choice)
-  const set = (preset: PresetId, overrides: UnitChoice['overrides']) =>
-    choose({
-      preset,
-      overrides: Object.fromEntries(
-        Object.entries(overrides).filter(([q, id]) => presetUnitIds[preset][q as Quantity] !== id),
-      ),
-    })
+  const set = (preset: PresetId, overrides: UnitChoice['overrides']) => choose({ preset, overrides })
   // the server cannot know the stored choice: no form showing another preset until it is read
   if (!ready) return <Loading what="the unit settings" />
   return (
