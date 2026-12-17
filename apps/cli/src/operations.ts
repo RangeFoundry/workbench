@@ -133,6 +133,16 @@ function reasonSentence({ message, reason, field, failure }: RefusalBody): strin
   if (message === `charge solver: ${reason}`) return lookup(chargeRefusalText, reason)
 }
 
+/** Formats a truing refusal's `detail`, replacing any trailing ` (<code>)` suffix in `message`. */
+function detailSentence(message: string | undefined, detail: RefusalBody['detail']): string | undefined {
+  if (detail === undefined) return
+  const sentence = formatRefusal(detail)
+  if (sentence === undefined) return
+  const raw = message ?? 'refused'
+  const suffix = ` (${detail.code})`
+  return raw.endsWith(suffix) ? `${raw.slice(0, -suffix.length)} (${sentence})` : `${raw} (${sentence})`
+}
+
 /** Human-readable sentence for a 422 model refusal on a terminal, or undefined to keep the raw message. */
 function ttyRefusalText(body: RefusalBody): string | undefined {
   const { code, field, params, detail, message } = body
@@ -140,10 +150,7 @@ function ttyRefusalText(body: RefusalBody): string | undefined {
     const typed = formatRefusal({ code, params: params ?? {} })
     if (typed !== undefined) return withField(typed, field)
   }
-  const fromReason = reasonSentence(body)
-  if (fromReason !== undefined) return fromReason
-  const fromDetail = detail && formatRefusal(detail)
-  if (fromDetail !== undefined) return `${message ?? 'refused'} (${fromDetail})`
+  return reasonSentence(body) ?? detailSentence(message, detail)
 }
 
 /** The refusal of an answer other than 200: formatted on a terminal for 422 refusals, else its message, field and parameters. */

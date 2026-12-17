@@ -43,7 +43,7 @@ const customUnitsKey = 'units-custom'
 type Units = {
   choice: UnitChoice
   system: UnitSystem
-  choose: (choice: UnitChoice) => void
+  choose: (choice: UnitChoice, options?: { saveCustom?: boolean }) => void
   /** The saved custom variant: the last choice with overrides; a preset choice keeps it. */
   custom: UnitChoice | undefined
   /** The stored or linked choice has been read (after mounting). */
@@ -83,17 +83,17 @@ function createUnitsStore() {
     units = { ...units, ...patch, system: patch.choice ? resolveUnits(patch.choice) : units.system }
     for (const l of listeners) l()
   }
-  const choose = (next: UnitChoice) => {
+  const choose = (next: UnitChoice, options?: { saveCustom?: boolean }) => {
     const overrides: UnitChoice['overrides'] = Object.fromEntries(
       Object.entries(next.overrides).filter(([q, id]) => presetUnitIds[next.preset][q as Quantity] !== id),
     )
     const choice: UnitChoice = { preset: next.preset, overrides }
     // a choice with overrides is the custom variant: saved apart, so a preset does not lose it
-    const isCustom = hasOverrides(choice)
-    set(isCustom ? { choice, custom: choice } : { choice })
+    const saveCustom = options?.saveCustom !== false && hasOverrides(choice)
+    set(saveCustom ? { choice, custom: choice } : { choice })
     try {
       localStorage.setItem(unitsKey, JSON.stringify(choice))
-      if (isCustom) localStorage.setItem(customUnitsKey, JSON.stringify(choice))
+      if (saveCustom) localStorage.setItem(customUnitsKey, JSON.stringify(choice))
     } catch {}
   }
   units = { ...units, choose }

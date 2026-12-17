@@ -56,6 +56,10 @@ describe('UnitsSwitch', () => {
     expect(output()?.dataset).toMatchObject({ preset: 'us', charge: 'g', velocity: 'ft/s' })
     expect(JSON.parse(output()?.textContent ?? '')).toEqual({ preset: 'us', overrides: { charge: 'g' } })
     expect(JSON.parse(localStorage.getItem('units') ?? '')).toEqual({ preset: 'us', overrides: { charge: 'g' } })
+    expect(JSON.parse(localStorage.getItem('units-custom') ?? '')).toEqual({
+      preset: 'metric-grains',
+      overrides: { charge: 'g', length: 'in' },
+    })
 
     await click('metric')
     expect(output()?.dataset).toMatchObject({ preset: 'metric-grains', charge: 'g', velocity: 'm/s' })

@@ -272,9 +272,16 @@ function terminateWarm() {
   worker.terminate()
 }
 
-/** Terminates the warm compute worker when present. */
+/** Terminates the warm compute worker when present and rejects any pending jobs. */
 export function closeComputeWorker() {
+  const pending = [activeJob, ...jobQueue.splice(0)].filter((job): job is WorkerJob => job !== undefined)
+  activeJob = undefined
   terminateWarm()
+  const error = new Error('compute worker closed')
+  for (const job of pending) {
+    cleanupJob(job)
+    job.reject(error)
+  }
 }
 
 function spawnWarm(): Worker {

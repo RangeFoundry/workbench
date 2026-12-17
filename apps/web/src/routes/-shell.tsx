@@ -171,7 +171,9 @@ export function UnitsSwitch() {
       className="rail-units"
       aria-label={i18n._({ id: 'shell.units', message: 'Units' })}
       value={choice.preset === 'us' ? 'us' : 'metric'}
-      onChange={(v) => choose({ preset: v === 'us' ? 'us' : 'metric-grains', overrides: choice.overrides })}
+      onChange={(v) =>
+        choose({ preset: v === 'us' ? 'us' : 'metric-grains', overrides: choice.overrides }, { saveCustom: false })
+      }
       data={[
         { value: 'metric', label: i18n._({ id: 'shell.metric', message: 'Metric' }) },
         { value: 'us', label: i18n._({ id: 'shell.us', message: 'US' }) },

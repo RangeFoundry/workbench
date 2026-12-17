@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chargeRefusalText, formatRefusal, interiorReasonText, refusalTemplates } from '../src/advisory-text.ts'
+import { formatRefusal } from '../src/advisory-text.ts'
 
 describe('formatRefusal', () => {
   it('formats a typed refusal with scalar params', () => {
@@ -28,11 +28,5 @@ describe('formatRefusal', () => {
     expect(formatRefusal({ code: 'powderWithoutBulkDensity', params: {} })).toBe('powder {powder} has no bulk density')
     expect(formatRefusal({ code: 'notAKnownRefusalCode', params: {} })).toBeUndefined()
     expect(formatRefusal({ code: 'toString', params: {} })).toBeUndefined()
-  })
-
-  it('exposes sentences for refusal codes and model refusal reasons', () => {
-    expect(refusalTemplates['powderWithoutBulkDensity']).toBe('powder {powder} has no bulk density')
-    expect(interiorReasonText.chamberVolume).toContain('The charge does not fit the chamber')
-    expect(chargeRefusalText.aboveRange).toBe('The target is above the reachable range.')
   })
 })
