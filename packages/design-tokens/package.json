@@ -1,8 +1,8 @@
 {
   "name": "@rangefoundry/design-tokens",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "private": true,
-  "description": "The Brand palette and sizes as CSS variables, typed constants and the Mantine theme.",
+  "description": "The Mantine theme of the Workbench app and its print fix, built on the tokens of @rangefoundry/brand.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -21,17 +21,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./tokens.css": "./css/tokens.css",
-    "./docusaurus.css": "./css/docusaurus.css",
-    "./buildguide.css": "./css/buildguide.css",
-    "./mantine-print.css": "./css/mantine-print.css",
-    "./fonts.css": "./css/fonts.css",
-    "./fonts/*": "./fonts/*"
+    "./mantine-print.css": "./css/mantine-print.css"
   },
   "files": [
     "css",
     "dist",
-    "fonts",
     "!dist/**/*.map",
     "!dist/*.tsbuildinfo",
     "!dist/api-extractor",
@@ -42,7 +36,7 @@
     "build": "tsc -b tsconfig.build.json && api-extractor run",
     "typecheck": "tsc --noEmit && tsc -p test",
     "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives",
-    "test": "vitest run --coverage && publint --strict && attw --pack . --profile esm-only --exclude-entrypoints tokens.css docusaurus.css buildguide.css mantine-print.css fonts.css ./fonts/*"
+    "test": "vitest run --coverage && publint --strict && attw --pack . --profile esm-only --exclude-entrypoints mantine-print.css"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
@@ -50,8 +44,6 @@
     "@mantine/hooks": "catalog:",
     "@microsoft/api-extractor": "catalog:",
     "@rangefoundry/brand": "catalog:",
-    "@terrazzo/parser": "2.11.0",
-    "@terrazzo/plugin-css": "2.11.0",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "oxlint": "catalog:",

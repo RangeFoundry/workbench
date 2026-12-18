@@ -3,8 +3,8 @@ name: Release
 # release-please keeps one release pull request open from the Conventional Commits on main; the maintainer merges
 # it by hand. No step here merges a pull request or enables auto-merge. Merging it tags the repository vX.Y.Z, one version
 # for every released package, and writes CHANGELOG.md and the GitHub Release as a draft. The images job publishes the
-# api image (with an SBOM attestation), the sbom-release and design-tokens-release jobs attach the SBOM and the design
-# tokens to the draft, and publish-release then publishes it: an immutable release accepts files only as a draft. The
+# api image (with an SBOM attestation), the sbom-release job attaches the SBOM to the draft, and publish-release
+# then publishes it: an immutable release accepts files only as a draft. The
 # publish job pushes the libraries to npm (trusted publishing, no token). A failed upload leaves the draft; recovery is
 # in apps/docs/docs/release.md. A push to main that merges no release pull request releases and publishes nothing.
 # Steps and versioning: apps/docs/docs/release.md.
@@ -53,7 +53,7 @@ jobs:
         run: |
           echo "::warning::No release GitHub App token, so the release pull request is opened with GITHUB_TOKEN. Approve its workflow runs by hand (Approve workflows to run on the pull request)."
       - id: release
-        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         with:
           token: ${{ steps.app.outputs.token || github.token }}
           target-branch: main
@@ -124,7 +124,7 @@ jobs:
           only-fixed: true
           output-format: sarif
       - if: ${{ !cancelled() && steps.scan.outputs.sarif != '' }}
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: ${{ steps.scan.outputs.sarif }}
           category: image-${{ matrix.name }}
@@ -207,54 +207,6 @@ jobs:
       - run: pnpm --filter @rangefoundry/units --filter @rangefoundry/statistics --filter @rangefoundry/schema --filter @rangefoundry/svg-drawings --filter @rangefoundry/importers --filter @rangefoundry/catalog --filter @rangefoundry/ballistics --filter @rangefoundry/catalog-files --filter @rangefoundry/use-cases --filter @rangefoundry/cli run build
       - run: pnpm run pack:check
 
-  # The built @rangefoundry/design-tokens as a tarball on the GitHub Release, so other repositories pin it to a tag
-  # without a registry (packages/design-tokens/README.md). The build runs without a write token; the next job uploads.
-  design-tokens-pack:
-    needs: release-please
-    if: ${{ !cancelled() && needs.release-please.outputs.released == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/pnpm
-      - name: Build and pack the design tokens
-        env:
-          TAG: ${{ needs.release-please.outputs.tag }}
-        run: |
-          pnpm --filter @rangefoundry/design-tokens run build
-          mkdir -p "$RUNNER_TEMP/design-tokens"
-          pnpm --filter @rangefoundry/design-tokens pack --pack-destination "$RUNNER_TEMP/design-tokens"
-          file="$RUNNER_TEMP/design-tokens/rangefoundry-design-tokens-${TAG#v}.tgz"
-          [ -f "$file" ] || { echo "::error::pnpm pack wrote no $file"; ls "$RUNNER_TEMP/design-tokens"; exit 1; }
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: design-tokens
-          path: ${{ runner.temp }}/design-tokens/*.tgz
-          if-no-files-found: error
-          retention-days: 7
-
-  # --clobber: a re-run replaces the asset
-  design-tokens-release:
-    needs: [release-please, design-tokens-pack]
-    if: ${{ !cancelled() && needs.design-tokens-pack.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: design-tokens
-          path: design-tokens
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.release-please.outputs.tag }}
-        run: gh release upload "$TAG" "design-tokens/rangefoundry-design-tokens-${TAG#v}.tgz" --clobber -R "$GITHUB_REPOSITORY"
-
   # npm trusted publishing (OIDC), no npm token. npm checks the file name of this calling workflow, so each package's
   # trusted publisher names release.yml and the environment npm, which only main may deploy to.
   publish:
@@ -263,20 +215,18 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: LandinHaus/workflows/.github/workflows/publish-npm.yml@03c846446f0cb835b9bcba0bf3ae56f07d11a2ad # v0.7.1
+    uses: LandinHaus/workflows/.github/workflows/publish-npm.yml@ad3f8c6a16b9a28a3d2638d8731f9b058c7339b2 # v0.10.1
     with:
       tag: ${{ needs.release-please.outputs.tag }}
       node-version: "26"
       build-command: pnpm run build
       environment: npm
 
-  # Publishes the draft release once sbom-release and design-tokens-release attached their files: an immutable release
+  # Publishes the draft release once sbom-release attached its file: an immutable release
   # accepts files only while it is a draft.
   publish-release:
-    needs: [release-please, sbom-release, design-tokens-release]
-    if: >-
-      ${{ !cancelled() && needs.release-please.outputs.released == 'true' && needs.sbom-release.result == 'success'
-      && needs.design-tokens-release.result == 'success' }}
+    needs: [release-please, sbom-release]
+    if: ${{ !cancelled() && needs.release-please.outputs.released == 'true' && needs.sbom-release.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

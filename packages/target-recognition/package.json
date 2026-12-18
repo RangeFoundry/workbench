@@ -1,6 +1,6 @@
 {
   "name": "@rangefoundry/target-recognition",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "private": true,
   "description": "The target face search and hole proposals on target photos through an inference port.",
   "license": "AGPL-3.0-or-later",

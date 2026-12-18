@@ -59,7 +59,7 @@
 @import "@mantine/core/styles/Indicator.layer.css";
 @import "@mantine/core/styles/Slider.layer.css";
 @import "@mantine/spotlight/styles.layer.css";
-@import "@rangefoundry/design-tokens/tokens.css";
+@import "@rangefoundry/brand/tokens.css";
 @import "@rangefoundry/design-tokens/mantine-print.css";
 @import "./styles/tokens-app.css";
 @import "./styles/shell.css";
@@ -77,6 +77,6 @@
 @import "./styles/record-panels.css";
 @import "./styles/workbench-ladder.css";
 @import "./side-pane.css";
-@import "@rangefoundry/design-tokens/fonts.css";
+@import "@rangefoundry/brand/fonts.css";
 @import "./platform/fonts/fonts.css";
 @import "./theme.css";

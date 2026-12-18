@@ -17,7 +17,9 @@
       "entry": ["src/index.ts"]
     },
     "packages/ui": {
-      "entry": ["src/index.ts", "test/message-ids.ts"]
+      "entry": ["src/index.ts", "test/message-ids.ts"],
+      // its stylesheets are imported by css/base.css, which knip does not read
+      "ignoreDependencies": ["@rangefoundry/brand"]
     },
     "packages/statistics": {
       "entry": ["src/index.ts"]
@@ -103,7 +105,9 @@
     "apps/web": {
       // not loaded: the config reads the prerender list, which only a Start build writes
       "vite": false,
-      "entry": ["vite.config.mts", "src/routes/**/*.tsx", "src/sw.ts", "scripts/glyph-advances.mts"]
+      "entry": ["vite.config.mts", "src/routes/**/*.tsx", "src/sw.ts", "scripts/glyph-advances.mts"],
+      // its print stylesheet is imported by src/styles.css, which knip does not read
+      "ignoreDependencies": ["@rangefoundry/design-tokens"]
     },
     "apps/e2e": {
       // the web app's catalogue is read by path in the unit tests, declared so the CI plan runs them when it changes

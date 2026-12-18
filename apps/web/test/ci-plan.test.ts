@@ -88,8 +88,8 @@ it('runs the e2e job for the scripts that build and serve the export', () => {
     expect(plan([f], closure), f).toMatchObject({ check: true, e2e: true })
 })
 
-it('runs the e2e job for a change of the design tokens, whose palette the web app loads', () => {
-  expect(plan(['packages/design-tokens/tokens/base.tokens.json'], closure).e2e).toBe(true)
+it('runs the e2e job for a change of the Mantine theme, which the web app loads', () => {
+  expect(plan(['packages/design-tokens/src/index.ts'], closure).e2e).toBe(true)
 })
 
 it('builds the docs image for the docs site, what its build imports and the compose service, not for other code', () => {
@@ -98,7 +98,7 @@ it('builds the docs image for the docs site, what its build imports and the comp
     'apps/docs/docs/browsers.md',
     'apps/docs/library.md',
     'apps/docs/Dockerfile',
-    'packages/design-tokens/css/tokens.css',
+    'packages/design-tokens/css/mantine-print.css',
     'packages/units/src/index.ts',
     'packages/schema/src/index.ts',
     'apps/api/src/openapi.ts',
