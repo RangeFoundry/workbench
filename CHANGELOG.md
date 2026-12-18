@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.3](https://github.com/RangeFoundry/workbench/compare/v0.4.2...v0.4.3) (2026-12-18)
+
+
+### Features
+
+* **design-tokens:** attach the built package to each release ([#422](https://github.com/RangeFoundry/workbench/issues/422)) ([96f66e5](https://github.com/RangeFoundry/workbench/commit/96f66e50723e2eabfcbb7317bc8aa812f3d723c2))
+
 ## [0.4.2](https://github.com/RangeFoundry/workbench/compare/v0.4.1...v0.4.2) (2026-12-17)
 
 
