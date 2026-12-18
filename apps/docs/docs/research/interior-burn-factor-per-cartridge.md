@@ -12,7 +12,7 @@ description: Whether one factor on the burn coefficient per cartridge, fitted on
 
 ## Method
 
-The [powder split](../models/validation.md#powder-split) of the validation protocol, crossed with its cartridge split. Another project reports such factors for autoloader and revolver cartridges with one burn coefficient per powder, fitted on half of the powders and tested on the other half ([ChamberSim Reloaded accuracy notes](https://github.com/Schildkroet/ChamberSim-Reloaded/blob/main/docs/ACCURACY.md), unverified). The cartridge split alone cannot score such a term, as a cartridge of the validation split has no row the fit read.
+The [powder split](../models/validation.md#powder-split) of the validation protocol, crossed with its cartridge split. An open-source simulator reports such factors for autoloader and revolver cartridges with one burn coefficient per powder, fitted on half of the powders and tested on the other half (unverified). The cartridge split alone cannot score such a term, as a cartridge of the validation split has no row the fit read.
 
 The factor is the module `apps/cli/scripts/variants/cartridge-burn-factor.mts` of the [variant harness](../models/validation.md#variant-harness), a term per cartridge. The harness sets the protocol: a search on the training split with each source held out in turn, then one validation step on the powder split.
 

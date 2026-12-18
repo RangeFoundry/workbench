@@ -42,7 +42,7 @@
 * **cli:** add Vihtavuori published energy content and fit --energy published ([#389](https://github.com/RangeFoundry/workbench/issues/389)) ([7e18b4b](https://github.com/RangeFoundry/workbench/commit/7e18b4be658dad2ca84a32611b1a69edb3890e57))
 * **cli:** fit --energy published, with Vihtavuori's published heats of explosion ([#391](https://github.com/RangeFoundry/workbench/issues/391)) ([62bdd7e](https://github.com/RangeFoundry/workbench/commit/62bdd7e12d8f58ead3e0d112e2fe613d722ab3bb))
 * **cli:** fit printed pressures in the refit, except tables flagged in load-tables.json ([#406](https://github.com/RangeFoundry/workbench/issues/406)) ([7c20bf5](https://github.com/RangeFoundry/workbench/commit/7c20bf57ae39eaa098a4d52b2ade842e44f2c4d1))
-* **cli:** score M3 on ChamberSim Reloaded's measured loads ([#384](https://github.com/RangeFoundry/workbench/issues/384)) ([db5784d](https://github.com/RangeFoundry/workbench/commit/db5784d2438ac26f19d0530e78e814381366743c))
+* **cli:** score M3 on a published measurement set ([#384](https://github.com/RangeFoundry/workbench/issues/384)) ([db5784d](https://github.com/RangeFoundry/workbench/commit/db5784d2438ac26f19d0530e78e814381366743c))
 * **design-tokens:** adopt RangeFoundry palette version 2 and Albert Sans ([#358](https://github.com/RangeFoundry/workbench/issues/358)) ([5038745](https://github.com/RangeFoundry/workbench/commit/50387451b8259fdf56e00cbd4c3817053594cad0))
 * **importers:** read ChamberSim Reloaded bullet files and record exports ([#374](https://github.com/RangeFoundry/workbench/issues/374)) ([ce0e791](https://github.com/RangeFoundry/workbench/commit/ce0e79116f245414da9add751b16461012806c3b))
 * **importers:** read MagnetoSpeed, ProChrono, Rangecraft, ShotMarker and Kestrel exports ([#361](https://github.com/RangeFoundry/workbench/issues/361)) ([3a47880](https://github.com/RangeFoundry/workbench/commit/3a478801638502a7cb42ee54c6578dc0c5f40ea5))
@@ -64,7 +64,7 @@
 ### Documentation
 
 * add a Guides navbar section and take the search RFC off the site ([#363](https://github.com/RangeFoundry/workbench/issues/363)) ([83355eb](https://github.com/RangeFoundry/workbench/commit/83355eb5ad8fba427b9335a9671fce116dc4e73b))
-* **research:** compare M3 with ChamberSim Reloaded on measured and maker loads ([#373](https://github.com/RangeFoundry/workbench/issues/373)) ([af30568](https://github.com/RangeFoundry/workbench/commit/af30568ba7b4224a8f88b502cc72cc3aa7cb5489))
+* **research:** compare M3 with an open-source simulator on measured and maker loads ([#373](https://github.com/RangeFoundry/workbench/issues/373)) ([af30568](https://github.com/RangeFoundry/workbench/commit/af30568ba7b4224a8f88b502cc72cc3aa7cb5489))
 * **research:** measure M3's error at low fill for RS14 and Trail Boss ([#388](https://github.com/RangeFoundry/workbench/issues/388)) ([3188262](https://github.com/RangeFoundry/workbench/commit/318826288f3c5e90dc5c839a613f548f89d71c38))
 
 

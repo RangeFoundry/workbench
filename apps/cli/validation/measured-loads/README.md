@@ -1,4 +1,4 @@
-# ChamberSim Reloaded measured loads
+# Measured loads
 
 The four `.csv` files are ChamberSim Reloaded's `data/measurements/` files at commit
 [721b2d55](https://github.com/Schildkroet/ChamberSim-Reloaded/tree/721b2d55e03eb46077e19fc033bc4a30ec683c04/data/measurements),

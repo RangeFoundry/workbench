@@ -1,4 +1,4 @@
-// The outside check of apps/docs/docs/models/validation.md: M3 on ChamberSim Reloaded's measured loads; it prints aggregates only
+// The outside check of apps/docs/docs/models/validation.md: M3 on the measured loads of apps/cli/validation/measured-loads; it prints aggregates only
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -13,7 +13,7 @@ import { csvRecords, type Row } from '../src/rows.ts'
 import { splits } from '../src/split.ts'
 
 /** The folder of the upstream files and their mapping. */
-export const measuredFolder = join(import.meta.dirname, '../validation/chambersim-measured')
+export const measuredFolder = join(import.meta.dirname, '../validation/measured-loads')
 
 // * 1000, not / conversions.g.factor: the division lands one ulp below the exact 0.06479891 g
 const grain = conversions.gr.factor * 1000
@@ -27,7 +27,7 @@ const mapping = z.strictObject({
 })
 type Mapping = z.infer<typeof mapping>
 
-/** One upstream load: the columns the check reads, by the names of ChamberSim Reloaded's `csr_eval` input; an empty cell is absent. */
+/** One upstream load: the columns the check reads, by the names of the source project's evaluation input; an empty cell is absent. */
 const upstreamLoad = z
   .object({
     powder: z.string().min(1),

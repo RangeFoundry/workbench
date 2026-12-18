@@ -77,7 +77,7 @@ const title = 'ChamberSim Reloaded project database'
 const repository = 'https://github.com/Schildkroet/ChamberSim-Reloaded'
 const license = 'CC-BY-SA-4.0'
 const removalContact = 'https://github.com/RangeFoundry/workbench/issues'
-/** Grams per grain, for the rename and overlap tolerances; the bullet masses come from `chamberSimBulletFields`. */
+/** Grams per grain, for the rename tolerance; the bullet masses come from `chamberSimBulletFields`. */
 export const grain = 0.06479891
 
 /** Rounds a converted value to 9 decimals: the factors and the source values are exact well within them, so this only drops binary noise. */

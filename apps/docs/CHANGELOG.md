@@ -116,7 +116,7 @@
 ### Documentation
 
 * **browsers:** range-syntax check and Chromium-only print note ([#8](https://github.com/RangeFoundry/workbench/issues/8)) ([0e263ec](https://github.com/RangeFoundry/workbench/commit/0e263eca6f879463f4399695f3e27bb6d0eabd69))
-* **research:** measure the overlap of the catalog and the ChamberSim Reloaded set ([#214](https://github.com/RangeFoundry/workbench/issues/214)) ([85b1aeb](https://github.com/RangeFoundry/workbench/commit/85b1aebd8dff8caf642bac1d437cb47a0409489c))
+* **research:** measure the overlap of the catalog and a published data set ([#214](https://github.com/RangeFoundry/workbench/issues/214)) ([85b1aeb](https://github.com/RangeFoundry/workbench/commit/85b1aebd8dff8caf642bac1d437cb47a0409489c))
 
 
 ### Dependencies

@@ -8,7 +8,7 @@ description: Velocity and pressure error of M3 by load ratio and solid fill for 
 
 ## Question
 
-Interior model ([M3](../models/interior-m3.md)): does M3 predict low-density powders (Reload Swiss RS14, ADI and Hodgdon Trail Boss) too slow at a low load ratio, as ChamberSim Reloaded reports for its own model (unverified)?
+Interior model ([M3](../models/interior-m3.md)): does M3 predict low-density powders (Reload Swiss RS14, ADI and Hodgdon Trail Boss) too slow at a low load ratio, as an open-source simulator reports for its own model (unverified)?
 
 ## Method
 
