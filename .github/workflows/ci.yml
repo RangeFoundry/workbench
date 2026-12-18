@@ -71,12 +71,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           LIGHT: ${{ needs.release-pr.outputs.light }}
-        run: |
-          if [ "$LIGHT" = true ]; then
-            printf 'check=false\ne2e=false\ndocs=false\nprerender=sample\ntests=[]\n' >> "$GITHUB_OUTPUT"
-          else
-            node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON apps/web/scripts/ci-plan.mts >> "$GITHUB_OUTPUT"
-          fi
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON apps/web/scripts/ci-plan.mts >> "$GITHUB_OUTPUT"
       # the Python training project, outside the pnpm workspaces: a pull request that changes neither it nor this file
       # skips it; a git error runs it
       - id: hole-model

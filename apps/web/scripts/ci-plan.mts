@@ -325,6 +325,9 @@ function settle(p: Plan, stamped: boolean, built: string): Plan {
 function decide(): Plan {
   const full = everything
   try {
+    // release-pr.yml found a release pull request that changes only versions and changelogs
+    if (process.env.LIGHT === 'true' && process.env.EVENT_NAME === 'pull_request')
+      return { ...nothingChanged, reason: 'a light release pull request' }
     const stampFile = argument('--stamp')
     if (stampFile === undefined && process.env.EVENT_NAME !== 'pull_request')
       return full(`event ${process.env.EVENT_NAME ?? '(unset)'} is not a pull request`)
