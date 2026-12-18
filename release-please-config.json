@@ -5,6 +5,8 @@
   "bump-patch-for-minor-pre-major": true,
   "prerelease": true,
   "bootstrap-sha": "0bbffba12f4059c45eca2d1438400993cb82ad2e",
+  "draft": true,
+  "force-tag-creation": true,
   "include-component-in-tag": false,
   "pull-request-title-pattern": "chore${scope}: release workbench v${version}",
   "pull-request-header": "Release prepared from the commits since the last version.",
