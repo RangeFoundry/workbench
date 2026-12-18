@@ -151,16 +151,17 @@ it('prerenders every record when record data, page code or shared parts changed'
 })
 
 const packages =
-  '--filter @rangefoundry/units --filter @rangefoundry/locale-format --filter @rangefoundry/design-tokens --filter @rangefoundry/statistics --filter @rangefoundry/ballistics --filter @rangefoundry/shot-groups --filter @rangefoundry/schema --filter @rangefoundry/importers --filter @rangefoundry/catalog --filter @rangefoundry/target-recognition --filter @rangefoundry/use-cases --filter @rangefoundry/api --filter @rangefoundry/docs --filter @rangefoundry/tools --filter @rangefoundry/test-kit'
+  '--filter @rangefoundry/units --filter @rangefoundry/locale-format --filter @rangefoundry/design-tokens --filter @rangefoundry/statistics --filter @rangefoundry/shot-groups --filter @rangefoundry/schema --filter @rangefoundry/importers --filter @rangefoundry/catalog --filter @rangefoundry/target-recognition --filter @rangefoundry/use-cases --filter @rangefoundry/api --filter @rangefoundry/docs --filter @rangefoundry/tools --filter @rangefoundry/test-kit'
 /** The workspaces of the packages group that a change of units reaches. */
 const reachedByUnits =
-  '--filter @rangefoundry/units --filter @rangefoundry/locale-format --filter @rangefoundry/ballistics --filter @rangefoundry/shot-groups --filter @rangefoundry/schema --filter @rangefoundry/importers --filter @rangefoundry/catalog --filter @rangefoundry/target-recognition --filter @rangefoundry/use-cases --filter @rangefoundry/api --filter @rangefoundry/docs --filter @rangefoundry/tools'
+  '--filter @rangefoundry/units --filter @rangefoundry/locale-format --filter @rangefoundry/shot-groups --filter @rangefoundry/schema --filter @rangefoundry/importers --filter @rangefoundry/catalog --filter @rangefoundry/target-recognition --filter @rangefoundry/use-cases --filter @rangefoundry/api --filter @rangefoundry/docs --filter @rangefoundry/tools'
 
 it('tests every workspace of every group without a list of affected ones', () => {
   expect(testJobs()).toEqual([
     { name: 'drawing', filter: '--filter @rangefoundry/svg-drawings', e2eUnit: false },
     { name: 'web', filter: '--filter @rangefoundry/web', e2eUnit: false },
     { name: 'packages', filter: packages, e2eUnit: true },
+    { name: 'ballistics', filter: '--filter @rangefoundry/ballistics', e2eUnit: false },
     { name: 'cli', filter: '--filter @rangefoundry/cli', e2eUnit: false },
     { name: 'ui', filter: '--filter @rangefoundry/ui', e2eUnit: false },
   ])
@@ -187,6 +188,7 @@ it('tests the workspaces a change reaches and leaves out the groups it does not'
   expect(plan(['packages/units/src/units.ts'], closure, units).tests).toEqual([
     { name: 'web', filter: '--filter @rangefoundry/web', e2eUnit: false },
     { name: 'packages', filter: reachedByUnits, e2eUnit: false },
+    { name: 'ballistics', filter: '--filter @rangefoundry/ballistics', e2eUnit: false },
     { name: 'cli', filter: '--filter @rangefoundry/cli', e2eUnit: false },
   ])
   expect(plan(['packages/svg-drawings/src/index.ts'], closure, ['svg-drawings', 'web', 'cli']).tests).toEqual([

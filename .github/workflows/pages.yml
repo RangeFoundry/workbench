@@ -1,9 +1,9 @@
 name: Pages
 
-# Newest release at the site root, main under /next/; a pull request only builds: apps/docs/docs/release.md#pages-site
+# Newest release at the site root, main under /next/: apps/docs/docs/release.md#pages-site
+# A pull request builds no site here: ci.yml builds the web export (e2e) and the docs image (docs).
 # The repository's Pages source must be "GitHub Actions" and the `github-pages` environment must accept main.
 on:
-  pull_request:
   # The called workflow builds main and a release tag it looks up itself, and reads nothing of the Release run.
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [Release]
@@ -14,18 +14,12 @@ permissions: {}
 
 # A deploy is never canceled: a newer run waits, and a newer waiting run replaces an older one.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  # Light for a release pull request that changes only versions and changelogs: the site it builds is unchanged.
-  release-pr:
-    permissions: { contents: read }
-    uses: LandinHaus/workflows/.github/workflows/release-pr.yml@6e321159371bfeddf2718ba899ec216db65cdb5d # v0.13.2
-
   pages:
-    needs: release-pr
-    if: ${{ !cancelled() && github.repository == 'RangeFoundry/workbench' && needs.release-pr.outputs.light != 'true' }}
+    if: ${{ github.repository == 'RangeFoundry/workbench' }}
     permissions: { contents: read, pages: write, id-token: write }
     uses: LandinHaus/workflows/.github/workflows/pages.yml@ad3f8c6a16b9a28a3d2638d8731f9b058c7339b2 # v0.10.1
     with:

@@ -156,7 +156,6 @@ export const testGroups: Record<string, string[]> = {
     'locale-format',
     'design-tokens',
     'statistics',
-    'ballistics',
     'shot-groups',
     'schema',
     'importers',
@@ -169,7 +168,9 @@ export const testGroups: Record<string, string[]> = {
     'test-kit',
     'e2e',
   ],
-  // its suite takes as long as that of ballistics, the slowest of `packages`
+  // its suite alone takes about as long as the rest of `packages` (5 minutes each)
+  ballistics: ['ballistics'],
+  // its suite takes as long as that of ballistics
   cli: ['cli'],
   // its job also runs the stories as browser tests (ci.yml)
   ui: ['ui'],

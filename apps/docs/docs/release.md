@@ -35,7 +35,7 @@ The web app's home page lists the newest five items of `apps/web/news/`, newest 
 
 ## Pages site
 
-`pages.yml` calls the shared Pages workflow of LandinHaus/workflows ([Publishing to Pages](https://github.com/LandinHaus/workflows/blob/main/docs/ci-conventions.md#publishing-to-pages)). After each run of `release.yml` and on `workflow_dispatch` on `main`, it deploys one site: the newest published `vX.Y.Z` release, prereleases included, at the site root, and `main` below `next/` (`SITE_NEXT=true`). A pull request builds the site and deploys nothing. Its build command runs on the release tag too, so it uses only files every release has. The build has no `GITHUB_TOKEN`, so the docs navbar reads the repository's facts anonymously.
+`pages.yml` calls the shared Pages workflow of LandinHaus/workflows ([Publishing to Pages](https://github.com/LandinHaus/workflows/blob/main/docs/ci-conventions.md#publishing-to-pages)). After each run of `release.yml` and on `workflow_dispatch` on `main`, it deploys one site: the newest published `vX.Y.Z` release, prereleases included, at the site root, and `main` below `next/` (`SITE_NEXT=true`). A pull request runs no Pages build: `ci.yml` builds the web export and the docs image. Its build command runs on the release tag too, so it uses only files every release has. The build has no `GITHUB_TOKEN`, so the docs navbar reads the repository's facts anonymously.
 
 `pnpm run pages:build` (`tools/src/pages.ts`, after `pnpm run build`) writes the site into `pages/`:
 
