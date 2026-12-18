@@ -22,4 +22,10 @@ The page background is `--surface` and cards and panels take `--surface-alt`, th
 
 The token source is `tokens/` of [RangeFoundry/brand](https://github.com/RangeFoundry/brand), the dev dependency `@rangefoundry/brand` pinned to a release tag in the `catalog` of `pnpm-workspace.yaml`. Change a token there; after its release, move the catalog entry to the new tag, run `pnpm run generate` and commit the generated `css/tokens.css` and `src/index.ts`. The tests fail when the committed files differ from the source, when the committed files differ from the source, when a pair of `scripts/generate.ts` falls below its WCAG 2.2 contrast in either scheme, or when Mantine, the CSS variables, Docusaurus and BuildGuide show a role differently.
 
+Other repositories install the package from a release tag. Each release attaches the built package to its GitHub Release as `rangefoundry-design-tokens-<version>.tgz`, which npm and pnpm install alike:
+
+```sh
+npm install --save-exact https://github.com/RangeFoundry/workbench/releases/download/v<version>/rangefoundry-design-tokens-<version>.tgz
+```
+
 License: MIT
