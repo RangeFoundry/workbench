@@ -22,4 +22,10 @@ The page background is `--surface` and cards and panels take `--surface-alt`, th
 
 `tokens/` is a copy of `tokens/` in [RangeFoundry/brand](https://github.com/RangeFoundry/brand), at the commit that `tokens/BRAND_COMMIT` names, which must be on brand's `main`. Change a token there; then copy brand's `tokens/` (and `fonts/` when it changed) at the merged commit into `tokens/`, write that commit's full SHA to `tokens/BRAND_COMMIT`, run `pnpm run generate` and commit the copy with the generated `css/tokens.css` and `src/index.ts`. The tests fail when `tokens/` differs from brand's at `BRAND_COMMIT` (they fetch it, so they need the network), when the committed files differ from the source, when a pair of `scripts/generate.ts` falls below its WCAG 2.2 contrast in either scheme, or when Mantine, the CSS variables, Docusaurus and BuildGuide show a role differently.
 
+Other repositories install the package from a release tag. Each release attaches the built package to its GitHub Release as `rangefoundry-design-tokens-<version>.tgz`, which npm and pnpm install alike:
+
+```sh
+npm install --save-exact https://github.com/RangeFoundry/workbench/releases/download/v<version>/rangefoundry-design-tokens-<version>.tgz
+```
+
 License: MIT

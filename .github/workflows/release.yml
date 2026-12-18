@@ -203,6 +203,32 @@ jobs:
       - run: pnpm --filter @rangefoundry/units --filter @rangefoundry/statistics --filter @rangefoundry/schema --filter @rangefoundry/svg-drawings --filter @rangefoundry/importers --filter @rangefoundry/catalog --filter @rangefoundry/ballistics --filter @rangefoundry/catalog-files --filter @rangefoundry/use-cases --filter @rangefoundry/cli run build
       - run: pnpm run pack:check
 
+  # The built @rangefoundry/design-tokens as a tarball on the GitHub Release, so other repositories pin it to a tag
+  # without a registry (packages/design-tokens/README.md). --clobber lets a rerun replace it.
+  design-tokens-pack:
+    needs: release-please
+    if: needs.release-please.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      - name: Attach the packed design tokens to the Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.release-please.outputs.tag }}
+        run: |
+          pnpm --filter @rangefoundry/design-tokens run build
+          file="rangefoundry-design-tokens-${TAG#v}.tgz"
+          pnpm --filter @rangefoundry/design-tokens pack --pack-destination "$RUNNER_TEMP"
+          [ -f "$RUNNER_TEMP/$file" ] || { echo "::error::pnpm pack wrote no $file"; ls "$RUNNER_TEMP"; exit 1; }
+          gh release upload "$TAG" "$RUNNER_TEMP/$file" --repo "$REPO" --clobber
+
   # npm trusted publishing (OIDC), no npm token. npm checks the file name of this calling workflow, so each package's
   # trusted publisher names release.yml and the environment npm, which only main may deploy to.
   publish:
