@@ -1,7 +1,9 @@
 import { existsSync, globSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
+import sharp from 'sharp'
 import { defineConfig, type Plugin } from 'vite'
 import packageJson from './package.json' with { type: 'json' }
 import { englishOnce } from './scripts/english-once.ts'
@@ -12,17 +14,20 @@ import { sourceUrl } from './src/lib/repository-url.ts'
 import { webManifest } from './src/lib/web-manifest.ts'
 import { checkRecordPaths, staticPaths } from './src/routes/-static-paths.ts'
 
-/** The web app manifest and the icons it and the root's head name, at the site root. */
+/** A file of the Workbench folder of `@rangefoundry/brand`. */
+const brandFile = (file: string) =>
+  readFileSync(createRequire(import.meta.url).resolve(`@rangefoundry/brand/workbench/${file}`))
+
+/** The web app manifest, the icons it and the root's head name, scaled from the brand icon, and the social image, at the site root. */
 const appManifest = (basePath: string): Plugin => ({
   name: 'app-manifest',
   applyToEnvironment: (environment) => environment.name === 'client',
-  generateBundle() {
-    for (const icon of ['icon.png', 'apple-icon.png'])
-      this.emitFile({
-        type: 'asset',
-        fileName: icon,
-        source: readFileSync(path.join(import.meta.dirname, 'src/assets', icon)),
-      })
+  async generateBundle() {
+    const icon = brandFile('workbench-icon-1024.png')
+    const sizes = { 'icon.png': 512, 'apple-icon.png': 180, 'icon-192.png': 192 }
+    for (const [fileName, size] of Object.entries(sizes))
+      this.emitFile({ type: 'asset', fileName, source: await sharp(icon).resize(size).png().toBuffer() })
+    this.emitFile({ type: 'asset', fileName: 'opengraph-image.png', source: brandFile('workbench-light-1280x640.png') })
     const manifest = JSON.stringify(webManifest(basePath))
     this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest })
   },
