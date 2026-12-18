@@ -46,7 +46,7 @@ SPDX-License-Identifier = "CC-BY-SA-4.0"
 # The measured loads, unchanged, with our mapping (apps/cli/validation/measured-loads/README.md, NOTICE).
 [[annotations]]
 path = "apps/cli/validation/measured-loads/**"
-SPDX-FileCopyrightText = "the contributors named in the NOTICE file"
+SPDX-FileCopyrightText = "the contributors of the project credited in apps/cli/validation/measured-loads/README.md"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 # The invented test fixture records: the project's own data, under the catalog's data license.
