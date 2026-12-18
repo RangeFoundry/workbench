@@ -208,8 +208,8 @@ catalogs:
       specifier: 1.66.0
       version: 1.66.0
     '@rangefoundry/brand':
-      specifier: github:RangeFoundry/brand#163bb2b54f859d21ab6164305990199eb8754939
-      version: https://codeload.github.com/RangeFoundry/brand/tar.gz/163bb2b54f859d21ab6164305990199eb8754939
+      specifier: github:RangeFoundry/brand#v2.1.0
+      version: https://codeload.github.com/RangeFoundry/brand/tar.gz/13f757b557285179cdaa066b3e76ea50a280621c
     '@types/node':
       specifier: 26.6.12
       version: 26.6.12
@@ -665,7 +665,7 @@ importers:
         version: 1.66.0
       '@rangefoundry/brand':
         specifier: 'catalog:'
-        version: https://codeload.github.com/RangeFoundry/brand/tar.gz/163bb2b54f859d21ab6164305990199eb8754939
+        version: https://codeload.github.com/RangeFoundry/brand/tar.gz/13f757b557285179cdaa066b3e76ea50a280621c
       '@rangefoundry/catalog-files':
         specifier: workspace:*
         version: link:../../packages/catalog-files
@@ -824,7 +824,7 @@ importers:
         version: 7.61.0(@types/node@26.6.12)
       '@rangefoundry/brand':
         specifier: 'catalog:'
-        version: https://codeload.github.com/RangeFoundry/brand/tar.gz/163bb2b54f859d21ab6164305990199eb8754939
+        version: https://codeload.github.com/RangeFoundry/brand/tar.gz/13f757b557285179cdaa066b3e76ea50a280621c
       '@terrazzo/parser':
         specifier: 2.11.0
         version: 2.11.0(yaml-to-momoa@0.1.0)
@@ -4166,9 +4166,9 @@ packages:
     resolution: {integrity: sha512-4EDEmvxWtgsCnnVeBvtFIFZtUhPPt1+bA9JrSwU4Sa//6oKtzCSlGGXYJr44OD9aGISymbieJ4mCKHUygUDU+g==}
     engines: {node: '>=18'}
 
-  '@rangefoundry/brand@https://codeload.github.com/RangeFoundry/brand/tar.gz/163bb2b54f859d21ab6164305990199eb8754939':
-    resolution: {gitHosted: true, integrity: sha512-b7FamekyggJ55pP85lNNqTJ0pWCPsnzjfFH/2djFMgqqZ0L8XTZ+KawX1RKjaW+PHRThEr53sdz5JKq4NZ2iGQ==, tarball: https://codeload.github.com/RangeFoundry/brand/tar.gz/163bb2b54f859d21ab6164305990199eb8754939}
-    version: 2.0.0
+  '@rangefoundry/brand@https://codeload.github.com/RangeFoundry/brand/tar.gz/13f757b557285179cdaa066b3e76ea50a280621c':
+    resolution: {gitHosted: true, integrity: sha512-lp8AnUS+ZvX2mHDIv395D6d4VrKy3MIz1Sm6+gHZkwKEeuAEuXb+DIqAmbWDyQ3ZQ0gF1RbddMVhLsSvL2/Uqw==, tarball: https://codeload.github.com/RangeFoundry/brand/tar.gz/13f757b557285179cdaa066b3e76ea50a280621c}
+    version: 2.1.0
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
     resolution: {integrity: sha512-XvouOmCwiV6erLhn4u3gtzT3RE/tXmtG+0HS4r7t1sbUmSLzK4ZUsi8/dexfb/jGEgmjdh+9vWjsOz6pjpHw0Q==}
@@ -13347,7 +13347,7 @@ snapshots:
     dependencies:
       tinyexec: 1.3.1
 
-  '@rangefoundry/brand@https://codeload.github.com/RangeFoundry/brand/tar.gz/163bb2b54f859d21ab6164305990199eb8754939': {}
+  '@rangefoundry/brand@https://codeload.github.com/RangeFoundry/brand/tar.gz/13f757b557285179cdaa066b3e76ea50a280621c': {}
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
     optional: true

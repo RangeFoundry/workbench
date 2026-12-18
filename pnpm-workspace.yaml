@@ -15,7 +15,7 @@ catalogMode: strict
 catalog:
   "@arethetypeswrong/cli": 0.18.6
   # the brand files, from a release tag of RangeFoundry/brand (handbook decision 0003)
-  "@rangefoundry/brand": github:RangeFoundry/brand#163bb2b54f859d21ab6164305990199eb8754939
+  "@rangefoundry/brand": github:RangeFoundry/brand#v2.1.0
   "@commander-js/extra-typings": 15.1.0
   # every @mantine package, so one upgrade moves them together
   "@mantine/core": 9.9.0
