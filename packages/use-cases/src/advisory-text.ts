@@ -1,5 +1,5 @@
 /** A short name for a summary line, the message of a rule whose message states no values, and what changes the situation; a message states facts about the inputs and the model only, never a statement about the load. */
-import { type AdvisoryId, chargeTooSmallRatio, type ResistanceGap } from '@rangefoundry/ballistics'
+import { type AdvisoryId, chargeTooSmallRatio } from '@rangefoundry/ballistics'
 
 /** The English words of one rule. */
 export interface AdvisoryText {
@@ -68,8 +68,10 @@ export const advisoryText: Readonly<Record<AdvisoryId, AdvisoryText>> = {
   },
 }
 
-/** What a run lacks for a powder record's bore resistance, as the resistance warning names it. */
-export const resistanceGapText: Readonly<Record<ResistanceGap, string>> = {
-  cartridgeRecord: 'a cartridge record',
-  bulletLength: 'a bullet length',
-}
+export {
+  chargeRefusalText,
+  formatRefusal,
+  interiorReasonText,
+  refusalTemplates,
+  resistanceGapText,
+} from './refusal-text.ts'

@@ -6,7 +6,7 @@ import { sortKey } from '@rangefoundry/schema'
 import { chargeTargetExample, interiorExample, replyTo, type Task } from '@rangefoundry/use-cases'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { dataFile } from '../src/lib/data-file.ts'
-import { staticFetch } from '../src/lib/static-api.ts'
+import { closeComputeWorker, staticFetch } from '../src/lib/static-api.ts'
 import { testBundle } from './records.ts'
 
 let api: Awaited<ReturnType<typeof startBundleApi>>
@@ -39,6 +39,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  closeComputeWorker()
   vi.unstubAllGlobals()
   await api?.close()
   await rm(dir, { recursive: true, force: true })
@@ -305,12 +306,94 @@ describe('the static site computes as the API', () => {
     }
   })
 
+  it('reuses one live worker across sequential runs and a ladder', async () => {
+    closeComputeWorker()
+    let created = 0
+    let terminated = 0
+    vi.stubGlobal(
+      'Worker',
+      class extends InlineWorker {
+        constructor() {
+          super()
+          created++
+        }
+        override terminate() {
+          terminated++
+        }
+      },
+    )
+    try {
+      const first = await staticFetch('interior', { method: 'POST', body: JSON.stringify(interior) })
+      const second = await staticFetch('interior', {
+        method: 'POST',
+        body: JSON.stringify({ ...interior, ladder: { chargeStep: 0.00005, stepCount: 3 } }),
+      })
+      expect([first.status, second.status]).toEqual([200, 200])
+      expect(created).toBe(1)
+      expect(terminated).toBe(0)
+    } finally {
+      closeComputeWorker()
+      vi.stubGlobal('Worker', InlineWorker)
+    }
+  })
+
+  it('terminates the warm worker on abort and starts a fresh one on the next run', async () => {
+    closeComputeWorker()
+    let created = 0
+    let terminated = 0
+    let stallFirst = true
+    vi.stubGlobal(
+      'Worker',
+      class extends InlineWorker {
+        constructor() {
+          super()
+          created++
+        }
+        override postMessage(task: Task) {
+          if (stallFirst) {
+            stallFirst = false
+            return
+          }
+          super.postMessage(task)
+        }
+        override terminate() {
+          terminated++
+        }
+      },
+    )
+    try {
+      const abort = new AbortController()
+      const pending = staticFetch('interior', {
+        method: 'POST',
+        body: JSON.stringify(interior),
+        signal: abort.signal,
+      })
+      const outcome = expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+      abort.abort()
+      await outcome
+      expect(created).toBe(1)
+      expect(terminated).toBe(1)
+
+      const next = await staticFetch('interior', { method: 'POST', body: JSON.stringify(interior) })
+      expect(next.status).toBe(200)
+      expect(created).toBe(2)
+      expect(terminated).toBe(1)
+    } finally {
+      closeComputeWorker()
+      vi.stubGlobal('Worker', InlineWorker)
+    }
+  })
+
   it('answers 503 timeout with the notice when a task passes the deadline', async () => {
+    closeComputeWorker()
+    let terminated = 0
     vi.stubGlobal(
       'Worker',
       class {
         postMessage() {}
-        terminate() {}
+        terminate() {
+          terminated++
+        }
       },
     )
     vi.useFakeTimers()
@@ -319,6 +402,7 @@ describe('the static site computes as the API', () => {
       await vi.advanceTimersByTimeAsync(5000)
       const answer = await res
       expect(answer.status).toBe(503)
+      expect(terminated).toBe(1)
       expect(await answer.json()).toEqual({
         statusCode: 503,
         error: 'Service Unavailable',
@@ -327,6 +411,7 @@ describe('the static site computes as the API', () => {
         notice: 'simulation, not load data',
       })
     } finally {
+      closeComputeWorker()
       vi.useRealTimers()
       vi.stubGlobal('Worker', InlineWorker)
     }
@@ -347,6 +432,7 @@ describe('the static site computes as the API', () => {
   })
 
   it('starts no worker for a run whose signal aborted while its cartridge record was read', async () => {
+    closeComputeWorker()
     const started: InlineWorker[] = []
     vi.stubGlobal(
       'Worker',
@@ -371,6 +457,7 @@ describe('the static site computes as the API', () => {
       await new Promise((resolve) => setTimeout(resolve))
       expect(started).toEqual([])
     } finally {
+      closeComputeWorker()
       vi.stubGlobal('Worker', InlineWorker)
     }
   })

@@ -1,4 +1,4 @@
-/** The API in the browser over the data files the Pages build writes under `<base>/api/` (`writeStaticApi` of `@rangefoundry/api/static`), running the API's own code (`@rangefoundry/use-cases`), each compute task in its own worker. */
+/** The API in the browser over the data files the Pages build writes under `<base>/api/` (`writeStaticApi` of `@rangefoundry/api/static`), running the API's own code (`@rangefoundry/use-cases`) in a reused compute worker. */
 
 import { type Powder, primerCompounds, primerSizes, recordIdRegex } from '@rangefoundry/schema'
 import {
@@ -13,6 +13,7 @@ import {
   reviveError,
   runChargeTarget,
   runInterior,
+  type Task,
   type TaskReply,
   taskTimeoutMs,
 } from '@rangefoundry/use-cases'
@@ -240,40 +241,140 @@ const findRecord =
     return record
   }
 
-/** Terminated after `taskTimeoutMs` with a `ComputeTimeout`, as the API's pool. */
+type WorkerJob = {
+  task: Task
+  signal: AbortSignal | undefined
+  resolve: (value: never) => void
+  reject: (error: unknown) => void
+  timer?: ReturnType<typeof setTimeout> | undefined
+  onAbort?: (() => void) | undefined
+}
+
+let warmWorker: Worker | undefined
+let activeJob: WorkerJob | undefined
+const jobQueue: WorkerJob[] = []
+
+function cleanupJob(job: WorkerJob) {
+  clearTimeout(job.timer)
+  job.timer = undefined
+  if (job.onAbort) {
+    job.signal?.removeEventListener('abort', job.onAbort)
+    job.onAbort = undefined
+  }
+}
+
+function terminateWarm() {
+  const worker = warmWorker
+  warmWorker = undefined
+  if (!worker) return
+  worker.onmessage = null
+  worker.onerror = null
+  worker.terminate()
+}
+
+/** Terminates the warm compute worker when present and rejects any pending jobs. */
+export function closeComputeWorker() {
+  const pending = [activeJob, ...jobQueue.splice(0)].filter((job): job is WorkerJob => job !== undefined)
+  activeJob = undefined
+  terminateWarm()
+  const error = new Error('compute worker closed')
+  for (const job of pending) {
+    cleanupJob(job)
+    job.reject(error)
+  }
+}
+
+function spawnWarm(): Worker {
+  const worker = new Worker(new URL('./compute.worker.ts', import.meta.url), {
+    type: 'module',
+  })
+  worker.onmessage = (e: MessageEvent<TaskReply>) => {
+    if (worker !== warmWorker || !activeJob) return
+    const job = activeJob
+    activeJob = undefined
+    cleanupJob(job)
+    if (e.data.succeeded) job.resolve(e.data.value as never)
+    else job.reject(reviveError(e.data.error))
+    drainQueue()
+  }
+  worker.onerror = () => {
+    if (worker !== warmWorker) return
+    const job = activeJob
+    activeJob = undefined
+    terminateWarm()
+    if (job) {
+      cleanupJob(job)
+      job.reject(new Error('compute worker failed'))
+    }
+    drainQueue()
+  }
+  warmWorker = worker
+  return worker
+}
+
+function drainQueue() {
+  while (!activeJob && jobQueue.length > 0) {
+    const job = jobQueue.shift()
+    if (!job) break
+    if (job.signal?.aborted) {
+      cleanupJob(job)
+      job.reject(job.signal.reason)
+      continue
+    }
+    let worker: Worker
+    try {
+      worker = warmWorker ?? spawnWarm()
+    } catch (error) {
+      cleanupJob(job)
+      job.reject(error)
+      continue
+    }
+    activeJob = job
+    try {
+      worker.postMessage(job.task)
+    } catch (error) {
+      activeJob = undefined
+      terminateWarm()
+      cleanupJob(job)
+      job.reject(error)
+    }
+  }
+}
+
+function failJob(job: WorkerJob, error: unknown) {
+  cleanupJob(job)
+  if (activeJob === job) {
+    activeJob = undefined
+    terminateWarm()
+    job.reject(error)
+    drainQueue()
+    return
+  }
+  const index = jobQueue.indexOf(job)
+  if (index >= 0) {
+    jobQueue.splice(index, 1)
+    job.reject(error)
+  }
+}
+
+/** Reuses one warm Worker across sequential runs; terminated only on abort, timeout or worker failure. */
 function workerRunner(signal: AbortSignal | undefined): ComputeRunner {
   return {
     run: (task) => {
       // an abort during the record reads before the first run lands before any worker starts
       if (signal?.aborted) return Promise.reject(signal.reason)
       return new Promise((resolve, reject) => {
-        const worker = new Worker(new URL('./compute.worker.ts', import.meta.url), {
-          type: 'module',
-        })
-        const end = () => {
-          clearTimeout(timer)
-          signal?.removeEventListener('abort', abort)
-          worker.terminate()
+        const job: WorkerJob = { task, signal, resolve, reject }
+        job.timer = setTimeout(
+          () => failJob(job, new ComputeTimeout(`computation did not finish within ${taskTimeoutMs} ms`)),
+          taskTimeoutMs,
+        )
+        if (signal) {
+          job.onAbort = () => failJob(job, signal.reason)
+          signal.addEventListener('abort', job.onAbort, { once: true })
         }
-        const abort = () => {
-          end()
-          reject(signal?.reason)
-        }
-        const timer = setTimeout(() => {
-          end()
-          reject(new ComputeTimeout(`computation did not finish within ${taskTimeoutMs} ms`))
-        }, taskTimeoutMs)
-        signal?.addEventListener('abort', abort, { once: true })
-        worker.onmessage = (e: MessageEvent<TaskReply>) => {
-          end()
-          if (e.data.succeeded) resolve(e.data.value as never)
-          else reject(reviveError(e.data.error))
-        }
-        worker.onerror = () => {
-          end()
-          reject(new Error('compute worker failed'))
-        }
-        worker.postMessage(task)
+        jobQueue.push(job)
+        drainQueue()
       })
     },
     close: async () => {},
