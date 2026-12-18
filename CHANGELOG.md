@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/RangeFoundry/workbench/compare/v0.5.0...v0.5.1) (2026-12-18)
+
+
+### Bug fixes
+
+* **web,cli:** preserve unit overrides, reuse compute worker and format CLI 422 refusals ([#418](https://github.com/RangeFoundry/workbench/issues/418)) ([50c4434](https://github.com/RangeFoundry/workbench/commit/50c4434207725d73d2145689ef018956479b6146))
+
 ## [0.5.0](https://github.com/RangeFoundry/workbench/compare/v0.4.3...v0.5.0) (2026-12-18)
 
 
