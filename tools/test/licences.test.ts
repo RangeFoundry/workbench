@@ -98,7 +98,7 @@ it('wants a reason on the line of every excepted package', () => {
 
 const permissive = new Set([
   ...['MIT', 'MIT-0', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', '0BSD'],
-  ...['CC0-1.0', 'Unlicense', 'BlueOak-1.0.0', 'Python-2.0'],
+  ...['CC0-1.0', 'Unlicense', 'BlueOak-1.0.0', 'Python-2.0', 'OFL-1.1'],
 ])
 
 it('keeps no exception in the review configuration without a reason, and no copyleft license beyond MPL and LGPL', () => {
