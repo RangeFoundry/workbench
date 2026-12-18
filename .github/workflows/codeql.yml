@@ -13,14 +13,7 @@ on:
 permissions: {}
 
 jobs:
-  # Light for a release pull request that changes only versions and changelogs: no code to analyze.
-  release-pr:
-    permissions: { contents: read }
-    uses: LandinHaus/workflows/.github/workflows/release-pr.yml@6e321159371bfeddf2718ba899ec216db65cdb5d # v0.13.2
-
   analyze:
-    needs: release-pr
-    if: ${{ !cancelled() && needs.release-pr.outputs.light != 'true' }}
     permissions:
       actions: read
       contents: read
