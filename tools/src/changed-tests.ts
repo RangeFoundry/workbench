@@ -11,6 +11,8 @@ const env: NodeJS.ProcessEnv = {
   EVENT_NAME: 'pull_request',
   BASE_SHA: git('merge-base', 'origin/main', 'HEAD'),
 }
+// LIGHT is CI's flag for a light release pull request; an inherited one would plan no tests here
+delete env.LIGHT
 // pnpm's selection of the plan sees no untracked file, so one in a workspace takes the plan's fail-closed path
 const untracked = git('ls-files', '--others', '--exclude-standard')
   .split('\n')
