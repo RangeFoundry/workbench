@@ -49,6 +49,7 @@
     "@mantine/core": "catalog:",
     "@mantine/hooks": "catalog:",
     "@microsoft/api-extractor": "catalog:",
+    "@rangefoundry/brand": "catalog:",
     "@terrazzo/parser": "2.11.0",
     "@terrazzo/plugin-css": "2.11.0",
     "@types/node": "catalog:",

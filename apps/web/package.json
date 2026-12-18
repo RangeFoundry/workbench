@@ -57,6 +57,7 @@
     "@lingui/conf": "6.13.0",
     "@lingui/format-po": "6.13.0",
     "@playwright/test": "catalog:",
+    "@rangefoundry/brand": "catalog:",
     "@rangefoundry/catalog-files": "workspace:*",
     "@serwist/build": "9.6.0",
     "@types/node": "catalog:",

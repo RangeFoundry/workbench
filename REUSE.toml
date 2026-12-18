@@ -61,19 +61,6 @@ path = "packages/catalog/records/capacities/*-wikipedia.json"
 SPDX-FileCopyrightText = "2026 the RangeFoundry contributors, Wikipedia contributors"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
-# Names and logos: no open license (LICENSES/LicenseRef-Brand.txt, NOTICE).
-[[annotations]]
-path = [
-  "apps/web/src/assets/ballistics-light.svg",
-  "apps/web/src/assets/ballistics-dark.svg",
-  "apps/web/public/opengraph-image.png",
-  "apps/web/src/assets/icon.png",
-  "apps/web/src/assets/apple-icon.png",
-  "apps/web/public/icon-192.png",
-]
-SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
-SPDX-License-Identifier = "LicenseRef-Brand"
-
 # Hole detection model weights, trained in part on third-party target photos (NOTICE, apps/docs/docs/models/hole-detection.md, Model file).
 [[annotations]]
 path = "apps/web/public/models/hole-model-*.onnx"

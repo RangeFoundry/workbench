@@ -36,16 +36,12 @@ authors of the third-party training photos; no photo, file name, source or autho
 
 ---
 
-The Workbench logo files below are copied from the RangeFoundry brand repository,
-https://github.com/RangeFoundry/brand, folder workbench/, commit
-56168df8bb4837cd8cc73edf175899b6a24965a7. The PNG icons are scaled down from
-workbench-icon-1024.png. Copyright 2026 the RangeFoundry contributors. The names and logos
-carry no open license (LicenseRef-Brand, LICENSES/LicenseRef-Brand.txt).
-
-- apps/web/src/assets/ballistics-light.svg, ballistics-dark.svg (workbench-light.svg,
-  workbench-dark.svg, unchanged)
-- apps/web/public/opengraph-image.png (workbench-light-1280x640.png, unchanged)
-- apps/web/src/assets/icon.png (512 px), apple-icon.png (180 px), apps/web/public/icon-192.png (192 px)
+The web app ships the Workbench logo files of the package @rangefoundry/brand
+(https://github.com/RangeFoundry/brand, folder workbench/): workbench-light.svg,
+workbench-dark.svg and workbench-light-1280x640.png unchanged, and icons of 512, 192 and
+180 px scaled down from workbench-icon-1024.png. Copyright 2026 the RangeFoundry
+contributors. The names and logos carry no open license (LicenseRef-Brand,
+LICENSES/LicenseRef-Brand.txt).
 
 ---
 
