@@ -42,6 +42,7 @@
     "messages": "lingui extract --clean --overwrite"
   },
   "dependencies": {
+    "@rangefoundry/brand": "catalog:",
     "@rangefoundry/design-tokens": "workspace:*"
   },
   "peerDependencies": {

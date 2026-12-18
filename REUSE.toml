@@ -6,7 +6,7 @@ path = "**"
 SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
-# The design tokens, which other projects use (packages/design-tokens/LICENSE).
+# The Mantine theme (packages/design-tokens/LICENSE).
 [[annotations]]
 path = "packages/design-tokens/**"
 SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
@@ -76,8 +76,3 @@ path = [
 SPDX-FileCopyrightText = "2016 The Inter Project Authors (https://github.com/rsms/inter)"
 SPDX-License-Identifier = "OFL-1.1"
 
-# Albert Sans fonts of the interface, copied from RangeFoundry/brand, and their license text (packages/design-tokens/fonts/OFL.txt).
-[[annotations]]
-path = "packages/design-tokens/fonts/**"
-SPDX-FileCopyrightText = "2021 The Albert Sans Project Authors (https://github.com/usted/Albert-Sans)"
-SPDX-License-Identifier = "OFL-1.1"

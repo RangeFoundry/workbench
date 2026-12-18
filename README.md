@@ -58,7 +58,7 @@ Reloading and shooting are at your own risk: you are responsible for your inputs
 
 ## License
 
-- Code and documentation (apps, packages, tools, tests, scripts, the training code, the docs site with its examples and the Markdown files): AGPL-3.0-or-later, see [LICENSE](LICENSE). The design tokens (`packages/design-tokens/`), which other projects use, are MIT.
+- Code and documentation (apps, packages, tools, tests, scripts, the training code, the docs site with its examples and the Markdown files): AGPL-3.0-or-later, see [LICENSE](LICENSE). The Mantine theme (`packages/design-tokens/`) is MIT.
 - Data records (`packages/catalog/records/`): each source states its license in its `license` field, data from a source without one is CC BY-SA 4.0, except data a maker published (a source with `origin` `manufacturer`) and the bullet and powder records of facts a maker or another publisher prints, which carry no project license (see [packages/catalog/LICENSE](packages/catalog/LICENSE)).
 - The RangeFoundry Workbench name and logo: no open license, see [LICENSES/LicenseRef-Brand.txt](LICENSES/LicenseRef-Brand.txt) and [NOTICE](NOTICE).
 - The hole-detection model weights and the synthetic training photos: CC-BY-SA-4.0, see [LICENSES/CC-BY-SA-4.0.txt](LICENSES/CC-BY-SA-4.0.txt).

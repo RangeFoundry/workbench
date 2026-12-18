@@ -1,6 +1,6 @@
 import { localStorageColorSchemeManager, mantineHtmlProps } from '@mantine/core'
-import { colors } from '@rangefoundry/design-tokens'
-import albertSans from '@rangefoundry/design-tokens/fonts/albert-sans-latin-wght-normal.woff2?url'
+import { colors } from '@rangefoundry/brand'
+import albertSans from '@rangefoundry/brand/fonts/albert-sans-latin-wght-normal.woff2?url'
 import { UiProvider } from '@rangefoundry/ui'
 import uiCss from '@rangefoundry/ui/ui.css?url'
 import { createRootRoute, HeadContent, Outlet, Scripts, useRouter, useRouterState } from '@tanstack/react-router'
