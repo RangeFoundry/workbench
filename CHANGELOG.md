@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/RangeFoundry/workbench/compare/v0.4.3...v0.5.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **design-tokens:** build the Mantine theme on @rangefoundry/brand 3.0.0 from npm, and attach no design-tokens tarball to releases ([#428](https://github.com/RangeFoundry/workbench/issues/428))
+
+### Features
+
+* **design-tokens:** build the Mantine theme on @rangefoundry/brand 3.0.0 from npm, and attach no design-tokens tarball to releases ([#428](https://github.com/RangeFoundry/workbench/issues/428)) ([fbed94b](https://github.com/RangeFoundry/workbench/commit/fbed94b4f1dc32edbe3a25d158dcedc44d0dd7e5))
+
 ## [0.4.3](https://github.com/RangeFoundry/workbench/compare/v0.4.2...v0.4.3) (2026-12-18)
 
 
