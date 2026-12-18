@@ -269,7 +269,7 @@ jobs:
   # on every other pull request and event.
   release-pr:
     permissions: { contents: read }
-    uses: LandinHaus/workflows/.github/workflows/release-pr.yml@bc1b8fa7cb02006ee6b4eafde763e1d8b402ff38 # v0.13.0
+    uses: LandinHaus/workflows/.github/workflows/release-pr.yml@6e321159371bfeddf2718ba899ec216db65cdb5d # v0.13.2
 
   # The one check the ruleset requires: it waits for every other job of this workflow and fails when one failed or
   # was cancelled, or was skipped where the plan cannot skip it (only `release-pr`, `static`, `test`, `docs` and `hole-model` may be, and the e2e jobs when the plan's `e2e` is false).
