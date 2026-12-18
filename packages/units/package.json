@@ -1,6 +1,6 @@
 {
   "name": "@rangefoundry/units",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Quantity kinds, stored units, conversion to and from SI and the decimal-mark parser.",
   "license": "AGPL-3.0-or-later",
   "repository": {

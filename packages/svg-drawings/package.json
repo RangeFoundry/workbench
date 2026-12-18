@@ -1,6 +1,6 @@
 {
   "name": "@rangefoundry/svg-drawings",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Figure models of cartridges, bullets, seating and target faces, without a renderer.",
   "keywords": [
     "reloading",
