@@ -18,8 +18,14 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Light for a release pull request that changes only versions and changelogs: the site it builds is unchanged.
+  release-pr:
+    permissions: { contents: read }
+    uses: LandinHaus/workflows/.github/workflows/release-pr.yml@7b6be3e759716fafd6e16b4a8994202bcf0a3959 # unreleased, LandinHaus/workflows#85
+
   pages:
-    if: github.repository == 'RangeFoundry/workbench'
+    needs: release-pr
+    if: ${{ !cancelled() && github.repository == 'RangeFoundry/workbench' && needs.release-pr.outputs.light != 'true' }}
     permissions: { contents: read, pages: write, id-token: write }
     uses: LandinHaus/workflows/.github/workflows/pages.yml@03c846446f0cb835b9bcba0bf3ae56f07d11a2ad # v0.7.1
     with:
