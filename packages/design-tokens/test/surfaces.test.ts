@@ -7,11 +7,11 @@ import { cssVariables, theme } from '../src/index.ts'
 type Scheme = 'light' | 'dark'
 type Variables = Record<string, string>
 
-/** The custom properties a page gets from `files` when the rules keyed `context` apply (`@media selector`). */
+/** The custom properties a page gets from `files` of `@rangefoundry/brand` when the rules keyed `context` apply (`@media selector`). */
 function cssOf(files: string[], context: string[]): Variables {
   const set: Variables = {}
   for (const file of files) {
-    parse(readFileSync(new URL(`../css/${file}`, import.meta.url), 'utf8')).walkRules((rule) => {
+    parse(readFileSync(new URL(import.meta.resolve(`@rangefoundry/brand/${file}`)), 'utf8')).walkRules((rule) => {
       const media = rule.parent?.type === 'atrule' ? `@${rule.parent.params} ` : ''
       if (!rule.selectors.some((selector) => context.includes(`${media}${selector}`))) return
       for (const node of rule.nodes) {

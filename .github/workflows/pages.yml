@@ -18,10 +18,16 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Light for a release pull request that changes only versions and changelogs: the site it builds is unchanged.
+  release-pr:
+    permissions: { contents: read }
+    uses: LandinHaus/workflows/.github/workflows/release-pr.yml@6e321159371bfeddf2718ba899ec216db65cdb5d # v0.13.2
+
   pages:
-    if: github.repository == 'RangeFoundry/workbench'
+    needs: release-pr
+    if: ${{ !cancelled() && github.repository == 'RangeFoundry/workbench' && needs.release-pr.outputs.light != 'true' }}
     permissions: { contents: read, pages: write, id-token: write }
-    uses: LandinHaus/workflows/.github/workflows/pages.yml@03c846446f0cb835b9bcba0bf3ae56f07d11a2ad # v0.7.1
+    uses: LandinHaus/workflows/.github/workflows/pages.yml@ad3f8c6a16b9a28a3d2638d8731f9b058c7339b2 # v0.10.1
     with:
       include-prereleases: true
       # Runs on the release tag too, so only files every release has; pnpm next to Node for tools/src/executable.ts

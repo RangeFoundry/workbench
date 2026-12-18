@@ -120,7 +120,7 @@ for (const scheme of ['light', 'dark'] as const)
     // one visible wordmark: the top bar's
     await expect(logo).toHaveCount(1)
     await expect(logo).toBeVisible()
-    await expect(logo).toHaveAttribute('src', new RegExp(`ballistics-${scheme}`))
+    await expect(logo).toHaveAttribute('src', new RegExp(`workbench-${scheme}`))
     expect(await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0)
   })
 

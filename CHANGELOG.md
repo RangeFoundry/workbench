@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.5.0](https://github.com/RangeFoundry/workbench/compare/v0.4.3...v0.5.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **design-tokens:** build the Mantine theme on @rangefoundry/brand 3.0.0 from npm, and attach no design-tokens tarball to releases ([#428](https://github.com/RangeFoundry/workbench/issues/428))
+
+### Features
+
+* **design-tokens:** build the Mantine theme on @rangefoundry/brand 3.0.0 from npm, and attach no design-tokens tarball to releases ([#428](https://github.com/RangeFoundry/workbench/issues/428)) ([fbed94b](https://github.com/RangeFoundry/workbench/commit/fbed94b4f1dc32edbe3a25d158dcedc44d0dd7e5))
+
+## [0.4.3](https://github.com/RangeFoundry/workbench/compare/v0.4.2...v0.4.3) (2026-12-18)
+
+
+### Features
+
+* **design-tokens:** attach the built package to each release ([#422](https://github.com/RangeFoundry/workbench/issues/422)) ([96f66e5](https://github.com/RangeFoundry/workbench/commit/96f66e50723e2eabfcbb7317bc8aa812f3d723c2))
+
+## [0.4.2](https://github.com/RangeFoundry/workbench/compare/v0.4.1...v0.4.2) (2026-12-17)
+
+
+### Bug fixes
+
+* **deps:** bump semver in pnpm-lock.yaml ([#417](https://github.com/RangeFoundry/workbench/issues/417)) ([d9aad7a](https://github.com/RangeFoundry/workbench/commit/d9aad7a9c91d32ed2322d5081da6d5401ab5c8cc))
+
 ## [0.4.1](https://github.com/RangeFoundry/workbench/compare/v0.4.0...v0.4.1) (2026-12-15)
 
 

@@ -20,9 +20,7 @@
       "!tools/test/fixtures/markdown-meaning.md",
       "!pnpm-lock.yaml",
       "!**/test/golden",
-      "!packages/design-tokens/css/tokens.css",
       "!packages/design-tokens/src/index.ts",
-      "!packages/design-tokens/tokens",
       "!tools/test/catalog/fixtures/invalid/chrono/broken.json"
     ]
   },

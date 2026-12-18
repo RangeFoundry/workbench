@@ -88,8 +88,8 @@ it('runs the e2e job for the scripts that build and serve the export', () => {
     expect(plan([f], closure), f).toMatchObject({ check: true, e2e: true })
 })
 
-it('runs the e2e job for a change of the design tokens, whose palette the web app loads', () => {
-  expect(plan(['packages/design-tokens/tokens/base.tokens.json'], closure).e2e).toBe(true)
+it('runs the e2e job for a change of the Mantine theme, which the web app loads', () => {
+  expect(plan(['packages/design-tokens/src/index.ts'], closure).e2e).toBe(true)
 })
 
 it('builds the docs image for the docs site, what its build imports and the compose service, not for other code', () => {
@@ -98,7 +98,7 @@ it('builds the docs image for the docs site, what its build imports and the comp
     'apps/docs/docs/browsers.md',
     'apps/docs/library.md',
     'apps/docs/Dockerfile',
-    'packages/design-tokens/css/tokens.css',
+    'packages/design-tokens/css/mantine-print.css',
     'packages/units/src/index.ts',
     'packages/schema/src/index.ts',
     'apps/api/src/openapi.ts',
@@ -318,7 +318,7 @@ it('falls back to a full build when the change list is empty', () => {
 
 const run = (env: Record<string, string>, ...args: string[]) =>
   execFileSync('node', ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', script, ...args], {
-    env: { ...process.env, EVENT_NAME: '', BASE_SHA: '', ...env },
+    env: { ...process.env, EVENT_NAME: '', BASE_SHA: '', LIGHT: '', ...env },
     stdio: ['ignore', 'pipe', 'ignore'],
   }).toString()
 
@@ -330,4 +330,13 @@ it('is full unless the event is a pull request with a base commit that exists', 
   expect(run({ EVENT_NAME: 'pull_request' })).toBe(full)
   expect(run({ EVENT_NAME: 'pull_request', BASE_SHA: '0'.repeat(40) })).toBe(full)
   expect(run({ EVENT_NAME: 'pull_request', BASE_SHA: 'not a revision' })).toBe(full)
+})
+
+it('skips every job for a light release pull request, and only for a pull request', () => {
+  const full = `check=true\ne2e=true\ndocs=true\nprerender=full\ntests=${JSON.stringify(testJobs())}\n`
+  expect(run({ EVENT_NAME: 'pull_request', LIGHT: 'true' })).toBe(
+    'check=false\ne2e=false\ndocs=false\nprerender=sample\ntests=[]\n',
+  )
+  expect(run({ EVENT_NAME: 'push', BASE_SHA: 'HEAD', LIGHT: 'true' })).toBe(full)
+  expect(run({ EVENT_NAME: 'pull_request', LIGHT: '' })).toBe(full)
 })

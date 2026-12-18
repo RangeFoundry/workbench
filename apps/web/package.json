@@ -1,6 +1,6 @@
 {
   "name": "@rangefoundry/web",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "scripts": {
@@ -25,6 +25,7 @@
     "@mantine/spotlight": "catalog:",
     "@rangefoundry/api": "workspace:*",
     "@rangefoundry/ballistics": "workspace:*",
+    "@rangefoundry/brand": "catalog:",
     "@rangefoundry/catalog": "workspace:*",
     "@rangefoundry/design-tokens": "workspace:*",
     "@rangefoundry/importers": "workspace:*",

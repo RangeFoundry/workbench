@@ -1,10 +1,10 @@
 import { useLingui } from '@lingui/react'
 import { Anchor, Tooltip } from '@mantine/core'
+import dark from '@rangefoundry/brand/workbench/workbench-dark.svg'
+import light from '@rangefoundry/brand/workbench/workbench-light.svg'
 import { useId } from 'react'
 import Image from '@/platform/image.tsx'
 import Link from '@/platform/link.tsx'
-import dark from '../assets/ballistics-dark.svg'
-import light from '../assets/ballistics-light.svg'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { alphaNote } from '../lib/alpha.ts'
 import alphaEnglish from '../locales/en/lib/alpha.json' with { type: 'json' }
