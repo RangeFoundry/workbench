@@ -42,7 +42,7 @@
     "@mantine/core": "catalog:",
     "@mantine/hooks": "catalog:",
     "@rangefoundry/api": "workspace:*",
-    "@rangefoundry/design-tokens": "workspace:*",
+    "@rangefoundry/brand": "catalog:",
     "@rangefoundry/ui": "workspace:*",
     "@scalar/api-reference": "1.88.0",
     "katex": "0.19.1",

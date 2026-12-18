@@ -1,4 +1,4 @@
-/* The faces of ui.ts (Albert Sans, from fonts.css of @rangefoundry/design-tokens) and drawing.ts, with Arial fallback metrics */
+/* The faces of ui.ts (Albert Sans, from fonts.css of @rangefoundry/brand) and drawing.ts, with Arial fallback metrics */
 @font-face {
   font-family: "uiFont Fallback";
   src: local(Arial);
