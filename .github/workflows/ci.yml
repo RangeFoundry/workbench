@@ -103,6 +103,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/pnpm
+        with:
+          cache: "true"
       # build first: the typed lint of the packages reads the declarations of the workspaces they import
       - run: pnpm run build
       - run: pnpm run typecheck
@@ -140,14 +142,14 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.check != 'false' && needs.changes.outputs.tests != '[]' }}
     runs-on: ubuntu-latest
-    # two and a half times the run of the slowest group (packages, 9 to 10 minutes)
+    # two and a half times the run of the slowest group (cli, 6 to 11 minutes)
     timeout-minutes: 25
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.changes.outputs.tests || '[{"name":"drawing","filter":"--filter @rangefoundry/svg-drawings","e2eUnit":false},{"name":"web","filter":"--filter @rangefoundry/web","e2eUnit":false},{"name":"packages","filter":"--filter @rangefoundry/units --filter @rangefoundry/locale-format --filter @rangefoundry/design-tokens --filter @rangefoundry/statistics --filter @rangefoundry/ballistics --filter @rangefoundry/shot-groups --filter @rangefoundry/schema --filter @rangefoundry/importers --filter @rangefoundry/catalog --filter @rangefoundry/target-recognition --filter @rangefoundry/use-cases --filter @rangefoundry/api --filter @rangefoundry/docs --filter @rangefoundry/tools --filter @rangefoundry/test-kit","e2eUnit":true},{"name":"cli","filter":"--filter @rangefoundry/cli","e2eUnit":false},{"name":"ui","filter":"--filter @rangefoundry/ui","e2eUnit":false}]') }}
+        include: ${{ fromJSON(needs.changes.outputs.tests || '[{"name":"drawing","filter":"--filter @rangefoundry/svg-drawings","e2eUnit":false},{"name":"web","filter":"--filter @rangefoundry/web","e2eUnit":false},{"name":"packages","filter":"--filter @rangefoundry/units --filter @rangefoundry/locale-format --filter @rangefoundry/design-tokens --filter @rangefoundry/statistics --filter @rangefoundry/shot-groups --filter @rangefoundry/schema --filter @rangefoundry/importers --filter @rangefoundry/catalog --filter @rangefoundry/target-recognition --filter @rangefoundry/use-cases --filter @rangefoundry/api --filter @rangefoundry/docs --filter @rangefoundry/tools --filter @rangefoundry/test-kit","e2eUnit":true},{"name":"ballistics","filter":"--filter @rangefoundry/ballistics","e2eUnit":false},{"name":"cli","filter":"--filter @rangefoundry/cli","e2eUnit":false},{"name":"ui","filter":"--filter @rangefoundry/ui","e2eUnit":false}]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -155,6 +157,8 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
       - uses: ./.github/actions/pnpm
+        with:
+          cache: "true"
       - run: pnpm run build
       - if: matrix.filter != ''
         run: |
@@ -339,6 +343,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/pnpm
+        with:
+          cache: "true"
       # The drawing baseline runs in the Playwright image, which holds the browsers and the fonts they render with:
       # nothing is installed from apt or the browser CDN on the runner. Its browsers are those of the lockfile's
       # @playwright/test.
@@ -452,6 +458,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/pnpm
+        with:
+          cache: "true"
       - name: Pull the Playwright image of the locked @playwright/test
         uses: ./.github/actions/playwright-image
         with:

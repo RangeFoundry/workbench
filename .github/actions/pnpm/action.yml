@@ -4,14 +4,17 @@ inputs:
   install:
     description: Whether to install the workspace; `false` sets up Node and pnpm only.
     default: "true"
+  cache:
+    description: Whether to restore and save pnpm's package store; only for a job that publishes nothing.
+    default: "false"
 runs:
   using: composite
   steps:
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version-file: .nvmrc
-        # no package cache: release.yml, a publishing workflow, runs it too (zizmor cache-poisoning), and a cache
-        # keyed on the lockfile would need pnpm before this step
+        # no package cache by default: release.yml, a publishing workflow, runs it too (zizmor cache-poisoning); the
+        # `cache` input restores pnpm's store below, once pnpm is there
         package-manager-cache: false
     # The repository's allowed-actions list has no pnpm action. The runner's native pnpm comes as an optional
     # dependency of the pinned package, so no install script runs; it is linked next to node, on the PATH and where
@@ -24,6 +27,16 @@ runs:
         arch=$(printf '%s' "$RUNNER_ARCH" | tr '[:upper:]' '[:lower:]')
         ln -s "$PWD/node_modules/@pnpm/exe.linux-$arch/pnpm" "$(dirname "$(command -v node)")/pnpm"
         pnpm --version
+    - id: store
+      if: inputs.cache == 'true'
+      shell: bash
+      run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+    - if: inputs.cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.store.outputs.path }}
+        key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: pnpm-store-${{ runner.os }}-
     - if: inputs.install == 'true'
       shell: bash
       run: pnpm install --frozen-lockfile --ignore-scripts
