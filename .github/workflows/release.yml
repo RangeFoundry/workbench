@@ -2,11 +2,11 @@ name: Release
 
 # release-please keeps one release pull request open from the Conventional Commits on main; the maintainer merges
 # it by hand. No step here merges a pull request or enables auto-merge. Merging it tags the repository vX.Y.Z, one version
-# for every released package, and writes CHANGELOG.md and the GitHub Release as a draft; the images job publishes the
+# for every released package, and writes CHANGELOG.md and the GitHub Release as a draft. The images job publishes the
 # api image (with an SBOM attestation), the sbom-release and design-tokens-release jobs attach the SBOM and the design
-# tokens to the draft, which publish-release then publishes (an immutable release accepts files only as a draft; a failed
-# upload leaves the draft, and "Re-run failed jobs" finishes it), and the publish job pushes the libraries to npm (trusted publishing, no token). A push to main that merges no
-# release pull request releases and publishes nothing.
+# tokens to the draft, and publish-release then publishes it: an immutable release accepts files only as a draft. The
+# publish job pushes the libraries to npm (trusted publishing, no token). A failed upload leaves the draft; recovery is
+# in apps/docs/docs/release.md. A push to main that merges no release pull request releases and publishes nothing.
 # Steps and versioning: apps/docs/docs/release.md.
 on:
   push:
@@ -73,7 +73,9 @@ jobs:
   # The images are built in the run that made the release; no workflow triggers on releases or tags.
   images:
     needs: release-please
-    if: needs.release-please.outputs.images != '[]' && needs.release-please.outputs.images != ''
+    # !cancelled(): release-please opens the next release pull request in the step that creates the release; a failure
+    # there must not strand the draft.
+    if: ${{ !cancelled() && needs.release-please.outputs.images != '[]' && needs.release-please.outputs.images != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -163,11 +165,12 @@ jobs:
           name: sbom-${{ matrix.name }}
           path: ${{ runner.temp }}/sbom/${{ env.SBOM_FILE }}
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
 
   # Own job, so that no step that builds or runs image code holds contents: write.
   sbom-release:
     needs: [release-please, images]
+    if: ${{ !cancelled() && needs.images.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -208,7 +211,7 @@ jobs:
   # without a registry (packages/design-tokens/README.md). The build runs without a write token; the next job uploads.
   design-tokens-pack:
     needs: release-please
-    if: needs.release-please.outputs.released == 'true'
+    if: ${{ !cancelled() && needs.release-please.outputs.released == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -232,11 +235,12 @@ jobs:
           name: design-tokens
           path: ${{ runner.temp }}/design-tokens/*.tgz
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
 
   # --clobber: a re-run replaces the asset
   design-tokens-release:
     needs: [release-please, design-tokens-pack]
+    if: ${{ !cancelled() && needs.design-tokens-pack.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -270,6 +274,9 @@ jobs:
   # accepts files only while it is a draft.
   publish-release:
     needs: [release-please, sbom-release, design-tokens-release]
+    if: >-
+      ${{ !cancelled() && needs.release-please.outputs.released == 'true' && needs.sbom-release.result == 'success'
+      && needs.design-tokens-release.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -285,7 +292,7 @@ jobs:
   # else.
   finish:
     needs: [release-please, publish-release]
-    if: ${{ needs.release-please.outputs.released == 'true' }}
+    if: ${{ !cancelled() && needs.publish-release.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
