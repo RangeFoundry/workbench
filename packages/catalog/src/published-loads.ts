@@ -346,7 +346,7 @@ function cartridgeFindings(l: PublishedLoad, cartridge: CartridgeLimits): Findin
 
 /** Rows a group needs before its fit is trusted. */
 const tableMinRows = 12
-/** Residual above which a row does not fit its table; 15 % (unverified). */
+/** Residual above which a row does not fit its table; 15 %, the filter of an open-source simulator (unverified). */
 const tableThreshold = 0.15
 
 /** One velocity row of a table: its load, charge kind, ln bullet mass, ln charge and velocity. */
