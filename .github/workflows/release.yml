@@ -2,9 +2,10 @@ name: Release
 
 # release-please keeps one release pull request open from the Conventional Commits on main; the maintainer merges
 # it by hand. No step here merges a pull request or enables auto-merge. Merging it tags the repository vX.Y.Z, one version
-# for every released package, and writes CHANGELOG.md and the GitHub Release; the images job publishes the api image
-# (with an SBOM attestation), the sbom-release job attaches that SBOM to the GitHub Release,
-# and the publish job pushes the libraries to npm (trusted publishing, no token). A push to main that merges no
+# for every released package, and writes CHANGELOG.md and the GitHub Release as a draft; the images job publishes the
+# api image (with an SBOM attestation), the sbom-release and design-tokens-release jobs attach the SBOM and the design
+# tokens to the draft, which publish-release then publishes (an immutable release accepts files only as a draft; a failed
+# upload leaves the draft, and "Re-run failed jobs" finishes it), and the publish job pushes the libraries to npm (trusted publishing, no token). A push to main that merges no
 # release pull request releases and publishes nothing.
 # Steps and versioning: apps/docs/docs/release.md.
 on:
@@ -265,10 +266,25 @@ jobs:
       build-command: pnpm run build
       environment: npm
 
+  # Publishes the draft release once sbom-release and design-tokens-release attached their files: an immutable release
+  # accepts files only while it is a draft.
+  publish-release:
+    needs: [release-please, sbom-release, design-tokens-release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag }}
+        run: gh release edit "$TAG" --draft=false -R "$GITHUB_REPOSITORY"
+
   # Names the release "<repository> v<version>" and rewrites its notes as one flat list (LandinHaus/handbook decision
-  # 0020). A job of its own, so a failed rename reruns alone and holds back nothing else.
+  # 0020), after publish-release published it. A job of its own, so a failed rename reruns alone and holds back nothing
+  # else.
   finish:
-    needs: release-please
+    needs: [release-please, publish-release]
     if: ${{ needs.release-please.outputs.released == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
