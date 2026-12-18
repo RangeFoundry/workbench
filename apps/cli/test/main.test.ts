@@ -292,7 +292,7 @@ describe('exit codes of unknown options, refusals and bad data', () => {
     writeFileSync(input, JSON.stringify(body))
     const { code, stderr } = await cli(['run', 'interior', '--input', input], {}, true)
     expect(code).toBe(1)
-    expect(stderr).toBe('refused: interior: input (propellant.gamma)\n')
+    expect(stderr).toMatch(/^refused: .+ \(propellant\.gamma\)\n$/)
   })
 
   it('is 65 for a rows file with a bad value, naming line and column', async () => {

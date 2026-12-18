@@ -310,7 +310,7 @@ function shownParam(name: string, v: unknown): string {
 /** The English sentence of a typed refusal; undefined for a code without words. */
 export function formatRefusal({ code, params }: Diagnostic<string, object>): string | undefined {
   const template = lookup(refusalTemplates, code)
-  if (template === undefined) return
+  if (template === undefined) return undefined
   const values = new Map(Object.entries(params).map(([k, v]) => [k, shownParam(k, v)]))
   return template.replace(/\{(\w+)\}/g, (placeholder, name: string) => values.get(name) ?? placeholder)
 }

@@ -123,21 +123,21 @@ const withField = (text: string, field?: string) => (field === undefined ? text 
 
 /** Human-readable sentence for an interior or charge-solver `reason`, or undefined when the raw message already holds one. */
 function reasonSentence({ message, reason, field, failure }: RefusalBody): string | undefined {
-  if (reason === undefined) return
+  if (reason === undefined) return undefined
   const interior = message === `interior: ${reason}` ? lookup(interiorReasonText, reason) : undefined
   if (interior !== undefined) return withField(interior, field)
   if (reason === 'noValidRun' && failure) {
     const failed = lookup(interiorReasonText, failure.reason)
     if (failed !== undefined) return `${chargeRefusalText.noValidRun} ${withField(failed, failure.field)}`
   }
-  if (message === `charge solver: ${reason}`) return lookup(chargeRefusalText, reason)
+  return message === `charge solver: ${reason}` ? lookup(chargeRefusalText, reason) : undefined
 }
 
 /** Formats a truing refusal's `detail`, replacing any trailing ` (<code>)` suffix in `message`. */
 function detailSentence(message: string | undefined, detail: RefusalBody['detail']): string | undefined {
-  if (detail === undefined) return
+  if (detail === undefined) return undefined
   const sentence = formatRefusal(detail)
-  if (sentence === undefined) return
+  if (sentence === undefined) return undefined
   const raw = message ?? 'refused'
   const suffix = ` (${detail.code})`
   return raw.endsWith(suffix) ? `${raw.slice(0, -suffix.length)} (${sentence})` : `${raw} (${sentence})`
