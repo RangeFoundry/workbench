@@ -41,6 +41,10 @@ jobs:
   # cartridge pages. Every other event (the default branch, the merge queue, the weekly run) and every doubt runs
   # everything; see apps/web/scripts/ci-plan.mts.
   changes:
+    # A light release pull request (versions and changelogs only, see release-pr.yml) plans nothing; a skipped or failed
+    # release-pr leaves light empty and the plan runs.
+    needs: release-pr
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -66,6 +70,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LIGHT: ${{ needs.release-pr.outputs.light }}
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON apps/web/scripts/ci-plan.mts >> "$GITHUB_OUTPUT"
       # the Python training project, outside the pnpm workspaces: a pull request that changes neither it nor this file
       # skips it; a git error runs it
@@ -73,9 +78,12 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LIGHT: ${{ needs.release-pr.outputs.light }}
         run: |
           run=true
-          if [ "$EVENT_NAME" = pull_request ]; then
+          if [ "$LIGHT" = true ]; then
+            run=false
+          elif [ "$EVENT_NAME" = pull_request ]; then
             changed=$(git diff --name-only "$BASE_SHA" HEAD -- training/hole-model .github/workflows/ci.yml) || changed=doubt
             [ -n "$changed" ] || run=false
           fi
@@ -257,10 +265,17 @@ jobs:
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON apps/web/scripts/i18n.mts messages > "$RUNNER_TEMP/messages.txt"
           "$RUNNER_TEMP/typos" - < "$RUNNER_TEMP/messages.txt"
 
+  # Light for a release pull request that changes only versions and changelogs: its `changes` plans nothing. Skipped
+  # on every other pull request and event.
+  release-pr:
+    permissions: { contents: read }
+    uses: LandinHaus/workflows/.github/workflows/release-pr.yml@6e321159371bfeddf2718ba899ec216db65cdb5d # v0.13.2
+
   # The one check the ruleset requires: it waits for every other job of this workflow and fails when one failed or
-  # was cancelled, or was skipped where the plan cannot skip it (only `static`, `test`, `docs` and `hole-model` may be, and the e2e jobs when the plan's `e2e` is false).
+  # was cancelled, or was skipped where the plan cannot skip it (only `release-pr`, `static`, `test`, `docs` and `hole-model` may be, and the e2e jobs when the plan's `e2e` is false).
   check:
-    needs: [changes, typos, static, test, docs, e2e-checks, e2e-shard, e2e, hole-model, gates, dependency-review]
+    needs:
+      [release-pr, changes, typos, static, test, docs, e2e-checks, e2e-shard, e2e, hole-model, gates, dependency-review]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -272,7 +287,7 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
-          jq -e '.changes.outputs.e2e as $e2e | to_entries | all(.value.result == "success" or (.value.result == "skipped" and ((.key | IN("static", "test", "docs", "hole-model")) or ($e2e == "false" and (.key | IN("e2e-checks", "e2e-shard", "e2e"))))))' <<< "$NEEDS" > /dev/null
+          jq -e '.changes.outputs.e2e as $e2e | to_entries | all(.value.result == "success" or (.value.result == "skipped" and ((.key | IN("release-pr", "static", "test", "docs", "hole-model")) or ($e2e == "false" and (.key | IN("e2e-checks", "e2e-shard", "e2e"))))))' <<< "$NEEDS" > /dev/null
 
   # It compares a pull request's dependencies with its base, so only a pull request runs the step; the job still
   # reports on `merge_group`, where the queue needs its required status.
