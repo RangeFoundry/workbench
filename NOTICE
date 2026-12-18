@@ -224,13 +224,13 @@ the package declares. Written by `node tools/src/licences.ts --write`.
 @protobufjs/pool 1.1.0 BSD-3-Clause
 @protobufjs/utf8 1.1.2 BSD-3-Clause
 @rangefoundry/brand 3.0.0 MIT AND OFL-1.1 AND LicenseRef-Brand
-@scalar/client-side-rendering 0.4.30 MIT
-@scalar/fastify-api-reference 1.88.0 MIT
-@scalar/helpers 0.21.2 MIT
-@scalar/json-magic 0.24.4 MIT
-@scalar/schemas 0.24.0 MIT
-@scalar/types 0.36.0 MIT
-@scalar/validation 0.6.9 MIT
+@scalar/client-side-rendering 0.4.31 MIT
+@scalar/fastify-api-reference 1.88.1 MIT
+@scalar/helpers 0.21.3 MIT
+@scalar/json-magic 0.24.5 MIT
+@scalar/schemas 0.24.1 MIT
+@scalar/types 0.36.1 MIT
+@scalar/validation 0.6.10 MIT
 @serwist/utils 9.6.0 MIT
 @standard-schema/spec 1.1.0 MIT
 @tanstack/history 1.162.5 MIT
@@ -267,7 +267,7 @@ fast-querystring 1.1.2 MIT
 fast-uri 3.1.9 BSD-3-Clause
 fast-uri 4.2.3 BSD-3-Clause
 fastify-plugin 6.0.1 MIT
-fastify 5.12.9 MIT
+fastify 5.12.10 MIT
 fastq 1.20.3 ISC
 fetchdts 0.2.0 MIT
 find-my-way 9.10.0 MIT
@@ -284,7 +284,7 @@ jsqr 1.4.0 Apache-2.0
 klona 2.0.6 MIT
 light-my-request 6.6.0 BSD-3-Clause
 long 5.3.2 Apache-2.0
-lucide-react 1.91.0 ISC
+lucide-react 1.92.0 ISC
 moo 0.5.3 BSD-3-Clause
 nanoid 6.0.2 MIT
 on-exit-leak-free 2.1.2 MIT
