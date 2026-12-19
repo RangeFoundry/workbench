@@ -244,7 +244,7 @@ function Marks({
   return (
     <Group component="span" display="inline-flex" gap={4} wrap="nowrap">
       <SourceMark origin={originOf(row)} sets={sets} />
-      <RecordClassMark confidence={row.confidence} />
+      <RecordClassMark confidence={row.confidence} plain />
     </Group>
   )
 }
