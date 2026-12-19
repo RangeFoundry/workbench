@@ -38,6 +38,8 @@ type UnfitKind = 'shotgun' | 'none' | 'exponent' | 'unresolved'
 export interface UnfittedPowder {
   id: string
   label: string
+  /** The class of the whole record. */
+  confidence?: ConfidenceClass | undefined
   kind: UnfitKind
   /** `why` in English: what a reader of the data sees where nothing translates it. */
   reason: string

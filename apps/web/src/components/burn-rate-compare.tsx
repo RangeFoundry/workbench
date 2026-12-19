@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react'
 import { Button, Group, MultiSelect, Pill } from '@mantine/core'
-import type { Powder } from '@rangefoundry/schema'
+import type { ConfidenceClass, Powder } from '@rangefoundry/schema'
 import { ChartLine } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from '@/platform/link.tsx'
@@ -22,11 +22,15 @@ import {
   unfitTitles,
   unfittedGroups,
 } from '../lib/burn-rate.ts'
+import { useKeptIds } from '../lib/kept-records.ts'
+import { useShowLow } from '../lib/low-confidence-choice.ts'
 import { designCurves } from '../lib/powder-rows.ts'
 import { userRecordId, userRowId } from '../lib/sources.ts'
+import { useVisibleRows, withoutLow } from '../lib/visible-rows.ts'
 import englishMessages from '../locales/en/components/burn-rate-compare.json' with { type: 'json' }
 import { CurveTable } from './curve-table.tsx'
 import { LazyVivacityChart } from './lazy-vivacity-chart.tsx'
+import { LowConfidenceWarning } from './low-confidence-warning.tsx'
 import { Panel } from './panel.tsx'
 import { LinkButton } from './record-actions.tsx'
 import { SimulationNotice } from './simulation-notice.tsx'
@@ -127,8 +131,14 @@ function OverlayBody({
 }
 
 /** Picks live in `?add=` only (no preset, no stored overlay) and each burn law loads when picked, so the page carries only names; a color slot stays with its powder, designs come as `user:<id>`. */
-export function BurnRateCompare({ options }: { options: { value: string; label: string }[] }) {
+export function BurnRateCompare({
+  options,
+}: {
+  options: { value: string; label: string; confidence?: ConfidenceClass | undefined }[]
+}) {
   const { i18n } = useLingui()
+  const showLow = useShowLow()
+  const kept = useKeptIds()
   const [picks, setPicks] = useState<OverlayPick[]>([])
   const [read, setRead] = useState(false)
   const [records, setRecords] = useState<Record<string, Powder | 'error'>>({})
@@ -156,14 +166,25 @@ export function BurnRateCompare({ options }: { options: { value: string; label: 
       ),
     [designs, i18n],
   )
+  // low-confidence powders stay out unless chosen in the settings, saved records name them or they are picked now
+  const offered = useMemo(
+    () =>
+      withoutLow(
+        options.map((o) => ({ ...o, id: o.value })),
+        showLow,
+        (o) => kept.has(o.value) || picks.some((p) => p.id === o.value),
+      ),
+    [options, showLow, kept, picks],
+  )
+  const lowIds = useMemo(() => new Set(offered.filter((o) => o.confidence === 'low').map((o) => o.value)), [offered])
   const choices = useMemo(
     () => [
-      ...options,
+      ...offered.map(({ value, label }) => ({ value, label })),
       ...[...mine.values()]
         .map((p) => ({ value: p.id, label: p.label }))
         .sort((a, b) => a.label.localeCompare(b.label)),
     ],
-    [options, mine],
+    [offered, mine],
   )
   // classified at render, so the labels get the manufacturer names when they arrive after a record
   const laws = useMemo(
@@ -244,6 +265,12 @@ export function BurnRateCompare({ options }: { options: { value: string; label: 
         onChange={change}
         maxValues={maxOverlay}
         searchable
+        renderOption={({ option }) => (
+          <Group component="span" gap="xs" wrap="nowrap">
+            {option.label}
+            {lowIds.has(option.value) && <LowConfidenceWarning short />}
+          </Group>
+        )}
         hidePickedOptions
         nothingFoundMessage={i18n._({
           id: 'burnRateCompare.noMatch',
@@ -254,6 +281,7 @@ export function BurnRateCompare({ options }: { options: { value: string; label: 
             <Group component="span" display="inline-flex" gap={4} wrap="nowrap">
               <Swatch slot={slotOf.get(String(value)) ?? 0} />
               {option?.label ?? value}
+              {lowIds.has(String(value)) && <LowConfidenceWarning short />}
             </Group>
           </Pill>
         )}
@@ -292,9 +320,10 @@ export function BurnRatesLead() {
 }
 
 /** The powders without a curve, in groups by the reason, each a link to its record. */
-export function NoCurve({ powders }: { powders: UnfittedPowder[] }) {
+export function NoCurve({ powders: all }: { powders: UnfittedPowder[] }) {
   const { i18n } = useLingui()
-  const groups = unfittedGroups(powders)
+  const powders = useVisibleRows(all)
+  const groups = unfittedGroups([...powders])
   if (groups.length === 0) return null
   return (
     <Panel
@@ -310,6 +339,7 @@ export function NoCurve({ powders }: { powders: UnfittedPowder[] }) {
             {g.powders.map((p) => (
               <li key={p.id}>
                 <Link href={`/powders/${p.id}`}>{p.label}</Link>
+                {p.confidence === 'low' && <LowConfidenceWarning short />}
                 {p.detailWhy && ` (${i18n._(p.detailWhy)})`}
               </li>
             ))}
