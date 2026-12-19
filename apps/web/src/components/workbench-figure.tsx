@@ -1,10 +1,10 @@
-import { ActionIcon, SegmentedControl, Tooltip } from '@mantine/core'
+import { Button } from '@astryxdesign/core/Button'
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
 import { Maximize2 } from 'lucide-react'
 import { type ComponentProps, useState } from 'react'
 import dynamic from '@/platform/dynamic.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import type { FigureView } from '../lib/figure-views.ts'
-import { controlSize } from '../lib/theme.ts'
 import type { SeatingPreview as Preview } from './seating-preview.tsx'
 import { Loading } from './states.tsx'
 import { useLoad } from './workbench-context.ts'
@@ -29,33 +29,28 @@ export function CartridgeFigure({
   const [full, setFull] = useState(false)
   return (
     <section aria-label={t('Cartridge figure')} className="cartridge-figure">
-      {/* the cartridge with the seated bullet, the chamber alone, or both: one panel whose value follows the tab, so one preview keeps its seating across the tabs */}
       <div className="figure-view">
         <div className="figure-head">
           <SegmentedControl
-            fullWidth
-            size={controlSize.row.toggle}
-            withItemsBorders={false}
-            aria-label={t('Cartridge figure view')}
+            size="sm"
+            layout="fill"
+            label={t('Cartridge figure view')}
             value={figureView}
             onChange={(v) => onView(v as FigureView)}
-            data={[
-              { value: 'cartridge', label: t('Cartridge') },
-              { value: 'chamber', label: t('Chamber') },
-              { value: 'combined', label: t('Combined') },
-            ]}
+          >
+            <SegmentedControlItem value="cartridge" label={t('Cartridge')} />
+            <SegmentedControlItem value="chamber" label={t('Chamber')} />
+            <SegmentedControlItem value="combined" label={t('Combined')} />
+          </SegmentedControl>
+          <Button
+            variant="ghost"
+            size="sm"
+            isIconOnly
+            label={t('Full view')}
+            tooltip={t('Full view')}
+            icon={<Maximize2 size={16} aria-hidden="true" />}
+            onClick={() => setFull(true)}
           />
-          {/* the card is too small for the dimension texts: the full view draws it at the window's height */}
-          <Tooltip label={t('Full view')}>
-            <ActionIcon
-              variant="subtle"
-              size={controlSize.row.icon}
-              aria-label={t('Full view')}
-              onClick={() => setFull(true)}
-            >
-              <Maximize2 size={16} aria-hidden="true" />
-            </ActionIcon>
-          </Tooltip>
         </div>
         <div className="figure-panel">
           <SeatingPreview

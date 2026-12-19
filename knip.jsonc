@@ -105,7 +105,13 @@
     "apps/web": {
       // not loaded: the config reads the prerender list, which only a Start build writes
       "vite": false,
-      "entry": ["vite.config.mts", "src/routes/**/*.tsx", "src/sw.ts", "scripts/glyph-advances.mts"],
+      "entry": [
+        "vite.config.mts",
+        "astryx.config.mjs",
+        "src/routes/**/*.tsx",
+        "src/sw.ts",
+        "scripts/glyph-advances.mts"
+      ],
       // its print stylesheet is imported by src/styles.css, which knip does not read
       "ignoreDependencies": ["@rangefoundry/design-tokens"]
     },

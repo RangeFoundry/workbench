@@ -1,14 +1,14 @@
+import { Button } from '@astryxdesign/core/Button'
+import { Selector } from '@astryxdesign/core/Selector'
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { NativeSelect } from '@mantine/core'
 import { baseTypes } from '@rangefoundry/schema'
+import { RotateCcw } from 'lucide-react'
 import { useTranslation } from '../i18n/language.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import { type BaseType, baseDimensionKeys, baseTypeKey, boatTailed, hollowBased } from '../lib/bullet.ts'
 import { rawWording } from '../lib/record-values.ts'
-import { controlSize } from '../lib/theme.ts'
 import { sayLingui } from '../lib/wording.ts'
-import { fieldStartProps } from './number-field.tsx'
 import { useLoad } from './workbench-context.ts'
 
 /** The hollow bases get shorter names: the select is too narrow for the full type name. */
@@ -43,33 +43,47 @@ export function BaseFormField() {
     label: t('Base type'),
     value: recorded ? label(recorded, t, i18n) : t('Not given'),
   })
+  const options = [
+    ...(recorded ? [] : [{ value: '', label: t('Not given') }]),
+    ...baseTypes.options.map((o) => ({ value: o, label: label(o, t, i18n) })),
+  ]
+  const desc =
+    bulletRecord.nameOnly === true && !recorded && !bulletBaseType
+      ? t('Not in this record, which only names the bullet: choose the base type.')
+      : undefined
   return (
-    <NativeSelect
-      size={controlSize.row.input}
-      label={t('Base type')}
-      description={
-        bulletRecord.nameOnly === true && !recorded && !bulletBaseType
-          ? t('Not in this record, which only names the bullet: choose the base type.')
-          : undefined
-      }
-      value={bulletBaseType ?? recorded ?? ''}
-      data={[
-        ...(recorded ? [] : [{ value: '', label: t('Not given') }]),
-        ...baseTypes.options.map((o) => ({ value: o, label: label(o, t, i18n) })),
-      ]}
-      {...fieldStartProps({
-        action: baseChanged ? { onClick: () => resetKeys([baseTypeKey]) } : undefined,
-        actionText: restore,
-      })}
-      onChange={(e) => {
-        const type = baseTypes.safeParse(e.currentTarget.value).data
-        const foreign = foreignKeys(type)
-        markChanged()
-        setTypedBullet((f) => {
-          const kept = Object.fromEntries(Object.entries(f).filter(([k]) => k !== baseTypeKey && !foreign.includes(k)))
-          return type && type !== recorded ? { ...kept, [baseTypeKey]: { text: type, si: undefined } } : kept
-        })
-      }}
-    />
+    <div className="astryx-field-row">
+      <Selector
+        size="sm"
+        label={t('Base type')}
+        {...(desc !== undefined && { description: desc })}
+        value={bulletBaseType ?? recorded ?? ''}
+        options={options}
+        {...(baseChanged && {
+          startIcon: (
+            <Button
+              variant="ghost"
+              size="sm"
+              isIconOnly
+              label={restore}
+              tooltip={restore}
+              icon={<RotateCcw size={14} aria-hidden="true" />}
+              onClick={() => resetKeys([baseTypeKey])}
+            />
+          ),
+        })}
+        onChange={(next) => {
+          const type = baseTypes.safeParse(next ?? '').data
+          const foreign = foreignKeys(type)
+          markChanged()
+          setTypedBullet((f) => {
+            const kept = Object.fromEntries(
+              Object.entries(f).filter(([k]) => k !== baseTypeKey && !foreign.includes(k)),
+            )
+            return type && type !== recorded ? { ...kept, [baseTypeKey]: { text: type, si: undefined } } : kept
+          })
+        }}
+      />
+    </div>
   )
 }

@@ -1,12 +1,15 @@
+import { Button } from '@astryxdesign/core/Button'
+import { HStack } from '@astryxdesign/core/HStack'
+import { Selector } from '@astryxdesign/core/Selector'
+import { Text } from '@astryxdesign/core/Text'
 import { useLingui } from '@lingui/react'
-import { Button, CloseButton, FileButton, Group, NativeSelect, Text } from '@mantine/core'
 import type { PressureSensor } from '@rangefoundry/ballistics'
+import { X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
-import { controlSize } from '../lib/theme.ts'
 import { type MeasuredTrace, sensorNames, traceAccept } from '../lib/trace-sensors.ts'
 
-/** The chart data dialog's row for the measured trace: a file read in this browser, its sensor position, its removal. */
+/** The chart data dialog's row for the measured trace using Astryx Button, Selector, and Text. */
 export function MeasuredTraceControl({
   trace,
   onTrace,
@@ -17,9 +20,7 @@ export function MeasuredTraceControl({
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const [error, setError] = useState<string>()
-  // the same file picked again after a fix must read again
-  const reset = useRef<() => void>(null)
-  // a read still pending when a newer pick, a sensor change or the removal comes is dropped
+  const fileInput = useRef<HTMLInputElement>(null)
   const latest = useRef(0)
   const show = (next: MeasuredTrace | undefined) => {
     latest.current++
@@ -40,40 +41,52 @@ export function MeasuredTraceControl({
     } catch {
       if (id === latest.current) setError(t('The file could not be read.'))
     } finally {
-      reset.current?.()
+      if (fileInput.current) fileInput.current.value = ''
     }
   }
   return (
-    <Group gap="xs">
-      <FileButton onChange={(f) => void read(f)} accept={traceAccept} resetRef={reset}>
-        {(props) => (
-          <Button
-            {...props}
-            size={controlSize.row.button}
-            variant="default"
-            title={t('A pressure-time file of your own, read in this browser and sent nowhere')}
-          >
-            {t('Open a measured trace')}
-          </Button>
-        )}
-      </FileButton>
+    <HStack gap={2} wrap="wrap" align="center">
+      <input
+        ref={fileInput}
+        type="file"
+        accept={traceAccept}
+        className="visually-hidden"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={(e) => void read(e.currentTarget.files?.[0] ?? null)}
+      />
+      <Button
+        size="sm"
+        variant="secondary"
+        label={t('Open a measured trace')}
+        tooltip={t('A pressure-time file of your own, read in this browser and sent nowhere')}
+        onClick={() => fileInput.current?.click()}
+      />
       {trace && (
         <>
-          <NativeSelect
-            size={controlSize.row.input}
-            aria-label={t('Sensor location')}
-            data={Object.entries(sensorNames).map(([value, name]) => ({ value, label: t(name) }))}
+          <Selector
+            size="sm"
+            label={t('Sensor location')}
+            isLabelHidden
+            options={Object.entries(sensorNames).map(([value, name]) => ({ value, label: t(name) }))}
             value={trace.sensor}
-            onChange={(e) => show({ ...trace, sensor: e.currentTarget.value as PressureSensor })}
+            onChange={(next) => next && show({ ...trace, sensor: next as PressureSensor })}
           />
-          <CloseButton aria-label={t('Remove the measured trace')} onClick={() => show(undefined)} />
+          <Button
+            size="sm"
+            variant="ghost"
+            isIconOnly
+            label={t('Remove the measured trace')}
+            icon={<X size={14} aria-hidden="true" />}
+            onClick={() => show(undefined)}
+          />
         </>
       )}
       {error && (
-        <Text size="sm" c="var(--danger)" role="alert">
-          {error}
-        </Text>
+        <span role="alert" style={{ color: 'var(--color-text-error)' }}>
+          <Text type="supporting">{error}</Text>
+        </span>
       )}
-    </Group>
+    </HStack>
   )
 }

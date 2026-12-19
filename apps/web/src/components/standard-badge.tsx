@@ -1,16 +1,15 @@
+import { Badge } from '@astryxdesign/core/Badge'
+import { Tooltip } from '@astryxdesign/core/Tooltip'
 import { useLingui } from '@lingui/react'
-import { Badge, Tooltip } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { loadEnglish } from '../i18n/lingui.ts'
-import { tipEvents } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/standard-badge.json' with { type: 'json' }
 
 loadEnglish(englishMessages)
 
-/** The standard as text in an outlined badge, its plain name on hover and for screen readers; the color (`--standard-cip`) only repeats it. */
+/** The standard as text in an Astryx badge, its plain name on hover and for screen readers. */
 export function StandardBadge({ label }: { label: string }) {
   const { i18n } = useLingui()
-  const tone = label === 'CIP' ? 'cip' : 'other'
   const name =
     label === 'CIP'
       ? i18n._({
@@ -19,32 +18,27 @@ export function StandardBadge({ label }: { label: string }) {
         })
       : undefined
   const badge = (
-    <Badge
-      component="span"
-      variant="outline"
-      tt="none"
-      color={`var(--standard-${tone}, var(--ink))`}
-      className="standard-badge"
-    >
-      <span aria-hidden={name ? true : undefined}>{label}</span>
-      {name && <span className="visually-hidden">{name}</span>}
-    </Badge>
+    <span className="standard-badge">
+      <Badge
+        variant={label === 'CIP' ? 'info' : 'neutral'}
+        label={
+          <>
+            <span aria-hidden={name ? true : undefined}>{label}</span>
+            {name && <span className="visually-hidden">{name}</span>}
+          </>
+        }
+      />
+    </span>
   )
-  return name ? (
-    <Tooltip label={name} events={tipEvents}>
-      {badge}
-    </Tooltip>
-  ) : (
-    badge
-  )
+  return name ? <Tooltip content={name}>{badge}</Tooltip> : badge
 }
 
-/** A record fact as a quiet badge: line, caliber, product number, the gap mark. */
+/** A record fact as a quiet Astryx badge: line, caliber, product number, the gap mark. */
 export function MutedBadge({ className, children }: { className?: string | undefined; children: ReactNode }) {
   return (
-    <Badge component="span" variant="light" size="sm" color="gray" tt="none" className={className}>
-      {children}
-    </Badge>
+    <span className={className}>
+      <Badge variant="neutral" label={children} />
+    </span>
   )
 }
 

@@ -1,5 +1,6 @@
+import { Button } from '@astryxdesign/core/Button'
+import { Link as AstryxLink } from '@astryxdesign/core/Link'
 import { useLingui } from '@lingui/react'
-import { ActionIcon, Anchor, Button } from '@mantine/core'
 import { CircleQuestionMark, Info, TriangleExclamationPoint } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
@@ -7,7 +8,6 @@ import { msg } from '../i18n/translate.ts'
 import { howCloseGuide } from '../lib/docs-url.ts'
 import { specText } from '../lib/field-spec.ts'
 import { interiorFields } from '../lib/interior-input.ts'
-import { controlSize } from '../lib/theme.ts'
 import type { WarningField } from '../lib/warning-field.ts'
 import { useResult } from './workbench-context.ts'
 import { type NoteKind, noteKinds, type Outcome, type ResultNote } from './workbench-outcome.ts'
@@ -38,10 +38,9 @@ function FieldButton({ field }: { field: WarningField }) {
   const fieldName = useFieldName()
   return (
     <Button
-      variant="default"
-      size={controlSize.row.button}
-      // starts with the visible text (WCAG 2.5.3)
-      aria-label={t('{field}: go to the field', { field: fieldName(field) })}
+      variant="secondary"
+      size="sm"
+      label={t('{field}: go to the field', { field: fieldName(field) })}
       onClick={() => focusField(field)}
     >
       {fieldName(field)}
@@ -66,17 +65,17 @@ function NoteEntry({ note }: { note: ResultNote }) {
         <span className="result-note-actions">
           {field && <FieldButton field={field} />}
           {note.text && (
-            <ActionIcon
-              variant="default"
-              size={controlSize.row.icon}
-              aria-label={t('Reason')}
+            <Button
+              variant="secondary"
+              size="sm"
+              isIconOnly
+              label={t('Reason')}
               aria-describedby={`${id}-line`}
               aria-expanded={reason}
               aria-controls={`${id}-reason`}
+              icon={<Info size={14} aria-hidden="true" />}
               onClick={() => setReason((v) => !v)}
-            >
-              <Info size={14} aria-hidden="true" />
-            </ActionIcon>
+            />
           )}
         </span>
       )}
@@ -93,13 +92,11 @@ function NoteEntry({ note }: { note: ResultNote }) {
 function LineText({ notes, counts, announce }: { notes: ResultNote[]; counts: string[]; announce: boolean }) {
   const { t, tn } = useTranslation()
   const first = notes[0]
-  // a warning is said by its visible line
   if (first?.kind === 'warning')
     return (
       <span
         className="result-notes-counts"
         role={announce ? 'status' : undefined}
-        // the whole sentence on hover where a low window cuts the line (workbench-results.css)
         title={`${t('Warning')}: ${first.line}`}
       >
         <span className="message-label">{t('Warning')}:</span> {first.line}
@@ -107,7 +104,6 @@ function LineText({ notes, counts, announce }: { notes: ResultNote[]; counts: st
     )
   return (
     <>
-      {/* the count and the most important entry, announced when a run brings a new one */}
       <p className="visually-hidden" role={announce ? 'status' : undefined}>
         {first &&
           `${tn(notes.length, '{count} result note', '{count} result notes')}: ${t(noteLooks[first.kind].word)}: ${first.line}`}
@@ -117,7 +113,7 @@ function LineText({ notes, counts, announce }: { notes: ResultNote[]; counts: st
   )
 }
 
-/** One line with the first warning's sentence, else the count of each kind at a fixed height, so a step, an input or a unit change moves nothing below; Show opens every note in the page flow under it. */
+/** One line with the first warning's sentence, else the count of each kind at a fixed height. */
 export function ResultNotes({ ok }: { ok: Extract<Outcome, { kind: 'ok' }> }) {
   const { resultNotes: notes = [] } = useResult()
   const { t, tn } = useTranslation()
@@ -148,20 +144,18 @@ export function ResultNotes({ ok }: { ok: Extract<Outcome, { kind: 'ok' }> }) {
         {warning?.field && <FieldButton field={warning.field} />}
         {first ? (
           <Button
-            variant="default"
-            size={controlSize.row.button}
+            variant="secondary"
+            size="sm"
+            label={open ? t('Hide') : warning ? t('Show all ({count})', { count: notes.length }) : t('Show')}
             aria-expanded={open}
             aria-controls={id}
             onClick={() => setOpen((v) => !v)}
-          >
-            {open ? t('Hide') : warning ? t('Show all ({count})', { count: notes.length }) : t('Show')}
-          </Button>
+          />
         ) : (
-          // without a note there is no list for the guide to end: the link stands in the line
           howCloseGuide && (
-            <Anchor href={howCloseGuide} target="_blank" rel="noopener" size="sm">
+            <AstryxLink href={howCloseGuide} target="_blank" rel="noopener">
               {t('How close a result is')}
-            </Anchor>
+            </AstryxLink>
           )
         )}
       </div>
@@ -171,9 +165,9 @@ export function ResultNotes({ ok }: { ok: Extract<Outcome, { kind: 'ok' }> }) {
         ))}
         {howCloseGuide && (
           <li className="result-notes-guide">
-            <Anchor href={howCloseGuide} target="_blank" rel="noopener" size="sm">
+            <AstryxLink href={howCloseGuide} target="_blank" rel="noopener">
               {t('How close a result is')}
-            </Anchor>
+            </AstryxLink>
           </li>
         )}
       </ul>

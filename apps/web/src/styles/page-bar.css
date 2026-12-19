@@ -148,8 +148,8 @@ main .page-bar h1 {
 
 /* the actions' wrappers (a tool's button group, the File menu, the folded actions) are no boxes of
    their own; from 48em to 75em the folded actions are the panel (below) */
-.page-bar-actions > div,
-.page-bar-fold > div,
+.page-bar-actions > div:not([popover]),
+.page-bar-fold > div:not([popover]),
 .page-bar-actions .file-menu {
   display: contents;
 }

@@ -1,4 +1,7 @@
-import { ActionIcon, Button, Group, Menu } from '@mantine/core'
+import { Button } from '@astryxdesign/core/Button'
+import { Card } from '@astryxdesign/core/Card'
+import { DropdownMenu, DropdownMenuItem } from '@astryxdesign/core/DropdownMenu'
+import { HStack } from '@astryxdesign/core/HStack'
 import { useReducedMotion } from '@mantine/hooks'
 import { type CSSProperties, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
@@ -20,7 +23,6 @@ import {
   timeScrub,
   travelScrub,
 } from '../lib/playback.ts'
-import { controlSize } from '../lib/theme.ts'
 import { msText, percentText, shownLength, type UnitSystem, withUnit } from '../lib/units.ts'
 import { AppModal } from './app-modal.tsx'
 import { SimulationNotice } from './simulation-notice.tsx'
@@ -37,7 +39,7 @@ type Texts = Record<(typeof readouts)[number][0], string>
 const sentence = (x: Texts, t: Translator['t']) =>
   t('{time}: travel {travel}, velocity {velocity}, breech pressure {pressure}, powder burnt {burnt}', x)
 
-/** Outside React, so a frame writes the page without a render; a frame lands on each of `stops`, `reduce` shows the muzzle at once, Play runs `flight()` s past the muzzle time `end`. */
+/** Outside React, so a frame writes the page without a render. */
 function controller(
   end: number,
   stops: readonly number[],
@@ -76,7 +78,6 @@ function controller(
     },
   }
   const step = (now: number) => {
-    // a background tab gets no frames; at most 100 ms count per frame, so playback resumes there
     c.t = advance(c.t, Math.min(Math.max(now - last, 0), 100) / 1000 / c.factor, until, stops)
     last = now
     draw(c.t)
@@ -100,7 +101,6 @@ function drawStrip(
   if (!strip) return
   const set = (key: string, name: string, value: string) => nodes.get(key)?.setAttribute(name, value)
   const z = baseAt(strip, s.travel)
-  // past the muzzle time only the bullet moves on; the values stay at the muzzle
   const flown = t > end ? flightAt(strip, s, t - end) : z
   set('bullet', 'transform', `translate(${flown.toFixed(3)} 0)`)
   set('gas', 'width', Math.max(z, 0).toFixed(3))
@@ -114,7 +114,6 @@ function flightOut(svg: Element | undefined, points: PlaybackResult['points'], s
   const a = svg?.getBoundingClientRect()
   const muzzle = points[points.length - 1]
   if (!strip || !box || !a || !muzzle || a.width <= 0) return 0
-  // 1 px past the edge: the outline's stroke reaches behind the base
   return flightTime(strip, muzzle, strip.view[0] + ((box.right + 1 - a.left) * strip.view[2]) / a.width)
 }
 
@@ -122,7 +121,7 @@ const curveW = 600
 const curveH = 96
 const curvePad = 6
 
-/** Modal barrel animation with live pressure curve, telemetry readouts, speed control and event jumps. */
+/** Modal barrel animation built on Astryx Dialog, Button, DropdownMenu, Card and tokens. */
 export function ChartPlayback({
   opened,
   onClose,
@@ -157,7 +156,7 @@ export function ChartPlayback({
   )
 }
 
-/** Portal-free playback stage mounted while the Animate shot modal is open. */
+/** Portal-free playback stage mounted while the Animate shot dialog is open. */
 function PlaybackBody({
   r,
   strip,
@@ -199,7 +198,7 @@ function PlaybackBody({
     const toSvgX = (vx: number) => curvePad + ((vx - minX) / spanX) * (curveW - 2 * curvePad)
     const toSvgY = (vy: number) => curveH - curvePad - (vy / maxY) * (curveH - 2 * curvePad)
     const path = r.points
-      .map((pt, i) => `${i === 0 ? 'M' : 'L'}${toSvgX(xs[i] ?? 0).toFixed(1)} ${toSvgY(ys[i] ?? 0).toFixed(1)}`)
+      .map((_pt, i) => `${i === 0 ? 'M' : 'L'}${toSvgX(xs[i] ?? 0).toFixed(1)} ${toSvgY(ys[i] ?? 0).toFixed(1)}`)
       .join(' ')
     return { path, toSvgX, toSvgY }
   }, [r.points, x, y])
@@ -212,7 +211,6 @@ function PlaybackBody({
     burnt: percentText(s.burntFraction),
   })
 
-  /** Writes the state at time t into the modal refs with no React re-render. */
   const draw = (time: number) => {
     const s = at(time)
     drawStrip(nodes.current, strip, s, time, end, maxMean)
@@ -245,7 +243,7 @@ function PlaybackBody({
     end,
     events.map((e) => e.time),
     reduce,
-    (t) => drawRef.current(t),
+    (tVal) => drawRef.current(tVal),
     setPlaying,
     () => flightRef.current(),
   )
@@ -285,59 +283,60 @@ function PlaybackBody({
       aria-label={t('Playback')}
       data-playing={playing || undefined}
     >
-      <Group justify="space-between" align="center" wrap="wrap" gap="xs" className="playback-toolbar">
-        <Group gap="xs" wrap="wrap">
-          <ActionIcon
-            variant="filled"
-            size={controlSize.row.icon}
-            className="play-button"
-            aria-label={playing ? t('Pause') : t('Play')}
-            title={playing ? t('Pause') : t('Play the shot')}
-            onClick={() => {
-              if (!c) return
-              if (c.playing) c.pause()
-              else c.play()
-            }}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-              <path d={playing ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 2l10 6-10 6z'} />
-            </svg>
-          </ActionIcon>
-          <Menu position="bottom-start" withinPortal shadow="sm">
-            <Menu.Target>
+      <div className="playback-toolbar">
+        <HStack gap={2} wrap="wrap" align="center" justify="between">
+          <HStack gap={2} wrap="wrap" align="center">
+            <span className="play-button">
               <Button
-                variant="default"
-                size={controlSize.row.button}
-                aria-label={t('Playback speed: {factor}× slower', { factor })}
-              >
-                {t('{factor}× slower', { factor })}
-              </Button>
-            </Menu.Target>
-            <Menu.Dropdown>
+                variant="primary"
+                size="sm"
+                isIconOnly
+                label={playing ? t('Pause') : t('Play')}
+                tooltip={playing ? t('Pause') : t('Play the shot')}
+                icon={
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d={playing ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 2l10 6-10 6z'} />
+                  </svg>
+                }
+                onClick={() => {
+                  if (!c) return
+                  if (c.playing) c.pause()
+                  else c.play()
+                }}
+              />
+            </span>
+            <DropdownMenu
+              placement="below"
+              alignment="start"
+              button={{
+                variant: 'secondary',
+                size: 'sm',
+                label: t('Playback speed: {factor}× slower', { factor }),
+                children: t('{factor}× slower', { factor }),
+              }}
+            >
               {slowFactors.map((f) => (
-                <Menu.Item
+                <DropdownMenuItem
                   key={f}
-                  aria-current={f === factor || undefined}
+                  label={t('{factor}× slower', { factor: f })}
                   onClick={() => {
                     setFactor(f)
                     if (c) c.factor = f
                   }}
-                >
-                  {t('{factor}× slower', { factor: f })}
-                </Menu.Item>
+                />
               ))}
-            </Menu.Dropdown>
-          </Menu>
-          <Group gap="xs" wrap="wrap" className="playback-events">
-            {events.map((e) => (
-              <Button key={e.key} variant="subtle" size={controlSize.row.button} onClick={() => goTo(e)}>
-                {e.label}
-              </Button>
-            ))}
-          </Group>
-        </Group>
-        <SimulationNotice screenOnly />
-      </Group>
+            </DropdownMenu>
+            <div className="playback-events">
+              <HStack gap={1} wrap="wrap">
+                {events.map((e) => (
+                  <Button key={e.key} variant="ghost" size="sm" label={e.label} onClick={() => goTo(e)} />
+                ))}
+              </HStack>
+            </div>
+          </HStack>
+          <SimulationNotice screenOnly />
+        </HStack>
+      </div>
 
       <div className="rail-strip">
         <div className="strip-room">
@@ -378,7 +377,6 @@ function PlaybackBody({
             max={scrubSteps}
             step={1}
             defaultValue={0}
-            // a focused slider whose value changes every frame would be announced every frame
             onFocus={() => c?.pause()}
             onPointerDown={() => {
               pointer.current = true
@@ -402,7 +400,6 @@ function PlaybackBody({
             onChange={(e) => {
               const v = Number(e.target.value) / scrubSteps
               const tVal = scale.time(v)
-              // within 1 % of the track of an event mark takes the event's time; position 0 is ignition
               const near = pointer.current && v > 0 && events.find((ev) => Math.abs(scale.pos(ev.time) - v) < 0.01)
               if (near) goTo(near)
               else c?.seek(tVal)
@@ -422,12 +419,14 @@ function PlaybackBody({
         <circle ref={put('curve-dot')} className="playback-curve-dot" cx={curvePad} cy={curveH - curvePad} r={4} />
       </svg>
 
-      <dl className="playback-metrics">
+      <dl className="playback-metrics playback-metrics-grid">
         {readouts.map(([key, label]) => (
-          <div key={key}>
-            <dt>{t(label)}</dt>
-            <dd ref={put(key)} />
-          </div>
+          <Card key={key} padding={2} variant="muted">
+            <div className="playback-metric-card">
+              <dt className="playback-metric-label">{t(label)}</dt>
+              <dd ref={put(key)} className="playback-metric-value" />
+            </div>
+          </Card>
         ))}
       </dl>
       <p role="status" className="visually-hidden" ref={put('status')} />

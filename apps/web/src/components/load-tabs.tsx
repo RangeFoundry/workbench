@@ -1,12 +1,12 @@
-import { ActionIcon, Button, Drawer, Popover } from '@mantine/core'
+import { Button } from '@astryxdesign/core/Button'
+import { Drawer } from '@astryxdesign/core/Drawer'
+import { Popover } from '@astryxdesign/core/Popover'
 import { useMediaQuery } from '@mantine/hooks'
 import { Check, ChevronDown, FolderOpen, Pencil, Plus, X } from 'lucide-react'
 import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import type { Translator } from '../i18n/translate.ts'
-import { controlSize } from '../lib/theme.ts'
 import { formatQuantity, type UnitSystem } from '../lib/units.ts'
-import { AppPopover } from './app-popover.tsx'
 import { useUnits } from './units-settings.tsx'
 import type { UseWorkbenchStateResult } from './use-workbench-load.ts'
 
@@ -260,14 +260,13 @@ function RenameField({
         }}
       />
       {phone && (
-        // pressed before the field blurs, so the tap is not lost to the blur's rerender
         <Button
-          size={controlSize.row.button}
+          variant="primary"
+          size="sm"
+          label={t('Done')}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => onEnd(true, draft)}
-        >
-          {t('Done')}
-        </Button>
+        />
       )}
       <span id="load-edit-hint" className="load-edit-hint">
         {t('Enter saves · Esc cancels · {count} of {max} characters', {
@@ -360,31 +359,30 @@ export function LoadTabs({
     open.current = true
     setEditing(true)
   }
+  const triggerTitle = shown?.full ?? shown?.title
   const trigger = (
-    <Button
-      ref={switcher}
-      variant="default"
-      className="load-switch"
-      aria-label={switchLabel(phone, shown, index + 1, name, items.length, t)}
-      // WCAG 2.5.3: the name holds the visible number and label as two words (the space after the number)
-      title={shown?.full ?? shown?.title}
-      aria-haspopup="dialog"
-      aria-expanded={menu}
-      data-unsaved={shown?.unsaved || undefined}
-      data-due={due || undefined}
-      {...(phone && {
-        leftSection: (
-          <span className="load-index" aria-hidden="true">
-            {index + 1}{' '}
-          </span>
-        ),
-      })}
-      rightSection={<ChevronDown size={12} aria-hidden="true" />}
-      onClick={() => setMenu((o) => !o)}
-    >
-      {/* from 48em the tabs show the loads: the button lists them all */}
-      {phone ? name : t('All {count}', { count: items.length })}
-    </Button>
+    <span className="load-switch" data-unsaved={shown?.unsaved || undefined} data-due={due || undefined}>
+      <Button
+        ref={switcher}
+        variant="secondary"
+        size="sm"
+        label={switchLabel(phone, shown, index + 1, name, items.length, t)}
+        {...(triggerTitle !== undefined && { tooltip: triggerTitle })}
+        aria-haspopup="dialog"
+        aria-expanded={menu}
+        {...(phone && {
+          icon: (
+            <span className="load-index" aria-hidden="true">
+              {index + 1}{' '}
+            </span>
+          ),
+        })}
+        endContent={<ChevronDown size={12} aria-hidden="true" />}
+        onClick={() => setMenu((o) => !o)}
+      >
+        {phone ? name : t('All {count}', { count: items.length })}
+      </Button>
+    </span>
   )
   const menuBody = (
     <>
@@ -431,38 +429,36 @@ export function LoadTabs({
       </ul>
       <div className="load-menu-actions">
         <Button
-          variant="subtle"
-          size={controlSize.row.button}
-          leftSection={<Pencil size={14} aria-hidden="true" />}
+          variant="ghost"
+          size="sm"
+          icon={<Pencil size={14} aria-hidden="true" />}
+          label={t('Rename this load')}
           onClick={rename}
-        >
-          {t('Rename this load')}
-        </Button>
-        <Button
-          variant="subtle"
-          size={controlSize.row.button}
-          leftSection={<FolderOpen size={14} aria-hidden="true" />}
-          aria-haspopup="dialog"
-          data-due={due || undefined}
-          onClick={() => {
-            setMenu(false)
-            onList()
-          }}
-        >
-          {t('Saved loads')}
-        </Button>
+        />
+        <span data-due={due || undefined}>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<FolderOpen size={14} aria-hidden="true" />}
+            aria-haspopup="dialog"
+            label={t('Saved loads')}
+            onClick={() => {
+              setMenu(false)
+              onList()
+            }}
+          />
+        </span>
         {phone && (
           <Button
-            variant="subtle"
-            size={controlSize.row.button}
-            leftSection={<Plus size={14} aria-hidden="true" />}
+            variant="ghost"
+            size="sm"
+            icon={<Plus size={14} aria-hidden="true" />}
+            label={t('New load')}
             onClick={() => {
               leaving.current = startNew()
               setMenu(false)
             }}
-          >
-            {t('New load')}
-          </Button>
+          />
         )}
       </div>
     </>
@@ -480,32 +476,42 @@ export function LoadTabs({
           <>
             {trigger}
             <Drawer
-              opened={menu}
-              onClose={() => setMenu(false)}
-              returnFocus={!leaving.current}
-              onExitTransitionEnd={() => {
-                leaving.current = false
+              isOpen={menu}
+              onOpenChange={(next) => {
+                setMenu(next)
+                if (!next) leaving.current = false
               }}
-              position="bottom"
-              title={t('All open loads')}
-              closeButtonProps={{ 'aria-label': t('Close') }}
-              classNames={{ content: 'load-sheet' }}
+              label={t('All open loads')}
+              padding={3}
             >
-              {menuBody}
+              <div className="load-sheet">{menuBody}</div>
             </Drawer>
           </>
         ) : (
-          <AppPopover opened={menu} onChange={setMenu} position="bottom-start" trapFocus>
-            <Popover.Target>{trigger}</Popover.Target>
-            <Popover.Dropdown>{menuBody}</Popover.Dropdown>
-          </AppPopover>
+          <Popover
+            isOpen={menu}
+            onOpenChange={setMenu}
+            placement="below"
+            alignment="start"
+            padding={2}
+            label={t('All open loads')}
+            content={menuBody}
+          >
+            {trigger}
+          </Popover>
         )}
         {/* the whole name on paper */}
         <span className="print-only">{shown?.full ?? shown?.title}</span>
       </div>
-      <ActionIcon variant="default" aria-label={t('New load')} title={t('New load')} onClick={startNew}>
-        <Plus size={18} aria-hidden="true" />
-      </ActionIcon>
+      <Button
+        variant="secondary"
+        size="sm"
+        isIconOnly
+        label={t('New load')}
+        tooltip={t('New load')}
+        icon={<Plus size={16} aria-hidden="true" />}
+        onClick={startNew}
+      />
       {editing && <RenameField generated={generated} initial={name} phone={phone} onChange={onRename} onEnd={finish} />}
       <span className="visually-hidden" role="status">
         {said}

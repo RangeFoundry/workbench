@@ -1,8 +1,8 @@
 /** `localStorage` key of the viewer's choice, `light` or `dark`; absent, the system setting applies. */
 export const colorSchemeKey = 'theme'
 
-/** Mantine's `ColorSchemeScript` skips the system setting when storage throws, so dark systems would flash light. */
-export const colorSchemeScript = `var t;try{t=localStorage.getItem('${colorSchemeKey}')}catch(e){}document.documentElement.setAttribute('data-mantine-color-scheme',t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')`
+/** Mantine's `ColorSchemeScript` skips the system setting when storage throws, so dark systems would flash light; syncs `data-theme` for Astryx too. */
+export const colorSchemeScript = `var t,s;try{t=localStorage.getItem('${colorSchemeKey}')}catch(e){}s=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-mantine-color-scheme',s);document.documentElement.setAttribute('data-theme',s)`
 
 /** Both 32 px high, 44 px under touch: `bar` with 14 px text (top bar, page bars, toolbars), `row` with 12 px text (card heads, table rows, filters, side panels, notes); checkboxes, radios and switches 16 px, close buttons 24 px (WCAG 2.2 target size). */
 export const controlSize = {

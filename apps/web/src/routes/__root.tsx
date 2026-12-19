@@ -1,4 +1,6 @@
-import { localStorageColorSchemeManager, mantineHtmlProps } from '@mantine/core'
+import { Theme as AstryxTheme } from '@astryxdesign/core/theme'
+import { neutralTheme } from '@astryxdesign/theme-neutral/built'
+import { localStorageColorSchemeManager, mantineHtmlProps, useComputedColorScheme } from '@mantine/core'
 import { colors } from '@rangefoundry/brand'
 import albertSans from '@rangefoundry/brand/fonts/albert-sans-latin-wght-normal.woff2?url'
 import { UiProvider } from '@rangefoundry/ui'
@@ -67,6 +69,19 @@ export const Route = createRootRoute({
   errorComponent: AppError,
 })
 
+/** Bridges Mantine's computed color scheme into Astryx's Theme provider and html[data-theme]. */
+function AstryxBridge({ children }: { children: ReactNode }) {
+  const scheme = useComputedColorScheme('light', { getInitialValueInEffect: true })
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', scheme)
+  }, [scheme])
+  return (
+    <AstryxTheme theme={neutralTheme} mode={scheme}>
+      {children}
+    </AstryxTheme>
+  )
+}
+
 // the providers sit in the shell, so the error page that replaces Root still has them
 function Document({ children }: { children: ReactNode }) {
   // the stored language applies after mounting: the prerender and hydration are English
@@ -87,13 +102,15 @@ function Document({ children }: { children: ReactNode }) {
           defaultColorScheme="auto"
           colorSchemeManager={colorSchemeManager}
         >
-          <LucideProvider {...iconDefaults}>
-            <UnitsProvider>
-              {/* first: its Escape listener is added before the page's dialogs add theirs */}
-              <ConfirmHost />
-              <SettingsDialogProvider>{children}</SettingsDialogProvider>
-            </UnitsProvider>
-          </LucideProvider>
+          <AstryxBridge>
+            <LucideProvider {...iconDefaults}>
+              <UnitsProvider>
+                {/* first: its Escape listener is added before the page's dialogs add theirs */}
+                <ConfirmHost />
+                <SettingsDialogProvider>{children}</SettingsDialogProvider>
+              </UnitsProvider>
+            </LucideProvider>
+          </AstryxBridge>
         </UiProvider>
         <Scripts />
       </body>

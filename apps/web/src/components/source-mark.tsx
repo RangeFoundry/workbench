@@ -1,5 +1,7 @@
+import { Badge } from '@astryxdesign/core/Badge'
+import { Link as AstryxLink } from '@astryxdesign/core/Link'
+import { Tooltip } from '@astryxdesign/core/Tooltip'
 import { useLingui } from '@lingui/react'
-import { Anchor, Badge, type BadgeProps, Tooltip } from '@mantine/core'
 import { Database, Library, User } from 'lucide-react'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { type ListedSet, setOfRecord, useDataSets } from '../lib/data-sets.ts'
@@ -21,7 +23,7 @@ function setName(i18n: ReturnType<typeof useLingui>['i18n'], set: ListedSet) {
     : set.title
 }
 
-/** A record's source as one mark: an icon and the short name (RF, Mine, a set's label), the full name as text for screen readers and on hover; never color alone. */
+/** A record's source as one Astryx badge: icon and short name, full name for screen readers and on hover. */
 export function SourceMark({
   origin,
   sets,
@@ -30,7 +32,7 @@ export function SourceMark({
 }: {
   origin: Origin
   sets: readonly ListedSet[]
-  ml?: BadgeProps['ml']
+  ml?: string | number | undefined
   /** A set's bullet checked against a real bullet (`checkedBullet`). */
   checked?: boolean | undefined
 }) {
@@ -48,30 +50,34 @@ export function SourceMark({
       })
     : name
   const Icon = origin === 'rangefoundry' ? Library : origin === 'user' ? User : Database
+  const variant = origin === 'rangefoundry' ? 'neutral' : origin === 'user' ? 'blue' : 'info'
+  const marginInlineStart = typeof ml === 'number' ? `${ml}px` : ml === 'xs' ? 'var(--space-xs)' : ml
   return (
-    <Tooltip label={full}>
-      <Badge
-        component="span"
-        variant={origin === 'rangefoundry' ? 'outline' : origin === 'user' ? 'filled' : 'light'}
-        {...(origin === 'rangefoundry' && { color: 'gray' })}
-        size="sm"
-        tt="none"
-        {...(ml !== undefined && { ml })}
+    <Tooltip content={full}>
+      <span
         className="source-badge"
         data-origin={own ? origin : 'set'}
-        leftSection={<Icon size={12} aria-hidden="true" />}
+        style={marginInlineStart !== undefined ? { marginInlineStart } : undefined}
       >
-        <span aria-hidden="true">
-          {checked
-            ? i18n._({
-                id: 'sourceMark.checked',
-                message: '{label}, checked',
-                values: { label: short },
-              })
-            : short}
-        </span>
-        <span className="visually-hidden">{full}</span>
-      </Badge>
+        <Badge
+          variant={variant}
+          icon={<Icon size={12} aria-hidden="true" />}
+          label={
+            <>
+              <span aria-hidden="true">
+                {checked
+                  ? i18n._({
+                      id: 'sourceMark.checked',
+                      message: '{label}, checked',
+                      values: { label: short },
+                    })
+                  : short}
+              </span>
+              <span className="visually-hidden">{full}</span>
+            </>
+          }
+        />
+      </span>
     </Tooltip>
   )
 }
@@ -100,13 +106,13 @@ export function SetCredit({ set }: { set: ListedSet }) {
         values: { title: set.title },
       })}{' '}
       {set.license && (
-        <Anchor href={licenseUrl(set.license)} target="_blank" rel="noreferrer" underline="always">
+        <AstryxLink href={licenseUrl(set.license)} target="_blank" rel="noreferrer" hasUnderline>
           {i18n._({
             id: 'sourceMark.license',
             message: 'License {license}',
             values: { license: set.license },
           })}
-        </Anchor>
+        </AstryxLink>
       )}
     </p>
   )

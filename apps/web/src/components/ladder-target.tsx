@@ -1,5 +1,5 @@
+import { Button } from '@astryxdesign/core/Button'
 import { useLingui } from '@lingui/react'
-import { Button } from '@mantine/core'
 import { radPerMoa } from '@rangefoundry/ballistics'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -95,9 +95,13 @@ export function LadderTarget({
             hiddenError
           />
         ))}
-        <Button variant="default" disabled={marks.length === 0} onClick={() => printAlone('ladder-target')}>
-          {t('Print ladder target')}
-        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          isDisabled={marks.length === 0}
+          label={t('Print ladder target')}
+          onClick={() => printAlone('ladder-target')}
+        />
       </div>
       <MessageSlot label={t('Ladder target messages')} messages={messages} />
       {body &&

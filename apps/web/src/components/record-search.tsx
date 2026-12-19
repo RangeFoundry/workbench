@@ -1,15 +1,9 @@
-import {
-  ActionIcon,
-  CloseButton,
-  Combobox,
-  Group,
-  Loader,
-  TextInput,
-  type TextInputProps,
-  useCombobox,
-} from '@mantine/core'
-import { Search, TextSearch } from 'lucide-react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { Button } from '@astryxdesign/core/Button'
+import { InputGroup } from '@astryxdesign/core/InputGroup'
+import { Spinner } from '@astryxdesign/core/Spinner'
+import { TextInput } from '@astryxdesign/core/TextInput'
+import { Search, TextSearch, X } from 'lucide-react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import type { Translator } from '../i18n/translate.ts'
 import { apiFetch } from '../lib/api-fetch.ts'
@@ -48,18 +42,14 @@ async function matches<T>(
   signal: AbortSignal,
   limit: number,
 ): Promise<State<T>> {
-  // the props give `kind` whenever they give no `find`
   const body = await (find?.(text, limit) ?? searchRecords<T>(kind as ApiKind, text, limit, params, signal))
   if (text.length < 2 && body.items.length === 0) return { status: 'idle' }
   return { status: 'ok', items: body.items, total: body.total }
 }
 
-/** The matches the field lists. */
 const shownMatches = 20
-/** The matches read for an `arrange`, which may leave some out. */
 const arrangedPage = 100
 
-/** The total less the ones `arrange` left out. shortcut: a match left out beyond the page read still counts in the total; a list query parameter would make it exact. */
 function arranged<T>(state: State<T>, arrange: ((items: T[]) => T[]) | undefined): State<T> {
   if (state.status !== 'ok' || !arrange) return state
   const kept = arrange(state.items)
@@ -67,7 +57,6 @@ function arranged<T>(state: State<T>, arrange: ((items: T[]) => T[]) | undefined
   return { ...state, items: kept.slice(0, shownMatches), total }
 }
 
-/** The status line under the field: what the search is doing or found. */
 function statusLine<T>(state: State<T>, typed: boolean, noneText: string, unreachableText: string, t: Translator['t']) {
   if (state.status === 'loading') return t('Searching')
   if (state.status === 'error') return unreachableText
@@ -78,51 +67,137 @@ function statusLine<T>(state: State<T>, typed: boolean, noneText: string, unreac
     : t('{total} found', { total: state.total })
 }
 
-/** Clear while a record is chosen, else browse, else the loader, else the chevron: one button at a time keeps the middle of a narrow field free for a click. */
-function endSection({
-  loading,
-  browse,
-  clear,
-  chevron,
-  size,
-  onBrowse,
-}: {
-  loading: boolean
-  browse: { label: string } | undefined
-  clear: { label: string; onClear: () => void } | undefined
-  chevron: boolean
-  size: TextInputProps['size']
-  onBrowse: () => void
-}): ReactNode {
-  if (browse)
-    return (
-      <Group gap={4} wrap="nowrap">
-        {loading && <Loader size="xs" />}
-        {clear ? (
-          // a 24 px target (WCAG 2.5.8)
-          <CloseButton size={24} aria-label={clear.label} onClick={clear.onClear} />
-        ) : (
-          <ActionIcon
-            variant="subtle"
-            size={size === 'xs' ? 'input-xs' : 'input-sm'}
-            aria-label={browse.label}
-            onClick={onBrowse}
-          >
-            <TextSearch size={16} aria-hidden="true" />
-          </ActionIcon>
-        )}
-      </Group>
-    )
-  if (loading) return <Loader size="xs" />
-  return chevron ? <Combobox.Chevron /> : undefined
-}
-
-/** Text typed into the prerendered search `name` before hydration becomes its query. */
 function useTypedQuery(name: string | undefined, setQ: (q: string) => void) {
   useTypedBeforeHydration(name === undefined ? {} : { [name]: setQ })
 }
 
-/** Searches the API list of `kind` (`apiFetch`) 300 ms after the last keystroke, the previous request aborted; `find` gives the matches instead, without the pause; Enter with no match highlighted chooses the only one. */
+/** Builds the trailing clear or browse Astryx button for RecordSearch. */
+function SearchEndButton({
+  picked,
+  clear,
+  browse,
+  onBrowse,
+}: {
+  picked: boolean | undefined
+  clear: { label: string; onClear: () => void } | undefined
+  browse: { label: string; onOpen: (typed: string) => void } | undefined
+  onBrowse: () => void
+}) {
+  if (picked && clear)
+    return (
+      <Button
+        variant="ghost"
+        size="sm"
+        isIconOnly
+        label={clear.label}
+        tooltip={clear.label}
+        icon={<X size={14} aria-hidden="true" />}
+        onClick={clear.onClear}
+      />
+    )
+  if (!browse) return null
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      isIconOnly
+      label={browse.label}
+      tooltip={browse.label}
+      icon={<TextSearch size={15} aria-hidden="true" />}
+      onClick={onBrowse}
+    />
+  )
+}
+
+/** Handles listbox navigation and selection keys for RecordSearch. */
+function handleSearchKey(
+  e: React.KeyboardEvent<HTMLInputElement>,
+  state: {
+    q: string
+    open: boolean
+    activeIndex: number
+    options: { id: string; disabled: boolean }[]
+    setQ: (q: string) => void
+    setOpen: (open: boolean) => void
+    setActiveIndex: React.Dispatch<React.SetStateAction<number>>
+    submit: (id: string) => void
+  },
+) {
+  const { q, open, activeIndex, options, setQ, setOpen, setActiveIndex, submit } = state
+  if (e.key === 'ArrowDown' && options.length > 0) {
+    e.preventDefault()
+    setOpen(true)
+    setActiveIndex((idx) => (idx + 1) % options.length)
+    return
+  }
+  if (e.key === 'ArrowUp' && options.length > 0) {
+    e.preventDefault()
+    setOpen(true)
+    setActiveIndex((idx) => (idx <= 0 ? options.length - 1 : idx - 1))
+    return
+  }
+  if (e.key === 'Escape' && (q !== '' || open)) {
+    e.stopPropagation()
+    setQ('')
+    setOpen(false)
+    setActiveIndex(-1)
+    return
+  }
+  if (e.key !== 'Enter' || e.ctrlKey || e.metaKey) return
+  e.preventDefault()
+  const target = activeIndex >= 0 ? options[activeIndex] : options.length === 1 ? options[0] : undefined
+  if (target && !target.disabled) submit(target.id)
+}
+
+/** Accessible listbox of matched search records styled with Astryx tokens. */
+function SearchListbox({
+  listId,
+  label,
+  options,
+  activeIndex,
+  onSelect,
+}: {
+  listId: string
+  label: string
+  options: { id: string; label: string; detail: string | undefined; disabled: boolean }[]
+  activeIndex: number
+  onSelect: (id: string) => void
+}) {
+  return (
+    <div id={listId} role="listbox" aria-label={label} className="record-search-list astryx-search-listbox">
+      {options.map((opt, idx) => (
+        <button
+          key={opt.id}
+          type="button"
+          role="option"
+          aria-selected={idx === activeIndex}
+          aria-disabled={opt.disabled || undefined}
+          data-active={idx === activeIndex || undefined}
+          className="astryx-search-option"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => !opt.disabled && onSelect(opt.id)}
+        >
+          <span>{opt.label}</span>
+          {opt.detail && (
+            <span className="match-detail astryx-search-option-detail">
+              <span className="visually-hidden">, </span>
+              {opt.detail}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Leading spinner or search glyph for RecordSearch input. */
+function searchStartIcon(loading: boolean, chosen: string | undefined, chevron: boolean, label: string) {
+  if (loading) return <Spinner size="sm" label={label} />
+  if (chosen !== undefined && !chevron) return <Search size={14} aria-hidden="true" />
+  return
+}
+
+/** Searches records via Astryx TextInput, InputGroup, Button and Spinner with accessible keyboard listbox. */
 export function RecordSearch<T extends { id: string }>({
   kind,
   label,
@@ -137,7 +212,6 @@ export function RecordSearch<T extends { id: string }>({
   picked,
   extra = [],
   onExtra,
-  size,
   chevron = false,
   browse,
   clear,
@@ -148,58 +222,39 @@ export function RecordSearch<T extends { id: string }>({
 }: {
   label: string
   describe: (item: T) => string
-  /** A match's second line under its name, as a bullet's mass, diameter and source. */
   detail?: ((item: T) => string | undefined) | undefined
   onSelect: (item: T) => void
   noneText: string
-  /** The next steps under `noneText` when nothing matches, as browsing all records. */
   none?: ReactNode
   unreachableText: string
-  /** Extra query parameters, for example `&cartridge=308-win`. */
   params?: string
-  /** The chosen record, or the picker's prompt in the empty field of a compact picker whose label is left to screen readers. */
   chosen?: string | undefined
-  /** `chosen` names a record, not the prompt: drawn in the text color. */
   picked?: boolean
-  /** Local options listed first, matched by the typed text, such as the browser's bullet designs. */
   extra?: { id: string; label: string }[]
   onExtra?: (id: string) => void
-  /** The field's size of the scale (`controlSize` in `theme.ts`); the theme's default without it. */
-  size?: TextInputProps['size']
-  /** Drawn as a select: a chevron at the end, no search icon. */
+  size?: string | undefined
   chevron?: boolean
-  /** A button at the end of the field that opens a browsing dialog with the typed text. */
   browse?: { label: string; onOpen: (typed: string) => void }
-  /** A button that clears the choice, shown while `picked` in place of `browse`. */
   clear?: { label: string; onClear: () => void } | undefined
-  /** Orders and filters the matches, as "Complete records only" (`complete-records.ts`). */
   arrange?: ((items: T[]) => T[]) | undefined
-  /** A match listed but not choosable, its reason in `describe`. */
   unavailable?: ((item: T) => boolean) | undefined
-  /** The input's name, unique on the page: text typed into the prerendered field before hydration becomes the search. */
   name?: string | undefined
-} & (
-  | { kind: ApiKind; find?: Find<T> }
-  /** The matches of the typed text in place of the API search. */
-  | { kind?: undefined; find: Find<T> }
-)) {
+} & ({ kind: ApiKind; find?: Find<T> } | { kind?: undefined; find: Find<T> })) {
   const { t } = useTranslation()
+  const listId = useId()
   const [q, setQ] = useState('')
-  // a query typed before hydration has no change event to open the list, so its matches open it
+  const [open, setOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
   const typedEarly = useRef(false)
   useTypedQuery(name, (text) => {
     typedEarly.current = text.trim().length >= 2
     setQ(text)
   })
   const [state, setState] = useState<State<T>>({ status: 'idle' })
-  const combobox = useCombobox({ onDropdownClose: () => combobox.resetSelectedOption() })
-
   const shownParams = useRef(params)
-  // the page read depends on whether matches are arranged, not on the function, new each render
   const arranging = arrange !== undefined
 
   useEffect(() => {
-    // matches of other params (for example another diameter) must not stay choosable
     if (shownParams.current !== params) {
       shownParams.current = params
       setState({ status: 'idle' })
@@ -209,12 +264,10 @@ export function RecordSearch<T extends { id: string }>({
       setState({ status: 'idle' })
       return
     }
-    // an `arrange` that leaves matches out reads a longer page, of which 20 are shown
     const limit = arranging ? arrangedPage : shownMatches
     const controller = new AbortController()
     const timer = setTimeout(
       async () => {
-        // a first key lists what `find` has for it; with nothing, the field stays quiet
         if (text.length >= 2) setState({ status: 'loading' })
         try {
           const next = await matches<T>(kind, text, params, find, controller.signal, limit)
@@ -234,124 +287,114 @@ export function RecordSearch<T extends { id: string }>({
   useEffect(() => {
     if (!typedEarly.current || state.status !== 'ok') return
     typedEarly.current = false
-    combobox.openDropdown()
-  }, [state, combobox])
+    setOpen(true)
+  }, [state])
 
   const found = arranged(state, arrange)
   const items = found.status === 'ok' ? found.items : []
   const typed = q.trim().toLowerCase()
   const local = extra.filter((e) => e.label.toLowerCase().includes(typed))
   const message = statusLine(found, q.trim() !== '', noneText, unreachableText, t)
+  const options = [
+    ...local.map((e) => ({ id: `extra:${e.id}`, label: e.label, detail: undefined, disabled: false })),
+    ...items.map((item) => ({
+      id: item.id,
+      label: describe(item),
+      detail: detail?.(item),
+      disabled: unavailable?.(item) ?? false,
+    })),
+  ]
 
   const submit = (id: string) => {
     if (id.startsWith('extra:')) onExtra?.(id.slice('extra:'.length))
     const item = items.find((i) => i.id === id)
     if (item && !unavailable?.(item)) onSelect(item)
     setQ('')
-    combobox.closeDropdown()
+    setOpen(false)
+    setActiveIndex(-1)
   }
-  const shown = [...local.map((e) => `extra:${e.id}`), ...items.map((i) => i.id)]
+
+  const showList = open && options.length > 0
+  const loading = state.status === 'loading'
+
+  const startIcon = searchStartIcon(loading, chosen, chevron, t('Searching'))
+
+  const input = (
+    <TextInput
+      size="sm"
+      label={label}
+      isLabelHidden={chosen !== undefined}
+      {...(chosen !== undefined && { placeholder: chosen })}
+      {...(startIcon !== undefined && { startIcon })}
+      {...(name !== undefined && { htmlName: name })}
+      autoComplete="off"
+      value={q}
+      role="combobox"
+      aria-expanded={showList}
+      aria-controls={showList ? listId : undefined}
+      aria-autocomplete="list"
+      onChange={(next) => {
+        setQ(next)
+        setOpen(true)
+        setActiveIndex(-1)
+      }}
+      onClick={() => setOpen(true)}
+      onKeyDown={(e) => handleSearchKey(e, { q, open, activeIndex, options, setQ, setOpen, setActiveIndex, submit })}
+    />
+  )
+
+  const endButton = (
+    <SearchEndButton
+      picked={picked}
+      clear={clear}
+      browse={browse}
+      onBrowse={() => {
+        browse?.onOpen(q)
+        setQ('')
+        setOpen(false)
+      }}
+    />
+  )
+  const hasEnd = Boolean((picked && clear) || browse)
 
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the field's own buttons and links keep its focus on a click
     <div
-      className="search"
+      className="search astryx-search-wrap"
       data-picked={picked || undefined}
-      // leaving the search puts the chosen record's name back; its own buttons and links keep the typed text
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setQ('')
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          setQ('')
+          setOpen(false)
+          setActiveIndex(-1)
+        }
       }}
-      // Safari and Firefox on macOS do not focus a pressed button: the field keeps the focus, so the text stays for the click
       onMouseDown={(e) => {
         if (e.target instanceof Element && e.target.closest('button, a')) e.preventDefault()
       }}
     >
-      <Combobox store={combobox} onOptionSubmit={submit}>
-        <Combobox.Target withExpandedAttribute>
-          <TextInput
-            {...(size !== undefined && { size })}
-            label={label}
-            {...(chosen !== undefined && {
-              labelProps: { className: 'visually-hidden' },
-              placeholder: chosen,
-            })}
-            {...(chosen !== undefined && !chevron && { leftSection: <Search size={16} aria-hidden="true" /> })}
-            {...(name !== undefined && { name })}
-            autoComplete="off"
-            value={q}
-            rightSection={endSection({
-              loading: state.status === 'loading',
-              browse,
-              clear: picked ? clear : undefined,
-              chevron,
-              size,
-              onBrowse: () => {
-                // the typed text moves into the dialog
-                browse?.onOpen(q)
-                setQ('')
-              },
-            })}
-            rightSectionPointerEvents={browse ? 'all' : 'none'}
-            onChange={(e) => {
-              setQ(e.currentTarget.value)
-              combobox.openDropdown()
-            }}
-            onClick={() => combobox.openDropdown()}
-            onBlur={() => combobox.closeDropdown()}
-            // Enter chooses the highlighted match, else the only one, and must not submit the form; Ctrl+Enter (Cmd+Enter) stays free for the calculator's run shortcut; Escape drops the typed text, not an enclosing dialog
-            onKeyDown={(e) => {
-              if (e.key === 'Escape' && q !== '') {
-                e.stopPropagation()
-                setQ('')
-                combobox.closeDropdown()
-              }
-              if (e.key !== 'Enter' || e.ctrlKey || e.metaKey) return
-              e.preventDefault()
-              const [only] = shown
-              if (only !== undefined && shown.length === 1 && combobox.getSelectedOptionIndex() === -1) submit(only)
-            }}
-          />
-        </Combobox.Target>
-        {/* a border and a shadow: the list stands apart from the page under it (designers.css) */}
-        <Combobox.Dropdown className="record-search-list" hidden={items.length === 0 && local.length === 0}>
-          <Combobox.Options aria-label={t('Matches')} mah={280} style={{ overflowY: 'auto' }}>
-            {local.map((e) => (
-              <Combobox.Option value={`extra:${e.id}`} key={`extra:${e.id}`}>
-                {e.label}
-              </Combobox.Option>
-            ))}
-            {items.map((item) => (
-              <Combobox.Option value={item.id} key={item.id} disabled={unavailable?.(item) ?? false}>
-                {describe(item)}
-                <MatchDetail text={detail?.(item)} />
-              </Combobox.Option>
-            ))}
-          </Combobox.Options>
-        </Combobox.Dropdown>
-      </Combobox>
-      {/* the list covers the line: its text stays in the live region */}
-      <p
-        role="status"
-        className="search-status"
-        data-covered={
-          (state.status === 'ok' && combobox.dropdownOpened && items.length + local.length > 0) || undefined
-        }
-      >
+      {hasEnd ? (
+        <InputGroup label={label} isLabelHidden size="sm">
+          {input}
+          {endButton}
+        </InputGroup>
+      ) : (
+        input
+      )}
+      {showList && (
+        <SearchListbox
+          listId={listId}
+          label={t('Matches')}
+          options={options}
+          activeIndex={activeIndex}
+          onSelect={submit}
+        />
+      )}
+      <p role="status" className="search-status" data-covered={(state.status === 'ok' && showList) || undefined}>
         {message}
       </p>
       {message === noneText && none}
     </div>
-  )
-}
-
-/** A match's second line; the comma keeps the two lines apart for screen readers. */
-function MatchDetail({ text }: { text: string | undefined }) {
-  if (!text) return null
-  return (
-    <span className="match-detail">
-      <span className="visually-hidden">, </span>
-      {text}
-    </span>
   )
 }
 

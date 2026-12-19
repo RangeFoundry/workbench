@@ -1,6 +1,10 @@
+import { Button } from '@astryxdesign/core/Button'
+import { Card } from '@astryxdesign/core/Card'
+import { Link as AstryxLink } from '@astryxdesign/core/Link'
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
+import { Switch } from '@astryxdesign/core/Switch'
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { Anchor, Button, Paper, SegmentedControl, Switch } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { type Bullet, toSi } from '@rangefoundry/schema'
 import { ChevronDown } from 'lucide-react'
@@ -42,7 +46,6 @@ import { resetsToDefault } from '../lib/record-changes.ts'
 import { constructionRows, structureText } from '../lib/record-fields.ts'
 import { type SpecKey, typedCaseLength } from '../lib/record-specs.ts'
 import { shortcutAriaKeys, shortcutLabel } from '../lib/shortcuts.ts'
-import { controlSize } from '../lib/theme.ts'
 import { travelCause } from '../lib/travel-cause.ts'
 import { fixedFieldText, inchText, lengthText, type UnitSystem } from '../lib/units.ts'
 import { catalogueRef, userRef } from '../lib/variants.ts'
@@ -200,34 +203,25 @@ export function StartCard({ onAct, onOpen }: { onAct?: () => void; onOpen: () =>
   const { chooseCartridge: onCartridge, setByHand } = useLoad()
   const { t } = useTranslation()
   return (
-    <Paper
-      component="section"
-      withBorder
-      className="start-card"
-      aria-labelledby="start-title"
-      onClickCapture={onAct}
-      onKeyDownCapture={onAct}
-    >
-      <h2 id="start-title">{t('Start a load')}</h2>
-      <p>{t('Step 1: choose the cartridge.')}</p>
-      <CartridgePicker />
-      <p className="start-label">{t('Common cartridges')}</p>
-      <div className="start-picks">
-        {quickCartridges.map((c) => (
-          <Button key={c.id} variant="default" size={controlSize.row.button} onClick={() => onCartridge(c)}>
-            {c.name}
-          </Button>
-        ))}
-      </div>
-      <div className="start-actions">
-        <Button variant="subtle" onClick={() => setByHand(true)}>
-          {t('Enter values by hand')}
-        </Button>
-        <Button variant="subtle" className="start-open" aria-haspopup="dialog" onClick={onOpen}>
-          {t('Open a saved load')}
-        </Button>
-      </div>
-    </Paper>
+    <section className="start-card" aria-labelledby="start-title" onClickCapture={onAct} onKeyDownCapture={onAct}>
+      <Card padding={4}>
+        <h2 id="start-title">{t('Start a load')}</h2>
+        <p>{t('Step 1: choose the cartridge.')}</p>
+        <CartridgePicker />
+        <p className="start-label">{t('Common cartridges')}</p>
+        <div className="start-picks">
+          {quickCartridges.map((c) => (
+            <Button key={c.id} variant="secondary" size="sm" label={c.name} onClick={() => onCartridge(c)} />
+          ))}
+        </div>
+        <div className="start-actions">
+          <Button variant="ghost" size="sm" label={t('Enter values by hand')} onClick={() => setByHand(true)} />
+          <span className="start-open">
+            <Button variant="ghost" size="sm" label={t('Open a saved load')} onClick={onOpen} />
+          </span>
+        </div>
+      </Card>
+    </section>
   )
 }
 
@@ -346,14 +340,22 @@ function DefaultsLine() {
               </span>
             ))}
             {(all || more > 0) && (
-              <Button size="compact-xs" variant="subtle" aria-expanded={all} onClick={() => setAll(!all)}>
-                {all ? t('Fewer') : t('{count} more', { count: more })}
-              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                label={all ? t('Fewer') : t('{count} more', { count: more })}
+                aria-expanded={all}
+                onClick={() => setAll(!all)}
+              />
             )}
             {/* no tab stop: the first name does the same, and the keyboard order follows the lines */}
-            <Button size="compact-xs" variant="default" tabIndex={-1} onClick={() => focusField(first.key)}>
-              {t('Change')}
-            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              label={t('Change')}
+              tabIndex={-1}
+              onClick={() => focusField(first.key)}
+            />
           </>
         ) : (
           t('No defaults in use')
@@ -433,12 +435,14 @@ export function InputCards() {
   }
   return (
     <form ref={inputs} noValidate onSubmit={(e) => e.preventDefault()} aria-label={t('Load')}>
-      <Paper withBorder className="load-defaults panel-fields">
-        <DefaultsLine />
-        <p className="load-reset wide">
-          <ResetButton />
-        </p>
-      </Paper>
+      <Card padding={2} variant="muted">
+        <div className="load-defaults panel-fields">
+          <DefaultsLine />
+          <p className="load-reset wide">
+            <ResetButton />
+          </p>
+        </div>
+      </Card>
       {/* fixed cards: icon and title in the heading, then the card's record picker */}
       <div className="panels">
         {/* keyed by card, so a new order moves the cards and keeps their state and focus */}
@@ -448,25 +452,25 @@ export function InputCards() {
           ) : p === 'charge' ? (
             <ChargeBlock key={p} next={nextPanel === 'charge'} />
           ) : (
-            <Paper
+            <section
               key={p}
-              component="section"
-              withBorder
-              className="panel"
+              className="panel astryx-panel-card"
               data-panel={p}
               aria-labelledby={`panel-${p}`}
               data-next={p === nextPanel || undefined}
             >
-              <div className="panel-head" data-chosen={chosen[p] || undefined}>
-                <PanelIcon panel={p} />
-                <h2 id={`panel-${p}`} className="panel-title">
-                  <TitleLink panel={p} />
-                </h2>
-                {(p === 'bullet' || p === 'powder') && <ChosenSource list={`${p}s`} />}
-                {pickers[p]}
-              </div>
-              <CardBody panel={p} />
-            </Paper>
+              <Card padding={0} variant="muted">
+                <div className="panel-head" data-chosen={chosen[p] || undefined}>
+                  <PanelIcon panel={p} />
+                  <h2 id={`panel-${p}`} className="panel-title">
+                    <TitleLink panel={p} />
+                  </h2>
+                  {(p === 'bullet' || p === 'powder') && <ChosenSource list={`${p}s`} />}
+                  {pickers[p]}
+                </div>
+                <CardBody panel={p} />
+              </Card>
+            </section>
           ),
         )}
         {!inspector && <div ref={setFigureCard} className="figure-host" />}
@@ -498,22 +502,22 @@ function OwnBlock({
   children: ReactNode
 }) {
   return (
-    <Paper
-      component="section"
-      withBorder
-      className="panel"
+    <section
+      className="panel astryx-panel-card"
       data-block={id}
       aria-labelledby={`block-${id}`}
       data-next={next || undefined}
     >
-      <div className="panel-head">
-        <h2 id={`block-${id}`} className="panel-title">
-          {title}
-        </h2>
-        {action}
-      </div>
-      <div className="panel-fields">{children}</div>
-    </Paper>
+      <Card padding={0} variant="muted">
+        <div className="panel-head">
+          <h2 id={`block-${id}`} className="panel-title">
+            {title}
+          </h2>
+          {action}
+        </div>
+        <div className="panel-fields">{children}</div>
+      </Card>
+    </section>
   )
 }
 
@@ -584,19 +588,19 @@ function MoreSection({ panel, children }: { panel: InputPanel; children: ReactNo
     <>
       <div className="more-row wide">
         {!listed && (
-          <Button
-            className="more-toggle"
-            size={controlSize.row.button}
-            variant="subtle"
-            justify="space-between"
-            rightSection={<ChevronDown size={12} aria-hidden="true" />}
-            aria-label={`${label}, ${t(panelTitles[panel])}`}
-            aria-expanded={open}
-            aria-controls={id}
-            onClick={() => setMoreOpen(panel, !open)}
-          >
-            {label}
-          </Button>
+          <span className="more-toggle">
+            <Button
+              size="sm"
+              variant="ghost"
+              endContent={<ChevronDown size={12} aria-hidden="true" />}
+              label={`${label}, ${t(panelTitles[panel])}`}
+              aria-expanded={open}
+              aria-controls={id}
+              onClick={() => setMoreOpen(panel, !open)}
+            >
+              {label}
+            </Button>
+          </span>
         )}
         <ResetButton panel={panel} />
       </div>
@@ -975,12 +979,14 @@ function BulletValueFields({ more }: { more?: boolean }) {
           name={`bulletBc${model}`}
           beside={
             <SegmentedControl
-              size={controlSize.row.toggle}
-              aria-label={t('Drag model')}
-              data={['G7', 'G1']}
+              size="sm"
+              label={t('Drag model')}
               value={model}
               onChange={(v) => setModel(v as DragModel)}
-            />
+            >
+              <SegmentedControlItem value="G7" label="G7" />
+              <SegmentedControlItem value="G1" label="G1" />
+            </SegmentedControl>
           }
         />
       )}
@@ -1011,13 +1017,13 @@ function BurnlessNote() {
   return (
     <p className="note wide">
       {t('{name} has no burn values, so it cannot run.', { name: burnless })}{' '}
-      <Anchor component={Link} href="/powders/burn-rates" size="sm">
+      <AstryxLink as={Link} href="/powders/burn-rates">
         {t('Choose a similar powder on the burn-rate chart')}
-      </Anchor>
+      </AstryxLink>
       {' · '}
-      <Anchor component={Link} href="/powders/tune" size="sm">
+      <AstryxLink as={Link} href="/powders/tune">
         {t('Fit the values from your chronograph strings')}
-      </Anchor>
+      </AstryxLink>
     </p>
   )
 }
@@ -1031,9 +1037,7 @@ function NewerFitNote() {
   return (
     <p className="note wide">
       {t('A newer fit of this powder exists.')}{' '}
-      <Button size={controlSize.row.button} variant="default" onClick={() => pickPowderDesign(newer.id)}>
-        {t('Use the refit')}
-      </Button>
+      <Button size="sm" variant="secondary" label={t('Use the refit')} onClick={() => pickPowderDesign(newer.id)} />
     </p>
   )
 }
@@ -1226,18 +1230,17 @@ function ResetButton({ panel }: { panel?: InputPanel }) {
   }
   const label = panel ? t('Reset ({count})', { count }) : t('Reset all changes ({count})', { count })
   return (
-    <Button
-      className={panel ? 'card-reset' : undefined}
-      // the page's Reset all at the row height, past the 24 px target size (WCAG 2.5.8)
-      size={panel ? 'compact-xs' : controlSize.row.button}
-      variant="default"
-      disabled={count === 0}
-      // a card's reset names its card, as its More does
-      aria-label={panel ? `${label}, ${t(panelTitles[panel])}` : undefined}
-      onClick={panel ? resetCard : resetAll}
-    >
-      {label}
-    </Button>
+    <span className={panel ? 'card-reset' : undefined}>
+      <Button
+        size="sm"
+        variant="secondary"
+        isDisabled={count === 0}
+        label={panel ? `${label}, ${t(panelTitles[panel])}` : label}
+        onClick={panel ? resetCard : resetAll}
+      >
+        {label}
+      </Button>
+    </span>
   )
 }
 
@@ -1260,9 +1263,9 @@ function MoreRows({ panel }: { panel: 'cartridge' | 'bullet' }) {
         )}
         {capacityGuide && (
           <p className="note">
-            <Anchor href={capacityGuide} target="_blank" rel="noopener" size="sm">
+            <AstryxLink href={capacityGuide} target="_blank" rel="noopener">
               {t('How to measure case capacity')}
-            </Anchor>
+            </AstryxLink>
           </p>
         )}
       </>
@@ -1272,12 +1275,14 @@ function MoreRows({ panel }: { panel: 'cartridge' | 'bullet' }) {
       <BulletValueFields more />
       <BaseFormFields />
       {recordRow(t('Construction'), constructionCell(bullet?.construction, i18n))}
-      <Switch
-        className="wide"
-        label={t('Bullets of all diameters')}
-        checked={allDiameters}
-        onChange={(e) => setAllDiameters(e.currentTarget.checked)}
-      />
+      <div className="wide">
+        <Switch
+          size="sm"
+          label={t('Bullets of all diameters')}
+          value={allDiameters}
+          onChange={(checked) => setAllDiameters(checked)}
+        />
+      </div>
     </>
   )
 }
@@ -1465,12 +1470,12 @@ function RunButton() {
   const { t } = useTranslation()
   return (
     <Button
-      onClick={() => run()}
-      loading={pending}
-      loaderProps={{ type: 'dots' }}
+      variant="primary"
+      size="sm"
+      label={t('Run simulation')}
+      isLoading={pending}
       aria-keyshortcuts={shortcutAriaKeys('run')}
-    >
-      {t('Run simulation')}
-    </Button>
+      onClick={() => run()}
+    />
   )
 }

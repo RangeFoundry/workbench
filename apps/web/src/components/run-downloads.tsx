@@ -1,9 +1,9 @@
-import { Button, Group } from '@mantine/core'
+import { Button } from '@astryxdesign/core/Button'
+import { HStack } from '@astryxdesign/core/HStack'
 import { Download } from 'lucide-react'
 import { useTranslation } from '../i18n/language.ts'
 import type { InteriorResponse } from '../lib/api-types.ts'
 import { download } from '../lib/download.ts'
-import { controlSize } from '../lib/theme.ts'
 import type { UnitSystem } from '../lib/units.ts'
 
 const saveCsv = (text: string, name: string) => download(new Blob([text], { type: 'text/csv;charset=utf-8' }), name)
@@ -16,7 +16,6 @@ export function RunDownloads({
   system,
 }: {
   body: InteriorResponse
-  /** The run's charge and bullet mass, kg. */
   charge: number
   mass: number
   system: UnitSystem
@@ -24,30 +23,29 @@ export function RunDownloads({
   const { t } = useTranslation()
   const icon = <Download size={16} aria-hidden="true" />
   return (
-    <Group gap="xs" className="run-downloads">
-      <Button
-        size={controlSize.row.button}
-        variant="default"
-        leftSection={icon}
-        onClick={async () => {
-          // the builders load on the first download: the page carries none of them
-          const { curvesCsv } = await import('../lib/run-csv.ts')
-          saveCsv(curvesCsv(body.result.points, mass, system, t), 'run-curves.csv')
-        }}
-      >
-        {t('Curves (CSV)')}
-      </Button>
-      <Button
-        size={controlSize.row.button}
-        variant="default"
-        leftSection={icon}
-        onClick={async () => {
-          const { resultsCsv } = await import('../lib/run-csv.ts')
-          saveCsv(resultsCsv(body, charge, system, t), 'run-results.csv')
-        }}
-      >
-        {t('Results (CSV)')}
-      </Button>
-    </Group>
+    <div className="run-downloads">
+      <HStack gap={2} wrap="wrap">
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={icon}
+          label={t('Curves (CSV)')}
+          onClick={async () => {
+            const { curvesCsv } = await import('../lib/run-csv.ts')
+            saveCsv(curvesCsv(body.result.points, mass, system, t), 'run-curves.csv')
+          }}
+        />
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={icon}
+          label={t('Results (CSV)')}
+          onClick={async () => {
+            const { resultsCsv } = await import('../lib/run-csv.ts')
+            saveCsv(resultsCsv(body, charge, system, t), 'run-results.csv')
+          }}
+        />
+      </HStack>
+    </div>
   )
 }

@@ -1,5 +1,5 @@
-import { Tooltip } from '@mantine/core'
-import { tipEvents } from '../lib/theme.ts'
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
+import { Tooltip } from '@astryxdesign/core/Tooltip'
 
 /** One choice of a `SegmentedRow`; with a `reason` it is unavailable. */
 export interface Segment<T extends string> {
@@ -8,10 +8,9 @@ export interface Segment<T extends string> {
   reason?: string | undefined
 }
 
-/** Native radios, so the arrow keys move the choice; an unavailable segment stays focusable and shows its reason on hover, focus and touch. */
+/** Astryx SegmentedControl with unavailable options disabled and explained via Astryx Tooltip. */
 export function SegmentedRow<T extends string>({
   legend,
-  name,
   value,
   segments,
   onChange,
@@ -25,35 +24,29 @@ export function SegmentedRow<T extends string>({
 }) {
   return (
     <div className="segmented-row">
-      <fieldset>
-        <legend className="visually-hidden">{legend}</legend>
+      <SegmentedControl
+        label={legend}
+        size="sm"
+        layout="fill"
+        value={value}
+        onChange={(next) => {
+          const item = segments.find((s) => s.value === next)
+          if (item && !item.reason) onChange(item.value)
+        }}
+      >
         {segments.map((s) => {
-          const choice = (
-            <label key={s.value} data-unavailable={s.reason ? '' : undefined}>
-              <input
-                type="radio"
-                name={name}
-                value={s.value}
-                checked={value === s.value}
-                aria-disabled={s.reason ? true : undefined}
-                // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global attribute of ARIA 1.3, which the rule does not know yet
-                aria-description={s.reason}
-                onChange={() => {
-                  if (!s.reason) onChange(s.value)
-                }}
-              />
-              <span>{s.label}</span>
-            </label>
+          const item = (
+            <SegmentedControlItem key={s.value} value={s.value} label={s.label} isDisabled={Boolean(s.reason)} />
           )
           return s.reason ? (
-            <Tooltip key={s.value} label={s.reason} multiline maw={280} events={tipEvents}>
-              {choice}
+            <Tooltip key={s.value} content={s.reason}>
+              <span>{item}</span>
             </Tooltip>
           ) : (
-            choice
+            item
           )
         })}
-      </fieldset>
+      </SegmentedControl>
     </div>
   )
 }

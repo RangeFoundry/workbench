@@ -43,10 +43,13 @@ describe('UnitsSwitch', () => {
 
     const output = () => box.querySelector('output')
     const click = async (value: 'metric' | 'us') => {
-      const input = box.querySelector<HTMLInputElement>(`input[value="${value}"]`)
-      if (!input) throw new Error(`missing ${value} input`)
+      const label = value === 'us' ? 'US' : 'Metric'
+      const radio = [...box.querySelectorAll<HTMLElement>('[role="radio"]')].find(
+        (el) => el.textContent?.trim() === label,
+      )
+      if (!radio) throw new Error(`missing ${value} radio`)
       await act(async () => {
-        input.click()
+        radio.click()
       })
     }
 

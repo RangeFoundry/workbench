@@ -1,5 +1,6 @@
+import { Button } from '@astryxdesign/core/Button'
+import { VStack } from '@astryxdesign/core/VStack'
 import { useLingui } from '@lingui/react'
-import { Button, Stack } from '@mantine/core'
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
@@ -8,7 +9,6 @@ import { type FieldSpec, type Fields, type FieldValue, initialFields, specText }
 import { barrelLengthByClass } from '../lib/input-defaults.ts'
 import { interiorFields } from '../lib/interior-input.ts'
 import { nth } from '../lib/nth.ts'
-import { controlSize } from '../lib/theme.ts'
 import { fixedFieldText, type UnitSystem, withUnit } from '../lib/units.ts'
 import {
   citedDefaults,
@@ -117,40 +117,42 @@ export function WorkbenchDefaultsForm() {
   }
 
   return (
-    <Stack gap="sm" maw="40rem" className="workbench-defaults">
-      {specs.map((spec, i) => {
-        const key = nth(keys, i)
-        const value = fields[spec.key]
-        return (
-          <NumberField
-            key={spec.key}
-            spec={spec}
-            help={spec.key === 'barrelLength' ? barrelHelp : undefined}
-            system={system}
-            value={value}
-            error={
-              errors[spec.key] && value
-                ? (s) => errorOf(key, value, s) ?? errorOf(key, value, errors[spec.key] ?? s)
-                : undefined
-            }
-            mark={
-              key === 'barrelLength'
-                ? undefined
-                : t('Cited default: {source}.', { source: t(citedDefaults[key].source) })
-            }
-            onChange={(v) => change(key, v)}
+    <div className="workbench-defaults" style={{ maxWidth: '40rem' }}>
+      <VStack gap={3}>
+        {specs.map((spec, i) => {
+          const key = nth(keys, i)
+          const value = fields[spec.key]
+          return (
+            <NumberField
+              key={spec.key}
+              spec={spec}
+              help={spec.key === 'barrelLength' ? barrelHelp : undefined}
+              system={system}
+              value={value}
+              error={
+                errors[spec.key] && value
+                  ? (s) => errorOf(key, value, s) ?? errorOf(key, value, errors[spec.key] ?? s)
+                  : undefined
+              }
+              mark={
+                key === 'barrelLength'
+                  ? undefined
+                  : t('Cited default: {source}.', { source: t(citedDefaults[key].source) })
+              }
+              onChange={(v) => change(key, v)}
+            />
+          )
+        })}
+        <div>
+          <Button
+            variant="secondary"
+            size="sm"
+            isDisabled={defaultsText(stored) === undefined}
+            label={t('Reset to cited defaults')}
+            onClick={reset}
           />
-        )
-      })}
-      <Button
-        variant="default"
-        size={controlSize.row.button}
-        w="fit-content"
-        disabled={defaultsText(stored) === undefined}
-        onClick={reset}
-      >
-        {t('Reset to cited defaults')}
-      </Button>
-    </Stack>
+        </div>
+      </VStack>
+    </div>
   )
 }

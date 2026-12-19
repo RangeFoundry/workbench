@@ -1,10 +1,14 @@
+import { Banner } from '@astryxdesign/core/Banner'
+import { Button } from '@astryxdesign/core/Button'
+import { EmptyState as AstryxEmptyState } from '@astryxdesign/core/EmptyState'
+import { Skeleton } from '@astryxdesign/core/Skeleton'
+import { Text } from '@astryxdesign/core/Text'
+import { VStack } from '@astryxdesign/core/VStack'
 import type { MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { Alert, Button, EmptyState, Skeleton, Stack, Text } from '@mantine/core'
 import { FunnelX, Info, OctagonExclamationPoint, TriangleExclamationPoint } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { loadEnglish } from '../i18n/lingui.ts'
-import { controlSize } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/states.json' with { type: 'json' }
 
 loadEnglish(englishMessages)
@@ -21,18 +25,18 @@ export function EmptyNote({
   description?: ReactNode
   action?: ReactNode | undefined
 }) {
+  const descText = typeof description === 'string' ? description : undefined
   return (
-    <EmptyState
-      icon={icon}
-      title={title}
-      description={description}
-      size="sm"
-      align="left"
-      my="xs"
-      styles={{ description: { maxWidth: '60ch' } }}
-    >
-      {action && <EmptyState.Actions>{action}</EmptyState.Actions>}
-    </EmptyState>
+    <div style={{ marginBlock: 'var(--space-xs)' }}>
+      <AstryxEmptyState
+        icon={icon}
+        title={typeof title === 'string' ? title : String(title)}
+        {...(descText !== undefined && { description: descText })}
+        isCompact
+      />
+      {typeof description !== 'string' && description}
+      {action}
+    </div>
   )
 }
 
@@ -110,7 +114,6 @@ export function Loading({
   what: Loadable
   rows?: number | undefined
   inline?: boolean
-  /** A lazy tab's line: announced, and keeping the tab's room. */
   tab?: boolean
 }) {
   const { i18n } = useLingui()
@@ -124,14 +127,16 @@ export function Loading({
   if (inline) return <p>{line}</p>
   return (
     <div role="status">
-      <Text size="sm" c="dimmed">
+      <Text type="supporting" color="secondary">
         {line}…
       </Text>
-      <Stack gap="xs" mt="xs" aria-hidden="true">
-        {Array.from({ length: rows }, (_, k) => (
-          <Skeleton key={k} height={28} />
-        ))}
-      </Stack>
+      <div aria-hidden="true" style={{ marginTop: 'var(--space-xs)' }}>
+        <VStack gap={2}>
+          {Array.from({ length: rows }, (_, k) => (
+            <Skeleton key={k} height={28} />
+          ))}
+        </VStack>
+      </div>
     </div>
   )
 }
@@ -146,20 +151,18 @@ export interface MessageEntry {
 }
 
 const severities = {
-  info: { word: /*i18n*/ { id: 'states.note', message: 'Note' }, color: 'blue', Icon: Info },
+  info: { word: /*i18n*/ { id: 'states.note', message: 'Note' }, Icon: Info },
   warning: {
     word: /*i18n*/ { id: 'states.warning', message: 'Warning' },
-    color: 'orange',
     Icon: TriangleExclamationPoint,
   },
   error: {
     word: /*i18n*/ { id: 'states.error', message: 'Error' },
-    color: 'red',
     Icon: OctagonExclamationPoint,
   },
 } as const
 
-/** Icon, the severity's word and the text, so color is never the only signal; an error is announced at once (`role="alert"`), a note or warning politely (`role="status"`). */
+/** Icon, the severity's word and the text inside an Astryx Banner; errors announce as alert, others as status. */
 export function Message({
   severity,
   title,
@@ -171,61 +174,56 @@ export function Message({
   severity: Severity
   title?: string | undefined
   children?: ReactNode
-  /** Retry button under the text. */
   onRetry?: (() => void) | undefined
-  /** No margin: for a slot that sets the room. */
   compact?: boolean | undefined
-  /** False where a live region around it announces it: a plain note, no live role of its own. */
   announce?: boolean | undefined
 }) {
   const { i18n } = useLingui()
-  const { word, color, Icon } = severities[severity]
+  const { word, Icon } = severities[severity]
   const label = <span className="message-label">{i18n._(word)}:</span>
+  const bannerTitle = title ? (
+    <>
+      {label} {title}
+    </>
+  ) : (
+    <>
+      {label}
+      {children ? ' ' : null}
+      {children}
+    </>
+  )
   return (
-    <Alert
+    <div
       className="message"
       data-severity={severity}
-      color={color}
-      variant="light"
       role={announce ? (severity === 'error' ? 'alert' : 'status') : 'note'}
-      title={
-        title && (
-          <>
-            {label} {title}
-          </>
-        )
-      }
-      icon={<Icon size={20} aria-hidden="true" />}
-      {...(compact ? {} : { my: 'xs' })}
+      style={compact ? undefined : { marginBlock: 'var(--space-xs)' }}
     >
-      {!title && label}
-      {!title && children && ' '}
-      {children}
-      {onRetry && (
-        <Button
-          display="block"
-          size={controlSize.row.button}
-          variant="default"
-          mt={children ? 'xs' : 0}
-          onClick={onRetry}
-        >
-          {i18n._({ id: 'states.retry', message: 'Retry' })}
-        </Button>
-      )}
-    </Alert>
+      <Banner
+        status={severity}
+        icon={<Icon size={18} aria-hidden="true" />}
+        title={bannerTitle}
+        description={title ? children : undefined}
+        collapsible={false}
+        endContent={
+          onRetry ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              label={i18n._({ id: 'states.retry', message: 'Retry' })}
+              onClick={onRetry}
+            />
+          ) : undefined
+        }
+      />
+    </div>
   )
 }
 
-/** As high as one message at least and as its messages at most, so the common case moves nothing below and no message hides in a box that scrolls; it stays mounted as a polite live region, so a new message is announced. */
+/** As high as one message at least and as its messages at most; stays mounted as a polite live region. */
 export function MessageSlot({ label, messages }: { label: string; messages: readonly MessageEntry[] }) {
   return (
-    <fieldset
-      className="message-slot"
-      aria-label={label}
-      // the polite region of every message that appears, an error included
-      aria-live="polite"
-      data-count={messages.length}
-    >
+    <fieldset className="message-slot" aria-label={label} aria-live="polite" data-count={messages.length}>
       {messages.map((m, k) => (
         // oxlint-disable-next-line react/no-array-index-key -- messages have no identity
         <Message key={k} severity={m.severity} compact announce={false}>
@@ -255,7 +253,6 @@ export function ErrorNote({
   )
 }
 
-/** The title of the error state of a kind's data: a whole sentence each. */
 const unavailableLines = {
   Bullet: /*i18n*/ {
     id: 'states.unavailable.bullet',
@@ -292,10 +289,8 @@ const unavailableLines = {
   },
 } as const
 
-/** The kinds whose data a page can fail to read: a key of `unavailableLines`. */
 export type DataKind = keyof typeof unavailableLines
 
-/** The data of a page could not be read from the API; Retry asks again. */
 export function DataError({ what, retry }: { what: DataKind; retry: () => void }) {
   const { i18n } = useLingui()
   return (
@@ -308,7 +303,6 @@ export function DataError({ what, retry }: { what: DataKind; retry: () => void }
   )
 }
 
-/** What a searched list says when nothing matches, by what it lists: a whole sentence each. */
 const noMatchLines = {
   bullets: /*i18n*/ { id: 'states.noMatch.bullets', message: 'No bullets match these filters.' },
   cartridges: /*i18n*/ {
@@ -337,12 +331,10 @@ const noMatchLines = {
   },
 } as const
 
-/** What a list says when the catalogue has none of its records and no filter is set. */
 const noneLines: Partial<Record<keyof typeof noMatchLines, MessageDescriptor>> = {
   primers: /*i18n*/ { id: 'states.none.primers', message: 'The catalogue has no primers yet.' },
 }
 
-/** `filters` names the search and the choices set; Clear filters (`onClear`) resets them, and shows only while one is set. */
 export function EmptyList({
   noun,
   filters,
@@ -361,9 +353,12 @@ export function EmptyList({
       action={
         onClear &&
         filters && (
-          <Button variant="default" size={controlSize.row.button} onClick={onClear}>
-            {i18n._({ id: 'states.clearFilters', message: 'Clear filters' })}
-          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            label={i18n._({ id: 'states.clearFilters', message: 'Clear filters' })}
+            onClick={onClear}
+          />
         )
       }
     />

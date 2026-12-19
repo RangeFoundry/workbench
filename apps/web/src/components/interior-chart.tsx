@@ -1,4 +1,7 @@
-import { Button, Group, SegmentedControl } from '@mantine/core'
+import { Button } from '@astryxdesign/core/Button'
+import { HStack } from '@astryxdesign/core/HStack'
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
+import { TableCell, TableRow } from '@astryxdesign/core/Table'
 import { useMediaQuery, useReducedMotion } from '@mantine/hooks'
 import { traceTimeShift } from '@rangefoundry/ballistics'
 import { kineticEnergy } from '@rangefoundry/statistics'
@@ -24,7 +27,6 @@ import {
 } from '../lib/interior-chart.ts'
 import { nth } from '../lib/nth.ts'
 import { energySplit, type PlaybackResult, playbackEvents, powderSplit, sampler } from '../lib/playback.ts'
-import { controlSize } from '../lib/theme.ts'
 import { type MeasuredTrace, sensorNames } from '../lib/trace-sensors.ts'
 import {
   formatQuantity,
@@ -38,7 +40,7 @@ import {
 import { AppModal } from './app-modal.tsx'
 import { ChartPlayback } from './chart-playback.tsx'
 import { chartColors, chartTooltip, EChart } from './echart.tsx'
-import { PanelTable } from './scroll-region.tsx'
+import { WorkbenchTable } from './workbench-table.tsx'
 
 type Limits = Parameters<typeof limitLines>[0]
 
@@ -50,14 +52,6 @@ const quantities = [
   { value: 'velocity', label: msg('Velocity'), name: msg('breech pressure and velocity') },
   { value: 'energy', label: msg('Energy'), name: msg('breech pressure and bullet energy') },
 ] as const
-
-/** A quantity's switch: its line key and its word. */
-const quantityLabel = ({ value, label }: (typeof quantities)[number], t: Translator['t']) => (
-  <span className="quantity-option">
-    <span className="series-key" data-q={value} aria-hidden="true" />
-    {t(label)}
-  </span>
-)
 
 /** What the chart draws, named for a sentence. */
 const quantityName = (quantity: ChartShow, t: Translator['t']) =>
@@ -380,23 +374,20 @@ export function InteriorChart({
     .join(' ')
   const animateButton = (
     <Button
-      size={controlSize.row.button}
-      px={8}
-      variant="default"
-      leftSection={<Play size={14} aria-hidden="true" />}
-      title={t('Animate the bullet traveling through the barrel')}
+      size="sm"
+      variant="secondary"
+      icon={<Play size={14} aria-hidden="true" />}
+      label={t('Animate shot')}
+      tooltip={t('Animate the bullet traveling through the barrel')}
       onClick={() => setAnimateOpen(true)}
-    >
-      {t('Animate shot')}
-    </Button>
+    />
   )
   const dataButton = (
     <Button
-      size={controlSize.row.button}
-      px={8}
-      variant="default"
-      aria-label={t('Chart data')}
-      title={t("The chart's values as a table")}
+      size="sm"
+      variant="secondary"
+      label={t('Chart data')}
+      tooltip={t("The chart's values as a table")}
       onClick={() => setDataOpen(true)}
     >
       {t('Data')}
@@ -404,49 +395,57 @@ export function InteriorChart({
   )
   return (
     <div className="interior-chart">
-      <Group gap="xs" className="chart-controls">
-        <div className="chart-switch">
-          <span aria-hidden="true">{t('Right axis')}</span>
-          <SegmentedControl
-            size={controlSize.row.toggle}
-            aria-label={t('Right axis')}
-            data={quantities.map((q) => ({ value: q.value, label: quantityLabel(q, t) }))}
-            value={quantity}
-            onChange={(v) => onView({ ...view, quantity: v as ChartShow })}
-          />
-        </div>
-        <div className="chart-switch">
-          <span aria-hidden="true">{t('Along')}</span>
-          <SegmentedControl
-            size={controlSize.row.toggle}
-            aria-label={t('Along')}
-            data={[
-              { value: 'travel', label: t('Travel') },
-              { value: 'time', label: t('Time') },
-            ]}
-            value={x}
-            onChange={(v) => onView({ ...view, x: v as ChartX })}
-          />
-        </div>
-        {controls}
-        {fold && (
-          <>
-            <Button
-              size={controlSize.row.button}
-              px={8}
-              variant="subtle"
-              className="screen-only"
-              aria-expanded={keyOpen}
-              aria-controls={keyId}
-              onClick={() => setKeyOpen((open) => !open)}
+      <div className="chart-controls">
+        <HStack gap={2} wrap="wrap" align="center">
+          <div className="chart-switch">
+            <span aria-hidden="true">{t('Right axis')}</span>
+            <SegmentedControl
+              size="sm"
+              label={t('Right axis')}
+              value={quantity}
+              onChange={(v) => onView({ ...view, quantity: v as ChartShow })}
             >
-              {t('Key ({n})', { n: keyItems.length })}
-            </Button>
-            <span className="screen-only">{animateButton}</span>
-            <span className="screen-only">{dataButton}</span>
-          </>
-        )}
-      </Group>
+              {quantities.map((q) => (
+                <SegmentedControlItem
+                  key={q.value}
+                  value={q.value}
+                  label={t(q.label)}
+                  icon={<span className="series-key" data-q={q.value} aria-hidden="true" />}
+                />
+              ))}
+            </SegmentedControl>
+          </div>
+          <div className="chart-switch">
+            <span aria-hidden="true">{t('Along')}</span>
+            <SegmentedControl
+              size="sm"
+              label={t('Along')}
+              value={x}
+              onChange={(v) => onView({ ...view, x: v as ChartX })}
+            >
+              <SegmentedControlItem value="travel" label={t('Travel')} />
+              <SegmentedControlItem value="time" label={t('Time')} />
+            </SegmentedControl>
+          </div>
+          {controls}
+          {fold && (
+            <>
+              <span className="screen-only">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  label={t('Key ({n})', { n: keyItems.length })}
+                  aria-expanded={keyOpen}
+                  aria-controls={keyId}
+                  onClick={() => setKeyOpen((open) => !open)}
+                />
+              </span>
+              <span className="screen-only">{animateButton}</span>
+              <span className="screen-only">{dataButton}</span>
+            </>
+          )}
+        </HStack>
+      </div>
       <ChartPlayback
         key={playKey}
         opened={animateOpen}
@@ -475,10 +474,10 @@ export function InteriorChart({
         {keyItems}
         {!fold && (
           <li className="chart-data screen-only">
-            <Group gap="xs">
+            <HStack gap={2}>
               {animateButton}
               {dataButton}
-            </Group>
+            </HStack>
           </li>
         )}
       </ul>
@@ -486,24 +485,24 @@ export function InteriorChart({
       {!lines && <p className="note">{t('No compared pressure limit for this result: no limit lines.')}</p>}
       <AppModal opened={dataOpen} onClose={() => setDataOpen(false)} title={t('Chart data')} size="auto">
         {dataControls}
-        <PanelTable
+        <WorkbenchTable
           label={t('Events')}
           className="limits"
           caption={t('Events of the shot (simulation)')}
           columns={[t('Event'), ...cells(at(0)).map(([k]) => k)]}
         >
           {tableEvents.map((e) => (
-            <tr key={e.key}>
-              <td data-label={t('Event')}>{e.label}</td>
+            <TableRow key={e.key}>
+              <TableCell data-label={t('Event')}>{e.label}</TableCell>
               {cells(at(e.time)).map(([k, text]) => (
-                <td key={k} data-label={k} className="num">
+                <TableCell key={k} data-label={k} className="num">
                   {text}
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </PanelTable>
-        <PanelTable
+        </WorkbenchTable>
+        <WorkbenchTable
           label={t('Chart data')}
           className="limits"
           caption={t('{step} at 20 evenly spaced times from ignition to muzzle exit (simulation)', {
@@ -512,22 +511,22 @@ export function InteriorChart({
           columns={cells(at(0)).map(([k]) => k)}
         >
           {chartRows(r.points).map((s) => (
-            <tr key={s.time}>
+            <TableRow key={s.time}>
               {cells(s).map(([k, text]) => (
-                <td key={k} data-label={k} className="num">
+                <TableCell key={k} data-label={k} className="num">
                   {text}
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </PanelTable>
+        </WorkbenchTable>
         <h3>{t('Powder at the muzzle')}</h3>
         <ul>
           <li>{t('Burnt before the bullet moves: {share}', { share: percentText(split.before) })}</li>
           <li>{t('Burnt while the bullet travels: {share}', { share: percentText(split.travel) })}</li>
           <li>{t('Unburnt at the muzzle: {share}', { share: percentText(split.unburnt) })}</li>
         </ul>
-        <PanelTable
+        <WorkbenchTable
           label={t('Energy at the muzzle')}
           className="limits"
           caption={t(
@@ -537,17 +536,17 @@ export function InteriorChart({
           columns={[t('Term'), t('Energy ({unit})', { unit: energyUnit }), t('Share')]}
         >
           {energy.shown.map((term) => (
-            <tr key={term.key}>
-              <td data-label={t('Term')}>{t(term.label)}</td>
-              <td data-label={t('Energy ({unit})', { unit: energyUnit })} className="num">
+            <TableRow key={term.key}>
+              <TableCell data-label={t('Term')}>{t(term.label)}</TableCell>
+              <TableCell data-label={t('Energy ({unit})', { unit: energyUnit })} className="num">
                 {formatQuantity('energy', system, term.value)}
-              </td>
-              <td data-label={t('Share')} className="num">
+              </TableCell>
+              <TableCell data-label={t('Share')} className="num">
                 {percentText(term.share)}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </PanelTable>
+        </WorkbenchTable>
         {energy.zero.length > 0 && (
           <p className="note">
             {t('Not modeled with these inputs: {terms}.', {

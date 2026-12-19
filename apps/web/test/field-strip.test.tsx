@@ -36,7 +36,7 @@ it('adds the country of the manufacturer, then each tag, also two that read the 
   })
   expect(html).toContain('Country of the manufacturer')
   expect(html).toContain('Germany')
-  expect(html.match(/mantine-Badge-label">Target</g)).toHaveLength(2)
+  expect(html.match(/>Target</g)).toHaveLength(2)
   expect(html.indexOf('Germany')).toBeLessThan(html.indexOf('fact-tags'))
 })
 

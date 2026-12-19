@@ -1,6 +1,11 @@
+import { Badge } from '@astryxdesign/core/Badge'
+import { Button } from '@astryxdesign/core/Button'
+import { Card } from '@astryxdesign/core/Card'
+import { Popover } from '@astryxdesign/core/Popover'
+import { ProgressBar } from '@astryxdesign/core/ProgressBar'
+import { TableCell, TableRow } from '@astryxdesign/core/Table'
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { ActionIcon, Button, Popover, UnstyledButton } from '@mantine/core'
 import { type FreeRecoil, freeRecoil } from '@rangefoundry/ballistics'
 import { fromSi } from '@rangefoundry/schema'
 import { ipscPowerFactor, minimumImpulse } from '@rangefoundry/statistics'
@@ -17,7 +22,6 @@ import { burnRateLabel, type Lot } from '../lib/lot-rows.ts'
 import { momentumParts, momentumText, momentumUnit } from '../lib/momentum.ts'
 import { type RunnableLadderKind, seatingLengthName } from '../lib/seating-ladder.ts'
 import { storedChoice } from '../lib/stored-choice.ts'
-import { controlSize } from '../lib/theme.ts'
 import { niceTicks } from '../lib/ticks.ts'
 import {
   formatQuantity,
@@ -34,16 +38,16 @@ import {
 import { type CapacityRule, capacityRuleText } from '../lib/volume-tolerance.ts'
 import type { WarningField } from '../lib/warning-field.ts'
 import { maxVolumeFraction, pressureLimit } from '../lib/workbench.ts'
-import { AppPopover, popoverWidth } from './app-popover.tsx'
+import { popoverWidth } from './app-popover.tsx'
 import { LazyVivacityChart } from './lazy-vivacity-chart.tsx'
 import { NavIcon } from './nav-icons.tsx'
 import { baselineStep, keyDelta, keyQuantities } from './run-delta.ts'
-import { PanelTable } from './scroll-region.tsx'
 import { RecordSourcesLink } from './sources.tsx'
 import { StandardBadge } from './standard-badge.tsx'
 import { useExpertMode } from './use-more-fields.ts'
 import { ChargeTargetOpen, useResult } from './workbench-context.ts'
 import { derived, loadRatioText, needsNetwork, notReached, type Outcome, type ShownStep } from './workbench-outcome.ts'
+import { WorkbenchTable } from './workbench-table.tsx'
 
 const reasonText: Record<string, Message> = { noValue: msg('no value') }
 
@@ -332,25 +336,29 @@ function PeakLimits({
         // the report prints the limits table itself: the limit as text, no control
         limitShare(ofMax.limit, percent, t, withUnit('pressure', system, pressure))
       ) : (
-        /* the limits table and its sources one click away */
-        <AppPopover position="bottom" width={popoverWidth.table} withinPortal trapFocus>
-          <Popover.Target>
-            <UnstyledButton
-              className="readout-limits"
-              // above the limit the share says so where the number is
-              data-over={ofMax.percent > 100 || undefined}
-              aria-haspopup="dialog"
-              title={limitWithValue(ofMax.limit, withUnit('pressure', system, pressure), t)}
-            >
-              {/* the icon and three digits keep their room, so a share that crosses the limit moves nothing */}
-              <TriangleExclamationPoint size={14} aria-hidden="true" />
-              {share.padStart(share.length + lead, figureSpace)}
-            </UnstyledButton>
-          </Popover.Target>
-          <Popover.Dropdown className="limits-popover">
-            <LimitsView body={ok.body} system={system} />
-          </Popover.Dropdown>
-        </AppPopover>
+        <Popover
+          placement="below"
+          alignment="center"
+          width={popoverWidth.table}
+          padding={3}
+          label={t('Pressure limits')}
+          content={
+            <div className="limits-popover">
+              <LimitsView body={ok.body} system={system} />
+            </div>
+          }
+        >
+          <button
+            type="button"
+            className="readout-limits"
+            data-over={ofMax.percent > 100 || undefined}
+            aria-haspopup="dialog"
+            title={limitWithValue(ofMax.limit, withUnit('pressure', system, pressure), t)}
+          >
+            <TriangleExclamationPoint size={14} aria-hidden="true" />
+            {share.padStart(share.length + lead, figureSpace)}
+          </button>
+        </Popover>
       )}
     </span>
   )
@@ -358,6 +366,9 @@ function PeakLimits({
 
 /** The meter's colour step: from 85 % of the limit near, from 100 % over. */
 const meterLevel = (percent: number) => (percent >= 100 ? 'over' : percent >= 85 ? 'near' : undefined)
+
+/** Astryx ProgressBar semantic variant matching the pressure limit share. */
+const meterVariant = (percent: number) => (percent >= 100 ? 'error' : percent >= 85 ? 'warning' : 'accent')
 
 /** Whether secondary readouts under the 3 key cards are shown; open by default, one click folds them for maximum chart space (#210). */
 const secondaryReadouts = storedChoice(
@@ -381,14 +392,9 @@ export function FindCharge({ compact }: { compact?: boolean }) {
   const { t } = useTranslation()
   if (!open) return null
   return (
-    <Button
-      className="find-charge"
-      size={compact ? 'compact-xs' : controlSize.row.button}
-      variant="subtle"
-      onClick={open}
-    >
-      {t('Find charge…')}
-    </Button>
+    <span className={compact ? 'find-charge' : 'find-charge'}>
+      <Button size="sm" variant="ghost" label={t('Find charge…')} onClick={open} />
+    </span>
   )
 }
 
@@ -426,26 +432,22 @@ function RunChange({
       <dd key={ok.id} className="readout-delta" title={text || undefined}>
         <span>{text}</span>
         <div className="readout-delta-actions">
-          {/* shown on every run, so the line keeps its height and a kept button keeps the focus */}
           <Button
-            variant="subtle"
-            size="compact-xs"
-            data-disabled={kept}
-            aria-disabled={kept}
+            variant="ghost"
+            size="sm"
+            isDisabled={kept}
+            label={t('Keep as baseline')}
             onClick={() => !kept && keepBaseline()}
-          >
-            {t('Keep as baseline')}
-          </Button>
+          />
           <FindCharge compact />
           {!expert && (
             <Button
-              variant="subtle"
-              size="compact-xs"
+              variant="ghost"
+              size="sm"
               aria-expanded={allOpen}
+              label={allOpen ? t('Hide extra values') : t('All values')}
               onClick={() => secondaryReadouts.set(!allOpen)}
-            >
-              {allOpen ? t('Hide extra values') : t('All values')}
-            </Button>
+            />
           )}
         </div>
       </dd>
@@ -496,49 +498,67 @@ export function Readouts({
     <>
       <dl className="readouts readout-keys" data-stale={stale || undefined}>
         <div title={peakTitle} className="readout-wide">
-          <dt>
-            {key('pressure')}
-            {t('Peak pressure')}
-          </dt>
-          <dd className="readout-big">
-            {big(formatQuantity('pressure', system, range.nominalPressure), system.pressure.symbol)}
-          </dd>
-          <dd className="readout-note">
-            {printed
-              ? // the print has room for what the range is and its unit
-                printedRange(toleranceRange, system, t)
-              : t('range {low} to {high} {unit}', {
-                  low: formatQuantity('pressure', system, toleranceRange.low),
-                  high: formatQuantity('pressure', system, toleranceRange.high),
-                  unit: system.pressure.symbol,
-                })}
-          </dd>
-          <dd className="readout-share">
-            {ofMax ? limits : <span className="readout-phrase">{t('no comparable limit')}</span>}
-          </dd>
-          {/* the nominal as a share of the limit: the bar's full width is the limit */}
-          {ofMax && (
-            <dd className="readout-bar" data-level={meterLevel(ofMax.percent)} aria-hidden="true">
-              <span style={{ width: `${Math.min(100, ofMax.percent)}%` }} />
-            </dd>
-          )}
-          {readoutFact(peakTitle)}
+          <Card padding={2} variant="muted">
+            <div className="astryx-readout-card">
+              <dt>
+                {key('pressure')}
+                {t('Peak pressure')}
+              </dt>
+              <dd className="readout-big">
+                {big(formatQuantity('pressure', system, range.nominalPressure), system.pressure.symbol)}
+              </dd>
+              <dd className="readout-note">
+                {printed
+                  ? printedRange(toleranceRange, system, t)
+                  : t('range {low} to {high} {unit}', {
+                      low: formatQuantity('pressure', system, toleranceRange.low),
+                      high: formatQuantity('pressure', system, toleranceRange.high),
+                      unit: system.pressure.symbol,
+                    })}
+              </dd>
+              <dd className="readout-share">
+                {ofMax ? limits : <span className="readout-phrase">{t('no comparable limit')}</span>}
+              </dd>
+              {ofMax && (
+                <dd className="readout-bar-astryx" data-level={meterLevel(ofMax.percent)} aria-hidden="true">
+                  <ProgressBar
+                    label={t('Percent of maximum')}
+                    isLabelHidden
+                    value={Math.min(100, ofMax.percent)}
+                    max={100}
+                    variant={meterVariant(ofMax.percent)}
+                  />
+                </dd>
+              )}
+              {readoutFact(peakTitle)}
+            </div>
+          </Card>
         </div>
         <div>
-          <dt>
-            {key('velocity')}
-            {t('Muzzle velocity')}
-          </dt>
-          <dd className="readout-big">
-            {big(formatQuantity('velocity', system, r.muzzleVelocity), system.velocity.symbol)}
-          </dd>
+          <Card padding={2} variant="muted">
+            <div className="astryx-readout-card">
+              <dt>
+                {key('velocity')}
+                {t('Muzzle velocity')}
+              </dt>
+              <dd className="readout-big">
+                {big(formatQuantity('velocity', system, r.muzzleVelocity), system.velocity.symbol)}
+              </dd>
+            </div>
+          </Card>
         </div>
         <div>
-          <dt>
-            {key('energy')}
-            {t('Muzzle energy')}
-          </dt>
-          <dd className="readout-big">{big(formatQuantity('energy', system, r.muzzleEnergy), system.energy.symbol)}</dd>
+          <Card padding={2} variant="muted">
+            <div className="astryx-readout-card">
+              <dt>
+                {key('energy')}
+                {t('Muzzle energy')}
+              </dt>
+              <dd className="readout-big">
+                {big(formatQuantity('energy', system, r.muzzleEnergy), system.energy.symbol)}
+              </dd>
+            </div>
+          </Card>
         </div>
         {!printed && <RunChange ok={ok} system={system} allOpen={allOpen} expert={expert} />}
       </dl>
@@ -569,7 +589,11 @@ export function Readouts({
                 ? t('not available')
                 : loadRatioText(ok, ratio, t).padStart(ratio === undefined ? 0 : 5, figureSpace)}
             </dd>
-            {ratio !== undefined && ratio > 1 && <dd className="readout-note readout-beside">{t('compressed')}</dd>}
+            {ratio !== undefined && ratio > 1 && (
+              <dd className="readout-note readout-beside">
+                <Badge variant="warning" label={t('compressed')} />
+              </dd>
+            )}
             {readoutFact(fillTitle)}
           </div>
           <div>
@@ -680,7 +704,7 @@ export function LimitsView({
   const heads = limitColumns.map((c) => t(c))
   return (
     <div className="result-group">
-      <PanelTable
+      <WorkbenchTable
         label={t('Pressure limits')}
         className="limits"
         caption={t('Pressure limits of the cartridge')}
@@ -688,24 +712,32 @@ export function LimitsView({
       >
         {body.limits.map((l, i) => (
           // oxlint-disable-next-line react/no-array-index-key -- two limits can share symbol, variant and method
-          <tr key={i}>
-            <td data-label={heads[0]}>{l.typed ? t('typed') : <StandardBadge label="CIP" />}</td>
-            <td data-label={heads[1]}>
+          <TableRow key={i}>
+            <TableCell data-label={heads[0]} role="cell">
+              {l.typed ? t('typed') : <StandardBadge label="CIP" />}
+            </TableCell>
+            <TableCell data-label={heads[1]} role="cell">
               {l.symbol}
               {l.variant && ` (${l.variant})`}
-            </td>
-            <td data-label={heads[2]}>{l.typed ? '' : (l.method ?? t('not stated in the record'))}</td>
-            <td data-label={heads[3]} className="num">
+            </TableCell>
+            <TableCell data-label={heads[2]} role="cell">
+              {l.typed ? '' : (l.method ?? t('not stated in the record'))}
+            </TableCell>
+            <TableCell data-label={heads[3]} className="num" role="cell">
               {limitValue(l)}
-            </td>
-            <td data-label={heads[4]}>
+            </TableCell>
+            <TableCell data-label={heads[4]} role="cell">
               {l.compared ? t('yes') : t('no: {reason}', { reason: notComparedReason(l.reason, t, i18n) })}
-            </td>
-            <td data-label={heads[5]}>{yesNo(l.exceeded, t)}</td>
-            <td data-label={heads[6]}>{yesNo(l.nominalExceeded, t)}</td>
-          </tr>
+            </TableCell>
+            <TableCell data-label={heads[5]} role="cell">
+              {yesNo(l.exceeded, t)}
+            </TableCell>
+            <TableCell data-label={heads[6]} role="cell">
+              {yesNo(l.nominalExceeded, t)}
+            </TableCell>
+          </TableRow>
         ))}
-      </PanelTable>
+      </WorkbenchTable>
       {system && <LimitRange body={body} system={system} />}
       {resolved &&
         !body.limits.every((l) => l.typed) &&
@@ -758,8 +790,11 @@ export const BurnRate = memo(function BurnRate({
 
 export const flagView = (text: string, title = text) => (
   <span className="flag" title={title}>
-    <NavIcon name="safety" size={12} />
-    <span className="flag-word">{text}</span>
+    <Badge
+      variant="warning"
+      icon={<NavIcon name="safety" size={12} />}
+      label={<span className="flag-word">{text}</span>}
+    />
   </span>
 )
 
@@ -820,16 +855,17 @@ export function LadderStrip({
       </legend>
       {ok && steps.length > 1 ? (
         <div className="ladder-strip-row">
-          <ActionIcon
-            variant="default"
-            size="sm"
-            className="ladder-step-nav"
-            aria-label={t('Previous step')}
-            disabled={prevIndex === undefined}
-            onClick={() => prevIndex !== undefined && select(prevIndex)}
-          >
-            <ChevronLeft size={16} aria-hidden="true" />
-          </ActionIcon>
+          <span className="ladder-step-nav">
+            <Button
+              variant="secondary"
+              size="sm"
+              isIconOnly
+              label={t('Previous step')}
+              isDisabled={prevIndex === undefined}
+              icon={<ChevronLeft size={16} aria-hidden="true" />}
+              onClick={() => prevIndex !== undefined && select(prevIndex)}
+            />
+          </span>
           {/* native radios: arrow keys move and select; Home and End are added */}
           <div
             ref={cells}
@@ -883,16 +919,17 @@ export function LadderStrip({
               </label>
             ))}
           </div>
-          <ActionIcon
-            variant="default"
-            size="sm"
-            className="ladder-step-nav"
-            aria-label={t('Next step')}
-            disabled={nextIndex === undefined}
-            onClick={() => nextIndex !== undefined && select(nextIndex)}
-          >
-            <ChevronRight size={16} aria-hidden="true" />
-          </ActionIcon>
+          <span className="ladder-step-nav">
+            <Button
+              variant="secondary"
+              size="sm"
+              isIconOnly
+              label={t('Next step')}
+              isDisabled={nextIndex === undefined}
+              icon={<ChevronRight size={16} aria-hidden="true" />}
+              onClick={() => nextIndex !== undefined && select(nextIndex)}
+            />
+          </span>
         </div>
       ) : (
         // one step as text: its values are the readouts above, its warnings the notes line
@@ -935,27 +972,27 @@ function LadderResultCells({
   const { body, d, at } = step
   return (
     <>
-      <td data-label={t('Peak pressure')} className="num">
+      <TableCell data-label={t('Peak pressure')} className="num">
         {formatQuantity('pressure', system, body.pressureRange.nominalPressure)} {system.pressure.symbol}
-      </td>
-      <td data-label={t('Percent of maximum')} className="num">
+      </TableCell>
+      <TableCell data-label={t('Percent of maximum')} className="num">
         {d.ofMax ? `${formatNumber(d.ofMax.percent, 0)} %` : t('no limit')}
-      </td>
-      <td data-label={t('Muzzle velocity')} className="num">
+      </TableCell>
+      <TableCell data-label={t('Muzzle velocity')} className="num">
         {velocity(body.result)}
-      </td>
-      <td data-label={t('Muzzle energy')} className="num">
+      </TableCell>
+      <TableCell data-label={t('Muzzle energy')} className="num">
         {formatQuantity('energy', system, body.result.muzzleEnergy)} {system.energy.symbol}
-      </td>
-      {ratioShown && <td data-label={t('Case fill')}>{loadRatioText(at, d.ratio, t)}</td>}
+      </TableCell>
+      {ratioShown && <TableCell data-label={t('Case fill')}>{loadRatioText(at, d.ratio, t)}</TableCell>}
       {lot && (
-        <td data-label={t('Barrel time')} className="num">
+        <TableCell data-label={t('Barrel time')} className="num">
           {msText(body.result.barrelTime)}
-        </td>
+        </TableCell>
       )}
-      <td data-label={t('Burnt at the muzzle')} className="num">
+      <TableCell data-label={t('Burnt at the muzzle')} className="num">
         {formatNumber(body.result.muzzleBurntFraction * 100, 0)} %
-      </td>
+      </TableCell>
     </>
   )
 }
@@ -980,22 +1017,26 @@ function LadderRow({ s, which, ok, system, value, velocity, lead, lot, ratioShow
   const { i18n } = useLingui()
   const current = !which && ok && s.n - 1 === ok.selected
   return (
-    <tr aria-current={current ? 'true' : undefined} data-lot={which}>
-      <td data-label={t('Step')}>{s.main && !which ? t('{label}, as entered', { label: s.label }) : s.label}</td>
-      <td data-label={lead[0]} className="num">
+    <TableRow aria-current={current ? 'true' : undefined} data-lot={which}>
+      <TableCell data-label={t('Step')}>
+        {s.main && !which ? t('{label}, as entered', { label: s.label }) : s.label}
+      </TableCell>
+      <TableCell data-label={lead[0]} className="num">
         {value(s)}
-      </td>
+      </TableCell>
       {s.seating && (
-        <td data-label={lead[1]} className="num">
+        <TableCell data-label={lead[1]} className="num">
           {formatQuantity('capacity', system, s.seating.volume)} {system.capacity.symbol}
-        </td>
+        </TableCell>
       )}
       {lot && (
-        <td data-label={t('Burn rate')} className="num">
+        <TableCell data-label={t('Burn rate')} className="num">
           {burnRateLabel(which, lot.fraction, t)}
-        </td>
+        </TableCell>
       )}
-      <td data-label={t('Flags')}>{s.flag || s.error ? flagView(s.flag ?? t('model error')) : t('none')}</td>
+      <TableCell data-label={t('Flags')}>
+        {s.flag || s.error ? flagView(s.flag ?? t('model error')) : t('none')}
+      </TableCell>
       {s.body && s.d && s.at ? (
         <LadderResultCells
           step={{ body: s.body, d: s.d, at: s.at }}
@@ -1005,13 +1046,13 @@ function LadderRow({ s, which, ok, system, value, velocity, lead, lot, ratioShow
           lot={lot}
         />
       ) : (
-        <td data-label={t('Result')} colSpan={resultSpan}>
+        <TableCell data-label={t('Result')} colSpan={resultSpan}>
           {t('Not computed: {reason}', {
             reason: s.error ? translateMessage(s.error.message, i18n) : '',
           })}
-        </td>
+        </TableCell>
       )}
-    </tr>
+    </TableRow>
   )
 }
 
@@ -1076,12 +1117,12 @@ export function LadderTable({
   )
   const title = t('{ladder} steps', { ladder: ladderName(ok, t) })
   return (
-    <PanelTable label={title} className="limits ladder-table" caption={title} columns={columns}>
+    <WorkbenchTable label={title} className="limits ladder-table" caption={title} columns={columns}>
       {steps.flatMap((s, i) => [
         ...(lot?.steps.low[i] ? [row(lot.steps.low[i], 'low')] : []),
         row(s),
         ...(lot?.steps.high[i] ? [row(lot.steps.high[i], 'high')] : []),
       ])}
-    </PanelTable>
+    </WorkbenchTable>
   )
 }

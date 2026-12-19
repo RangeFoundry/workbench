@@ -1,4 +1,7 @@
-import { Button, Switch, Tabs, Textarea } from '@mantine/core'
+import { Button } from '@astryxdesign/core/Button'
+import { Switch } from '@astryxdesign/core/Switch'
+import { Tab, TabList } from '@astryxdesign/core/TabList'
+import { TextArea } from '@astryxdesign/core/TextArea'
 import { useClipboard, useMediaQuery } from '@mantine/hooks'
 import { memo, useMemo, useState } from 'react'
 import dynamic from '@/platform/dynamic.tsx'
@@ -8,7 +11,6 @@ import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import { vivacityUnit } from '../lib/burn-rate.ts'
 import { toCsv } from '../lib/csv.ts'
 import { defaultLotFraction } from '../lib/lot-rows.ts'
-import { controlSize } from '../lib/theme.ts'
 import type { MeasuredTrace } from '../lib/trace-sensors.ts'
 import { percentText, type UnitSystem } from '../lib/units.ts'
 import { BarrelLength } from './barrel-length.tsx'
@@ -53,7 +55,6 @@ const resultTabs = [
 ] as const
 export type ResultTab = (typeof resultTabs)[number][0]
 
-/** The tab a link of an earlier version names: its content is part of another tab now. */
 const formerTabs: Readonly<Record<string, ResultTab>> = {
   cartridge: 'results',
   barrel: 'results',
@@ -61,7 +62,6 @@ const formerTabs: Readonly<Record<string, ResultTab>> = {
   measurements: 'ladder',
 }
 
-/** The tab a link's `tab` value opens; none for an unknown value. */
 export const linkedTab = (value: string | null): ResultTab | undefined =>
   value === null
     ? undefined
@@ -101,9 +101,7 @@ function BurnFigure() {
   )
 }
 
-/** The steps as the Ladder & Chrono tab maps strings to them; undefined before a run. */
 export const measuredSteps = (steps: ShownStep[], ok: Extract<Outcome, { kind: 'ok' }> | undefined) =>
-  // a seating ladder has one charge: the strings map to the shown step alone
   ok
     ? (singleCharge(ok) ? steps.filter((s) => s.n - 1 === ok.selected) : steps).map((s) => ({
         n: s.n,
@@ -113,7 +111,6 @@ export const measuredSteps = (steps: ShownStep[], ok: Extract<Outcome, { kind: '
       }))
     : undefined
 
-/** The ladder bar; before a run it shows the charge field's value. */
 function ShownStrip() {
   const { ok, steps, stale, system, stepValue, select } = useResult()
   const { chargeText } = useInputEcho()
@@ -133,13 +130,11 @@ function ShownStrip() {
   )
 }
 
-/** The burn-rate figure at the end of the inspector of a low desktop window (`shortFrame`), so the readout list takes three columns. */
 export function InspectorBurnFigure() {
   const short = useMediaQuery(shortFrame, false) ?? false
   return short ? <BurnFigure /> : null
 }
 
-/** The interior chart of the shown run; its report copy is taken after each draw. */
 const ResultChart = memo(function ResultChart({
   trace,
   setTrace,
@@ -192,12 +187,12 @@ const ResultChart = memo(function ResultChart({
         <>
           {lot.applies && (
             <Switch
-              size={controlSize.row.toggle}
+              size="sm"
               label={t('Lot ±{percent}', {
                 percent: percentText(lot.rows?.fraction ?? lot.percent.si ?? defaultLotFraction),
               })}
-              checked={lotShown}
-              onChange={(e) => setLotShown(e.currentTarget.checked)}
+              value={lotShown}
+              onChange={(checked) => setLotShown(checked)}
             />
           )}
           <StepRecordControls />
@@ -213,18 +208,15 @@ const ResultChart = memo(function ResultChart({
   )
 })
 
-/** The Groups tab: the sheets of the saved load, with its ladder and simulated velocities. */
 function GroupsPanel() {
   const { ok, identity, steps, velocity, groupLoadId, storedTick, bulletDiameter, optic, chronoSessions } = useResult()
   const { groupsLadder, trajectoryLoad } = useInputEcho()
-  // a seating ladder has one charge: the sheets see the shown step alone, as a run without a ladder
   const single = singleCharge(ok)
   const step = single ? undefined : ok?.selected
   const velocitySteps = single ? steps.filter((s) => s.n - 1 === ok?.selected) : steps
   return useMemo(
     () => (
       <GroupsTab
-        // saved id or stable draft id so target sheets attach without requiring a manual Save
         load={groupLoadId}
         stored={storedTick}
         ladder={groupsLadder}
@@ -233,7 +225,6 @@ function GroupsPanel() {
         step={step}
         bulletDiameter={bulletDiameter}
         optic={optic}
-        // the print sheet's load line and simulated velocity per ladder step
         summary={
           identity && {
             load: identity.join(', '),
@@ -258,7 +249,6 @@ function GroupsPanel() {
   )
 }
 
-/** The Trajectory tab, from the load's muzzle velocity, bullet, twist and sight. */
 function TrajectoryPanel() {
   const { trajectory } = useResult()
   const { trajectoryLoad } = useInputEcho()
@@ -267,20 +257,24 @@ function TrajectoryPanel() {
 
 type ChecklistItems = ReturnType<typeof useResult>['todo']
 
-/** The tab row, every tab in it: a narrow row wraps. */
-function ResultTabBar() {
+/** Astryx TabList for switching result tabs without layout shift. */
+function ResultTabBar({ tab, onChange }: { tab: ResultTab; onChange: (next: ResultTab) => void }) {
   const { t } = useTranslation()
-  // the first tab holds the readouts too; on a phone the page's own Results tab is beside them
   const wide = useMediaQuery('(width >= 62em)', false) ?? false
   return (
     <div className="result-tabbar">
-      <Tabs.List className="result-tablist">
-        {resultTabs.map(([v, label]) => (
-          <Tabs.Tab key={v} value={v}>
-            {t(wide && v === 'results' ? msg('Results') : label)}
-          </Tabs.Tab>
-        ))}
-      </Tabs.List>
+      <div className="result-tablist">
+        <TabList value={tab} onChange={(v) => onChange((v || 'results') as ResultTab)} size="sm" hasDivider>
+          {resultTabs.map(([v, label]) => (
+            <Tab
+              key={v}
+              value={v}
+              panelId={`result-panel-${v}`}
+              label={t(wide && v === 'results' ? msg('Results') : label)}
+            />
+          ))}
+        </TabList>
+      </div>
     </div>
   )
 }
@@ -290,32 +284,31 @@ function CopyCsvButton() {
   const { t } = useTranslation()
   const clipboard = useClipboard({ timeout: 2000 })
   return (
-    <Button
-      size={controlSize.row.button}
-      variant="default"
-      className="copy-csv"
-      onClick={(e) => {
-        const scope = e.currentTarget.closest('[role="tabpanel"]') ?? e.currentTarget.parentElement
-        const table =
-          scope?.querySelector<HTMLTableElement>('table.ladder-table') ??
-          scope?.querySelector<HTMLTableElement>('table')
-        if (!table) return
-        // a file or a spreadsheet gets the point, whatever the language shown
-        clipboard.copy(
-          toCsv(
-            [...table.querySelectorAll('tr')].map((r) =>
-              [...r.cells].map((c) => canonicalNumberText(c.textContent?.trim() ?? '')),
+    <span className="copy-csv">
+      <Button
+        size="sm"
+        variant="secondary"
+        label={clipboard.error ? t('Copy failed') : clipboard.copied ? t('Copied') : t('Copy as CSV')}
+        onClick={(e) => {
+          const scope = e.currentTarget.closest('[role="tabpanel"]') ?? e.currentTarget.parentElement
+          const table =
+            scope?.querySelector<HTMLTableElement>('.ladder-table table') ??
+            scope?.querySelector<HTMLTableElement>('table.ladder-table') ??
+            scope?.querySelector<HTMLTableElement>('table')
+          if (!table) return
+          clipboard.copy(
+            toCsv(
+              [...table.querySelectorAll('tr')].map((r) =>
+                [...r.cells].map((c) => canonicalNumberText(c.textContent?.trim() ?? '')),
+              ),
             ),
-          ),
-        )
-      }}
-    >
-      {clipboard.error ? t('Copy failed') : clipboard.copied ? t('Copied') : t('Copy as CSV')}
-    </Button>
+          )
+        }}
+      />
+    </span>
   )
 }
 
-/** One line: the load and the notice. */
 function RunLine({
   ok,
   identity,
@@ -330,27 +323,22 @@ function RunLine({
   return (
     <div className="run-line">
       {ok && identity && (
-        // one line: the cartridge heads the page bar, so the line starts at the bullet; the whole load on hover
         <p className="load-identity" title={identity.join(' · ')}>
           <strong>{identity[1]}</strong>
-          {/* plain text: the box of a span cut off by the line would still lie over the notice beside it */}
           {identity
             .slice(2)
             .map((part) => ` · ${part}`)
             .join('')}
         </p>
       )}
-      {/* the result's own line repeats the readouts: for screen readers only; an error shows */}
       <p role="status" className={echoed ? 'status visually-hidden' : 'status'} title={status || undefined}>
         {status}
       </p>
-      {/* the printed report is its own sheet */}
       <SimulationNotice screenOnly />
     </div>
   )
 }
 
-/** The results list with the chosen powder's burn rate beside it; an error in their place. */
 function ResultsHead({
   outcome,
   ok,
@@ -386,35 +374,27 @@ function ResultsHead({
   )
 }
 
-/** The ladder table tab's content: the table with its CSV copy, lot rows and target. */
 function LadderBody() {
   const { t } = useTranslation()
   const { ok, steps, stepValue, velocity, lot, system } = useResult()
+  if (!ok) return notRun(msg('Run the simulation to see the ladder table.'), t)
+  if (steps.length <= 1)
+    return <p className="prompt empty-state">{t('Set Ladder steps in the Powder card for a table of steps.')}</p>
   return (
     <>
-      {/* one step: its row would repeat the readouts */}
-      {!ok ? (
-        notRun(msg('Run the simulation to see the ladder table.'), t)
-      ) : steps.length > 1 ? (
-        <>
-          <div className="ladder-tab-actions screen-only">
-            <StepRecordControls />
-            <CopyCsvButton />
-          </div>
-          <LadderGrid />
-          <LadderCompareChart />
-          <LadderTarget labels={steps.map(stepValue)} system={system} />
-          {lot.applies && <LotPanel lot={lot} system={system} />}
-          <LadderTable ok={ok} steps={steps} system={system} value={stepValue} velocity={velocity} lot={lot.rows} />
-        </>
-      ) : (
-        <p className="prompt empty-state">{t('Set Ladder steps in the Powder card for a table of steps.')}</p>
-      )}
+      <div className="ladder-tab-actions screen-only">
+        <StepRecordControls />
+        <CopyCsvButton />
+      </div>
+      <LadderGrid />
+      <LadderCompareChart />
+      <LadderTarget labels={steps.map(stepValue)} system={system} />
+      {lot.applies && <LotPanel lot={lot} system={system} />}
+      <LadderTable ok={ok} steps={steps} system={system} value={stepValue} velocity={velocity} lot={lot.rows} />
     </>
   )
 }
 
-/** The barrel length study under the chart: its longer run starts once the section is opened. */
 function BarrelSection({ stale }: { stale: boolean }) {
   const { t } = useTranslation()
   const { barrel, barrelShown, setBarrelShown, system } = useResult()
@@ -431,29 +411,36 @@ function BarrelSection({ stale }: { stale: boolean }) {
   )
 }
 
-function ResultPanels({ figureTab }: { figureTab: boolean }) {
+function ResultPanels({ tab, figureTab }: { tab: ResultTab; figureTab: boolean }) {
   const { t } = useTranslation()
   const { ok, stale, steps, opened, notes, setNotes, chronoSessions, setChronoSessions, system } = useResult()
-  // held here, above the chart a new load unmounts, for this page's life: the file is read in the browser and stored nowhere
   const [trace, setTrace] = useState<MeasuredTrace>()
   return (
     <>
-      <Tabs.Panel value="results" className="results-panel">
+      <div
+        id="result-panel-results"
+        role="tabpanel"
+        hidden={tab !== 'results'}
+        className="results-panel result-panel-body"
+      >
         {heading('results', t)}
         {ok ? (
-          // the figure below is no result: only the chart and the study fade while stale or running
           <div className="plain-chart" data-stale={stale || undefined}>
             <ResultChart trace={trace} setTrace={setTrace} />
           </div>
         ) : (
-          // a phone shows the checklist alone before the first run
           figureTab && notRun(msg('Run the simulation to see the breech pressure curve.'), t)
         )}
-        {/* the desktop draws the inputs' cartridge figure here (`inspectorFrame`) */}
         {figureTab && <FigureTab />}
         {ok && <BarrelSection stale={stale} />}
-      </Tabs.Panel>
-      <Tabs.Panel value="ladder" data-stale={stale || undefined}>
+      </div>
+      <div
+        id="result-panel-ladder"
+        role="tabpanel"
+        hidden={tab !== 'ladder'}
+        data-stale={stale || undefined}
+        className="result-panel-body"
+      >
         {heading('ladder', t)}
         <LadderBody />
         <h2 className="print-only">{t('Measurements')}</h2>
@@ -465,28 +452,28 @@ function ResultPanels({ figureTab }: { figureTab: boolean }) {
             setSessions={setChronoSessions}
           />
         )}
-      </Tabs.Panel>
-      <Tabs.Panel value="groups">
+      </div>
+      <div id="result-panel-groups" role="tabpanel" hidden={tab !== 'groups'} className="result-panel-body">
         {heading('groups', t)}
         {opened('groups') && <GroupsPanel />}
-      </Tabs.Panel>
-      <Tabs.Panel value="trajectory">
+      </div>
+      <div id="result-panel-trajectory" role="tabpanel" hidden={tab !== 'trajectory'} className="result-panel-body">
         {heading('trajectory', t)}
         {opened('trajectory') && <TrajectoryPanel />}
-      </Tabs.Panel>
-      <Tabs.Panel value="notes">
+      </div>
+      <div id="result-panel-notes" role="tabpanel" hidden={tab !== 'notes'} className="result-panel-body">
         {heading('notes', t)}
         <LoadLots />
         <SessionNotes />
-        <Textarea
+        <TextArea
+          size="sm"
           label={t('Notes')}
           description={t('Saved with the load file (File, Save). Not in copied links.')}
-          autosize
-          minRows={4}
+          rows={4}
           value={notes}
-          onChange={(e) => setNotes(e.currentTarget.value)}
+          onChange={(next) => setNotes(next)}
         />
-      </Tabs.Panel>
+      </div>
     </>
   )
 }
@@ -504,36 +491,28 @@ export const ResultsArea = memo(function ResultsArea() {
   const figureTab = useMediaQuery(inspectorFrame, false) ?? false
 
   return (
-    // one element whether or not a result is shown, so the tabs and the preview keep their state; a region "Result" only with a result
     <section
       aria-labelledby={ok ? 'interior-result' : undefined}
       className="result"
       data-empty={!outcome || undefined}
       data-running={pending || undefined}
-      // a result's load line, readouts and notes belong to the first tab; an error shows on every tab
       data-tab={ok ? tab : undefined}
     >
-      <Tabs
-        value={tab}
-        onChange={(v) => choose((v ?? 'results') as ResultTab)}
-        className="result-tabs workbench-results"
-      >
+      <div className="result-tabs workbench-results">
         <div className="workbench-centre">
           {ok && (
             <h2 id="interior-result" className="visually-hidden">
               {t('Result')}
             </h2>
           )}
-          <ResultTabBar />
-          {/* one line: the load and the notice; the run's time and the stale mark are in the page bar's status, and the status, which the readouts repeat, is for screen readers */}
+          <ResultTabBar tab={tab} onChange={choose} />
           <RunLine ok={ok} identity={identity} status={status} echoed={echoed} />
           <ResultsHead outcome={outcome} ok={ok} system={system} stale={stale} todo={todo} next={next} />
           {ok && <ResultNotes ok={ok} />}
-          {/* the ladder bar drives every tab, above each */}
           <ShownStrip />
-          <ResultPanels figureTab={figureTab} />
+          <ResultPanels tab={tab} figureTab={figureTab} />
         </div>
-      </Tabs>
+      </div>
     </section>
   )
 })

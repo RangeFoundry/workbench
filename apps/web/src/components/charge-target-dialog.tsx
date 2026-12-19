@@ -1,6 +1,11 @@
+import { Button } from '@astryxdesign/core/Button'
+import { HStack } from '@astryxdesign/core/HStack'
+import { NumberInput } from '@astryxdesign/core/NumberInput'
+import { Selector } from '@astryxdesign/core/Selector'
+import { Text } from '@astryxdesign/core/Text'
+import { ToggleButton } from '@astryxdesign/core/ToggleButton'
+import { VStack } from '@astryxdesign/core/VStack'
 import { useLingui } from '@lingui/react'
-
-import { Button, Group, NumberInput, Select, Stack, Text } from '@mantine/core'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
@@ -27,10 +32,8 @@ loadEnglish(englishMessages)
 
 const targetLabel = /*i18n*/ { id: 'chargeTarget.target', context: 'charge', message: 'Target' }
 
-/** `request` is the load request the answer was solved for: an answer shows only for the same load. */
 type Answer = { request: string } & Outcome
 
-/** The load request as text, to compare the load an answer was solved for with the current one. */
 function requestKey(loadRequest: () => { body: object; bulkDensity?: number | undefined }) {
   try {
     const { body, bulkDensity } = loadRequest()
@@ -38,6 +41,12 @@ function requestKey(loadRequest: () => { body: object; bulkDensity?: number | un
   } catch {
     return ''
   }
+}
+
+/** Converts the controlled form value to a finite number or null for Astryx NumberInput. */
+const numericOrNull = (value: string | number) => {
+  const n = typeof value === 'number' ? value : value === '' ? null : Number(value)
+  return n !== null && Number.isFinite(n) ? n : null
 }
 
 /** Posts the load of the fields as Run does; Apply writes the charge into the field. */
@@ -51,10 +60,8 @@ export function ChargeTargetDialog({ opened, onClose }: { opened: boolean; onClo
   const [pending, setPending] = useState(false)
   const [solved, setAnswer] = useState<Answer | undefined>(undefined)
   const running = useRef<AbortController | null>(null)
-  // the closed dialog builds no request: it is mounted on every workbench render
   const request = opened ? requestKey(loadRequest) : ''
   const answer = solved?.request === request ? solved : undefined
-  // a percentage needs the cartridge's CIP limit or the user's Pmax
   const yours = yourPmax !== undefined
   const percentable = kind === 'peakPressure' && (cartridge !== undefined || yours)
   const asPercent = percentable && percent
@@ -62,12 +69,10 @@ export function ChargeTargetDialog({ opened, onClose }: { opened: boolean; onClo
 
   useEffect(() => () => running.current?.abort(), [])
 
-  // an open, a close and a changed load end the request in flight and drop the answer
   useEffect(() => {
     reset()
   }, [opened, request])
 
-  /** Ends the request in flight, so its answer is never shown, and drops the answer. */
   function reset() {
     running.current?.abort()
     running.current = null
@@ -111,13 +116,14 @@ export function ChargeTargetDialog({ opened, onClose }: { opened: boolean; onClo
       if (controller.signal.aborted) return
       setAnswer({ request, ...answerOf(res, json, kind, system, asPercent) })
     } catch {
-      if (!controller.signal.aborted) setAnswer({ request, kind: 'failed', text: (t) => t(notReached) })
+      if (!controller.signal.aborted) setAnswer({ request, kind: 'failed', text: (tr) => tr(notReached) })
     } finally {
       if (running.current === controller) setPending(false)
     }
   }
 
   const found = answer?.kind === 'found' ? answer.body : undefined
+  const numVal = numericOrNull(value)
   return (
     <AppModal
       opened={opened}
@@ -132,40 +138,34 @@ export function ChargeTargetDialog({ opened, onClose }: { opened: boolean; onClo
           void find()
         }}
       >
-        <Stack gap="xs">
-          <Select
+        <VStack gap={3}>
+          <Selector
+            size="sm"
             label={i18n._(targetLabel)}
-            allowDeselect={false}
-            data={targetKinds.map((k) => ({ value: k.value, label: i18n._(k.label) }))}
+            options={targetKinds.map((k) => ({ value: k.value, label: i18n._(k.label) }))}
             value={kind}
             onChange={(v) => v && change(v as TargetKind)}
-            comboboxProps={{ withinPortal: false }}
           />
-          <Group align="flex-end" gap="xs" wrap="nowrap">
-            <NumberInput
-              flex={1}
-              label={i18n._({ id: 'chargeTarget.value', message: 'Value' })}
-              hideControls
-              value={value}
-              decimalScale={unit.decimals}
-              onChange={(v) => {
-                // blur normalizes the text ("0.80" to 0.8) and calls this again: the same number keeps the answer
-                if (!Object.is(targetNumber(v), targetNumber(value))) reset()
-                setValue(v)
-              }}
-              rightSection={
-                <Text size="xs" c="dimmed" pr="xs">
-                  {unit.symbol}
-                </Text>
-              }
-              rightSectionWidth={asPercent ? 72 : 44}
-              data-autofocus
-            />
+          <HStack align="end" gap={2}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <NumberInput
+                size="sm"
+                label={i18n._({ id: 'chargeTarget.value', message: 'Value' })}
+                value={numVal}
+                units={unit.symbol}
+                hasAutoFocus
+                onChange={(v) => {
+                  if (!Object.is(targetNumber(v), targetNumber(value))) reset()
+                  setValue(Number.isFinite(v) ? v : '')
+                }}
+              />
+            </div>
             {percentable && (
-              <Button
-                variant="default"
-                aria-pressed={percent}
-                title={
+              <ToggleButton
+                size="sm"
+                label={i18n._({ id: 'chargeTarget.percentOfPmax', message: '% of Pmax' })}
+                isPressed={percent}
+                tooltip={
                   yours
                     ? i18n._({
                         id: 'chargeTarget.percentOfOwnPmax',
@@ -176,95 +176,100 @@ export function ChargeTargetDialog({ opened, onClose }: { opened: boolean; onClo
                         message: "Read the value as a percentage of the cartridge's CIP Pmax",
                       })
                 }
-                onClick={() => {
-                  setPercent((p) => !p)
+                onPressedChange={(next) => {
+                  setPercent(next)
                   setValue('')
                   reset()
                 }}
-              >
-                {i18n._({ id: 'chargeTarget.percentOfPmax', message: '% of Pmax' })}
-              </Button>
-            )}
-          </Group>
-          <Button type="submit" loading={pending}>
-            {i18n._({ id: 'chargeTarget.findCharge', message: 'Find charge' })}
-          </Button>
-        </Stack>
-      </form>
-      <div aria-live="polite" role="status">
-        {answer && answer.kind !== 'found' && (
-          <Text mt="sm" size="sm" role={answer.kind === 'failed' ? 'alert' : undefined}>
-            {answer.text(t, i18n)}
-          </Text>
-        )}
-        {found && (
-          <Stack mt="sm" gap="xs" data-testid="charge-target-result">
-            <Text size="sm">
-              {i18n._({
-                id: 'chargeTarget.reachesAt',
-                message: 'The simulation reaches the target at about',
-              })}{' '}
-              <strong data-testid="charge-target-charge">
-                {formatQuantity('charge', system, found.charge)} {system.charge.symbol}
-              </strong>{' '}
-              {i18n._({ id: 'chargeTarget.notLoadData', message: '(simulation, not load data).' })}
-            </Text>
-            <Row
-              label={i18n._({ id: 'chargeTarget.peakPressure', message: 'Peak pressure' })}
-              value={withUnit('pressure', system, found.pressureRange.nominalPressure)}
-            />
-            <Row
-              label={i18n._({ id: 'chargeTarget.pressureRange', message: 'Pressure range' })}
-              value={i18n._({
-                id: 'chargeTarget.pressureRangeValue',
-                message: '{low} to {high}',
-                values: {
-                  low: formatQuantity('pressure', system, found.pressureRange.lowPressure),
-                  high: withUnit('pressure', system, found.pressureRange.highPressure),
-                },
-              })}
-            />
-            <Row
-              label={i18n._({ id: 'chargeTarget.muzzleVelocity', message: 'Muzzle velocity' })}
-              value={withUnit('velocity', system, found.result.muzzleVelocity)}
-            />
-            <Row
-              label={i18n._({ id: 'chargeTarget.barrelTime', message: 'Barrel time' })}
-              value={msText(found.result.barrelTime)}
-            />
-            {!found.burnoutInBarrel && (
-              <Row
-                label={i18n._({ id: 'chargeTarget.burnout', message: 'Burnout' })}
-                value={i18n._({ id: 'chargeTarget.notInBarrel', message: 'not in the barrel' })}
               />
             )}
-            {powderDesign && (
-              <Text size="xs" className="user-design">
-                {powderDesignNote(powderDesign.name, i18n)}
+          </HStack>
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            isLoading={pending}
+            label={i18n._({ id: 'chargeTarget.findCharge', message: 'Find charge' })}
+          />
+        </VStack>
+      </form>
+      <div aria-live="polite" role="status" style={{ marginTop: 'var(--space-sm)' }}>
+        {answer && answer.kind !== 'found' && (
+          <div role={answer.kind === 'failed' ? 'alert' : undefined}>
+            <Text type="body">{answer.text(t, i18n)}</Text>
+          </div>
+        )}
+        {found && (
+          <div data-testid="charge-target-result">
+            <VStack gap={2}>
+              <Text type="body">
+                {i18n._({
+                  id: 'chargeTarget.reachesAt',
+                  message: 'The simulation reaches the target at about',
+                })}{' '}
+                <strong data-testid="charge-target-charge">
+                  {formatQuantity('charge', system, found.charge)} {system.charge.symbol}
+                </strong>{' '}
+                {i18n._({ id: 'chargeTarget.notLoadData', message: '(simulation, not load data).' })}
               </Text>
-            )}
-            {found.warnings
-              .filter((w) => w.code !== 'noCartridge')
-              .map((w) => (
-                <Text key={w.message} size="xs">
-                  {translateMessage(w.message, i18n)}
-                </Text>
-              ))}
-            <Group justify="flex-end" gap="xs">
-              <Button
-                title={i18n._({
-                  id: 'chargeTarget.applyHelp',
-                  message: 'Writes the charge into the charge field',
+              <Row
+                label={i18n._({ id: 'chargeTarget.peakPressure', message: 'Peak pressure' })}
+                value={withUnit('pressure', system, found.pressureRange.nominalPressure)}
+              />
+              <Row
+                label={i18n._({ id: 'chargeTarget.pressureRange', message: 'Pressure range' })}
+                value={i18n._({
+                  id: 'chargeTarget.pressureRangeValue',
+                  message: '{low} to {high}',
+                  values: {
+                    low: formatQuantity('pressure', system, found.pressureRange.lowPressure),
+                    high: withUnit('pressure', system, found.pressureRange.highPressure),
+                  },
                 })}
-                onClick={() => {
-                  applyCharge(found.charge)
-                  onClose()
-                }}
-              >
-                {i18n._({ id: 'chargeTarget.apply', message: 'Apply' })}
-              </Button>
-            </Group>
-          </Stack>
+              />
+              <Row
+                label={i18n._({ id: 'chargeTarget.muzzleVelocity', message: 'Muzzle velocity' })}
+                value={withUnit('velocity', system, found.result.muzzleVelocity)}
+              />
+              <Row
+                label={i18n._({ id: 'chargeTarget.barrelTime', message: 'Barrel time' })}
+                value={msText(found.result.barrelTime)}
+              />
+              {!found.burnoutInBarrel && (
+                <Row
+                  label={i18n._({ id: 'chargeTarget.burnout', message: 'Burnout' })}
+                  value={i18n._({ id: 'chargeTarget.notInBarrel', message: 'not in the barrel' })}
+                />
+              )}
+              {powderDesign && (
+                <Text type="supporting" color="secondary">
+                  {powderDesignNote(powderDesign.name, i18n)}
+                </Text>
+              )}
+              {found.warnings
+                .filter((w) => w.code !== 'noCartridge')
+                .map((w) => (
+                  <Text key={w.message} type="supporting">
+                    {translateMessage(w.message, i18n)}
+                  </Text>
+                ))}
+              <HStack justify="end" gap={2}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  label={i18n._({ id: 'chargeTarget.apply', message: 'Apply' })}
+                  tooltip={i18n._({
+                    id: 'chargeTarget.applyHelp',
+                    message: 'Writes the charge into the charge field',
+                  })}
+                  onClick={() => {
+                    applyCharge(found.charge)
+                    onClose()
+                  }}
+                />
+              </HStack>
+            </VStack>
+          </div>
         )}
       </div>
     </AppModal>
@@ -273,11 +278,11 @@ export function ChargeTargetDialog({ opened, onClose }: { opened: boolean; onClo
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <Group justify="space-between" gap="xs" wrap="nowrap">
-      <Text size="sm" c="dimmed">
+    <HStack justify="between" gap={2}>
+      <Text type="supporting" color="secondary">
         {label}
       </Text>
-      <Text size="sm">{value}</Text>
-    </Group>
+      <Text type="supporting">{value}</Text>
+    </HStack>
   )
 }

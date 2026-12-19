@@ -1,6 +1,8 @@
+import { Button } from '@astryxdesign/core/Button'
+import { DropdownMenu, DropdownMenuItem } from '@astryxdesign/core/DropdownMenu'
+import { StatusDot } from '@astryxdesign/core/StatusDot'
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { Button, Indicator, Menu, UnstyledButton } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { spotlight } from '@mantine/spotlight'
 import { bulletWindow } from '@rangefoundry/ballistics'
@@ -45,6 +47,7 @@ import { userBulletRows, userRecordId } from '../lib/sources.ts'
 import { mmLength, shownLength, type UnitSystem, withUnit } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/workbench.json' with { type: 'json' }
 import { OpenRangeTarget, type UsedKind } from '../platform/page-host.tsx'
+import { UnitsSwitch } from '../routes/-shell.tsx'
 import { BarrelTable } from './barrel-length.tsx'
 import type { ChargeTargetDialog } from './charge-target-dialog.tsx'
 import { FileMenu } from './file-menu.tsx'
@@ -697,71 +700,80 @@ function stepAdjacent(
   if (target !== undefined) select(target)
 }
 
-/** The bar's rarer actions under More: Search (also its shortcut) and the tour; a dot marks More until the tour was opened once. */
+/** The bar's rarer actions under More using Astryx DropdownMenu and StatusDot. */
 function PageMore({ onSearch }: { onSearch: () => void }) {
   const { t } = useTranslation()
   const { seen, start, button } = useTour('workbench')
   return (
-    <Indicator disabled={seen} size={8} offset={4}>
-      {/* no focus placeholder: a menu holds only menu items (axe aria-required-children) */}
-      <Menu position="bottom-end" withinPortal shadow="sm" withInitialFocusPlaceholder={false}>
-        <Menu.Target>
+    <span className="bar-icon">
+      <DropdownMenu
+        placement="below"
+        alignment="end"
+        hasChevron={false}
+        renderTrigger={(triggerProps) => (
           <Button
             ref={button}
-            variant="default"
-            className="bar-icon"
-            leftSection={<Ellipsis size={18} aria-hidden="true" />}
-            aria-label={t('More for this page')}
+            variant="secondary"
+            size="sm"
+            icon={<Ellipsis size={16} aria-hidden="true" />}
+            endContent={!seen ? <StatusDot variant="accent" label={t('Tour of this page')} /> : undefined}
+            label={t('More for this page')}
+            aria-expanded={triggerProps['aria-expanded']}
+            aria-haspopup={triggerProps['aria-haspopup']}
+            onClick={triggerProps.onClick}
+            onKeyDown={triggerProps.onKeyDown}
           >
             {t('More')}
           </Button>
-        </Menu.Target>
-        <Menu.Dropdown>
-          <Menu.Item
-            leftSection={<SearchIcon size={16} aria-hidden="true" />}
-            rightSection={<kbd className="search-keys">{shortcutLabel('search')}</kbd>}
-            aria-keyshortcuts={shortcutAriaKeys('search')}
-            onClick={onSearch}
-          >
-            {t('Search')}
-          </Menu.Item>
-          <Menu.Item leftSection={<Signpost size={16} aria-hidden="true" />} onClick={() => void start()}>
-            {t('Tour of this page')}
-          </Menu.Item>
-        </Menu.Dropdown>
-      </Menu>
-    </Indicator>
+        )}
+      >
+        <DropdownMenuItem
+          icon={<SearchIcon size={16} aria-hidden="true" />}
+          label={t('Search')}
+          endContent={<kbd className="search-keys">{shortcutLabel('search')}</kbd>}
+          onClick={onSearch}
+        />
+        <DropdownMenuItem
+          icon={<Signpost size={16} aria-hidden="true" />}
+          label={t('Tour of this page')}
+          onClick={() => void start()}
+        />
+      </DropdownMenu>
+    </span>
   )
 }
 
-/** The page bar's Print menu: the report and the load sheets. */
+/** The page bar's Print menu using Astryx DropdownMenu. */
 function PrintMenu({ ok, printReport }: { ok: OkOutcome | undefined; printReport: () => void }) {
   const { t } = useTranslation()
   return (
-    <Menu position="bottom-end">
-      <Menu.Target>
-        <Button
-          variant="default"
-          className="bar-icon"
-          title={t('Print')}
-          leftSection={<Printer size={18} aria-hidden="true" />}
-        >
-          {t('Print')}
-        </Button>
-      </Menu.Target>
-      <Menu.Dropdown>
-        <Menu.Item disabled={!ok} onClick={printReport}>
-          {t('Workbench report (also {keys})', { keys: shortcutLabel('print') })}
-        </Menu.Item>
-        <Menu.Item disabled={!ok} onClick={() => printSheets(false)}>
-          {t('Load sheet: one page')}
-        </Menu.Item>
-        <Menu.Item disabled={!ok} onClick={() => printSheets(true)}>
-          {t('Load sheet and a page per charge')}
-        </Menu.Item>
+    <span className="bar-icon">
+      <DropdownMenu
+        placement="below"
+        alignment="end"
+        hasChevron={false}
+        button={{
+          variant: 'secondary',
+          size: 'sm',
+          icon: <Printer size={16} aria-hidden="true" />,
+          label: t('Print'),
+          tooltip: t('Print'),
+        }}
+      >
+        <DropdownMenuItem
+          isDisabled={!ok}
+          label={t('Workbench report (also {keys})', { keys: shortcutLabel('print') })}
+          onClick={printReport}
+        />
+        <DropdownMenuItem isDisabled={!ok} label={t('Load sheet: one page')} onClick={() => printSheets(false)} />
+        <DropdownMenuItem
+          isDisabled={!ok}
+          label={t('Load sheet and a page per charge')}
+          onClick={() => printSheets(true)}
+        />
         <PrintSectionItems />
-      </Menu.Dropdown>
-    </Menu>
+      </DropdownMenu>
+    </span>
   )
 }
 
@@ -770,18 +782,20 @@ function BarRunButton({ outcome, pending, run }: { outcome: Outcome | undefined;
   const { t } = useTranslation()
   if (!useRunShown(outcome)) return null
   return (
-    <Button
-      className="bar-run"
-      aria-label={t('Run simulation')}
-      aria-keyshortcuts={shortcutAriaKeys('run')}
-      loading={pending}
-      loaderProps={{ type: 'dots' }}
-      leftSection={<Play size={14} fill="currentColor" aria-hidden="true" />}
-      title={t('Run simulation ({keys})', { keys: shortcutLabel('run') })}
-      onClick={() => run()}
-    >
-      {t('Run')}
-    </Button>
+    <span className="bar-run">
+      <Button
+        variant="primary"
+        size="sm"
+        label={t('Run simulation')}
+        tooltip={t('Run simulation ({keys})', { keys: shortcutLabel('run') })}
+        aria-keyshortcuts={shortcutAriaKeys('run')}
+        isLoading={pending}
+        icon={<Play size={14} fill="currentColor" aria-hidden="true" />}
+        onClick={() => run()}
+      >
+        {t('Run')}
+      </Button>
+    </span>
   )
 }
 
@@ -800,19 +814,20 @@ function PhoneBarRun({
   const { t } = useTranslation()
   if (!useRunShown(outcome)) return null
   return (
-    <Button
-      className="bar-run-phone"
-      aria-label={t('Run simulation')}
-      loading={pending}
-      loaderProps={{ type: 'dots' }}
-      leftSection={<Play size={14} fill="currentColor" aria-hidden="true" />}
-      onClick={() => {
-        // a tablet shows the results below the inputs: the bar's readouts change in place
-        if (run() && matchMedia('(width < 48em)').matches) show()
-      }}
-    >
-      {t('Run')}
-    </Button>
+    <span className="bar-run-phone">
+      <Button
+        variant="primary"
+        size="md"
+        label={t('Run simulation')}
+        isLoading={pending}
+        icon={<Play size={14} fill="currentColor" aria-hidden="true" />}
+        onClick={() => {
+          if (run() && matchMedia('(width < 48em)').matches) show()
+        }}
+      >
+        {t('Run')}
+      </Button>
+    </span>
   )
 }
 
@@ -872,10 +887,10 @@ function PhoneBar({
   return (
     <>
       {field ? (
-        <UnstyledButton className="bar-state" title={t('Go to the field')} onClick={() => focusField(field)}>
+        <button type="button" className="bar-state" title={t('Go to the field')} onClick={() => focusField(field)}>
           {state}
           <span className="visually-hidden">{t('Go to the field')}</span>
-        </UnstyledButton>
+        </button>
       ) : (
         <span className="bar-state">{state}</span>
       )}
@@ -1553,6 +1568,7 @@ export function Workbench() {
                       />
                       {/* the page's main action beside the loads */}
                       <BarRunButton outcome={outcome} pending={pending} run={run} />
+                      <UnitsSwitch className="workbench-units-top" />
                     </>
                   }
                   actions={

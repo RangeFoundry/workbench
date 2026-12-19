@@ -24,11 +24,15 @@ it('labels every limit cell with its column header, for the phone card layout', 
       <LimitsView body={body} />
     </Providers>,
   )
-  const headers = [...html.matchAll(/<th scope="col" role="columnheader">([^<]*)<\/th>/g)].map((m) => m[1])
-  const labels = [...html.matchAll(/<td data-label="([^"]*)"/g)].map((m) => m[1])
+  const headers = [...html.matchAll(/<th\b[^>]*scope="col"[^>]*role="columnheader"[^>]*>([^<]*)<\/th>/g)].map(
+    (m) => m[1],
+  )
+  const labels = [...html.matchAll(/<td\b[^>]*data-label="([^"]*)"/g)].map((m) => m[1])
   expect(headers).toHaveLength(7)
   expect(labels).toEqual(headers)
-  expect(html).toMatch(/<td data-label="Value" class="num" role="cell">4150 bar \(\d+ psi\)<\/td>/)
+  expect(html).toMatch(
+    /<td\b[^>]*data-label="Value"[^>]*role="cell"[^>]*class="[^"]*\bnum\b[^"]*"[^>]*>4150 bar \(\d+ psi\)<\/td>/,
+  )
 })
 
 const resolved = {

@@ -1,5 +1,9 @@
+import { Button } from '@astryxdesign/core/Button'
+import { DropdownMenu, DropdownMenuItem } from '@astryxdesign/core/DropdownMenu'
+import { InputGroup, InputGroupText } from '@astryxdesign/core/InputGroup'
+import { TextInput } from '@astryxdesign/core/TextInput'
+import { Tooltip } from '@astryxdesign/core/Tooltip'
 import { useLingui } from '@lingui/react'
-import { ActionIcon, Menu, TextInput, Tooltip, UnstyledButton } from '@mantine/core'
 import {
   CircleExclamationPoint,
   CircleQuestionMark,
@@ -12,7 +16,7 @@ import {
   SquareFunction,
   TriangleExclamationPoint,
 } from 'lucide-react'
-import { type KeyboardEvent, type ReactNode, useState } from 'react'
+import { type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { localizeNumber, type NumberRange, type ParsedNumber, parseNumber } from '../i18n/number.ts'
 import { ambiguousMessage } from '../lib/ambiguous-number.ts'
@@ -35,7 +39,6 @@ import {
   type UnitPick,
   unitList,
 } from '../lib/field-unit.ts'
-import { tipEvents } from '../lib/theme.ts'
 import { type Quantity, twistTyped, type Unit, type UnitSystem } from '../lib/units.ts'
 
 /** The value follows the seated bullet, is the record's, is above a limit or refused, differs from the record, or is derived by the drawing (the designers). */
@@ -56,7 +59,7 @@ const flagIcons = {
   derived: SquareFunction,
 }
 
-/** For this field only: one click where the quantity has two units, a menu where it has more; the Settings keep the stored units. */
+/** For this field only: one click where the quantity has two units, an Astryx DropdownMenu where it has more. */
 function UnitSwitch({
   q,
   unit,
@@ -80,29 +83,27 @@ function UnitSwitch({
       next: next.symbol,
     })
     return (
-      <UnstyledButton className="field-unit-switch" aria-label={name} title={name} onClick={() => onPick(id)}>
+      <Button variant="secondary" size="sm" label={name} tooltip={name} onClick={() => onPick(id)}>
         {unit.symbol}
-      </UnstyledButton>
+      </Button>
     )
   }
   return (
-    <Menu position="bottom-end" withinPortal shadow="sm">
-      <Menu.Target>
-        <UnstyledButton
-          className="field-unit-switch"
-          aria-label={t('Unit of {label}: {unit}', { label, unit: unit.symbol })}
-        >
-          {unit.symbol}
-        </UnstyledButton>
-      </Menu.Target>
-      <Menu.Dropdown>
-        {units.map(([id, u]) => (
-          <Menu.Item key={id} onClick={() => onPick(id)} aria-current={u === unit || undefined}>
-            {u.symbol || '1'}
-          </Menu.Item>
-        ))}
-      </Menu.Dropdown>
-    </Menu>
+    <DropdownMenu
+      placement="below"
+      alignment="end"
+      hasChevron={false}
+      button={{
+        variant: 'secondary',
+        size: 'sm',
+        label: t('Unit of {label}: {unit}', { label, unit: unit.symbol }),
+        children: unit.symbol,
+      }}
+    >
+      {units.map(([id, u]) => (
+        <DropdownMenuItem key={id} label={u.symbol || '1'} onClick={() => onPick(id)} />
+      ))}
+    </DropdownMenu>
   )
 }
 
@@ -124,24 +125,22 @@ function FieldMarker({
   return (
     <>
       {flag && Icon && (
-        <Tooltip label={flag.text} multiline maw={280} events={{ hover: true, focus: false, touch: true }}>
+        <Tooltip content={flag.text} focusTrigger="never">
           <span className={`field-flag field-marker field-flag-${flag.kind}`}>
-            <Icon size={16} fill={flag.kind === 'exceeded' ? 'currentColor' : 'none'} aria-hidden="true" />
+            <Icon size={14} fill={flag.kind === 'exceeded' ? 'currentColor' : 'none'} aria-hidden="true" />
           </span>
         </Tooltip>
       )}
       {action && (
-        <Tooltip label={actionText}>
-          <ActionIcon
-            variant="subtle"
-            size={24}
-            className="field-action field-marker"
-            aria-label={actionText}
-            onClick={action.onClick}
-          >
-            <RotateCcw size={16} aria-hidden="true" />
-          </ActionIcon>
-        </Tooltip>
+        <Button
+          variant="ghost"
+          size="sm"
+          isIconOnly
+          label={actionText ?? ''}
+          {...(actionText !== undefined && { tooltip: actionText })}
+          icon={<RotateCcw size={14} aria-hidden="true" />}
+          onClick={action.onClick}
+        />
       )}
     </>
   )
@@ -151,51 +150,11 @@ function FieldMarker({
 export function HintIcon({ hint }: { hint: FieldHint }) {
   const Icon = hintIcons[hint.kind]
   return (
-    <Tooltip label={hint.text} multiline maw={280} events={tipEvents}>
+    <Tooltip content={hint.text}>
       <span className={`field-flag field-flag-${hint.kind}`} data-warning={hint.kind}>
-        <Icon size={16} aria-hidden="true" />
+        <Icon size={14} aria-hidden="true" />
       </span>
     </Tooltip>
-  )
-}
-
-/** A field's flag, its restore action and a hint at the input's start, in the keyboard's order: the digits end at the box's other edge, so an icon that comes or goes moves no digit. */
-export function fieldStartProps({
-  action,
-  actionText,
-  flag,
-  hint,
-}: {
-  action?: { onClick: () => void } | undefined
-  actionText?: string | undefined
-  flag?: FieldFlag | undefined
-  hint?: FieldHint | undefined
-}) {
-  const shownFlag = flagBeside(action, flag)
-  const icons = (action ? 1 : 0) + (shownFlag ? 1 : 0) + (hint ? 1 : 0)
-  if (!icons) return {}
-  return {
-    leftSection: (
-      <span className="field-start">
-        <FieldMarker action={action} actionText={actionText} flag={shownFlag} />
-        {hint && <HintIcon hint={hint} />}
-      </span>
-    ),
-    // 24 px for each icon (WCAG 2.5.8), 4 px between them
-    leftSectionWidth: `${1.75 * icons - 0.25}rem`,
-    leftSectionPointerEvents: 'all' as const,
-  }
-}
-
-/** The unit shows once, as the field's suffix; the label keeps it for screen readers. A default's mark is seen only: the description names its source. */
-function fieldLabel(text: string, unit: string, defaulted?: boolean): ReactNode {
-  if (!unit && !defaulted) return text
-  return (
-    <>
-      {text}
-      {unit && <span className="visually-hidden"> ({unit})</span>}
-      {defaulted && <DefaultMark />}
-    </>
   )
 }
 
@@ -208,7 +167,7 @@ function DefaultMark() {
   )
 }
 
-/** A flag that repeats the help is not said twice; an error (`exceeded`) and a hint lead, as the focused field's help line shows two lines and a long help would hide them. */
+/** A flag that repeats the help is not said twice; an error (`exceeded`) and a hint lead. */
 const describedByOf = (
   help: string | undefined,
   mark: string | undefined,
@@ -227,135 +186,10 @@ function retypedTwist(quantity: Quantity, text: string, si: number | undefined) 
   return typed !== undefined && typed !== text ? typed : undefined
 }
 
-/** The suffix section: the unit, as text or as its switch. */
-function endProps({
-  symbol,
-  switchable,
-  longest,
-  q,
-  unit,
-  label,
-  onPick,
-}: {
-  symbol: string
-  switchable: boolean
-  longest: number
-  q: Quantity
-  unit: Unit
-  label: string
-  onPick: (id: string) => void
-}) {
-  return {
-    rightSection: !symbol ? undefined : (
-      <FieldEnd symbol={symbol} switchable={switchable} q={q} unit={unit} label={label} onPick={onPick} />
-    ),
-    // a unit switch needs room for its 24 px target beside the text, 0.25rem after the value
-    rightSectionWidth: endWidth(switchable, symbol, longest),
-    rightSectionPointerEvents: switchable ? ('all' as const) : ('none' as const),
-  }
-}
-
-/** The classes of a muted default and of a message shown elsewhere. */
-const errorProps = (muted: boolean | undefined, hiddenError: boolean | undefined) => ({
-  classNames: {
-    section: 'field-unit',
-    input: muted ? 'field-default' : undefined,
-    error: hiddenError ? 'field-error-elsewhere' : undefined,
-  },
-  // Mantine adds a margin under the input for an error: with the message elsewhere it would grow the field
-  styles: hiddenError ? { wrapper: { marginBottom: 0 } } : undefined,
-})
-
-/** The width of the suffix: the longest symbol of the quantity, so switching does not change it. */
-const endWidth = (switchable: boolean, symbol: string, longest: number) =>
-  `${0.25 + Math.max(switchable ? 2 : 0, symbol ? 0.75 + 0.5 * (switchable ? longest : symbol.length) : 0)}rem`
-
-/** The unit after the value: the values stay in one column. */
-function FieldEnd({
-  symbol,
-  switchable,
-  q,
-  unit,
-  label,
-  onPick,
-}: {
-  symbol: string
-  switchable: boolean
-  q: Quantity
-  unit: Unit
-  label: string
-  onPick: (id: string) => void
-}) {
-  return (
-    <span className="field-end">
-      {switchable ? (
-        <UnitSwitch q={q} unit={unit} label={label} onPick={onPick} />
-      ) : (
-        <span aria-hidden="true">{symbol}</span>
-      )}
-    </span>
-  )
-}
-
-/** Every field is text read by `parseNumber` in every language, so a typed letter stays with its message; a twist ("1:8" or "8") and a field taking negatives get the full keyboard (the iOS decimal keypad has no minus key). */
-function FieldInput({
-  common,
-  quantity,
-  range,
-  text,
-  onText,
-  onRefused,
-}: {
-  common: object
-  quantity: Quantity
-  range: NumberRange
-  text: string
-  onText: (text: string, typed: boolean) => void
-  onRefused: (p: Extract<ParsedNumber, { kind: 'ambiguous' }>) => void
-}) {
-  const signed = range.min === undefined || range.min < 0
-  return (
-    <TextInput
-      {...common}
-      {...(quantity !== 'twist' && !signed && { inputMode: 'decimal' as const })}
-      value={text}
-      onChange={(e) => onText(e.currentTarget.value, true)}
-      // a pasted text that reads two ways is named, not taken
-      onPasteCapture={(e) => {
-        if (quantity === 'twist') return
-        // the text the field would hold after a native paste: at the caret, over the selection
-        const el = e.currentTarget
-        const at = (n: number | null) => n ?? el.value.length
-        const after = `${el.value.slice(0, at(el.selectionStart))}${e.clipboardData.getData('text')}${el.value.slice(at(el.selectionEnd))}`
-        const p = parseNumber(after, range)
-        if (p.kind !== 'number' && p.kind !== 'ambiguous') return
-        e.preventDefault()
-        e.stopPropagation()
-        if (p.kind === 'number') onText(p.text, false)
-        else onRefused(p)
-      }}
-    />
-  )
-}
-
 const noValue: FieldValue = { text: '', si: undefined }
-
 const keyDirs: Record<string, 1 | -1> = { ArrowUp: 1, PageUp: 1, ArrowDown: -1, PageDown: -1 }
 
-/** The input's container: the control `beside` it, and the input wrapped by `wrap`. */
-const containerProps = (beside: ReactNode, wrap: false | ((input: ReactNode) => ReactNode)) =>
-  beside !== undefined || wrap
-    ? {
-        inputContainer: (input: ReactNode) => (
-          <>
-            {beside}
-            {wrap ? wrap(input) : input}
-          </>
-        ),
-      }
-    : {}
-
-/** The step down or up, `times` steps at once, for `apply`; none while the field is empty or disabled or the next value is out of bounds. */
+/** The step down or up, `times` steps at once, for `apply`; none while empty, disabled or out of bounds. */
 function nudgeOf(
   stepper: number | true | undefined,
   si: number | undefined,
@@ -371,50 +205,278 @@ function nudgeOf(
   return next === undefined ? undefined : () => apply(next)
 }
 
-/** Minus and plus beside the input, shown on a phone and under a coarse pointer (target-editor.css); the new value is announced. */
-function Stepper({
-  label,
-  down,
-  up,
-  input,
-  said,
+/** Parses pasted numeric text at the current selection and either accepts or flags ambiguity. */
+function handleFieldPaste(
+  e: React.ClipboardEvent<HTMLElement>,
+  quantity: Quantity,
+  range: NumberRange,
+  onAccept: (text: string) => void,
+  onRefuse: (p: Extract<ParsedNumber, { kind: 'ambiguous' }>) => void,
+) {
+  if (quantity === 'twist') return
+  const el = e.currentTarget as HTMLInputElement
+  const atPos = (n: number | null) => n ?? el.value.length
+  const after = `${el.value.slice(0, atPos(el.selectionStart))}${e.clipboardData.getData('text')}${el.value.slice(atPos(el.selectionEnd))}`
+  const p = parseNumber(after, range)
+  if (p.kind !== 'number' && p.kind !== 'ambiguous') return
+  e.preventDefault()
+  e.stopPropagation()
+  if (p.kind === 'number') onAccept(p.text)
+  else onRefuse(p)
+}
+
+/** Handles Enter and Arrow/Page stepping keys for NumberField. */
+function handleFieldKey(
+  e: KeyboardEvent<HTMLInputElement>,
+  spec: FieldSpec,
+  unit: Unit,
+  si: number | undefined,
+  disabled: boolean | undefined,
+  onEnter: (() => void) | undefined,
+  apply: (next: string) => void,
+) {
+  if (e.key === 'Enter') onEnter?.()
+  const dir = e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ? undefined : keyDirs[e.key]
+  const step =
+    dir &&
+    spec.quantity !== 'twist' &&
+    nudgeOf(
+      true,
+      disabled ? undefined : si,
+      unit,
+      stepRange(spec, unit.fromSi),
+      dir,
+      (next) => apply(String(next)),
+      e.key.startsWith('Page') ? 10 : 1,
+    )
+  if (!step) return
+  e.preventDefault()
+  step()
+}
+
+/** Resolves the Astryx InputStatus for NumberField errors. */
+function fieldErrorStatus(hasError: boolean, hiddenError: boolean | undefined, errorMessage: string | undefined) {
+  if (!hasError) return
+  if (hiddenError || errorMessage === undefined) return { type: 'error' as const }
+  return { type: 'error' as const, message: errorMessage }
+}
+
+/** Astryx TextInput configured for numeric locale entry with optional unit InputGroup. */
+function FieldTextInput({
+  inputId,
+  spec,
+  unit,
+  symbol,
+  switchable,
+  specLabel,
+  accessibleLabel,
+  disabled,
+  placeholderText,
+  signed,
+  text,
+  startNode,
+  errorStatus,
+  describedBy,
+  descId,
+  defaulted,
+  muted,
+  onTextChange,
+  onBlur,
+  onKeyDown,
+  onPasteCapture,
+  onPickUnit,
 }: {
-  label: string
-  down: (() => void) | undefined
-  up: (() => void) | undefined
-  input: ReactNode
-  said: string
+  inputId: string
+  spec: FieldSpec
+  unit: Unit
+  symbol: string
+  switchable: boolean
+  specLabel: string
+  accessibleLabel: string
+  disabled: boolean
+  placeholderText: string | undefined
+  signed: boolean
+  text: string
+  startNode: ReactNode
+  errorStatus: ReturnType<typeof fieldErrorStatus>
+  describedBy: string | undefined
+  descId: string
+  defaulted: true | undefined
+  muted: boolean | undefined
+  onTextChange: (next: string) => void
+  onBlur: () => void
+  onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void
+  onPasteCapture: (e: React.ClipboardEvent<HTMLElement>) => void
+  onPickUnit: (id: string) => void
 }) {
-  const { t } = useTranslation()
+  const inputEl = (
+    <TextInput
+      id={inputId}
+      size="sm"
+      label={accessibleLabel}
+      isLabelHidden
+      isDisabled={disabled}
+      isRequired={Boolean(spec.required)}
+      {...(placeholderText !== undefined && { placeholder: placeholderText })}
+      {...(spec.quantity !== 'twist' && !signed && { inputMode: 'decimal' as const })}
+      value={text}
+      {...(startNode !== undefined && { startIcon: startNode })}
+      {...(errorStatus !== undefined && { status: errorStatus })}
+      statusVariant="detached"
+      aria-describedby={describedBy ? descId : undefined}
+      data-field={spec.key}
+      data-defaulted={defaulted}
+      {...(muted && { controlClassName: 'field-default' })}
+      onChange={onTextChange}
+      onBlur={onBlur}
+      onKeyDown={onKeyDown}
+      onPasteCapture={onPasteCapture}
+    />
+  )
+  if (!symbol) return inputEl
   return (
-    <>
-      <ActionIcon
-        className="field-step"
-        variant="default"
-        aria-label={t('Decrease {label}', { label })}
-        disabled={!down}
-        onClick={down}
-      >
-        <Minus size={18} aria-hidden="true" />
-      </ActionIcon>
-      {input}
-      <ActionIcon
-        className="field-step"
-        variant="default"
-        aria-label={t('Increase {label}', { label })}
-        disabled={!up}
-        onClick={up}
-      >
-        <Plus size={18} aria-hidden="true" />
-      </ActionIcon>
-      <span className="visually-hidden" role="status">
-        {said}
-      </span>
-    </>
+    <InputGroup
+      label={accessibleLabel}
+      isLabelHidden
+      size="sm"
+      isDisabled={disabled}
+      {...(errorStatus !== undefined && { status: errorStatus })}
+    >
+      {inputEl}
+      <FieldUnitAddon
+        symbol={symbol}
+        switchable={switchable}
+        q={spec.quantity}
+        unit={unit}
+        label={specLabel}
+        onPick={onPickUnit}
+      />
+    </InputGroup>
   )
 }
 
-/** The unit is part of the label for screen readers; a field taking negatives gets the full keyboard, as the iOS decimal keypad has no minus key. */
+/** Builds the unit suffix addon (interactive UnitSwitch or static InputGroupText). */
+function FieldUnitAddon({
+  symbol,
+  switchable,
+  q,
+  unit,
+  label,
+  onPick,
+}: {
+  symbol: string
+  switchable: boolean
+  q: Quantity
+  unit: Unit
+  label: string
+  onPick: (id: string) => void
+}) {
+  if (!symbol) return null
+  if (switchable) return <UnitSwitch q={q} unit={unit} label={label} onPick={onPick} />
+  return <InputGroupText>{symbol}</InputGroupText>
+}
+
+/** Optional minus/plus Astryx stepper wrapper around the field input. */
+function FieldStepperControl({
+  stepper,
+  specLabel,
+  down,
+  up,
+  said,
+  beside,
+  children,
+}: {
+  stepper: number | true | undefined
+  specLabel: string
+  down: (() => void) | undefined
+  up: (() => void) | undefined
+  said: string
+  beside: ReactNode
+  children: ReactNode
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className="astryx-field-control">
+      {beside}
+      {stepper !== undefined && (
+        <Button
+          variant="secondary"
+          size="sm"
+          isIconOnly
+          label={t('Decrease {label}', { label: specLabel })}
+          isDisabled={!down}
+          icon={<Minus size={14} aria-hidden="true" />}
+          onClick={() => down?.()}
+        />
+      )}
+      <div className="astryx-field-input-wrap">{children}</div>
+      {stepper !== undefined && (
+        <>
+          <Button
+            variant="secondary"
+            size="sm"
+            isIconOnly
+            label={t('Increase {label}', { label: specLabel })}
+            isDisabled={!up}
+            icon={<Plus size={14} aria-hidden="true" />}
+            onClick={() => up?.()}
+          />
+          <span className="visually-hidden" role="status">
+            {said}
+          </span>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** Resolves the leading marker/hint cluster for NumberField. */
+function fieldStartNode(
+  action: { onClick: () => void } | undefined,
+  actionText: string | undefined,
+  flag: FieldFlag | undefined,
+  hint: FieldHint | undefined,
+) {
+  const shownFlag = flagBeside(action, flag)
+  if (!action && !shownFlag && !hint) return
+  return (
+    <span className="field-start">
+      <FieldMarker action={action} actionText={actionText} flag={shownFlag} />
+      {hint && <HintIcon hint={hint} />}
+    </span>
+  )
+}
+
+/** Resolves a value that may depend on the currently displayed UnitSystem. */
+const resolveShown = <T,>(v: OfShown<T>, shown: UnitSystem): T =>
+  typeof v === 'function' ? (v as (s: UnitSystem) => T)(shown) : v
+
+/** Renders the accessible label row with optional visually hidden unit and default marker. */
+function FieldLabelRow({
+  inputId,
+  specLabel,
+  label,
+  title,
+  defaulted,
+}: {
+  inputId: string
+  specLabel: string
+  label: string
+  title: string | undefined
+  defaulted: true | undefined
+}) {
+  return (
+    <label htmlFor={inputId} className="astryx-field-label-row" title={title}>
+      <span>
+        {specLabel}
+        {label && <span className="visually-hidden"> ({label})</span>}
+        {defaulted && <DefaultMark />}
+      </span>
+    </label>
+  )
+}
+
+/** Astryx-powered numeric field with locale decimal parsing, unit switcher, flags, hints and touch steppers. */
 export function NumberField({
   spec,
   system,
@@ -439,52 +501,34 @@ export function NumberField({
 }: {
   spec: FieldSpec
   system: UnitSystem
-  /** Undefined where the form holds no value for the field: an empty field. */
   value: FieldValue | undefined
   onChange: (value: FieldValue) => void
   onBlur?: () => void
-  /** Called on Enter in the field. */
   onEnter?: (() => void) | undefined
-  /** `true` marks the field invalid with the message elsewhere; a message naming a unit is a function of the units shown, as `fieldError(spec, value, shown)`. */
   error?: OfShown<string | boolean | undefined>
-  /** The message is the field's description for screen readers but not drawn: it stands elsewhere. */
   hiddenError?: boolean
-  /** The field's help where it names a unit, in place of `spec.help`. */
   help?: ((shown: UnitSystem) => string) | undefined
-  /** Shown under the field after the help, as where a default value comes from. */
   mark?: OfShown<string | undefined>
-  /** An icon inside the input, its text the tooltip and part of the field's description for screen readers. */
   flag?: FieldFlag | undefined
-  /** An icon at the input's start for a note of the result about this value, its text the tooltip and the start of the field's description. */
   hint?: FieldHint | undefined
-  /** An icon button inside the input, as "use seating"; it takes the flag's place, an `exceeded` flag stays beside it. */
   action?: { kind: 'restore'; text: OfShown<string>; onClick: () => void } | undefined
-  /** Shown while the field is empty, as the value used instead. */
   placeholder?: string | ((system: UnitSystem) => string | undefined) | undefined
-  /** The value is a default: muted text (its source is the `mark`). */
   muted?: boolean
-  /** `switch` for this field only, `none` where a column header names it (the designers follow the Settings preset); the label keeps it for screen readers. */
   unit?: 'switch' | 'text' | 'none' | undefined
-  /** A control in the field's row before the input, as a choice the value depends on. */
   beside?: ReactNode
-  /** Shown but not used now, as the step size of a ladder of one step. */
   disabled?: boolean | undefined
-  /** The value is a default nobody typed: the input carries `data-defaulted`. */
   defaulted?: true | undefined
-  /** Minus and plus buttons by this step, SI; `true` for the shown unit's step. */
   stepper?: number | true | undefined
 }) {
   const value = given ?? noValue
-  // the language shown: the field writes its decimal mark and reads text in it
   const { i18n } = useLingui()
+  const inputId = useId()
+  const descId = useId()
   const specLabel = specText(spec.label, i18n)
-  // typed text that differs from the value's text (a point under a decimal comma, no number) until the field is left with a value; `text` is the state's text it gave
   const [draft, setDraft] = useState<{ raw: string; text: string }>()
-  // a pasted text that could be read two ways, worded where it shows
   const [refused, setRefused] = useState<Extract<ParsedNumber, { kind: 'ambiguous' }>>()
   const [pick, setPick] = useState<UnitPick>()
   const [said, setSaid] = useState('')
-  // the field's own unit, held in memory: gone with a change of the Settings or a reload
   if (livePick(pick, system) !== pick) setPick(undefined)
   const shown = pickedSystem(spec.quantity, system, pick)
   const own = shown !== system
@@ -492,79 +536,20 @@ export function NumberField({
   const range = rangeOf(spec)
   const label = shown[spec.quantity].symbol
   const symbol = unit === 'none' ? '' : label
-  const at = <T,>(v: OfShown<T>): T => (typeof v === 'function' ? (v as (s: UnitSystem) => T)(shown) : v)
   const helpText = help ? help(shown) : spec.help && specText(spec.help, i18n)
-  const markText = at(mark)
-  const actionText = action && at(action.text)
+  const markText = resolveShown(mark, shown)
+  const actionText = action && resolveShown(action.text, shown)
   const describedBy = describedByOf(helpText, markText, flag, hint)
-  const units = unitList(spec.quantity)
-  const switchable = unit === 'switch' && units.length > 1
-  const longest = Math.max(...units.map(([, u]) => u.symbol.length))
-  const common = {
-    label: fieldLabel(specLabel, label, defaulted),
-    description: describedBy,
-    // the dense workbench grid hides the description: the label shows it on hover
-    labelProps: { title: [helpText, markText].filter(Boolean).join(' ') || undefined },
-    required: spec.required,
-    disabled: disabled === true,
-    placeholder: typeof placeholder === 'function' ? placeholder(shown) : placeholder,
-    withAsterisk: false,
-    error: refused ? ambiguousMessage(refused, i18n) : at(error),
-    onBlur: () => {
-      setRefused(undefined)
-      if (value.si !== undefined) setDraft(undefined)
-      const text = retypedTwist(spec.quantity, shownValue.text, value.si)
-      if (text !== undefined && value.si !== undefined) {
-        if (pick && own) setPick({ ...pick, typed: { text, si: value.si } })
-        else onChange({ text, si: value.si })
-      }
-      onBlur?.()
-    },
-    // the arrow keys step by the unit's step and the page keys by ten, in every language
-    onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === 'Enter') onEnter?.()
-      const dir = e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ? undefined : keyDirs[e.key]
-      const step =
-        dir &&
-        spec.quantity !== 'twist' &&
-        nudgeOf(
-          true,
-          disabled ? undefined : value.si,
-          shown[spec.quantity],
-          stepRange(spec, shown[spec.quantity].fromSi),
-          dir,
-          (next) => change(String(next), false),
-          e.key.startsWith('Page') ? 10 : 1,
-        )
-      if (!step) return
-      e.preventDefault()
-      step()
-    },
-    min: spec.min,
-    max: spec.max,
-    // a note of the result finds the input it concerns by this
-    'data-field': spec.key,
-    'data-defaulted': defaulted,
-    ...fieldStartProps({ action, actionText, flag, hint }),
-    ...endProps({
-      symbol,
-      switchable,
-      longest,
-      q: spec.quantity,
-      unit: shown[spec.quantity],
-      label: specLabel,
-      onPick: (id) => {
-        setSaid('')
-        setPick(pickUnit(spec.quantity, system, id))
-      },
-    }),
-    ...errorProps(muted, hiddenError),
-    ...containerProps(
-      beside,
-      stepper !== undefined &&
-        ((input: ReactNode) => <Stepper label={specLabel} down={nudge(-1)} up={nudge(1)} input={input} said={said} />),
-    ),
-  }
+  const switchable = unit === 'switch' && unitList(spec.quantity).length > 1
+  const rawError = refused ? ambiguousMessage(refused, i18n) : resolveShown(error, shown)
+  const errorStatus = fieldErrorStatus(
+    Boolean(rawError),
+    hiddenError,
+    typeof rawError === 'string' ? rawError : undefined,
+  )
+  const signed = range.min === undefined || range.min < 0
+  const startNode = fieldStartNode(action, actionText, flag, hint)
+
   const change = (raw: string, typed: boolean) => {
     const v = typed ? typedFieldValue(spec.quantity, shown, raw, range) : fieldValueFromText(spec.quantity, shown, raw)
     setRefused(undefined)
@@ -575,6 +560,7 @@ export function NumberField({
     setPick(pick && { ...pick, typed: next.typed })
     onChange(next.value)
   }
+
   const nudge = (dir: 1 | -1) =>
     nudgeOf(
       stepper,
@@ -584,21 +570,93 @@ export function NumberField({
       dir,
       (next) => {
         change(String(next), false)
-        // the sentence of the tap: a later unit or language change does not reword a value said
         setSaid(`${specLabel}: ${localizeNumber(String(next))} ${label}`)
       },
     )
+
+  const text = draft?.text === shownValue.text ? draft.raw : localizeNumber(shownValue.text)
+  const accessibleLabel = label ? `${specLabel} (${label})` : specLabel
+  const placeholderText = resolveShown(placeholder, shown)
+  const stepDown = nudge(-1)
+  const stepUp = nudge(1)
+  const handleBlur = () => {
+    setRefused(undefined)
+    if (value.si !== undefined) setDraft(undefined)
+    const nextText = retypedTwist(spec.quantity, shownValue.text, value.si)
+    if (nextText !== undefined && value.si !== undefined) {
+      if (pick && own) setPick({ ...pick, typed: { text: nextText, si: value.si } })
+      else onChange({ text: nextText, si: value.si })
+    }
+    onBlur?.()
+  }
+
   return (
-    <FieldInput
-      common={common}
-      quantity={spec.quantity}
-      range={range}
-      text={draft?.text === shownValue.text ? draft.raw : localizeNumber(shownValue.text)}
-      onText={change}
-      onRefused={(p) => {
-        setRefused(p)
-        setDraft(undefined)
-      }}
-    />
+    <div
+      className="astryx-field-row"
+      data-field-row={spec.key}
+      data-stepper={stepper !== undefined ? 'true' : undefined}
+    >
+      <FieldLabelRow
+        inputId={inputId}
+        specLabel={specLabel}
+        label={label}
+        title={[helpText, markText].filter(Boolean).join(' ') || undefined}
+        defaulted={defaulted}
+      />
+      <FieldStepperControl
+        stepper={stepper}
+        specLabel={specLabel}
+        down={stepDown}
+        up={stepUp}
+        said={said}
+        beside={beside}
+      >
+        <FieldTextInput
+          inputId={inputId}
+          spec={spec}
+          unit={shown[spec.quantity]}
+          symbol={symbol}
+          switchable={switchable}
+          specLabel={specLabel}
+          accessibleLabel={accessibleLabel}
+          disabled={disabled === true}
+          placeholderText={placeholderText}
+          signed={signed}
+          text={text}
+          startNode={startNode}
+          errorStatus={errorStatus}
+          describedBy={describedBy}
+          descId={descId}
+          defaulted={defaulted}
+          muted={muted}
+          onTextChange={(next) => change(next, true)}
+          onBlur={handleBlur}
+          onKeyDown={(e) =>
+            handleFieldKey(e, spec, shown[spec.quantity], value.si, disabled, onEnter, (next) => change(next, false))
+          }
+          onPasteCapture={(e) =>
+            handleFieldPaste(
+              e,
+              spec.quantity,
+              range,
+              (accepted) => change(accepted, false),
+              (p) => {
+                setRefused(p)
+                setDraft(undefined)
+              },
+            )
+          }
+          onPickUnit={(id) => {
+            setSaid('')
+            setPick(pickUnit(spec.quantity, system, id))
+          }}
+        />
+      </FieldStepperControl>
+      {describedBy && (
+        <p id={descId} className="astryx-field-help">
+          {describedBy}
+        </p>
+      )}
+    </div>
   )
 }

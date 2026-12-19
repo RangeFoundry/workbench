@@ -81,8 +81,7 @@ const table = (withLot: boolean, failed?: number) => {
 
 const cells = (html: string, label: string) =>
   [...html.matchAll(new RegExp(`<td data-label="${label}"[^>]*>([^<]*)<`, 'g'))].map((m) => m[1])
-const headers = (html: string) =>
-  [...html.matchAll(/<th scope="col" role="columnheader">([^<]*)<\/th>/g)].map((m) => m[1])
+const headers = (html: string) => [...html.matchAll(/<th[^>]*scope="col"[^>]*>([^<]*)<\/th>/g)].map((m) => m[1])
 
 it('shows three rows per charge, slower lot, nominal, faster lot, in a table of the nominal rows without them', () => {
   const html = table(true)

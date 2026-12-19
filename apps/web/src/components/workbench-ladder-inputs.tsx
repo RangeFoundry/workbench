@@ -1,4 +1,4 @@
-import { NumberInput } from '@mantine/core'
+import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { useId, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
@@ -93,9 +93,7 @@ function StepSizeField() {
       spec={spec}
       system={system}
       value={value}
-      // one step has no size; the line under the row says when it applies
       disabled={ladderSteps < 2}
-      // shown once a run or blur found one, and gone as soon as the cause is fixed
       error={ladderError && stepError}
       onBlur={() => setLadderError(stepError())}
       onChange={(v) => {
@@ -107,39 +105,52 @@ function StepSizeField() {
   )
 }
 
-/** The ladder's step count: a number sets the count at once, so Enter runs it. */
+/** The ladder's step count via Astryx NumberInput with integer steppers. */
 function StepCountInput() {
-  const { direction, ladderSteps, stepsDraft, markChanged, setLadderSteps, setLadderError, setStepsDraft } = useLoad()
+  const { direction, ladderSteps, markChanged, setLadderSteps, setLadderError, setStepsDraft } = useLoad()
   const { t } = useTranslation()
   const around = direction === 'around'
-  // an empty field is wrong once left; a number out of range at once
-  const [left, setLeft] = useState(false)
-  const draftError =
-    stepsDraft === undefined || (stepsDraft === '' && !left) ? undefined : stepsError(stepsDraft, around)
+  const [entryMessage, setEntryMessage] = useState<string>()
+  const minSteps = around ? 0 : 1
+  const maxSteps = around ? (maxLadderSteps - 1) / 2 : maxLadderSteps
+  const shown = around ? (ladderSteps - 1) / 2 : ladderSteps
   return (
-    <NumberInput
-      className="ladder-steps"
-      label={stepsLabel(around, t)}
-      labelProps={{ title: around ? t('The charge is the middle step.') : t('The charge is step 1.') }}
-      hideControls
-      allowDecimal={false}
-      // a count out of range stays as typed with its message: no silent clamp
-      clampBehavior="none"
-      value={stepsDraft ?? (around ? (ladderSteps - 1) / 2 : ladderSteps)}
-      error={draftError?.(t)}
-      onChange={(v) => {
-        setStepsDraft(v)
-        setLeft(false)
-        if (typeof v !== 'number' || stepsError(v, around)) return
-        markChanged()
-        setLadderSteps(around ? 2 * v + 1 : v)
-        setLadderError(undefined)
-      }}
-      onBlur={() => {
-        setLeft(true)
-        if (stepsDraft !== undefined && !stepsError(stepsDraft, around)) setStepsDraft(undefined)
-      }}
-    />
+    <div className="ladder-steps astryx-field-row">
+      <NumberInput
+        size="sm"
+        label={stepsLabel(around, t)}
+        labelTooltip={around ? t('The charge is the middle step.') : t('The charge is step 1.')}
+        isIntegerOnly
+        hasNumberSteppers
+        min={minSteps}
+        max={maxSteps}
+        step={1}
+        value={shown}
+        {...(entryMessage !== undefined && { status: { type: 'error' as const, message: entryMessage } })}
+        statusVariant="detached"
+        onEntryErrorChange={(err) => {
+          if (!err) {
+            setEntryMessage(undefined)
+            setStepsDraft(undefined)
+            return
+          }
+          const raw = err.value ?? err.text
+          setStepsDraft(raw)
+          setEntryMessage(stepsError(raw, around)?.(t))
+        }}
+        onChange={(v) => {
+          setEntryMessage(undefined)
+          setStepsDraft(undefined)
+          if (stepsError(v, around)) {
+            setEntryMessage(stepsError(v, around)?.(t))
+            return
+          }
+          markChanged()
+          setLadderSteps(around ? 2 * v + 1 : v)
+          setLadderError(undefined)
+        }}
+      />
+    </div>
   )
 }
 
@@ -194,9 +205,7 @@ export function DirectionChoice() {
       segments={directions.map((d) => ({ value: d.value, label: t(d.label) }))}
       onChange={(next) => {
         markChanged()
-        // around the charge needs an odd count of charges
         if (next === 'around' && ladderSteps % 2 === 0) setLadderSteps(ladderSteps + 1)
-        // a typed count belongs to the old direction's way of counting
         setStepsDraft(undefined)
         setDirection(next)
       }}
@@ -213,14 +222,13 @@ const stepsLabel = (around: boolean, t: Translator['t']) =>
 export function LadderInputs() {
   return (
     <>
-      {/* the state is the number of charges; around the charge the field counts the steps per side */}
       <StepCountInput />
       <StepSizeField />
     </>
   )
 }
 
-/** Under the ladder row: at one step when the step size applies, else the charges a charge ladder runs, lowest to highest ("40.0 to 41.2 gr in 5 steps"). */
+/** Under the ladder row: at one step when the step size applies, else the charges a charge ladder runs. */
 export function LadderPreview() {
   const { fields, ladder, ladderSteps, ladderKind, direction, system } = useLoad()
   const { t } = useTranslation()
@@ -228,7 +236,6 @@ export function LadderPreview() {
   const start = fields.charge?.si
   const step = ladder.ladderStep?.si
   if (ladderKind !== 'charge') return null
-  // a step size being typed keeps the row, so its message moves no card
   if (start === undefined || !step) return <p className="ladder-preview wide">{'\u00a0'}</p>
   const values = ladderValues(start, step, ladderSteps, direction)
   return (

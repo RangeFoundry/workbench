@@ -1,5 +1,6 @@
+import { SegmentedControl as AstryxSegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
 import { useLingui } from '@lingui/react'
-import { ActionIcon, Box, Container, NavLink as MantineNavLink, Menu, SegmentedControl, Tooltip } from '@mantine/core'
+import { ActionIcon, Box, Container, NavLink as MantineNavLink, Menu, Tooltip } from '@mantine/core'
 import { useHotkeys, useMediaQuery } from '@mantine/hooks'
 import { AppFrame } from '@rangefoundry/ui'
 import { ArrowLeft, Ellipsis, Library } from 'lucide-react'
@@ -159,26 +160,25 @@ const railPages = [
 const railHrefs = railPages.map((p) => p.href)
 const rangePage = sections[1].pages[2]
 
-/** Metric or US units in one click, keeping custom unit overrides; a metric preset other than the common one stays as it is. */
-export function UnitsSwitch() {
+/** Metric or US units in one click using Astryx SegmentedControl, keeping custom unit overrides. */
+export function UnitsSwitch({ className }: { className?: string | undefined }) {
   const { choice, choose } = useUnits()
   const { i18n } = useLingui()
   return (
-    <SegmentedControl
-      size="xs"
-      orientation="vertical"
-      fullWidth
-      className="rail-units"
-      aria-label={i18n._({ id: 'shell.units', message: 'Units' })}
-      value={choice.preset === 'us' ? 'us' : 'metric'}
-      onChange={(v) =>
-        choose({ preset: v === 'us' ? 'us' : 'metric-grains', overrides: choice.overrides }, { saveCustom: false })
-      }
-      data={[
-        { value: 'metric', label: i18n._({ id: 'shell.metric', message: 'Metric' }) },
-        { value: 'us', label: i18n._({ id: 'shell.us', message: 'US' }) },
-      ]}
-    />
+    <div className={className ?? 'rail-units'}>
+      <AstryxSegmentedControl
+        size="sm"
+        layout="hug"
+        label={i18n._({ id: 'shell.units', message: 'Units' })}
+        value={choice.preset === 'us' ? 'us' : 'metric'}
+        onChange={(v) =>
+          choose({ preset: v === 'us' ? 'us' : 'metric-grains', overrides: choice.overrides }, { saveCustom: false })
+        }
+      >
+        <SegmentedControlItem value="metric" label={i18n._({ id: 'shell.metric', message: 'Metric' })} />
+        <SegmentedControlItem value="us" label={i18n._({ id: 'shell.us', message: 'US' })} />
+      </AstryxSegmentedControl>
+    </div>
   )
 }
 

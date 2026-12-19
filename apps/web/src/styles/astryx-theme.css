@@ -1,0 +1,417 @@
+/* Maps @rangefoundry/brand tokens into Astryx CSS custom properties while preserving Albert Sans brand fonts. */
+:root,
+[data-astryx-theme="neutral"] {
+  --font-family-body: var(--font-family-ui);
+  --font-family-heading: var(--font-family-ui);
+  --text-heading-1-size: var(--font-heading-h1-size);
+  --text-heading-1-weight: var(--font-heading-h1-weight);
+  --text-heading-1-leading: var(--font-heading-h1-line-height);
+  --text-heading-2-size: var(--font-heading-h2-size);
+  --text-heading-2-weight: var(--font-heading-h2-weight);
+  --text-heading-2-leading: var(--font-heading-h2-line-height);
+  --text-heading-3-size: var(--font-heading-h3-size);
+  --text-heading-3-weight: var(--font-heading-h3-weight);
+  --text-heading-3-leading: var(--font-heading-h3-line-height);
+  --color-background-body: var(--surface);
+  --color-background-surface: var(--surface);
+  --color-background-card: var(--surface-alt);
+  --color-background-popover: var(--surface);
+  --color-background-muted: var(--surface-alt);
+  --color-accent: var(--accent);
+  --color-accent-muted: var(--accent-tint);
+  --color-on-accent: var(--on-accent);
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--muted);
+  --color-text-disabled: var(--muted);
+  --color-text-accent: var(--accent-hover);
+  --color-icon-primary: var(--ink);
+  --color-icon-secondary: var(--muted);
+  --color-icon-accent: var(--accent-hover);
+  --color-border: var(--line);
+  --color-border-emphasized: var(--control-line);
+  --color-border-control: var(--control-line);
+  --color-info: var(--accent);
+  --color-info-muted: var(--info-fill);
+  --color-on-info: var(--on-accent);
+  --color-text-info: var(--info-text);
+  --color-on-info-muted: var(--info-text);
+  --color-icon-info: var(--info-text);
+  --color-border-info: var(--info-text);
+  --color-warning: var(--warn-border);
+  --color-warning-muted: var(--warn-fill);
+  --color-text-warning: var(--warn-text);
+  --color-on-warning-muted: var(--warn-text);
+  --color-icon-warning: var(--warn-text);
+  --color-border-warning: var(--warn-border);
+  --color-error: var(--danger);
+  --color-error-muted: var(--error-fill);
+  --color-text-error: var(--danger);
+  --color-on-error-muted: var(--danger);
+  --color-icon-error: var(--danger);
+  --color-border-error: var(--danger);
+  --radius-inner: var(--radius-default);
+  --radius-element: var(--radius-default);
+  --radius-container: var(--radius-card);
+  --focus-outline-color: var(--focus);
+  --astryx-theme-neutral-color-status-fill-accent: var(--accent);
+}
+
+/* Workbench Astryx surface and layout refinements: dense controls, zero-CLS readouts, single window scroller. */
+.workbench-units-top {
+  flex: none;
+}
+
+.workbench .astryx-panel-card {
+  margin-bottom: var(--space-sm);
+  border-radius: var(--radius-card);
+  background: var(--color-background-card);
+}
+
+.workbench .astryx-panel-card[data-next] {
+  border-color: var(--color-text-accent);
+  box-shadow: 0 0 0 1px var(--color-text-accent);
+}
+
+/* Compact Astryx form controls inside workbench cards to match dense property grid cadence. */
+.workbench .workspace-inputs .astryx-number-field {
+  display: contents;
+}
+
+.workbench .astryx-field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.workbench .astryx-field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2xs);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-primary);
+}
+
+.workbench .astryx-field-control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.workbench .astryx-field-control > .astryx-field-input-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.workbench .astryx-field-box {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  min-height: var(--size-control);
+}
+
+.workbench .astryx-field-box:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+  border-color: var(--color-accent);
+}
+
+.workbench .astryx-field-box[data-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.workbench .astryx-field-box[data-disabled="true"] {
+  opacity: 0.6;
+  background: var(--color-background-muted);
+}
+
+.workbench .astryx-field-box .astryx-text-input-bare {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.workbench .astryx-field-box input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  padding-inline: var(--space-xs);
+}
+
+.workbench .astryx-field-box input:focus-visible {
+  outline: none;
+}
+
+.workbench .astryx-field-box input.field-default {
+  color: var(--color-text-secondary);
+}
+
+.workbench .astryx-field-help {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.workbench .astryx-field-error {
+  margin: 0;
+  color: var(--color-text-error);
+  font-size: var(--font-size-xs);
+}
+
+@media screen and (width >= 62em) {
+  .workbench .workspace-inputs .panel-fields .astryx-field-row {
+    grid-template-columns: minmax(0, 1fr) var(--field-column, 12rem);
+    align-items: center;
+    gap: 0 var(--space-xs);
+  }
+
+  /* Stepper controls (COAL, Charge mass) span the full card width so +/- buttons and digits never squeeze. */
+  .workbench .workspace-inputs .panel-fields .astryx-field-row[data-stepper="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xs);
+  }
+
+  .workbench .workspace-inputs .panel-fields .astryx-field-box {
+    min-height: var(--size-field);
+  }
+
+  .workbench .workspace-inputs .panel-fields .astryx-field-box input {
+    text-align: right;
+  }
+
+  .workbench .workspace-inputs .panel-fields .astryx-field-help {
+    display: none;
+  }
+
+  .workbench .workspace-inputs .panel-fields .astryx-field-error {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Astryx readout cards in the workbench results stage: clean responsive grid without legacy dl overlaps. */
+.workbench .readouts.readout-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.workbench .readouts.readout-keys > .astryx-readout-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  grid-column: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-background-card);
+}
+
+.workbench .readouts.readout-keys > .astryx-readout-card dd {
+  white-space: normal;
+  text-align: start;
+}
+
+.workbench .readout-bar {
+  flex-wrap: wrap;
+}
+
+.workbench .readout-bar-astryx {
+  margin-top: var(--space-2xs);
+}
+
+/* Astryx Dialog integration for AppModal and Animate shot dialog. */
+.astryx-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.astryx-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Astryx SegmentedControl and TabList spacing inside dense workbench toolbars. */
+.workbench .result-tabbar {
+  position: relative;
+  z-index: 1;
+  margin-bottom: var(--space-xs);
+  border-bottom: 1px solid var(--color-border);
+  overflow: visible;
+}
+
+.workbench .result-panel-body {
+  padding-top: var(--space-sm);
+}
+
+.workbench .result-panel-body[hidden] {
+  display: none;
+}
+
+.workbench .playback-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-xs);
+}
+
+.workbench .playback-metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.workbench .playback-metric-label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.workbench .playback-metric-value {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Record search popover listbox styled with Astryx tokens. */
+.astryx-search-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.astryx-search-listbox {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + var(--space-2xs));
+  z-index: 400;
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: var(--space-2xs);
+  border: 1px solid var(--color-border-emphasized);
+  border-radius: var(--radius-element);
+  background: var(--color-background-popover);
+  box-shadow: var(--shadow-med);
+}
+
+.astryx-search-option {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--color-text-primary);
+  text-align: left;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.astryx-search-option:hover,
+.astryx-search-option[data-active="true"] {
+  background: var(--color-accent-muted);
+}
+
+.astryx-search-option[aria-disabled="true"] {
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+
+.astryx-search-option-detail {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+/* Astryx Table wrapper in workbench: compact numeric columns with tabular alignment. */
+.astryx-workbench-table {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.astryx-workbench-table table {
+  width: 100%;
+  margin: 0;
+}
+
+.astryx-workbench-table th,
+.astryx-workbench-table td {
+  border-inline: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.astryx-workbench-table th.num,
+.astryx-workbench-table td.num {
+  text-align: right;
+}
+
+.astryx-workbench-table tr[aria-current="true"] {
+  background: var(--color-accent-muted);
+}
+
+/* Protect native Popover API overlays from legacy display:contents layout wrappers. */
+[popover]:not(:popover-open) {
+  display: none;
+}
+
+/* Stack left-rail Astryx units switch vertically so Metric and US never truncate in the 72px rail. */
+.ui-rail .rail-units [role="radiogroup"] {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+}
+
+.ui-rail .rail-units [role="radio"] {
+  width: 100%;
+  justify-content: center;
+  padding-inline: var(--space-2xs);
+}
+
+/* Remove legacy outer border around Astryx SimulationNotice badge in the results header. */
+.workbench .run-line > .notice-text {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Top bar compact layout on desktop so Metric/US unit toggle stays visible without wrapping. */
+@media screen and (width >= 62em) {
+  .workbench .run-line {
+    height: auto;
+    min-height: var(--size-field);
+  }
+
+  .workbench .workspace-results {
+    position: sticky;
+    top: var(--space-sm);
+    align-self: start;
+    overflow: visible;
+  }
+
+  .workbench .workspace-scroll {
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  .workbench .workspace-inputs {
+    position: static;
+    overflow: visible;
+  }
+}

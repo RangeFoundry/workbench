@@ -1,4 +1,5 @@
-import { Button, Text } from '@mantine/core'
+import { Button } from '@astryxdesign/core/Button'
+import { Text } from '@astryxdesign/core/Text'
 import { shotgunOnly } from '@rangefoundry/schema'
 import { useEffect, useMemo, useState } from 'react'
 import { basePath } from '@/platform/build-env.ts'
@@ -54,13 +55,9 @@ function usePowderName() {
     : undefined
 }
 
-// one module for every chooser, so their shared dialog is one chunk
 const BulletSearchDialog = dynamic(() => import('./record-choosers.tsx').then((m) => m.BulletSearchDialog))
-
 const PowderChooser = dynamic(() => import('./record-choosers.tsx').then((m) => m.PowderChooser))
-
 const CartridgeChooser = dynamic(() => import('./record-choosers.tsx').then((m) => m.CartridgeChooser))
-
 const FirearmChooser = dynamic(() => import('./record-choosers.tsx').then((m) => m.FirearmChooser))
 
 /** The Bullet card's picker: the inline quick search, and a button that opens the search dialog. */
@@ -73,7 +70,6 @@ export function BulletPicker({ names }: { names: ReturnType<typeof useManufactur
   const { listed } = useDataSets()
   const designRows = useMemo(() => userBulletRows(designs), [designs])
   const fit = useMemo(() => (bulletParams ? fitOf(cartridge) : undefined), [bulletParams, cartridge])
-  // the card's field and the dialog rank the same way; the list lasts while its inputs do
   const find = useMemo(
     () => (text: string, limit: number) => findBullets(designRows, text, limit, fit),
     [designRows, fit],
@@ -170,19 +166,15 @@ export function CartridgePicker() {
         none={
           <div className="search-next">
             <Button
-              variant="subtle"
-              size={controlSize.row.button}
+              variant="ghost"
+              size="sm"
+              label={t('Browse all cartridges')}
               onClick={(e) => {
                 readDesigns()
-                // the button goes with the query the dialog clears: focus returns to the field
                 dialog.open('', e.currentTarget.closest('.search')?.querySelector('input') ?? undefined)
               }}
-            >
-              {t('Browse all cartridges')}
-            </Button>
-            <Button component={Link} href="/cartridges/designer" variant="subtle" size={controlSize.row.button}>
-              {t('Design a cartridge')}
-            </Button>
+            />
+            <Button as={Link} href="/cartridges/designer" variant="ghost" size="sm" label={t('Design a cartridge')} />
           </div>
         }
         unreachableText={t(notReached)}
@@ -222,7 +214,6 @@ export function useNoCataloguePowders(): boolean {
   const [none, setNone] = useState(false)
   useEffect(() => {
     const ask = new AbortController()
-    // no `q`: both APIs refuse an empty one
     apiFetch('powders?limit=1', { signal: ask.signal })
       .then((res) => (res.ok ? (res.json() as Promise<{ total: number }>) : undefined))
       .then((list) => setNone(list?.total === 0))
@@ -236,7 +227,7 @@ export function useNoCataloguePowders(): boolean {
 function NoCataloguePowders() {
   const { t } = useTranslation()
   return (
-    <Text size="xs" c="dimmed">
+    <Text type="supporting" color="secondary">
       {t(
         'The catalogue has no powders. Choose one of your powder designs, make one in the powder designer, import a table of your powders with Import, or type the model values of your powder.',
       )}
@@ -269,7 +260,6 @@ export function PowderPicker({ names }: { names: ReturnType<typeof useManufactur
         arrange={(items) => completeFirst(items, powderIncomplete, completeOnly)}
         unavailable={shotgunOnly}
         onSelect={(p) => pickPowder(p.id)}
-        // the browser's powder designs in the same list, first
         extra={powderDesigns.map((d) => ({
           id: d.id,
           label: t('{name} (your design)', { name: d.name }),
@@ -337,12 +327,10 @@ export function GunPicker() {
           },
         }}
         clear={{ label: t('Clear the firearm'), onClear: () => pickFirearm(null) }}
-        // an empty library: the list offers the way to fill it, in a new tab beside the load
         {...(firearms.length === 0 && {
           extra: [{ id: 'add', label: t('Add a firearm (opens a new tab)') }],
           onExtra: () => {
             window.open(`${basePath}/firearms/`, '_blank', 'noopener')
-            // back in this tab, the library holds the firearm added there
             window.addEventListener('focus', () => void readDesigns(), { once: true })
           },
         })}

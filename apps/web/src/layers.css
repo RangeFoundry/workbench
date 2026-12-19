@@ -1,2 +1,2 @@
-/* layer order: the element defaults of shell.css below Mantine; unlayered rules above both */
-@layer base, mantine;
+/* layer order: Astryx reset below base and Mantine, Astryx component and theme layers above both, unlayered app rules win */
+@layer reset, base, mantine, astryx-base, astryx-theme;

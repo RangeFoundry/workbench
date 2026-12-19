@@ -1,6 +1,6 @@
+import { Button } from '@astryxdesign/core/Button'
+import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { useLingui } from '@lingui/react'
-
-import { Button, NumberInput, Text } from '@mantine/core'
 import dynamic from '@/platform/dynamic.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
@@ -8,7 +8,6 @@ import { msg } from '../i18n/translate.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import type { FieldSpec } from '../lib/field-spec.ts'
 import { defaultLotFraction, maxLotFraction } from '../lib/lot-rows.ts'
-import { controlSize } from '../lib/theme.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/lot-rows.json' with { type: 'json' }
 import { NumberField } from './number-field.tsx'
@@ -48,16 +47,7 @@ export const lotNote = msg(
 )
 
 /** The chart of the lot rows' barrel times, with the note under it; nothing before the rows arrive. */
-export function LotChartBlock({
-  lot,
-  system,
-  note = true,
-}: {
-  lot: LotRows
-  system: UnitSystem
-  /** The note under the chart; the printed report carries none. */
-  note?: boolean
-}) {
+export function LotChartBlock({ lot, system, note = true }: { lot: LotRows; system: UnitSystem; note?: boolean }) {
   const { t } = useTranslation()
   if (!lot.rows) return null
   return (
@@ -75,6 +65,7 @@ export function LotPanel({ lot, system }: { lot: LotRows; system: UnitSystem }) 
   const first = lot.error
   const failed = lot.message && t('Lot rows failed: {message}', { message: translateMessage(lot.message, i18n) })
   const text = first ?? (lot.pending ? t('Lot rows pending') : failed)
+  const targetNum = typeof lot.target === 'number' ? lot.target : lot.target === '' ? null : Number(lot.target)
   return (
     <section className="lot-rows" aria-labelledby="lot-rows-title">
       <h3 id="lot-rows-title">{t('Powder lot rows')}</h3>
@@ -88,19 +79,14 @@ export function LotPanel({ lot, system }: { lot: LotRows; system: UnitSystem }) 
           hiddenError
         />
         <NumberInput
+          size="sm"
           label={t('Target barrel time')}
           description={t('Optional: a line on the chart.')}
-          hideControls
           min={0}
-          decimalScale={3}
-          value={lot.target}
-          onChange={lot.setTarget}
-          rightSection={
-            <Text size="xs" c="dimmed" pr="xs">
-              ms
-            </Text>
-          }
-          rightSectionWidth={36}
+          step={0.01}
+          units="ms"
+          value={targetNum !== null && Number.isFinite(targetNum) ? targetNum : null}
+          onChange={(v) => lot.setTarget(Number.isFinite(v) ? v : '')}
         />
       </div>
       <p className="barrel-status" data-error={first ? '' : undefined} role="status">
@@ -108,9 +94,7 @@ export function LotPanel({ lot, system }: { lot: LotRows; system: UnitSystem }) 
           {text}
         </span>
         {!first && !lot.pending && lot.message && (
-          <Button size={controlSize.row.button} variant="default" ml="xs" onClick={lot.retry}>
-            {t('Retry')}
-          </Button>
+          <Button size="sm" variant="secondary" label={t('Retry')} onClick={lot.retry} />
         )}
       </p>
       <LotChartBlock lot={lot} system={system} />

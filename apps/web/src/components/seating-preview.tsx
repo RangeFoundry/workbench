@@ -1,7 +1,8 @@
+import { Badge as AstryxBadge } from '@astryxdesign/core/Badge'
+import { Link as AstryxLink } from '@astryxdesign/core/Link'
+import { Selector } from '@astryxdesign/core/Selector'
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-
-import { Anchor, NativeSelect } from '@mantine/core'
 import { cartridgeDiameters } from '@rangefoundry/ballistics'
 import { type Bullet, defaultCapacity, fromSi, type Provenance, toSi } from '@rangefoundry/schema'
 import { fullSection, svgPath, toPartFrame } from '@rangefoundry/svg-drawings'
@@ -202,7 +203,12 @@ function useRecord<T>(url: string | undefined): Load<T> {
 
 function Badge({ tag }: { tag: Tagged['tag'] }) {
   const { t } = useTranslation()
-  return <span className={`flag flag-${tag}`}>{t(tagText[tag])}</span>
+  const variant = tag === 'approximate' ? 'warning' : tag === 'sourced' ? 'info' : 'neutral'
+  return (
+    <span className={`flag flag-${tag}`}>
+      <AstryxBadge variant={variant} label={t(tagText[tag])} />
+    </span>
+  )
 }
 
 function Row({
@@ -1581,12 +1587,13 @@ function BulletPicker({ m }: { m: Model }) {
         noneText={t('No bullet found')}
         unreachableText={t(notReached)}
       />
-      <NativeSelect
+      <Selector
+        size="sm"
         label={t('Or a bullet design')}
         value={design?.id ?? ''}
         onFocus={m.readDesigns}
-        onChange={(e) => m.setDesign(designs.find((d) => d.id === e.currentTarget.value))}
-        data={[
+        onChange={(next) => m.setDesign(designs.find((d) => d.id === next))}
+        options={[
           { value: '', label: designs.length ? t('None') : t('None in this browser') },
           ...designs.map((d) => ({ value: d.id, label: d.name })),
         ]}
@@ -1742,13 +1749,12 @@ function CapacityChoice({ m }: { m: Model }) {
   const { capacities, capacity, names, designed, name } = m
   if (capacities.length > 0)
     return (
-      <NativeSelect
-        {...rowSize(m)}
+      <Selector
+        size="sm"
         label={t('Case capacity record')}
-        // with a case record's stated capacity in use, no capacity record is the choice
         value={capacity?.id ?? ''}
-        onChange={(e) => m.setCapacityId(e.currentTarget.value || undefined)}
-        data={[
+        onChange={(next) => m.setCapacityId(next || undefined)}
+        options={[
           ...(m.chosenCase?.waterCapacity === undefined ? [] : [{ value: '', label: t('From the brass record') }]),
           ...capacities.map((c) => ({ value: c.id, label: capacityText(c, names, t) })),
         ]}
@@ -1758,11 +1764,12 @@ function CapacityChoice({ m }: { m: Model }) {
   // the workbench's row keeps its place: the measured capacity field's help says what to enter
   if (m.slots?.choices)
     return (
-      <NativeSelect
-        {...rowSize(m)}
+      <Selector
+        size="sm"
         label={t('Case capacity record')}
-        disabled
-        data={[{ value: '', label: t('None') }]}
+        isDisabled
+        value=""
+        options={[{ value: '', label: t('None') }]}
       />
     )
   return <p>{t('No case capacity record for {name}: enter your measured capacity.', { name })}</p>
@@ -1811,9 +1818,9 @@ function MeasuredCapacity({ m }: { m: Model }) {
       {/* the workbench card has no room for the row: its More holds the link */}
       {capacityGuide && !m.slots && (
         <p className="note">
-          <Anchor href={capacityGuide} target="_blank" rel="noopener" size="sm">
+          <AstryxLink href={capacityGuide} target="_blank" rel="noopener">
             {t('How to measure case capacity')}
-          </Anchor>
+          </AstryxLink>
         </p>
       )}
     </>
