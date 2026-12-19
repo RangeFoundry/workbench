@@ -344,7 +344,7 @@ test('the playback status and a chart readout follow a language switch', async (
   await expect(deReadout).toHaveAttribute('aria-valuetext', /^\d+,\d+ g: Zeit \d+,\d+ ms, /)
   await page.getByRole('button', { name: 'Schuss animieren', exact: true }).click()
   const deDialog = page.getByRole('dialog', { name: 'Schuss animieren' })
-  await deDialog.getByRole('slider').press('PageDown')
+  await deDialog.getByRole('slider', { name: /^(Position des Geschosses|Zeit seit der Zündung)$/ }).press('PageDown')
   await expect(deDialog.locator('.playback p[role="status"]')).toHaveText(/^Schussbeginn bei /)
 })
 
