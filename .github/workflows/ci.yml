@@ -560,7 +560,7 @@ jobs:
           docker run --rm --init --ipc=host --network=host --user "$(id -u):$(id -g)" --env HOME=/tmp \
             --env CI --env GITHUB_ACTIONS --env API_URL --env WEB_URL --env NEXT_PUBLIC_REPOSITORY_URL --env PRERENDER \
             --volume "$PWD:$PWD" --workdir "$PWD/apps/e2e" \
-            "$PLAYWRIGHT_IMAGE" npx playwright test --shard="$SHARD"
+            "$PLAYWRIGHT_IMAGE" npx playwright test --shard="$SHARD" --workers=3
       - name: Keep the e2e results (actual and diff images) of a failed run
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
