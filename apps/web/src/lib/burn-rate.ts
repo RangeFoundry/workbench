@@ -2,7 +2,7 @@
 
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { dynamicVivacity, meanDynamicVivacity, type VivacityBurn } from '@rangefoundry/ballistics'
-import { type Powder, shotgunOnly, toSi } from '@rangefoundry/schema'
+import { type ConfidenceClass, type Powder, shotgunOnly, toSi } from '@rangefoundry/schema'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import { formatNumber } from '../i18n/number.ts'
 import englishMessages from '../locales/en/lib/burn-rate.json' with { type: 'json' }
@@ -306,6 +306,8 @@ export interface PowderRow {
   propellantBase?: string | undefined
   /** The uses the maker states. */
   scope?: string[] | undefined
+  /** The class of the whole record. */
+  confidence?: ConfidenceClass | undefined
   /** Mean dynamic vivacity with its interval, 1/(MPa s); absent without a curve. */
   meanVivacity?: number | undefined
   low?: number | undefined
@@ -340,6 +342,7 @@ export function orderPowders(
       grainForm: s.grainForm,
       propellantBase: s.propellantBase,
       ...(s.scope && { scope: s.scope }),
+      ...(s.confidence && { confidence: s.confidence }),
       ...(s.interior && { modelled: true as const }),
       ...(s.interior?.trainingRows !== undefined && {
         trainingRows: s.interior.trainingRows,

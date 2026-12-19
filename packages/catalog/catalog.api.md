@@ -13,6 +13,7 @@ import type { CatalogueCase } from '@rangefoundry/schema';
 import type { CatalogueCaseCapacity } from '@rangefoundry/schema';
 import type { CatalogueLoad } from '@rangefoundry/schema';
 import type { CatalogueSession } from '@rangefoundry/schema';
+import type { ConfidenceClass } from '@rangefoundry/schema';
 import type { DataSet } from '@rangefoundry/schema';
 import type { Discipline } from '@rangefoundry/schema';
 import type { EventType } from '@rangefoundry/schema';
@@ -46,6 +47,7 @@ export interface BulletItem {
     ballisticCoefficientG7: number | null;
     // (undocumented)
     baseType?: string;
+    confidence?: ConfidenceClass;
     // (undocumented)
     construction?: string;
     // (undocumented)
@@ -119,6 +121,7 @@ export interface CartridgeItem {
     caseLength?: number;
     // (undocumented)
     caseType?: CaseType;
+    confidence?: ConfidenceClass;
     // (undocumented)
     country?: string;
     // (undocumented)
@@ -147,6 +150,7 @@ export interface CartridgeQuery extends Paging {
 export interface CaseItem {
     // (undocumented)
     cartridge: string;
+    confidence?: ConfidenceClass;
     // (undocumented)
     id: string;
     // (undocumented)
@@ -354,6 +358,7 @@ export function makerRows(bundle: Bundle, citations: SourceIndex['citations']): 
 export interface ManufacturerItem {
     // (undocumented)
     aliases?: string[];
+    confidence?: ConfidenceClass;
     // (undocumented)
     id: string;
     // (undocumented)
@@ -392,6 +397,7 @@ export interface PowderInteriorItem {
 
 // @public
 export interface PowderItem {
+    confidence?: ConfidenceClass;
     // (undocumented)
     country?: string;
     // (undocumented)
@@ -421,6 +427,7 @@ export interface PowderQuery extends Paging {
 export interface PrimerItem {
     // (undocumented)
     compound?: PrimerCompound;
+    confidence?: ConfidenceClass;
     // (undocumented)
     id: string;
     // (undocumented)

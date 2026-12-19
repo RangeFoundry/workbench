@@ -28,6 +28,7 @@ import {
   userCartridgeRows,
 } from '../lib/sources.ts'
 import { userCartridges } from '../lib/variants.ts'
+import { useVisibleRows } from '../lib/visible-rows.ts'
 import englishMessages from '../locales/en/components/cartridge-list.json' with { type: 'json' }
 import { DirectoryPage } from './directory-page.tsx'
 import { type DirectoryColumn, DirectoryTable, useListState } from './directory-table.tsx'
@@ -45,13 +46,10 @@ export function CartridgeList({ packed }: { packed: PackedCartridge[] }) {
   const [records, removeRow] = useUserRecords()
   const mine = useResolved(records, userCartridges)
   // the browser's designs first: a few rows would sit unseen behind the catalogue rows
-  const items = useMemo(
-    () => [
-      ...userCartridgeRows(mine),
-      ...unpackCartridges(packed).toSorted((a, b) => compareCartridgeNames(a.name, b.name)),
-    ],
-    [mine, packed],
+  const catalogue = useVisibleRows(
+    useMemo(() => unpackCartridges(packed).toSorted((a, b) => compareCartridgeNames(a.name, b.name)), [packed]),
   )
+  const items = useMemo(() => [...userCartridgeRows(mine), ...catalogue], [mine, catalogue])
   const counts = useMemo(() => countOrigins(items), [items])
   const { system } = useUnits()
   const [state, set, clear] = useListState()

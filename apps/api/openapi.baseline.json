@@ -110,6 +110,11 @@
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                           },
+                          "confidence": {
+                            "description": "Confidence class of the record: the lowest class of its values.",
+                            "type": "string",
+                            "enum": ["high", "medium", "low"]
+                          },
                           "manufacturer": {
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
@@ -1497,6 +1502,11 @@
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                           },
+                          "confidence": {
+                            "description": "Confidence class of the record: the lowest class of its values.",
+                            "type": "string",
+                            "enum": ["high", "medium", "low"]
+                          },
                           "name": {
                             "type": "string",
                             "minLength": 1
@@ -2326,6 +2336,11 @@
                           "id": {
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                          },
+                          "confidence": {
+                            "description": "Confidence class of the record: the lowest class of its values.",
+                            "type": "string",
+                            "enum": ["high", "medium", "low"]
                           },
                           "manufacturer": {
                             "type": "string",
@@ -25855,6 +25870,11 @@
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                           },
+                          "confidence": {
+                            "description": "Confidence class of the record: the lowest class of its values.",
+                            "type": "string",
+                            "enum": ["high", "medium", "low"]
+                          },
                           "name": {
                             "type": "string",
                             "minLength": 1
@@ -26227,6 +26247,11 @@
                           "id": {
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                          },
+                          "confidence": {
+                            "description": "Confidence class of the record: the lowest class of its values.",
+                            "type": "string",
+                            "enum": ["high", "medium", "low"]
                           },
                           "manufacturer": {
                             "type": "string",
@@ -27574,6 +27599,11 @@
                           "id": {
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                          },
+                          "confidence": {
+                            "description": "Confidence class of the record: the lowest class of its values.",
+                            "type": "string",
+                            "enum": ["high", "medium", "low"]
                           },
                           "manufacturer": {
                             "type": "string",

@@ -12,7 +12,7 @@ it('reads the stored set ids: sorted, each once, invalid ones and invalid text l
   expect(parseOnSets('{"demo":true}')).toEqual([])
   expect(parseOnSets('not json')).toEqual([])
   expect(parseOnSets('[]')).toEqual([])
-  expect(parseOnSets(null)).toEqual(['chambersim-reloaded'])
+  expect(parseOnSets(null)).toEqual([])
 })
 
 it('names the listed sets a link asks for that are off', () => {

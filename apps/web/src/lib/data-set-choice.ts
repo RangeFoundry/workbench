@@ -4,8 +4,8 @@ import { storedChoice } from './stored-choice.ts'
 
 const setId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-/** The sets on in a browser that never chose; a set this build does not list is skipped (`setIndexes`). */
-export const defaultSets: readonly string[] = ['chambersim-reloaded']
+/** The sets on in a browser that never chose: none, a set is opt-in; a set this build does not list is skipped (`setIndexes`). */
+export const defaultSets: readonly string[] = []
 
 /** The stored ids, sorted and each once; no stored choice reads as `defaultSets`, anything that is not a list of set ids as none. */
 export function parseOnSets(text: string | null): string[] {

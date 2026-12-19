@@ -10,7 +10,7 @@ import { type CartridgeQuery, type Catalogue, cartridgeItem } from '@rangefoundr
 import type { FastifyPluginAsync } from 'fastify'
 import { z } from 'zod'
 import { missing, stored } from './record-answers.ts'
-import { idParams, listQuery, noNul, revision } from './schemas.ts'
+import { idParams, listQuery, noNul, recordClassField, revision } from './schemas.ts'
 
 const cartridgeQuery = listQuery({
   table: {
@@ -31,6 +31,7 @@ const listResponse = z.object({
   items: z.array(
     z.object({
       id: cartridge.shape.id,
+      confidence: recordClassField,
       name: cartridge.shape.name,
       aliases,
       table: cartridge.shape.table,

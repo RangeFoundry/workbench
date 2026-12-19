@@ -107,3 +107,32 @@ export function valuePaths(record: object): string[] {
   for (const [key, value] of Object.entries(record)) if (!notValues.has(key)) collect(value, key, out)
   return out
 }
+
+/** The source that marks a record's length as an estimate (kind computed, naming the length and not the mass), if one does. */
+export const lengthEstimate = (record: { provenance?: Provenance | undefined }): Source | undefined =>
+  record.provenance?.sources.find(
+    // one covering the mass, or the whole record, computes the record rather than estimating the length from it
+    (s) =>
+      (s.kind ?? record.provenance?.kind) === 'computed' && s.fields?.includes('length') && !s.fields.includes('mass'),
+  )
+
+/**
+ * The class of a whole record: the lowest class of its values, `low` where its length is an
+ * estimate, and for a record without number values the lowest class of its sources; none without
+ * provenance. `maker` is the name of the record's manufacturer.
+ */
+export function recordClass(
+  record: { provenance?: Provenance | undefined },
+  maker?: string,
+): ConfidenceClass | undefined {
+  const { provenance } = record
+  if (!provenance) return undefined
+  const classes = valuePaths(record).map((path) =>
+    path === 'length' && lengthEstimate(record) ? 'low' : valueConfidence(record, path, maker)?.class,
+  )
+  const values = classes.filter((c): c is ConfidenceClass => c !== undefined)
+  // sources decide only a record with no number value to classify; numbers without a class leave it unclassed
+  return lowestConfidence(
+    classes.length === 0 ? provenance.sources.map((s) => sourceConfidence(s, provenance.kind, maker)) : values,
+  )
+}

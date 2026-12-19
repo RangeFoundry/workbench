@@ -6,6 +6,7 @@ import type {
   CaseMaterial,
   CaseType,
   CatalogueCaseCapacity,
+  ConfidenceClass,
   Powder,
   PrimerCompound,
   PrimerSize,
@@ -14,6 +15,8 @@ import type {
 
 export interface CartridgeSummary {
   id: string
+  /** The class of the whole record (`recordClass`); absent where it cannot be derived. */
+  confidence?: ConfidenceClass | undefined
   name: string
   aliases: string[]
   /** C.I.P. table of the cartridge's sheet. */
@@ -55,6 +58,8 @@ export interface ManufacturerSummary {
 
 export interface BulletSummary {
   id: string
+  /** The class of the whole record (`recordClass`); absent where it cannot be derived. */
+  confidence?: ConfidenceClass | undefined
   /** Id of the manufacturer record. */
   manufacturer: string
   name: string
@@ -83,6 +88,8 @@ export interface BulletSummary {
 /** A case as `GET /cases` lists it. */
 export interface CaseSummary {
   id: string
+  /** The class of the whole record (`recordClass`); absent where it cannot be derived. */
+  confidence?: ConfidenceClass | undefined
   /** Id of the manufacturer record. */
   manufacturer: string
   /** Id of the cartridge record. */
@@ -99,6 +106,8 @@ export interface CaseSummary {
 /** A primer as `GET /primers` lists it. */
 export interface PrimerSummary {
   id: string
+  /** The class of the whole record (`recordClass`); absent where it cannot be derived. */
+  confidence?: ConfidenceClass | undefined
   /** Id of the manufacturer record. */
   manufacturer: string
   name: string
@@ -110,6 +119,8 @@ export interface PrimerSummary {
 
 export interface PowderSummary {
   id: string
+  /** The class of the whole record (`recordClass`); absent where it cannot be derived. */
+  confidence?: ConfidenceClass | undefined
   /** Id of the manufacturer record. */
   manufacturer: string
   name: string

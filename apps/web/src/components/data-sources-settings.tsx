@@ -6,7 +6,10 @@ import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import { dataFile } from '../lib/data-file.ts'
 import { defaultSets, switchSet, useOnSets } from '../lib/data-set-choice.ts'
 import type { ListedSet } from '../lib/data-sets.ts'
+import { setShowLow, useShowLow } from '../lib/low-confidence-choice.ts'
 import englishMessages from '../locales/en/components/data-sources-settings.json' with { type: 'json' }
+import { confirmDialog } from './confirm.tsx'
+import { confirmDataSet } from './confirm-data-set.tsx'
 import { licenseUrl, SourceMark } from './source-mark.tsx'
 
 loadEnglish(englishMessages)
@@ -22,10 +25,55 @@ export function DataSourcesForm({ listed }: { listed: readonly ListedSet[] }) {
           message: "Records from other projects, converted to this app's format.",
         })}
       </Text>
+      <LowConfidence />
       {listed.map((set) => (
         <DataSource key={set.id} set={set} />
       ))}
     </Stack>
+  )
+}
+
+/** Whether lists, pickers and search show the records of low confidence; records that saved records name stay either way. Switching it on asks first. */
+function LowConfidence() {
+  const { i18n } = useLingui()
+  const on = useShowLow()
+  async function change(checked: boolean) {
+    if (
+      !checked ||
+      (await confirmDialog({
+        title: i18n._({ id: 'dataSources.lowConfirmTitle', message: 'Show low-confidence data?' }),
+        message: (
+          <Text size="sm">
+            {i18n._({
+              id: 'dataSources.lowConfirm',
+              message:
+                "Low-confidence values are uncertain: estimated, from weak sources or with a major unknown. Each one carries a warning. Results are simulations, not load data; always follow the maker's published data.",
+            })}
+          </Text>
+        ),
+        confirmLabel: i18n._({ id: 'dataSources.lowConfirmYes', message: 'Show' }),
+      }))
+    )
+      setShowLow(checked)
+  }
+  return (
+    <Paper withBorder p="sm">
+      <Stack gap={4}>
+        <Switch
+          label={i18n._({ id: 'dataSources.showLow', message: 'Show low-confidence data' })}
+          labelPosition="left"
+          checked={on}
+          onChange={(e) => void change(e.currentTarget.checked)}
+        />
+        <Text size="sm" c="dimmed">
+          {i18n._({
+            id: 'dataSources.showLowNote',
+            message:
+              'Off: records whose values rest on estimates or weak sources stay out of lists, pickers and search. Records you made, saved records use, or open by a link always show.',
+          })}
+        </Text>
+      </Stack>
+    </Paper>
   )
 }
 
@@ -45,16 +93,21 @@ function DataSource({ set }: { set: ListedSet }) {
       live = false
     }
   }, [set.id])
+  const change = (checked: boolean) => (checked ? confirmDataSet(set, i18n) : switchSet(set.id, false))
   return (
     <Paper withBorder p="sm">
       <Stack gap={4}>
         <Group gap="xs" wrap="nowrap">
           <SourceMark origin={set.id} sets={[set]} />
           <Switch
-            label={set.title}
+            label={i18n._({
+              id: 'dataSources.showSet',
+              message: 'Show records of {title}',
+              values: { title: set.title },
+            })}
             labelPosition="left"
             checked={on}
-            onChange={(e) => switchSet(set.id, e.currentTarget.checked)}
+            onChange={(e) => void change(e.currentTarget.checked)}
           />
         </Group>
         {defaultSets.includes(set.id) && (

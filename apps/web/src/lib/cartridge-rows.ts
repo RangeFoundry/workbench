@@ -92,6 +92,7 @@ export type PackedCartridge = [
   number | null,
   number | null,
   CartridgeRow['caseType'] | null,
+  CartridgeRow['confidence'] | null,
 ]
 
 /** Every record with a value has one of G1, L3, L6 or Pmax. */
@@ -112,12 +113,13 @@ export const packCartridges = (rows: readonly CartridgeRow[]): PackedCartridge[]
     c.cartridgeLength ?? null,
     c.pmax ?? null,
     c.caseType ?? null,
+    c.confidence ?? null,
   ])
 
 export const unpackCartridges = (rows: readonly PackedCartridge[]): CartridgeRow[] =>
-  rows.map(([id, name, aliases, maxBulletDiameter, caseLength, cartridgeLength, pmax, caseType]) => ({
+  rows.map(([id, name, aliases, maxBulletDiameter, caseLength, cartridgeLength, pmax, caseType, confidence]) => ({
     id,
     name,
     aliases,
-    ...present({ maxBulletDiameter, caseLength, cartridgeLength, pmax, caseType }),
+    ...present({ maxBulletDiameter, caseLength, cartridgeLength, pmax, caseType, confidence }),
   }))

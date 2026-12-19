@@ -109,6 +109,7 @@ export type PackedBullet = [
   string | null,
   boolean | null,
   true | null,
+  BulletItem['confidence'] | null,
 ]
 
 export const packBullets = (rows: readonly BulletItem[]): PackedBullet[] =>
@@ -128,6 +129,7 @@ export const packBullets = (rows: readonly BulletItem[]): PackedBullet[] =>
     b.construction ?? null,
     b.leadFree ?? null,
     b.nameOnly ?? null,
+    b.confidence ?? null,
   ])
 
 export const unpackBullets = (rows: readonly PackedBullet[]): BulletItem[] =>
@@ -148,6 +150,7 @@ export const unpackBullets = (rows: readonly PackedBullet[]): BulletItem[] =>
       construction,
       leadFree,
       nameOnly,
+      confidence,
     ]) => ({
       id,
       manufacturer,
@@ -158,6 +161,6 @@ export const unpackBullets = (rows: readonly PackedBullet[]): BulletItem[] =>
       length,
       ballisticCoefficientG1,
       ballisticCoefficientG7,
-      ...present({ manufacturerAliases, tipType, baseType, construction, leadFree, nameOnly }),
+      ...present({ manufacturerAliases, tipType, baseType, construction, leadFree, nameOnly, confidence }),
     }),
   )

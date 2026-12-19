@@ -5444,6 +5444,14 @@ msgstr "tief"
 msgid "confidence.low"
 msgstr "Niedrig"
 
+# en: "Low"
+msgid "lowConfidenceWarning.short"
+msgstr "Niedrig"
+
+# en: "Low confidence: uncertain values"
+msgid "lowConfidenceWarning.text"
+msgstr "Niedrige Verlässlichkeit: unsichere Werte"
+
 # en: "low left"
 msgid "targetEditor.lowLeft"
 msgstr "tief links"
@@ -5451,6 +5459,10 @@ msgstr "tief links"
 # en: "low right"
 msgid "targetEditor.lowRight"
 msgstr "tief rechts"
+
+# en: "Low-confidence values are uncertain: estimated, from weak sources or with a major unknown. Each one carries a warning. Results are simulations, not load data; always follow the maker's published data."
+msgid "dataSources.lowConfirm"
+msgstr "Werte mit niedriger Verlässlichkeit sind unsicher: geschätzt, aus schwachen Quellen oder mit einer großen Unbekannten. Jeder trägt eine Warnung. Ergebnisse sind Simulationen, keine Ladedaten; folgen Sie immer den veröffentlichten Angaben des Herstellers."
 
 # en: "Magnification up to"
 msgid "disciplines.row.maxMagnification"
@@ -6799,6 +6811,10 @@ msgstr "Der gemessenen Gruppe, bei der Referenzentfernung."
 # en: "Of the propellant grains."
 msgid "interiorInput.densityHelp"
 msgstr "Der Körner des Treibladungspulvers."
+
+# en: "Off: records whose values rest on estimates or weak sources stay out of lists, pickers and search. Records you made, saved records use, or open by a link always show."
+msgid "dataSources.showLowNote"
+msgstr "Aus: Datensätze, deren Werte auf Schätzungen oder schwachen Quellen beruhen, bleiben aus Listen, Auswahlen und Suche heraus. Datensätze, die Sie angelegt haben, die gespeicherte Datensätze nutzen oder die ein Link öffnet, erscheinen immer."
 
 # en: "Offline"
 msgid "page.offline"
@@ -8904,13 +8920,37 @@ msgstr "Schulter"
 msgid "cartridgeRecord.meaning.shoulderDiameter"
 msgstr "Schulterdurchmesser bei L1"
 
+# en: "Show"
+msgid "dataSources.lowConfirmYes"
+msgstr "Zeigen"
+
 # en: "Show all {count}"
 msgid "bulletRecord.showAll"
 msgstr "Alle {count} zeigen"
 
+# en: "Show low-confidence data"
+msgid "dataSources.showLow"
+msgstr "Daten mit niedriger Verlässlichkeit zeigen"
+
+# en: "Show low-confidence data?"
+msgid "dataSources.lowConfirmTitle"
+msgstr "Daten mit niedriger Verlässlichkeit zeigen?"
+
 # en: "Show panels"
 msgid "targetEditor.showPanels"
 msgstr "Bereiche einblenden"
+
+# en: "Show records"
+msgid "dataSources.setConfirmYes"
+msgstr "Datensätze zeigen"
+
+# en: "Show records of {title}"
+msgid "dataSources.showSet"
+msgstr "Datensätze von {title} zeigen"
+
+# en: "Show records of {title}?"
+msgid "dataSources.setConfirmTitle"
+msgstr "Datensätze von {title} zeigen?"
 
 # en: "Shows all advanced load inputs and extra simulation readouts without opening More."
 msgid "settingsSections.expertModeHelp"
@@ -10085,6 +10125,10 @@ msgstr "Diese Maße ergeben keinen Umriss."
 # en: "These points give no scale: three lie on one line."
 msgid "targetEditor.pointsGiveNoScale"
 msgstr "Diese Punkte ergeben keinen Maßstab: Drei liegen auf einer Linie."
+
+# en: "These records come from {title}, not from RangeFoundry. We have not checked them: use them at your own risk, and always follow the maker's published data."
+msgid "dataSources.setConfirm"
+msgstr "Diese Datensätze stammen von {title}, nicht von RangeFoundry. Wir haben sie nicht geprüft: Nutzung auf eigenes Risiko, und folgen Sie immer den veröffentlichten Angaben des Herstellers."
 
 # en: "These strings cannot tell one of the values apart from the burn coefficient. Widen the charge spread, add a measured pressure, or fit the burn coefficient alone."
 msgid "powderTune.refusedUnresolved"

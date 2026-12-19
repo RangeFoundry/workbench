@@ -7,6 +7,7 @@ import { filterText, matchingText } from '../lib/lists.ts'
 import { productLabel } from '../lib/manufacturers.ts'
 import { type PrimerRow, primerMatches } from '../lib/primer-rows.ts'
 import type { Origin } from '../lib/sources.ts'
+import { useVisibleRows } from '../lib/visible-rows.ts'
 import englishMessages from '../locales/en/components/primer-list.json' with { type: 'json' }
 import { DirectoryPage } from './directory-page.tsx'
 import { type DirectoryColumn, DirectoryTable, useListState } from './directory-table.tsx'
@@ -19,7 +20,8 @@ loadEnglish(englishMessages)
 const primerSources: readonly Origin[] = ['rangefoundry']
 
 /** The primer directory: manufacturer, name, product number, size, magnum flag and priming compound. */
-export function PrimerList({ rows }: { rows: PrimerRow[] }) {
+export function PrimerList({ rows: all }: { rows: PrimerRow[] }) {
+  const rows = useVisibleRows(all)
   const { i18n } = useLingui()
   const [state, set, clear] = useListState()
   const filters = useDeferredValue(state)

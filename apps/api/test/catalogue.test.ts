@@ -24,6 +24,7 @@ describe('derive', () => {
     const beta = defined(defined(bundle.cartridges[1]))
     expect(cartridgeItem(alpha)).toEqual({
       id: 'alpha-rifle',
+      confidence: 'medium',
       name: 'Alpha Rifle',
       aliases: ['Alpha 7,62'],
       table: 'I',
@@ -31,6 +32,7 @@ describe('derive', () => {
     })
     expect(cartridgeItem(beta)).toEqual({
       id: 'beta-pistol',
+      confidence: 'medium',
       name: 'Beta Pistol',
       aliases: [],
       table: 'IV',
@@ -150,6 +152,7 @@ describe('open', () => {
     const listed = openCatalogue(buildCatalogue({ ...bundle, bullets: [...bundle.bullets, nameOnly] }))
     expect(listed.bullets({}).items.find((b) => b.id === nameOnly.id)).toEqual({
       id: 'example-a-name-only',
+      confidence: 'medium',
       manufacturer: 'example-a',
       name: 'Name only',
       diameter: null,

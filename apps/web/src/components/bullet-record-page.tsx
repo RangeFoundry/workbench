@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { checkBullet } from '@rangefoundry/catalog/plausibility'
-import type { Bullet } from '@rangefoundry/schema'
+import { type Bullet, recordClass } from '@rangefoundry/schema'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { compareFrom } from '../lib/compare-ids.ts'
 import { bulletIncomplete } from '../lib/complete-records.ts'
@@ -24,6 +24,7 @@ import { ByLengthUnit } from './by-length-unit.tsx'
 import { RecordScope, UnitSwitch } from './cartridge-record.tsx'
 import { FieldStrip } from './field-strip.tsx'
 import { CoefficientTable, FieldPanel } from './field-table.tsx'
+import { RecordClassMark } from './low-confidence-warning.tsx'
 import { Panel } from './panel.tsx'
 import { RecordPage } from './record-page.tsx'
 import { RecordViewWith } from './record-view.tsx'
@@ -87,7 +88,12 @@ function BulletRecord({
         compare={compareFrom(b.id, b.diameter?.value)}
         design={`/bullets/designer?from=${encodeURIComponent(b.id)}`}
         provenance={b.provenance}
-        mark={<SourceMark origin={origin} sets={listed} checked={checkedBullet(b)} />}
+        mark={
+          <>
+            <SourceMark origin={origin} sets={listed} checked={checkedBullet(b)} />
+            <RecordClassMark confidence={recordClass(b, maker)} />
+          </>
+        }
         credit={set && <SetCredit set={set} />}
         warnings={set ? checkBullet(b).map((f) => translateMessage(f.message, i18n)) : []}
         strip={

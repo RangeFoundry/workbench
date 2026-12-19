@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lowered, valueConfidence, valuePaths } from '../src/index.ts'
+import { lowered, recordClass, valueConfidence, valuePaths } from '../src/index.ts'
 
 const maker = {
   title: 'Maker sheet',
@@ -77,4 +77,31 @@ it('the values of a record are its leaves that hold a number', () => {
       provenance: { kind: 'published', sources: [maker] },
     }),
   ).toEqual(['mass', 'base.length', 'ballisticCoefficients', 'interior.gamma', 'interior.covolume'])
+})
+
+const record = (sources: object[], more: object = {}) =>
+  ({ mass: { value: 1 }, length: { value: 2 }, provenance: { kind: 'published', sources }, ...more }) as never
+
+describe('the class of a whole record', () => {
+  it('is the lowest class of its values', () => {
+    expect(recordClass(record([maker]), 'Example Bullets')).toBe('high')
+    expect(recordClass(record([maker, { ...forum, fields: ['mass'] }]), 'Example Bullets')).toBe('medium')
+    expect(
+      recordClass(
+        record([{ ...maker, lowered: { class: 'low', reason: 'lot unknown' }, fields: ['mass'] }]),
+        'Example Bullets',
+      ),
+    ).toBe('low')
+  })
+
+  it('is low where the length is an estimate, and read from the sources where no value holds a number', () => {
+    const estimate = { title: 'Computed', kind: 'computed' as const, fields: ['length'] }
+    expect(recordClass(record([maker, estimate]), 'Example Bullets')).toBe('low')
+    expect(
+      recordClass({ name: 'Example', provenance: { kind: 'published', sources: [maker] } } as never, 'Other'),
+    ).toBe('medium')
+    expect(recordClass({ mass: { value: 1 } } as never)).toBeUndefined()
+    // a source for other fields does not classify a number it does not cover
+    expect(recordClass(record([{ ...cip, fields: ['name'] }]))).toBeUndefined()
+  })
 })

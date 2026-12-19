@@ -25,7 +25,7 @@ import {
 } from '../lib/bullet-rows.ts'
 import { compareHref, maxComparedBullets } from '../lib/compare-ids.ts'
 import { bulletIncomplete } from '../lib/complete-records.ts'
-import { listOrigins, useDataSets } from '../lib/data-sets.ts'
+import { heldSets, listOrigins, useDataSets } from '../lib/data-sets.ts'
 import { facetNames } from '../lib/facets.ts'
 import { listTitles } from '../lib/list-titles.ts'
 import { filterText, matchingText } from '../lib/lists.ts'
@@ -43,6 +43,7 @@ import {
 import { controlSize } from '../lib/theme.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import { userBullets } from '../lib/variants.ts'
+import { useVisibleRows } from '../lib/visible-rows.ts'
 import englishMessages from '../locales/en/components/bullet-list.json' with { type: 'json' }
 import { CompareButton, hiddenPicks, SelectionSummary, usePicks } from './compare-picks.tsx'
 import { DirectoryPage } from './directory-page.tsx'
@@ -71,13 +72,15 @@ export function BulletList({ packed, cartridges = [] }: { packed: PackedBullet[]
   const { i18n } = useLingui()
   const [records, removeRow] = useUserRecords()
   const mine = useResolved(records, userBullets)
-  const { listed, on: onSets, unread } = useDataSets()
+  const { listed, on: switchedOn, unread } = useDataSets()
   const fromSets = useSetRows('bullets')
+  const onSets = useMemo(() => heldSets(listed, switchedOn, fromSets), [listed, switchedOn, fromSets])
   const sources = useMemo(() => listOrigins(onSets), [onSets])
   // the browser's designs first: a few rows would sit unseen behind 1684 catalogue rows
+  const catalogue = useVisibleRows(useMemo(() => unpackBullets(packed), [packed]))
   const items = useMemo<BulletRow[]>(
-    () => [...userBulletRows(mine, bulletKinds), ...unpackBullets(packed), ...fromSets],
-    [mine, packed, fromSets],
+    () => [...userBulletRows(mine, bulletKinds), ...catalogue, ...fromSets],
+    [mine, catalogue, fromSets],
   )
   const { system } = useUnits()
   const [state, set, clear] = useListState(bulletFacetKeys)
@@ -292,7 +295,7 @@ export function BulletList({ packed, cartridges = [] }: { packed: PackedBullet[]
       columns={columns}
       counts={counts}
       sources={sources}
-      dataSets={{ listed, on: onSets, unread }}
+      dataSets={{ listed, on: switchedOn, unread }}
       scope={
         fits && {
           label: i18n._({

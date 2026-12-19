@@ -14,6 +14,8 @@ import {
   type Manufacturer,
   type Powder,
   type Primer,
+  type Provenance,
+  recordClass,
   searchKey,
   sortKey,
   type TargetFace,
@@ -88,6 +90,7 @@ export function cartridgeItem(c: Cartridge): CartridgeItem {
   const least = (side: string, symbol: string) => leastSpecValue(values, side, symbol)
   return {
     id: c.id,
+    ...classed(c),
     name: c.name,
     aliases: c.aliases ?? [],
     table: c.table,
@@ -108,6 +111,12 @@ export function cartridgeItem(c: Cartridge): CartridgeItem {
   }
 }
 
+/** `{ confidence }` of a record, nothing where its class cannot be derived; `maker` is the name of its manufacturer. */
+const classed = (record: { provenance?: Provenance | undefined }, maker?: string) => {
+  const confidence = recordClass(record, maker)
+  return confidence ? { confidence } : {}
+}
+
 /** The index row of a cartridge, searched by its name and aliases. */
 export const cartridgeRow = (c: Cartridge): IndexRow<CartridgeItem> => ({
   item: cartridgeItem(c),
@@ -117,7 +126,7 @@ export const cartridgeRow = (c: Cartridge): IndexRow<CartridgeItem> => ({
 
 /** The index row of a manufacturer. */
 export const manufacturerRow = (m: Manufacturer): IndexRow<ManufacturerItem> => ({
-  item: { id: m.id, name: m.name, ...compact({ aliases: m.aliases, website: m.website }) },
+  item: { id: m.id, ...classed(m, m.name), name: m.name, ...compact({ aliases: m.aliases, website: m.website }) },
   sortKey: sortKey(m.name),
   search: searchKey([m.name, ...(m.aliases ?? [])]),
 })
@@ -163,6 +172,7 @@ function interiorItem({ interior, provenance }: Powder): PowderItem['interior'] 
 export const powderRow = (p: Powder, m: Manufacturer): IndexRow<PowderItem> => ({
   item: {
     id: p.id,
+    ...classed(p, m.name),
     manufacturer: p.manufacturer,
     name: p.name,
     ...compact({
@@ -180,6 +190,7 @@ export const powderRow = (p: Powder, m: Manufacturer): IndexRow<PowderItem> => (
 export const primerRow = (p: Primer, m: Manufacturer): IndexRow<PrimerItem> => ({
   item: {
     id: p.id,
+    ...classed(p, m.name),
     manufacturer: p.manufacturer,
     name: p.name,
     size: p.size,
@@ -194,6 +205,7 @@ export function bulletRow(b: Bullet, m: Manufacturer): IndexRow<BulletItem> {
   return {
     item: {
       id: b.id,
+      ...classed(b, m.name),
       manufacturer: b.manufacturer,
       name: b.name,
       diameter: b.diameter?.value ?? null,
@@ -221,6 +233,7 @@ export function bulletRow(b: Bullet, m: Manufacturer): IndexRow<BulletItem> {
 export const caseRow = (c: CatalogueCase, m: Manufacturer, cartridge: string): IndexRow<CaseItem> => ({
   item: {
     id: c.id,
+    ...classed(c, m.name),
     manufacturer: m.id,
     cartridge,
     name: c.name,

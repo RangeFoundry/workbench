@@ -15,6 +15,7 @@ describe('the catalogue of primers', () => {
     expect(catalogue.primers().items).toEqual([
       {
         id: 'example-a-large-rifle',
+        confidence: 'medium',
         manufacturer: 'example-a',
         name: 'Large Rifle',
         productNumber: 'LR-1',
@@ -24,6 +25,7 @@ describe('the catalogue of primers', () => {
       },
       {
         id: 'example-a-small-pistol',
+        confidence: 'medium',
         manufacturer: 'example-a',
         name: 'Small Pistol',
         size: 'small-pistol',
@@ -31,6 +33,7 @@ describe('the catalogue of primers', () => {
       },
       {
         id: 'example-b-large-rifle-magnum',
+        confidence: 'medium',
         manufacturer: 'example-b',
         name: 'Large Rifle Magnum',
         size: 'large-rifle',

@@ -71,6 +71,8 @@ test('a set switched on lists its rows with its mark in every tab, and off remov
   const toggle = await dataSources(settings)
   await expect(toggle).not.toBeChecked()
   await toggle.click()
+  // switching a set on asks first: whose data it is and that nobody here has checked it
+  await settings.getByRole('button', { name: 'Show records', exact: true }).click()
   await expect(toggle).toBeChecked()
 
   await list.bringToFront()
