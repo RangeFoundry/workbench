@@ -144,14 +144,16 @@ function photosThatFit(photos: { id: string; bytes: number }[], room: number) {
   return { kept, left: out }
 }
 
-/** The bytes a photo of `size` bytes takes as a file entry: base64 and under 200 characters of keys, id and type. */
-export const embeddedPhotoBytes = (size: number): number => 4 * Math.ceil(size / 3) + 200
+/** The bytes a photo of `size` bytes takes as the file entry of `id`: its base64 and the keys, id and type around it. */
+export const embeddedPhotoBytes = (size: number, id: string = 'x'.repeat(64)): number =>
+  4 * Math.ceil(size / 3) + fileBytes(JSON.stringify({ id, type: 'image/jpeg', data: '' }))
 
-/** Room kept for the records of a sheet file that carries one photo. */
-const sheetReserveBytes = 1_000_000
+/** Room for what a sheet file holds besides the sheet and its photo: the format keys, the indentation and a maker or two. */
+const envelopeBytes = 100_000
 
-/** True when a sheet file with a photo of `size` bytes stays under {@link maxUserDataBytes}. */
-export const photoFitsFile = (size: number): boolean => embeddedPhotoBytes(size) + sheetReserveBytes <= maxUserDataBytes
+/** True when a sheet file with the sheet's records (`sheetBytes` as text) and a photo of `size` bytes stays under {@link maxUserDataBytes}. */
+export const photoFitsFile = (size: number, sheetBytes: number): boolean =>
+  embeddedPhotoBytes(size) + sheetBytes + envelopeBytes <= maxUserDataBytes
 
 /** The ids of the photos of `photos` that fit in an Export all file of `records` and `invalid`, by byte size and in order, and those left out. */
 export function photosForExport(
@@ -159,11 +161,12 @@ export function photosForExport(
   photos: { id: string; size: number }[],
   invalid: unknown[] = [],
 ): { kept: string[]; left: string[] } {
-  const room = maxUserDataBytes - fileBytes(userDataFileText(records, undefined, invalid)) - 64
-  return photosThatFit(
-    photos.map(({ id, size }) => ({ id, bytes: embeddedPhotoBytes(size) })),
-    room,
-  )
+  const text = fileBytes(userDataFileText(records, undefined, invalid))
+  const sized = photos.map(({ id, size }) => ({ id, bytes: embeddedPhotoBytes(size, id) }))
+  // every photo fits as sized: all are written and the check of the written file decides
+  if (text + sized.reduce((sum, p) => sum + p.bytes, 0) <= maxUserDataBytes)
+    return { kept: sized.map((p) => p.id), left: [] }
+  return photosThatFit(sized, maxUserDataBytes - text - 64)
 }
 
 /**

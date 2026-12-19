@@ -24,9 +24,19 @@ const records = [
 const photo = (id: string, chars: number): EmbeddedFile => ({ id, type: 'image/jpeg', data: 'A'.repeat(chars) })
 
 describe('photos in a user data file', () => {
-  it('fits a photo of 29 MB and refuses one of 30 MB, as base64 in a 40 MB file', () => {
-    expect(photoFitsFile(29_000_000)).toBe(true)
-    expect(photoFitsFile(30_000_000)).toBe(false)
+  it('fits a photo of 29.5 MB beside a small sheet, and refuses 30 MB or a large sheet, as base64 in a 40 MB file', () => {
+    expect(photoFitsFile(29_500_000, 2_000)).toBe(true)
+    expect(photoFitsFile(29_500_000, 1_000_000)).toBe(false)
+    expect(photoFitsFile(30_000_000, 2_000)).toBe(false)
+  })
+
+  it('keeps every photo of an export that fits as sized, so the written file decides', () => {
+    const sized = (id: string) => ({ id, size: 14_000_000 })
+    expect(photosForExport(records, [sized('p1'), sized('p2')])).toEqual({ kept: ['p1', 'p2'], left: [] })
+    expect(photosForExport(records, [sized('p1'), sized('p2'), sized('p3')])).toEqual({
+      kept: ['p1', 'p2'],
+      left: ['p3'],
+    })
   })
 
   it('keeps the photos of an export in order by byte size while they fit', () => {

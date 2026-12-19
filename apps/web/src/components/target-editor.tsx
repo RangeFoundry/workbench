@@ -737,7 +737,7 @@ export function TargetEditor({
           }),
         true,
       )
-    if (!photoFitsFile(file.size))
+    if (!photoFitsFile(file.size, new TextEncoder().encode(JSON.stringify(sheet)).byteLength))
       return say(
         (_, i18n) =>
           i18n._({

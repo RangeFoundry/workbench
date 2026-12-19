@@ -1379,15 +1379,21 @@ function FileMenuOf<K extends UserRecordKind>({
   async function removeAll() {
     if (!list?.length) return
     // Skip export (or Escape) goes on to the delete question, where Cancel keeps everything
-    if (
-      (await confirmDialog({
-        title: t('Export all records of this browser to a file before deleting?'),
-        confirmLabel: t('Export first'),
-        cancelLabel: t('Skip export'),
-      })) &&
-      !(await exportAll())
-    )
-      return setMessage(plain(msg('Not deleted: the export was not saved.')))
+    const exportFirst = await confirmDialog({
+      title: t('Export all records of this browser to a file before deleting?'),
+      confirmLabel: t('Export first'),
+      cancelLabel: t('Skip export'),
+    })
+    if (exportFirst && !(await exportAll())) return setMessage(plain(msg('Not deleted: the export was not saved.')))
+    // a file without some photos is no copy of them
+    if (exportFirst && leftOut.current > 0)
+      return setMessage(
+        plain(
+          msg(
+            'Not deleted: photos did not fit in the export file. Save their sheets one by one first, or skip the export.',
+          ),
+        ),
+      )
     await remove(
       list,
       t('Delete all {count} {kind} from this browser? This cannot be undone.', {
@@ -1467,8 +1473,12 @@ function FileMenuOf<K extends UserRecordKind>({
     await use(mine, picked.file.name, picked.handle, ({ t }) => readNote(noted, t), parsed.records)
   }
 
+  /** How many photos the last Export all left out of its file. */
+  const leftOut = useRef(0)
+
   /** True when a file was written. */
   async function exportAll() {
+    leftOut.current = 0
     const { records, invalid } = await storedRecords()
     if (!records.length && !invalid.length) {
       setMessage(plain(msg('No records in this browser yet; Save keeps a record here.')))
@@ -1488,6 +1498,7 @@ function FileMenuOf<K extends UserRecordKind>({
     const day = localDay(new Date())
     const r = await saveAs(checked.text, `rangefoundry-data-${day}.json`, ready)
     if (r) {
+      leftOut.current = checked.left.length
       setMessage(({ t, tn }) => {
         const notes = exportNotes(records, invalid, checked.left, t, tn)
         return tn(
@@ -1518,19 +1529,27 @@ function FileMenuOf<K extends UserRecordKind>({
     try {
       if (choice.replace) {
         // Skip export (or Escape) goes on to the question, where Cancel keeps everything
-        if (
+        const exportFirst =
           preview.stored > 0 &&
           (await confirmDialog({
             title: t('Export all records of this browser to a file before replacing them?'),
             confirmLabel: t('Export first'),
             cancelLabel: t('Skip export'),
-          })) &&
-          !(await exportAll())
-        )
+          }))
+        if (exportFirst && !(await exportAll()))
           return setImportFailure(
             () =>
               ({ t }: Shown) =>
                 t('Not replaced: the export was not saved.'),
+          )
+        // a file without some photos is no copy of them
+        if (exportFirst && leftOut.current > 0)
+          return setImportFailure(
+            () =>
+              ({ t }: Shown) =>
+                t(
+                  'Not replaced: photos did not fit in the export file. Save their sheets one by one first, or skip the export.',
+                ),
           )
         if (!(await ask(replaceAllQuestion(preview, tr), t('Replace all')))) return
       }
