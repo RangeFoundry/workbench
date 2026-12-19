@@ -18,7 +18,7 @@ export interface ListedSet {
 }
 
 /** The sets this build lists, none when it lists none; read once per page load. */
-async function listedSets(): Promise<ListedSet[]> {
+export async function listedSets(): Promise<ListedSet[]> {
   const listing = await dataFile<{ sets: ListedSet[] }>('catalogue/sets/index')
   return listing?.sets ?? []
 }

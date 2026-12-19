@@ -6,6 +6,7 @@ import type {
   CaseType,
   CatalogueCase,
   CatalogueCaseCapacity,
+  ConfidenceClass,
   Discipline,
   EventType,
   Federation,
@@ -107,6 +108,8 @@ export interface CaseQuery extends PowderQuery {
 /** A cartridge of the list (`GET /cartridges`). Lengths and diameters in mm, `pmax` in bar. */
 export interface CartridgeItem {
   id: string
+  /** The class of the whole record: the lowest class of its values (`recordClass` of the schema package); absent where it cannot be derived. */
+  confidence?: ConfidenceClass
   name: string
   aliases: string[]
   table: string
@@ -123,6 +126,8 @@ export interface CartridgeItem {
 /** A manufacturer of the list. */
 export interface ManufacturerItem {
   id: string
+  /** The class of the whole record: the lowest class of its values (`recordClass` of the schema package); absent where it cannot be derived. */
+  confidence?: ConfidenceClass
   name: string
   aliases?: string[]
   website?: string
@@ -143,6 +148,8 @@ export interface PowderInteriorItem {
 /** A powder of the list. */
 export interface PowderItem {
   id: string
+  /** The class of the whole record: the lowest class of its values (`recordClass` of the schema package); absent where it cannot be derived. */
+  confidence?: ConfidenceClass
   manufacturer: string
   name: string
   grainForm?: string
@@ -156,6 +163,8 @@ export interface PowderItem {
 /** A primer of the list. `manufacturer` is a record id. */
 export interface PrimerItem {
   id: string
+  /** The class of the whole record: the lowest class of its values (`recordClass` of the schema package); absent where it cannot be derived. */
+  confidence?: ConfidenceClass
   manufacturer: string
   name: string
   productNumber?: string
@@ -167,6 +176,8 @@ export interface PrimerItem {
 /** A bullet of the list: values of the record (mm, g), null where it has none. */
 export interface BulletItem {
   id: string
+  /** The class of the whole record: the lowest class of its values (`recordClass` of the schema package); absent where it cannot be derived. */
+  confidence?: ConfidenceClass
   manufacturer: string
   name: string
   diameter: number | null
@@ -185,6 +196,8 @@ export interface BulletItem {
 /** A case of the list. `manufacturer` and `cartridge` are record ids; `waterCapacity` (the stated one) and `mass` in g. */
 export interface CaseItem {
   id: string
+  /** The class of the whole record: the lowest class of its values (`recordClass` of the schema package); absent where it cannot be derived. */
+  confidence?: ConfidenceClass
   manufacturer: string
   cartridge: string
   name: string

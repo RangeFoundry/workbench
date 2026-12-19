@@ -65,3 +65,9 @@ export function listQuery(filters: Record<string, object>): ObjectSchema {
 
 /** Response schema of a list: `total` and the `items` of the page. */
 export const page = <T extends z.ZodType>(item: T) => z.object({ total: z.number(), items: z.array(item) })
+
+/** The class of a whole record in a list item (`recordClass` of the schema package); absent where it cannot be derived. */
+export const recordClassField = z
+  .enum(['high', 'medium', 'low'])
+  .optional()
+  .describe('Confidence class of the record: the lowest class of its values.')

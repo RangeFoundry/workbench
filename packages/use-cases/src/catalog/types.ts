@@ -80,7 +80,7 @@ export const catalogueFormat = 1
  * The version of what `derive.ts` computes (list items, sort and search keys, revisions). Raise it
  * with any change to those, so a build made by older code is refused instead of read as current.
  */
-export const deriveVersion = 7
+export const deriveVersion = 8
 
 /** The first fields of the index and of the record file: what built them. */
 export interface CatalogueHeader {

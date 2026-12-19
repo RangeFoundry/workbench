@@ -64,7 +64,7 @@ const records: [CatalogueKind, string, string, string?][] = [
 ]
 
 /** The SHA-256 of every record of the fixture bundle: update it with the fixture or the record file's header. */
-const fixtureDataHash = '54d3b177acab15454234f7d3b6ada5ea64a547ddf4d97d03bb07b7c7cdc8df67'
+const fixtureDataHash = '15d52f958b8b2afe61332cbe9e92d9db02f66f9981b9c933372214859b4088f5'
 
 /** The lists of the contract, which every opener answers, the static site's index included. */
 export function catalogueListContract(name: string, open: OpenCatalogue): void {

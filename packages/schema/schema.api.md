@@ -924,6 +924,11 @@ export const ladderStepKinds: {
 export function leadFree(c: ConstructionFields | undefined): boolean | undefined;
 
 // @public
+export const lengthEstimate: (record: {
+    provenance?: Provenance | undefined;
+}) => Source | undefined;
+
+// @public
 export interface Load extends z.infer<typeof load> {
 }
 
@@ -1548,6 +1553,11 @@ export function readShareLink(hash: string): Promise<ShareLinkRead | undefined>;
 
 // @public
 export function readUserDataFile(text: string): UserDataRead;
+
+// @public
+export function recordClass(record: {
+    provenance?: Provenance | undefined;
+}, maker?: string): ConfidenceClass | undefined;
 
 // @public
 export const recordId: z.ZodString;

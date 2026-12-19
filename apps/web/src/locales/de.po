@@ -6800,6 +6800,10 @@ msgstr "Der gemessenen Gruppe, bei der Referenzentfernung."
 msgid "interiorInput.densityHelp"
 msgstr "Der Körner des Treibladungspulvers."
 
+# en: "Off: records whose values rest on estimates or weak sources stay out of lists, pickers and search. Records you made, saved records use, or open by a link always show."
+msgid "dataSources.showLowNote"
+msgstr "Aus: Datensätze, deren Werte auf Schätzungen oder schwachen Quellen beruhen, bleiben aus Listen, Auswahlen und Suche heraus. Datensätze, die Sie angelegt haben, die gespeicherte Datensätze nutzen oder die ein Link öffnet, erscheinen immer."
+
 # en: "Offline"
 msgid "page.offline"
 msgstr "Offline"
@@ -8908,9 +8912,17 @@ msgstr "Schulterdurchmesser bei L1"
 msgid "bulletRecord.showAll"
 msgstr "Alle {count} zeigen"
 
+# en: "Show low-confidence data"
+msgid "dataSources.showLow"
+msgstr "Daten mit niedriger Verlässlichkeit zeigen"
+
 # en: "Show panels"
 msgid "targetEditor.showPanels"
 msgstr "Bereiche einblenden"
+
+# en: "Show records of {title}"
+msgid "dataSources.showSet"
+msgstr "Datensätze von {title} zeigen"
 
 # en: "Shows all advanced load inputs and extra simulation readouts without opening More."
 msgid "settingsSections.expertModeHelp"

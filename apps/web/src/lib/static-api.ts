@@ -24,10 +24,12 @@ import {
   openCatalogue,
   type SetIndex,
 } from '@rangefoundry/use-cases/catalog'
+import { visibleCatalogue } from './catalogue-visibility.ts'
 import { maxRecordIdLength } from './compare-ids.ts'
 import { dataFile } from './data-file.ts'
 import { readOnSets } from './data-set-choice.ts'
-import { recordData, setIndexes } from './data-sets.ts'
+import { recordData } from './data-sets.ts'
+import { readShowLow } from './low-confidence-choice.ts'
 
 /** The record kind of each list path. */
 const listKinds = new Map<string, CatalogueKind>([
@@ -73,18 +75,18 @@ const filters: Record<string, string[]> = {
 
 let opened: { index: CatalogueIndex; sets: string; catalogue: Catalogue } | undefined
 
-/** shortcut: lists only, a record is read from its own data file; extend `records` when a caller needs `get`. The rows of the data sets switched on join the lists. */
+/** shortcut: lists only, a record is read from its own data file; extend `records` when a caller needs `get`. The rows of the data sets switched on join the lists; records of low confidence stay out unless the settings show them (`visibleCatalogue`). */
 export async function catalogue(): Promise<Catalogue> {
-  const [index, sets] = await Promise.all([dataFile<CatalogueIndex>('catalogue/index'), setIndexes(readOnSets())])
-  if (!index) throw new Error('catalogue/index.json answered 404')
+  const whole = await dataFile<CatalogueIndex>('catalogue/index')
+  if (!whole) throw new Error('catalogue/index.json answered 404')
+  const { index, sets, key } = await visibleCatalogue(whole, readOnSets(), readShowLow())
   // the sets read, not the ones switched on: a set whose index failed joins on a later call
-  const key = sets.map((s) => s.set).join(',')
-  if (opened?.index !== index || opened.sets !== key) {
+  if (opened?.index !== whole || opened.sets !== key) {
     const listsOnly = () => {
       throw new Error('the Pages catalogue holds the index only')
     }
     opened = {
-      index,
+      index: whole,
       sets: key,
       catalogue: withOrigins(
         openCatalogue({

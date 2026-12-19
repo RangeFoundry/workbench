@@ -2,17 +2,20 @@ import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { Button, type ComboboxData, Loader, SegmentedControl, Select, Switch, TextInput } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
+import type { ConfidenceClass } from '@rangefoundry/schema'
 import { Funnel, Search } from 'lucide-react'
 import { type ReactNode, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Link from '@/platform/link.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import { completeFirst } from '../lib/complete-records.ts'
+import { classOnly } from '../lib/confidence.ts'
 import { useOnSets } from '../lib/data-set-choice.ts'
 import { type ListedSet, useDataSets } from '../lib/data-sets.ts'
 import { originOf } from '../lib/sources.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import { AppModal } from './app-modal.tsx'
+import { ConfidenceMark } from './field-table.tsx'
 import { MissingMark } from './missing-mark.tsx'
 import { SourceMark } from './source-mark.tsx'
 import { EmptyNote, ErrorNote } from './states.tsx'
@@ -29,6 +32,7 @@ export interface ChooserRow {
   name: string
   manufacturerName?: string | undefined
   origin?: string | undefined
+  confidence?: ConfidenceClass | undefined
 }
 
 /** A filter drawn as a select: its options and the rows each option keeps. */
@@ -231,6 +235,7 @@ function ResultRow<R extends ChooserRow>({
         <span>
           {row.name}
           {(kind.sourced || row.origin === 'user') && <SourceMark origin={originOf(row)} sets={sets} ml="xs" />}
+          <ConfidenceMark confidence={classOnly(row.confidence)} />
           {kind.incomplete?.(row) && <MissingMark burn={kind.noBurnModel} />}
         </span>
         {unavailable && <span className="bd-reason">{i18n._(unavailable)}</span>}

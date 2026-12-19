@@ -13,7 +13,7 @@ import type { BulletQuery, CaseQuery, Catalogue, Catalogued, PrimerQuery } from 
 import type { FastifyPluginAsync } from 'fastify'
 import { z } from 'zod'
 import { missing, originated, revised, stored } from './record-answers.ts'
-import { idParams, listQuery, noQuery, page, recordIdPattern, revision } from './schemas.ts'
+import { idParams, listQuery, noQuery, page, recordClassField, recordIdPattern, revision } from './schemas.ts'
 
 const powderQuery = listQuery({
   manufacturer: {
@@ -71,6 +71,7 @@ const caseQuery = {
 const powderList = page(
   z.object({
     id: powder.shape.id,
+    confidence: recordClassField,
     manufacturer: powder.shape.manufacturer,
     name: powder.shape.name,
     grainForm: powder.shape.grainForm,
@@ -98,6 +99,7 @@ const { structure, core } = constructionFields.shape
 const bulletList = page(
   z.object({
     id: bullet.shape.id,
+    confidence: recordClassField,
     manufacturer: bullet.shape.manufacturer,
     name: bullet.shape.name,
     // the values of the record's diameter (mm), mass (g), length (mm) and first G1 and G7 coefficients
@@ -119,6 +121,7 @@ const bulletList = page(
 const primerList = page(
   z.object({
     id: recordId,
+    confidence: recordClassField,
     manufacturer: recordId,
     name: primer.shape.name,
     productNumber: primer.shape.productNumber,
@@ -131,6 +134,7 @@ const primerList = page(
 const caseList = page(
   z.object({
     id: recordId,
+    confidence: recordClassField,
     manufacturer: recordId,
     cartridge: recordId,
     name: z.string(),
@@ -145,6 +149,7 @@ const caseList = page(
 const manufacturerList = page(
   z.strictObject({
     id: manufacturer.shape.id,
+    confidence: recordClassField,
     name: manufacturer.shape.name,
     aliases: manufacturer.shape.aliases,
     website: manufacturer.shape.website,

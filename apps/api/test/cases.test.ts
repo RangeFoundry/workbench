@@ -15,6 +15,7 @@ describe('the catalogue of cases', () => {
     expect(catalogue.cases().items).toEqual([
       {
         id: 'alpha-brass',
+        confidence: 'medium',
         manufacturer: 'example-a',
         cartridge: 'alpha-rifle',
         name: 'Alpha Brass',
@@ -25,6 +26,7 @@ describe('the catalogue of cases', () => {
       },
       {
         id: 'beta-brass',
+        confidence: 'medium',
         manufacturer: 'example-a',
         cartridge: 'beta-pistol',
         name: 'Beta Brass',
@@ -33,6 +35,7 @@ describe('the catalogue of cases', () => {
       },
       {
         id: 'alpha-steel',
+        confidence: 'medium',
         manufacturer: 'example-b',
         cartridge: 'alpha-rifle',
         name: 'Alpha Steel',

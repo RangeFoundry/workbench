@@ -30,6 +30,7 @@ describe('GET /cartridges', () => {
     expect(body.items).toEqual([
       {
         id: 'alpha-rifle',
+        confidence: 'medium',
         name: 'Alpha Rifle',
         aliases: ['Alpha 7,62'],
         table: 'I',
@@ -37,6 +38,7 @@ describe('GET /cartridges', () => {
       },
       {
         id: 'beta-pistol',
+        confidence: 'medium',
         name: 'Beta Pistol',
         aliases: [],
         table: 'IV',
@@ -49,6 +51,7 @@ describe('GET /cartridges', () => {
       },
       {
         id: 'gamma-100-percent',
+        confidence: 'medium',
         name: 'Gamma 100% Mag.',
         aliases: [],
         table: 'I',
@@ -318,8 +321,8 @@ describe('GET /powders and /bullets', () => {
     expect((await get(`${API_PREFIX}/powders`)).body).toEqual({
       total: 2,
       items: [
-        { id: 'example-a-fast', manufacturer: 'example-a', name: 'Fast' },
-        { id: 'example-b-slow', manufacturer: 'example-b', name: 'Slow' },
+        { id: 'example-a-fast', confidence: 'medium', manufacturer: 'example-a', name: 'Fast' },
+        { id: 'example-b-slow', confidence: 'medium', manufacturer: 'example-b', name: 'Slow' },
       ],
     })
     expect((await get(`${API_PREFIX}/powders?q=a fast`)).body.total).toBe(1)
@@ -341,8 +344,8 @@ describe('GET /powders and /bullets', () => {
   it('lists manufacturers by name and returns a whole record', async () => {
     const { body } = await get(`${API_PREFIX}/manufacturers`)
     expect(body.total).toBe(4)
-    expect(body.items[0]).toEqual({ id: 'example-a', name: 'Example A', aliases: ['Old A'] })
-    expect(body.items[1]).toEqual({ id: 'example-b', name: 'Example B' })
+    expect(body.items[0]).toEqual({ id: 'example-a', confidence: 'medium', name: 'Example A', aliases: ['Old A'] })
+    expect(body.items[1]).toEqual({ id: 'example-b', confidence: 'medium', name: 'Example B' })
     expect((await get(`${API_PREFIX}/manufacturers/example-a`)).body).toEqual(bundle.manufacturers[0])
     expect((await get(`${API_PREFIX}/manufacturers/unknown`)).status).toBe(404)
     expect((await get(`${API_PREFIX}/manufacturers/Not_An_Id`)).status).toBe(400)
@@ -393,6 +396,7 @@ describe('GET /powders and /bullets', () => {
     const [fast, slow] = (await otherApi.app.inject({ url: `${API_PREFIX}/powders` })).json().items
     expect(fast).toEqual({
       id: 'example-a-fast',
+      confidence: 'medium',
       manufacturer: 'example-a',
       name: 'Fast',
       grainForm: 'ball',
@@ -409,7 +413,7 @@ describe('GET /powders and /bullets', () => {
         retrieved: '2026-10-12',
       },
     })
-    expect(slow).toEqual({ id: 'example-b-slow', manufacturer: 'example-b', name: 'Slow' })
+    expect(slow).toEqual({ id: 'example-b-slow', confidence: 'medium', manufacturer: 'example-b', name: 'Slow' })
   })
 
   it('returns a whole powder record', async () => {
@@ -421,6 +425,7 @@ describe('GET /powders and /bullets', () => {
     expect((await get(`${API_PREFIX}/bullets`)).body.items).toEqual([
       {
         id: 'example-a-1',
+        confidence: 'medium',
         manufacturer: 'example-a',
         name: 'Test 168',
         diameter: 7.82,

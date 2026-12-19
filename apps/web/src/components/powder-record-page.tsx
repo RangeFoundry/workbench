@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react'
 import { checkPowder } from '@rangefoundry/catalog/plausibility'
-import type { Cartridge, Powder } from '@rangefoundry/schema'
+import { type Cartridge, type Powder, recordClass } from '@rangefoundry/schema'
 import { ChartColumn } from 'lucide-react'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { fetchPowderList } from '../lib/api-client.ts'
@@ -8,6 +8,7 @@ import { fetchRecord } from '../lib/api-fetch.ts'
 import type { PowderSummary } from '../lib/api-types.ts'
 import { classifyPowder, isFitted, neighbours, orderPowders, rateDomain, uncertaintyFactor } from '../lib/burn-rate.ts'
 import { powderIncomplete } from '../lib/complete-records.ts'
+import { classOnly } from '../lib/confidence.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { countryOf } from '../lib/countries.ts'
 import {
@@ -23,7 +24,7 @@ import { tunePowderHref } from '../lib/tune-href.ts'
 import englishMessages from '../locales/en/components/powder-record-page.json' with { type: 'json' }
 import { type BurnRatePlace, BurnRateSummary, type Neighbour } from './burn-rate-section.tsx'
 import { FieldStrip } from './field-strip.tsx'
-import { FieldPanel, FieldTable } from './field-table.tsx'
+import { ConfidenceMark, FieldPanel, FieldTable } from './field-table.tsx'
 import { Panel } from './panel.tsx'
 import { PowderFit } from './powder-fit.tsx'
 import { LinkButton } from './record-actions.tsx'
@@ -119,7 +120,12 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
         </LinkButton>
       }
       provenance={p.provenance}
-      mark={<SourceMark origin={origin} sets={listed} />}
+      mark={
+        <>
+          <SourceMark origin={origin} sets={listed} />
+          <ConfidenceMark confidence={classOnly(recordClass(p, manufacturerName))} />
+        </>
+      }
       credit={set && <SetCredit set={set} />}
       warnings={set ? checkPowder(p).map((f) => translateMessage(f.message, i18n)) : []}
       kind="powders"

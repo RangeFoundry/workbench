@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { BulletSummary, PowderSummary } from '../lib/api-types.ts'
+import { visibleSets } from '../lib/catalogue-visibility.ts'
 import { useOnSets } from '../lib/data-set-choice.ts'
-import { setIndexes } from '../lib/data-sets.ts'
+import { useShowLow } from '../lib/low-confidence-choice.ts'
 import {
   fetchManufacturers,
   manufacturerAliases,
@@ -14,13 +15,14 @@ type Summaries = { bullets: BulletSummary; powders: PowderSummary }
 /** The rows of `list` of every data set switched on, with their manufacturers' names and their set id as `origin`; none until read. */
 export function useSetRows<L extends keyof Summaries>(list: L) {
   const ids = useOnSets()
+  const showLow = useShowLow()
   const [rows, setRows] = useState<ReturnType<typeof withManufacturerName<Summaries[L] & { origin: string }>>>([])
   useEffect(() => {
     let live = true
     Promise.all([
-      setIndexes(ids),
+      visibleSets(ids, showLow),
       // without the manufacturer listing the rows still show, without their makers' names
-      ids.length > 0 ? fetchManufacturers().catch(() => []) : [],
+      fetchManufacturers().catch(() => []),
     ]).then(
       ([indexes, makers]) => {
         if (!live) return
@@ -39,6 +41,6 @@ export function useSetRows<L extends keyof Summaries>(list: L) {
     return () => {
       live = false
     }
-  }, [ids, list])
+  }, [ids, showLow, list])
   return rows
 }

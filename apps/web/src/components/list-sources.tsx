@@ -1,12 +1,13 @@
 import { useLingui } from '@lingui/react'
 import { ActionIcon, Alert, Button, Checkbox, Group, Popover, Stack, Tooltip } from '@mantine/core'
-import type { UserRecord } from '@rangefoundry/schema'
+import type { ConfidenceClass, UserRecord } from '@rangefoundry/schema'
 import { ChevronDown, Trash } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from '@/platform/navigation.ts'
 import { type UsedKind, usePageHost } from '@/platform/page-host.tsx'
 import { deleteRecords, storedRecords } from '@/platform/user-store.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
+import { classOnly } from '../lib/confidence.ts'
 import { switchSet } from '../lib/data-set-choice.ts'
 import { type ListedSet, linkedOffSets } from '../lib/data-sets.ts'
 import { errorText } from '../lib/error-text.ts'
@@ -18,6 +19,7 @@ import englishMessages from '../locales/en/components/list-sources.json' with { 
 import { AppPopover } from './app-popover.tsx'
 import { confirmDialog } from './confirm.tsx'
 import type { DirectoryColumn } from './directory-table.tsx'
+import { ConfidenceMark } from './field-table.tsx'
 import { SourceMark } from './source-mark.tsx'
 import { ErrorNote } from './states.tsx'
 
@@ -202,7 +204,9 @@ export function SourceFilter({
 }
 
 /** Every row carries its source's mark (`SourceMark`): RF, Mine with its Delete (where the list deletes), or a data set's short name; a phone shows the mark in the row's facts. */
-export function sourceColumn<T extends { id: string; origin?: Origin | undefined }>(
+export function sourceColumn<
+  T extends { id: string; origin?: Origin | undefined; confidence?: ConfidenceClass | undefined },
+>(
   name: (row: T) => string,
   onDelete?: (rowId: string, name: string) => void,
   sets: readonly ListedSet[] = [],
@@ -215,7 +219,7 @@ export function sourceColumn<T extends { id: string; origin?: Origin | undefined
       message:
         'RF: the RangeFoundry catalog. Mine: designs saved in this browser. A data set marks its rows with its short name.',
     },
-    width: '6.5rem',
+    width: '9rem',
     value: (r) => originOf(r),
     cell: (r, tabIndex) =>
       r.origin === 'user' && onDelete ? (
@@ -224,10 +228,26 @@ export function sourceColumn<T extends { id: string; origin?: Origin | undefined
           <DeleteRow row={r} name={name(r)} onDelete={onDelete} tabIndex={tabIndex} />
         </Group>
       ) : (
-        <SourceMark origin={originOf(r)} sets={sets} />
+        <Marks row={r} sets={sets} />
       ),
-    phone: (r) => <SourceMark origin={originOf(r)} sets={sets} />,
+    phone: (r) => <Marks row={r} sets={sets} />,
   }
+}
+
+/** A row's source mark and the class of its record. */
+function Marks({
+  row,
+  sets,
+}: {
+  row: { origin?: Origin | undefined; confidence?: ConfidenceClass | undefined }
+  sets: readonly ListedSet[]
+}) {
+  return (
+    <Group component="span" display="inline-flex" gap={4} wrap="nowrap">
+      <SourceMark origin={originOf(row)} sets={sets} />
+      <ConfidenceMark confidence={classOnly(row.confidence)} />
+    </Group>
+  )
 }
 
 /** A shared link that asks for data sets switched off in this browser: it shows the other rows, and offers to switch them on. */

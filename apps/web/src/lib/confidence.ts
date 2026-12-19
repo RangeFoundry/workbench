@@ -1,5 +1,11 @@
 import type { MessageDescriptor } from '@lingui/core'
-import { type ConfidenceClass, lowestConfidence, type Provenance, valueConfidence } from '@rangefoundry/schema'
+import {
+  type ConfidenceClass,
+  lengthEstimate,
+  lowestConfidence,
+  type Provenance,
+  valueConfidence,
+} from '@rangefoundry/schema'
 import { loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/lib/confidence.json' with { type: 'json' }
 import { close } from './field-spec.ts'
@@ -26,6 +32,9 @@ export const classLines: Record<ConfidenceClass, MessageDescriptor> = {
   medium: /*i18n*/ { id: 'confidence.line.medium', message: 'Confidence: medium' },
   low: /*i18n*/ { id: 'confidence.line.low', message: 'Confidence: low' },
 }
+
+/** A whole record's class as the mark beside its source; none where it cannot be derived. */
+export const classOnly = (c: ConfidenceClass | undefined): Confidence | undefined => c && { class: c, notes: [] }
 
 /** A value the user typed or kept in a design: no source or method is stated, so it stays below a maker's or standard's value. */
 export const typedConfidence: Confidence = {
@@ -89,14 +98,6 @@ export const outsideFitConfidence: Confidence = {
     },
   ],
 }
-
-/** The source that marks a record's length as an estimate (kind computed, naming the length and not the mass), if one does. */
-export const lengthEstimate = (record: { provenance?: Provenance | undefined }) =>
-  record.provenance?.sources.find(
-    // one covering the mass, or the whole record, computes the record rather than estimating the length from it
-    (s) =>
-      (s.kind ?? record.provenance?.kind) === 'computed' && s.fields?.includes('length') && !s.fields.includes('mass'),
-  )
 
 /** A length worked out from other values (mass, diameter, type) rather than measured or published: a major unknown. */
 const estimatedLengthNote: LinguiWording = /*i18n*/ {

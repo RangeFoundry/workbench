@@ -6,6 +6,7 @@ import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import { dataFile } from '../lib/data-file.ts'
 import { defaultSets, switchSet, useOnSets } from '../lib/data-set-choice.ts'
 import type { ListedSet } from '../lib/data-sets.ts'
+import { setShowLow, useShowLow } from '../lib/low-confidence-choice.ts'
 import englishMessages from '../locales/en/components/data-sources-settings.json' with { type: 'json' }
 import { licenseUrl, SourceMark } from './source-mark.tsx'
 
@@ -22,10 +23,35 @@ export function DataSourcesForm({ listed }: { listed: readonly ListedSet[] }) {
           message: "Records from other projects, converted to this app's format.",
         })}
       </Text>
+      <LowConfidence />
       {listed.map((set) => (
         <DataSource key={set.id} set={set} />
       ))}
     </Stack>
+  )
+}
+
+/** Whether lists, pickers and search show the records of low confidence; records that saved records name stay either way. */
+function LowConfidence() {
+  const { i18n } = useLingui()
+  return (
+    <Paper withBorder p="sm">
+      <Stack gap={4}>
+        <Switch
+          label={i18n._({ id: 'dataSources.showLow', message: 'Show low-confidence data' })}
+          labelPosition="left"
+          checked={useShowLow()}
+          onChange={(e) => setShowLow(e.currentTarget.checked)}
+        />
+        <Text size="sm" c="dimmed">
+          {i18n._({
+            id: 'dataSources.showLowNote',
+            message:
+              'Off: records whose values rest on estimates or weak sources stay out of lists, pickers and search. Records you made, saved records use, or open by a link always show.',
+          })}
+        </Text>
+      </Stack>
+    </Paper>
   )
 }
 
@@ -51,7 +77,11 @@ function DataSource({ set }: { set: ListedSet }) {
         <Group gap="xs" wrap="nowrap">
           <SourceMark origin={set.id} sets={[set]} />
           <Switch
-            label={set.title}
+            label={i18n._({
+              id: 'dataSources.showSet',
+              message: 'Show records of {title}',
+              values: { title: set.title },
+            })}
             labelPosition="left"
             checked={on}
             onChange={(e) => switchSet(set.id, e.currentTarget.checked)}

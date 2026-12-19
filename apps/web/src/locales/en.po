@@ -5102,6 +5102,9 @@ msgstr "Of the group you measured, at the reference distance."
 msgid "interiorInput.densityHelp"
 msgstr "Of the propellant grains."
 
+msgid "dataSources.showLowNote"
+msgstr "Off: records whose values rest on estimates or weak sources stay out of lists, pickers and search. Records you made, saved records use, or open by a link always show."
+
 msgid "page.offline"
 msgstr "Offline"
 
@@ -6683,8 +6686,14 @@ msgstr "shoulder diameter at L1"
 msgid "bulletRecord.showAll"
 msgstr "Show all {count}"
 
+msgid "dataSources.showLow"
+msgstr "Show low-confidence records"
+
 msgid "targetEditor.showPanels"
 msgstr "Show panels"
+
+msgid "dataSources.showSet"
+msgstr "Show records of {title}"
 
 msgid "settingsSections.expertModeHelp"
 msgstr "Shows all advanced load inputs and extra simulation readouts without opening More."

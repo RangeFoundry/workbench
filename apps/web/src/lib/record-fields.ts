@@ -3,6 +3,7 @@ import {
   type Bullet,
   type Case,
   leadFree,
+  lengthEstimate,
   type Powder,
   type Primer,
   type QuantityValue,
@@ -12,7 +13,7 @@ import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import { formatNumber, localizeDecimals } from '../i18n/number.ts'
 import englishMessages from '../locales/en/lib/record-fields.json' with { type: 'json' }
 import { computedBulletRows } from './bullet.ts'
-import { type Confidence, computedConfidence, lengthEstimate, recordConfidence } from './confidence.ts'
+import { type Confidence, computedConfidence, recordConfidence } from './confidence.ts'
 import {
   cupWording,
   materialCore,
