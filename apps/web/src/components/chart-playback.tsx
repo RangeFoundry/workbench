@@ -1,6 +1,16 @@
 import { ActionIcon, Button, Group, Menu } from '@mantine/core'
 import { useReducedMotion } from '@mantine/hooks'
-import { type CSSProperties, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { ECharts } from 'echarts/core'
+import {
+  type ComponentProps,
+  type CSSProperties,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { msg, type Translator } from '../i18n/translate.ts'
 import { baseAt, flightAt, flightTime, type StripModel } from '../lib/barrel-strip.ts'
@@ -23,6 +33,7 @@ import {
 import { controlSize } from '../lib/theme.ts'
 import { msText, percentText, shownLength, type UnitSystem, withUnit } from '../lib/units.ts'
 import { AppModal } from './app-modal.tsx'
+import { EChart } from './echart.tsx'
 import { SimulationNotice } from './simulation-notice.tsx'
 
 const readouts = [
@@ -118,11 +129,12 @@ function flightOut(svg: Element | undefined, points: PlaybackResult['points'], s
   return flightTime(strip, muzzle, strip.view[0] + ((box.right + 1 - a.left) * strip.view[2]) / a.width)
 }
 
-const curveW = 600
-const curveH = 96
-const curvePad = 6
+/** The workbench's interior chart as drawn there; its first y axis is the pressure axis. */
+type PlaybackChart = Omit<ComponentProps<typeof EChart>, 'onRender' | 'height'> & {
+  option: { yAxis: readonly { max: number }[] }
+}
 
-/** Modal barrel animation with live pressure curve, telemetry readouts, speed control and event jumps. */
+/** Modal barrel animation over the workbench's own pressure chart, telemetry readouts, speed control and event jumps. */
 export function ChartPlayback({
   opened,
   onClose,
@@ -132,6 +144,7 @@ export function ChartPlayback({
   byTravel,
   x,
   y,
+  chart,
 }: {
   opened: boolean
   onClose: () => void
@@ -141,6 +154,8 @@ export function ChartPlayback({
   byTravel: boolean
   x: (s: PlaybackSample) => number
   y: (s: PlaybackSample) => number
+  /** The interior chart's props, so the modal draws the same chart. */
+  chart: PlaybackChart
 }) {
   const { t } = useTranslation()
   return (
@@ -148,11 +163,11 @@ export function ChartPlayback({
       opened={opened}
       onClose={onClose}
       title={t('Animate shot')}
-      size="64rem"
+      size="72rem"
       className="animate-modal"
       centered
     >
-      {opened && <PlaybackBody r={r} strip={strip} system={system} byTravel={byTravel} x={x} y={y} />}
+      {opened && <PlaybackBody r={r} strip={strip} system={system} byTravel={byTravel} x={x} y={y} chart={chart} />}
     </AppModal>
   )
 }
@@ -165,6 +180,7 @@ function PlaybackBody({
   byTravel,
   x,
   y,
+  chart,
 }: {
   r: PlaybackResult
   strip?: StripModel | undefined
@@ -172,6 +188,7 @@ function PlaybackBody({
   byTravel: boolean
   x: (s: PlaybackSample) => number
   y: (s: PlaybackSample) => number
+  chart: PlaybackChart
 }) {
   const { t } = useTranslation()
   const id = useId().replace(/:/g, '')
@@ -190,19 +207,7 @@ function PlaybackBody({
   const scale = useMemo(() => (byTravel ? travelScrub(r.points) : timeScrub(end)), [r, byTravel, end])
   const events = useMemo(() => playbackEvents(r, t), [r, t])
   const maxMean = useMemo(() => Math.max(...r.points.map((p) => p.meanPressure)), [r])
-  const curve = useMemo(() => {
-    const xs = r.points.map(x)
-    const ys = r.points.map(y)
-    const minX = Math.min(...xs)
-    const spanX = Math.max(Math.max(...xs) - minX, 1e-9)
-    const maxY = Math.max(...ys, 1e-9)
-    const toSvgX = (vx: number) => curvePad + ((vx - minX) / spanX) * (curveW - 2 * curvePad)
-    const toSvgY = (vy: number) => curveH - curvePad - (vy / maxY) * (curveH - 2 * curvePad)
-    const path = r.points
-      .map((pt, i) => `${i === 0 ? 'M' : 'L'}${toSvgX(xs[i] ?? 0).toFixed(1)} ${toSvgY(ys[i] ?? 0).toFixed(1)}`)
-      .join(' ')
-    return { path, toSvgX, toSvgY }
-  }, [r.points, x, y])
+  const drawn = useRef<ECharts | null>(null)
 
   const text = (s: PlaybackSample): Texts => ({
     time: msText(s.time),
@@ -228,13 +233,22 @@ function PlaybackBody({
       scrub.current.setAttribute('aria-valuetext', sentence(shown, t))
     }
     for (const e of events) nodes.current.get(`event-${e.key}`)?.toggleAttribute('data-passed', e.time <= time)
+    const ec = drawn.current
+    if (!ec) return
     const [cx, cy] = curvePoint(segment, Math.min(time, end), x, y)
-    const sx = curve.toSvgX(cx).toFixed(1)
-    const sy = curve.toSvgY(cy).toFixed(1)
-    nodes.current.get('curve-line')?.setAttribute('x1', sx)
-    nodes.current.get('curve-line')?.setAttribute('x2', sx)
-    nodes.current.get('curve-dot')?.setAttribute('cx', sx)
-    nodes.current.get('curve-dot')?.setAttribute('cy', sy)
+    const on = { xAxisIndex: 0, yAxisIndex: 0 }
+    const [sx = 0, sy = 0] = ec.convertToPixel(on, [cx, cy])
+    const [, top = 0] = ec.convertToPixel(on, [cx, chart.option.yAxis[0]?.max ?? 0])
+    const [, bottom = 0] = ec.convertToPixel(on, [cx, 0])
+    const set = (key: string, name: string, value: number) =>
+      nodes.current.get(key)?.setAttribute(name, value.toFixed(1))
+    set('curve-line', 'x1', sx)
+    set('curve-line', 'x2', sx)
+    set('curve-line', 'y1', top)
+    set('curve-line', 'y2', bottom)
+    set('curve-dot', 'cx', sx)
+    set('curve-dot', 'cy', sy)
+    nodes.current.get('cursor')?.removeAttribute('visibility')
   }
 
   const flight = () => flightOut(nodes.current.get('strip'), r.points, strip)
@@ -416,11 +430,21 @@ function PlaybackBody({
         </div>
       </div>
 
-      <svg className="playback-curve" viewBox={`0 0 ${curveW} ${curveH}`} preserveAspectRatio="none" aria-hidden="true">
-        <path className="playback-curve-path" d={curve.path} />
-        <line ref={put('curve-line')} className="playback-curve-line" x1={curvePad} y1={0} x2={curvePad} y2={curveH} />
-        <circle ref={put('curve-dot')} className="playback-curve-dot" cx={curvePad} cy={curveH - curvePad} r={4} />
-      </svg>
+      <div className="chart-stage playback-chart">
+        <EChart
+          {...chart}
+          onRender={(ec) => {
+            drawn.current = ec
+            if (control.current) drawRef.current(control.current.t)
+          }}
+        />
+        <svg className="playback-cursor" aria-hidden="true">
+          <g ref={put('cursor')} visibility="hidden">
+            <line ref={put('curve-line')} className="playback-curve-line" />
+            <circle ref={put('curve-dot')} className="playback-curve-dot" r={5} />
+          </g>
+        </svg>
+      </div>
 
       <dl className="playback-metrics">
         {readouts.map(([key, label]) => (

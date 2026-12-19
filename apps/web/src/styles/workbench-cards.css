@@ -239,36 +239,47 @@
 .playback-modal .strip-room {
   position: absolute;
   top: var(--space-xs);
+  right: var(--space-xs);
   bottom: var(--space-md);
   left: var(--space-xs);
-  width: 82%;
 }
 
 .playback-modal .play-time {
   position: absolute;
-  inset: 0;
-  left: var(--space-xs);
-  width: 82%;
+  inset: 0 var(--space-xs);
 }
 
-.playback-curve {
-  display: block;
-  width: 100%;
-  height: 6rem;
+.playback-chart {
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--surface-alt);
 }
 
-.playback-curve-path {
-  fill: none;
-  stroke: var(--series-2);
-  stroke-width: 2px;
+/* the workbench chart at a height that leaves the strip and the values in view */
+.playback-chart .echart > [role="img"] {
+  height: clamp(16rem, 45dvh, 28rem);
+}
+
+/* a phone's wrapped toolbar and two columns of values take more of the height */
+@media (width < 48em) {
+  .playback-chart .echart > [role="img"] {
+    height: clamp(14rem, 34dvh, 20rem);
+  }
+}
+
+/* the playback's time over the chart, drawn in its pixels; outside the flow, so nothing moves */
+.playback-cursor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
 .playback-curve-line {
   stroke: var(--muted);
-  stroke-width: 1px;
+  stroke-width: 1.5px;
   stroke-dasharray: 3 3;
 }
 
@@ -280,9 +291,24 @@
 
 .playback-metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: var(--space-xs);
   margin: 0;
+}
+
+/* a phone's two columns: the fifth value takes the row */
+.playback-metrics > div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+@media (width >= 40em) {
+  .playback-metrics {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .playback-metrics > div:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
 }
 
 .playback-metrics > div {

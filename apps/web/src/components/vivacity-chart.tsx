@@ -57,9 +57,21 @@ function bandSeries(series: Series[], tokens: Tokens, t: Translator['t']) {
   ])
 }
 
+/** Label rows of the marks: one closer than a quarter of the axis to the mark before it in the first row takes the second, so "peak" and "burnout" never overlap. */
+const markRows = (marks: Mark[]) =>
+  marks.reduce<number[]>((rows, m, i) => {
+    const before = marks[i - 1]
+    rows.push(before && rows[i - 1] === 0 && Math.abs(m.z - before.z) < 0.25 ? 1 : 0)
+    return rows
+  }, [])
+
+/** The height of a second row of mark labels, px. */
+const markRow = 14
+
 /** The run's events as vertical lines on the burnt-fraction axis. */
 function marksSeries(marks: Mark[], tokens: Tokens, small: boolean, t: Translator['t']) {
   if (marks.length === 0) return []
+  const rows = markRows(marks)
   return [
     {
       type: 'line',
@@ -74,7 +86,7 @@ function marksSeries(marks: Mark[], tokens: Tokens, small: boolean, t: Translato
           fontSize: small ? 12 : 11,
           formatter: (d: { name: string }) => d.name,
         },
-        data: marks.map((m) => ({ xAxis: m.z, name: m.label })),
+        data: marks.map((m, i) => ({ xAxis: m.z, name: m.label, label: { distance: 5 + markRow * (rows[i] ?? 0) } })),
       },
     },
   ]
@@ -97,6 +109,7 @@ function vivacityOption(
   // the workbench's small figure: 12 px text, half the ticks, the unit in its card title
   const small = height !== undefined && height < 200
   const text = axisText(tokens.muted)
+  const raised = markRows(marks).includes(1) ? markRow : 0
   return {
     animation: false,
     // the bottom keeps room for the x axis name below its labels (containLabel counts labels only)
@@ -104,7 +117,7 @@ function vivacityOption(
       left: 4,
       // a label on the right edge is centered on its line: with the 1.4.12 letter spacing "burnout" reaches 14 px past it
       right: 20,
-      top: small ? 16 : 28,
+      top: (small ? 16 : 28) + raised,
       bottom: small ? 18 : 24,
       containLabel: true,
     },

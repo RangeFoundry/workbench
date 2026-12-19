@@ -577,13 +577,6 @@
   color: inherit;
 }
 
-/* wide screens: cap readout width (#210) */
-@media screen and (width >= 80em) {
-  .workbench .results-head {
-    max-width: 72rem;
-  }
-}
-
 /* the Ladder tab's interactive step grid, with sticky Step column and horizontal scroll on narrow screens */
 .ladder-grid-scroll {
   overflow: auto;

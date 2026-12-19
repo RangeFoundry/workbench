@@ -378,6 +378,13 @@ export function InteriorChart({
   ]
     .filter(Boolean)
     .join(' ')
+  const chartProps = {
+    option,
+    title: chartTitle(view, t),
+    description,
+    focus,
+    readout: (i: number) => readout(at(nth(r.points, Math.min(i, r.points.length - 1)).time)),
+  }
   const animateButton = (
     <Button
       size={controlSize.row.button}
@@ -457,14 +464,11 @@ export function InteriorChart({
         byTravel={x === 'travel'}
         x={(s) => chartX(s, x, system)}
         y={(s) => chartY(s, 'pressure', mass, system)}
+        chart={chartProps}
       />
       <div className="chart-stage">
         <EChart
-          option={option}
-          title={chartTitle(view, t)}
-          description={description}
-          focus={focus}
-          readout={(i) => readout(at(nth(r.points, Math.min(i, r.points.length - 1)).time))}
+          {...chartProps}
           onRender={(c) => {
             chart.current = c
             onRender?.(c)
