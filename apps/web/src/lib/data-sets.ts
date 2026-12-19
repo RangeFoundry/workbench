@@ -71,7 +71,9 @@ export const recordData = <T>(list: string, id: string) => readRecordIn(dataFile
 export function perSetsRead<T>(read: () => Promise<T>): () => Promise<T> {
   let kept: { sets: string; value: Promise<T> } | undefined
   return async () => {
-    const sets = `${readShowLow()}:${[...(await recentKeptIds())].toSorted().join(',')}:${(await setIndexes(readOnSets())).map((i) => i.set).join(',')}`
+    const read1 = `${[...(await recentKeptIds())].toSorted().join(',')}:${(await setIndexes(readOnSets())).map((i) => i.set).join(',')}`
+    // the choice read last, next to the read it keys
+    const sets = `${readShowLow()}:${read1}`
     if (kept?.sets !== sets) {
       const value = read()
       kept = { sets, value }
@@ -82,6 +84,13 @@ export function perSetsRead<T>(read: () => Promise<T>): () => Promise<T> {
     return kept.value
   }
 }
+
+/** The sets `on` and those whose rows a list holds anyway, as saved records name them: their sources show in the list's filter. */
+export const heldSets = (
+  listed: readonly ListedSet[],
+  on: readonly ListedSet[],
+  rows: readonly { origin?: string | undefined }[],
+) => [...on, ...listed.filter((s) => !on.some((o) => o.id === s.id) && rows.some((r) => r.origin === s.id))]
 
 /** The listed sets that `src` names and that are off: a shared link that asks for them. */
 export const linkedOffSets = (src: string | undefined, listed: readonly ListedSet[], on: readonly string[]) => {

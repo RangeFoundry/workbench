@@ -52,6 +52,6 @@ export async function visibleCatalogue(
       cases: own(index.cases),
     },
     sets,
-    key: `${showLow}:${sets.map((s) => `${s.set}/${s.bullets.length}/${s.powders.length}`).join(',')}:${[...kept].toSorted().join(',')}`,
+    key: `${showLow}:${on.toSorted().join('+')}:${sets.map((s) => `${s.set}/${s.bullets.length}/${s.powders.length}`).join(',')}:${[...kept].toSorted().join(',')}`,
   }
 }

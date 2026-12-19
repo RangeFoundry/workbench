@@ -25,7 +25,7 @@ import {
 } from '../lib/bullet-rows.ts'
 import { compareHref, maxComparedBullets } from '../lib/compare-ids.ts'
 import { bulletIncomplete } from '../lib/complete-records.ts'
-import { listOrigins, useDataSets } from '../lib/data-sets.ts'
+import { heldSets, listOrigins, useDataSets } from '../lib/data-sets.ts'
 import { facetNames } from '../lib/facets.ts'
 import { listTitles } from '../lib/list-titles.ts'
 import { filterText, matchingText } from '../lib/lists.ts'
@@ -72,8 +72,9 @@ export function BulletList({ packed, cartridges = [] }: { packed: PackedBullet[]
   const { i18n } = useLingui()
   const [records, removeRow] = useUserRecords()
   const mine = useResolved(records, userBullets)
-  const { listed, on: onSets, unread } = useDataSets()
+  const { listed, on: switchedOn, unread } = useDataSets()
   const fromSets = useSetRows('bullets')
+  const onSets = useMemo(() => heldSets(listed, switchedOn, fromSets), [listed, switchedOn, fromSets])
   const sources = useMemo(() => listOrigins(onSets), [onSets])
   // the browser's designs first: a few rows would sit unseen behind 1684 catalogue rows
   const catalogue = useVisibleRows(useMemo(() => unpackBullets(packed), [packed]))
@@ -294,7 +295,7 @@ export function BulletList({ packed, cartridges = [] }: { packed: PackedBullet[]
       columns={columns}
       counts={counts}
       sources={sources}
-      dataSets={{ listed, on: onSets, unread }}
+      dataSets={{ listed, on: switchedOn, unread }}
       scope={
         fits && {
           label: i18n._({

@@ -21,7 +21,7 @@ import {
   windowPercent,
 } from '../lib/burn-rate.ts'
 import { notMetallic, powderRowIncomplete } from '../lib/complete-records.ts'
-import { listOrigins, useDataSets } from '../lib/data-sets.ts'
+import { heldSets, listOrigins, useDataSets } from '../lib/data-sets.ts'
 import { listTitles } from '../lib/list-titles.ts'
 import { baseLine, baseText, grainFormText } from '../lib/list-values.ts'
 import { filterText, matchingText } from '../lib/lists.ts'
@@ -74,9 +74,10 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
   const { i18n } = useLingui()
   const [records, removeRow, read, failed, retry] = useUserRecords()
   const catalogue = useVisibleRows(useMemo(() => unpackPowders(packed), [packed]))
-  const { listed, on: onSets, unread } = useDataSets()
+  const { listed, on: switchedOn, unread } = useDataSets()
   const setSummaries = useSetRows('powders')
   const fromSets = useMemo(() => orderPowders(setSummaries), [setSummaries])
+  const onSets = useMemo(() => heldSets(listed, switchedOn, setSummaries), [listed, switchedOn, setSummaries])
   const sources = useMemo(() => listOrigins(onSets), [onSets])
   // one burn-rate order over the catalogue and the sets that are on, as the record page counts it; copies, so the catalogue's own order stays
   const ranked = useMemo(
@@ -302,7 +303,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
       columns={columns}
       counts={counts}
       sources={sources}
-      dataSets={{ listed, on: onSets, unread }}
+      dataSets={{ listed, on: switchedOn, unread }}
       scope={
         like && {
           label: i18n._({
