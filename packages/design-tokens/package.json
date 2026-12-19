@@ -1,6 +1,6 @@
 {
   "name": "@rangefoundry/design-tokens",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
   "description": "The Mantine theme of the Workbench app and its print fix, built on the tokens of @rangefoundry/brand.",
   "license": "MIT",
