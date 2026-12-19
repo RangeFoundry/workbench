@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.2](https://github.com/RangeFoundry/workbench/compare/v0.5.1...v0.5.2) (2026-12-19)
+
+
+### Features
+
+* a confidence class on every record, opt-in low-confidence and CSR records ([#462](https://github.com/RangeFoundry/workbench/issues/462)) ([b187981](https://github.com/RangeFoundry/workbench/commit/b1879810715afca0a07df9af97868c257ae6381e))
+
+
+### Bug fixes
+
+* **training:** close a training photo only when the check says so, validate diameter_px, one run per issue ([#460](https://github.com/RangeFoundry/workbench/issues/460)) ([427295c](https://github.com/RangeFoundry/workbench/commit/427295c60b177c849a61ef2a1426891dfb2574b8))
+
 ## [0.5.1](https://github.com/RangeFoundry/workbench/compare/v0.5.0...v0.5.1) (2026-12-18)
 
 
