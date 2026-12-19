@@ -107,7 +107,11 @@
       "vite": false,
       "entry": ["vite.config.mts", "src/routes/**/*.tsx", "src/sw.ts", "scripts/glyph-advances.mts"],
       // its print stylesheet is imported by src/styles.css, which knip does not read
-      "ignoreDependencies": ["@rangefoundry/design-tokens"]
+      "ignoreDependencies": [
+        "@rangefoundry/design-tokens",
+        // run as `pnpm exec astryx` for its component docs, never imported
+        "@astryxdesign/cli"
+      ]
     },
     "apps/e2e": {
       // the web app's catalogue is read by path in the unit tests, declared so the CI plan runs them when it changes
