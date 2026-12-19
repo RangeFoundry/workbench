@@ -21,6 +21,7 @@ const records = [
   sheet('00000000-0000-4000-8000-000000007332', 'p2'),
   sheet('00000000-0000-4000-8000-000000007333', 'p3'),
 ]
+const sized = (id: string) => ({ id, size: 14_000_000 })
 const photo = (id: string, chars: number): EmbeddedFile => ({ id, type: 'image/jpeg', data: 'A'.repeat(chars) })
 
 describe('photos in a user data file', () => {
@@ -31,7 +32,6 @@ describe('photos in a user data file', () => {
   })
 
   it('keeps every photo of an export that fits as sized, so the written file decides', () => {
-    const sized = (id: string) => ({ id, size: 14_000_000 })
     expect(photosForExport(records, [sized('p1'), sized('p2')])).toEqual({ kept: ['p1', 'p2'], left: [] })
     expect(photosForExport(records, [sized('p1'), sized('p2'), sized('p3')])).toEqual({
       kept: ['p1', 'p2'],
