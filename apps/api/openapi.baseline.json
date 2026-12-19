@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "RangeFoundry API",
-    "version": "0.1.2",
-    "description": "Records of cartridges, components and competitions, and the exterior and interior ballistics models. Quantities are SI (m, kg, s, Pa, K, rad) unless a field names another unit. Results are simulations, not load data. [Source code of this version](https://github.com/RangeFoundry/workbench/tree/api-v0.1.2) (AGPL-3.0-or-later)."
+    "version": "0.5.1",
+    "description": "Records of cartridges, components and competitions, and the exterior and interior ballistics models. Quantities are SI (m, kg, s, Pa, K, rad) unless a field names another unit. Results are simulations, not load data. [Source code of this version](https://github.com/RangeFoundry/workbench/tree/v0.5.1) (AGPL-3.0-or-later)."
   },
   "tags": [
     {
@@ -109,6 +109,11 @@
                           "id": {
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                          },
+                          "confidence": {
+                            "description": "Confidence class of the record: the lowest class of its values.",
+                            "type": "string",
+                            "enum": ["high", "medium", "low"]
                           },
                           "manufacturer": {
                             "type": "string",
@@ -1497,6 +1502,11 @@
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                           },
+                          "confidence": {
+                            "description": "Confidence class of the record: the lowest class of its values.",
+                            "type": "string",
+                            "enum": ["high", "medium", "low"]
+                          },
                           "name": {
                             "type": "string",
                             "minLength": 1
@@ -1938,6 +1948,25 @@
                       "required": ["kind", "sources"],
                       "additionalProperties": false
                     },
+                    "retired": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                          "description": "Date the record left the lists, ISO 8601."
+                        },
+                        "reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Why it left them."
+                        }
+                      },
+                      "required": ["date", "reason"],
+                      "additionalProperties": false,
+                      "description": "Set on a record that left the lists: it keeps its values and still resolves by id."
+                    },
                     "caseType": {
                       "type": "string",
                       "enum": ["rimless", "semi-rimmed", "rimmed", "rebated", "belted"]
@@ -2307,6 +2336,11 @@
                           "id": {
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                          },
+                          "confidence": {
+                            "description": "Confidence class of the record: the lowest class of its values.",
+                            "type": "string",
+                            "enum": ["high", "medium", "low"]
                           },
                           "manufacturer": {
                             "type": "string",
@@ -19637,7 +19671,7 @@
                                       ]
                                     },
                                     "heatOfExplosion": {
-                                      "description": "Heat of explosion as the safety data sheet states it; `raw` keeps a printed J/g.",
+                                      "description": "Heat of explosion or energy content as the maker publishes it (safety data sheet, data sheet or brochure); `raw` keeps a printed J/g.",
                                       "anyOf": [
                                         {
                                           "type": "object",
@@ -23741,6 +23775,11 @@
                                         "maxLength": 2000,
                                         "description": "Note on the string, plain text."
                                       },
+                                      "leftOutOfFits": {
+                                        "type": "boolean",
+                                        "const": true,
+                                        "description": "The user left the string out of powder fits; it stays in the session and its statistics."
+                                      },
                                       "shots": {
                                         "minItems": 1,
                                         "maxItems": 5000,
@@ -25831,6 +25870,11 @@
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                           },
+                          "confidence": {
+                            "description": "Confidence class of the record: the lowest class of its values.",
+                            "type": "string",
+                            "enum": ["high", "medium", "low"]
+                          },
                           "name": {
                             "type": "string",
                             "minLength": 1
@@ -26204,6 +26248,11 @@
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                           },
+                          "confidence": {
+                            "description": "Confidence class of the record: the lowest class of its values.",
+                            "type": "string",
+                            "enum": ["high", "medium", "low"]
+                          },
                           "manufacturer": {
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
@@ -26560,7 +26609,7 @@
                       "required": ["value"],
                       "additionalProperties": false,
                       "unit": "J/kg",
-                      "description": "Heat of explosion as the safety data sheet states it; `raw` keeps a printed J/g."
+                      "description": "Heat of explosion or energy content as the maker publishes it (safety data sheet, data sheet or brochure); `raw` keeps a printed J/g."
                     },
                     "composition": {
                       "minItems": 1,
@@ -27550,6 +27599,11 @@
                           "id": {
                             "type": "string",
                             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                          },
+                          "confidence": {
+                            "description": "Confidence class of the record: the lowest class of its values.",
+                            "type": "string",
+                            "enum": ["high", "medium", "low"]
                           },
                           "manufacturer": {
                             "type": "string",
