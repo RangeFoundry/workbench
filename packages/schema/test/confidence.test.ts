@@ -101,5 +101,7 @@ describe('the class of a whole record', () => {
       recordClass({ name: 'Example', provenance: { kind: 'published', sources: [maker] } } as never, 'Other'),
     ).toBe('medium')
     expect(recordClass({ mass: { value: 1 } } as never)).toBeUndefined()
+    // a source for other fields does not classify a number it does not cover
+    expect(recordClass(record([{ ...cip, fields: ['name'] }]))).toBeUndefined()
   })
 })

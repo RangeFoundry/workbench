@@ -8,7 +8,7 @@ const idOf = (ref: unknown) => {
   return parsed?.scope === 'catalogue' ? [parsed.id] : []
 }
 
-/** The ids of the catalogue cartridges, bullets and powders that saved loads, firearms and designs name; none while the store cannot be read. */
+/** The ids of the catalogue records that saved loads, firearms, cases and designs name; none while the store cannot be read. */
 /** The ids now, read from the store. */
 async function readKeptIds(): Promise<Set<string>> {
   const { records } = await storedRecords().catch(() => ({ records: [] }))
@@ -16,12 +16,18 @@ async function readKeptIds(): Promise<Set<string>> {
     records.flatMap((r) => {
       switch (r.kind) {
         case 'load':
-          return [r.data.cartridge, r.data.bullet, r.data.powder].flatMap(idOf)
+          return [r.data.cartridge, r.data.bullet, r.data.powder, r.data.primer?.record, r.data.case?.record].flatMap(
+            idOf,
+          )
         case 'bullet':
         case 'cartridge':
           return idOf(r.data.basedOn)
         case 'firearm':
-          return idOf(r.data.landsBullet)
+          return [r.data.landsBullet, r.data.cartridge].flatMap(idOf)
+        case 'case':
+          return [r.data.cartridge, r.data.basedOn].flatMap(idOf)
+        case 'caseCapacity':
+          return idOf(r.data.cartridge)
         default:
           return []
       }

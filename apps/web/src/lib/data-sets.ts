@@ -4,6 +4,7 @@ import { catalogueFormat, deriveVersion, type SetIndex } from '@rangefoundry/use
 import { useEffect, useMemo, useState } from 'react'
 import { dataFile } from './data-file.ts'
 import { readOnSets, useOnSets } from './data-set-choice.ts'
+import { recentKeptIds } from './kept-records.ts'
 import { readShowLow } from './low-confidence-choice.ts'
 
 /** A data set as the build lists it. */
@@ -70,7 +71,7 @@ export const recordData = <T>(list: string, id: string) => readRecordIn(dataFile
 export function perSetsRead<T>(read: () => Promise<T>): () => Promise<T> {
   let kept: { sets: string; value: Promise<T> } | undefined
   return async () => {
-    const sets = `${readShowLow()}:${(await setIndexes(readOnSets())).map((i) => i.set).join(',')}`
+    const sets = `${readShowLow()}:${[...(await recentKeptIds())].toSorted().join(',')}:${(await setIndexes(readOnSets())).map((i) => i.set).join(',')}`
     if (kept?.sets !== sets) {
       const value = read()
       kept = { sets, value }

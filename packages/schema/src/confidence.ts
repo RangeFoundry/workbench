@@ -131,7 +131,8 @@ export function recordClass(
     path === 'length' && lengthEstimate(record) ? 'low' : valueConfidence(record, path, maker)?.class,
   )
   const values = classes.filter((c): c is ConfidenceClass => c !== undefined)
+  // sources decide only a record with no number value to classify; numbers without a class leave it unclassed
   return lowestConfidence(
-    values.length > 0 ? values : provenance.sources.map((s) => sourceConfidence(s, provenance.kind, maker)),
+    classes.length === 0 ? provenance.sources.map((s) => sourceConfidence(s, provenance.kind, maker)) : values,
   )
 }
