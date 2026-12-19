@@ -7,7 +7,6 @@ import { useRouter } from '@/platform/navigation.ts'
 import { type UsedKind, usePageHost } from '@/platform/page-host.tsx'
 import { deleteRecords, storedRecords } from '@/platform/user-store.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
-import { switchSet } from '../lib/data-set-choice.ts'
 import { type ListedSet, linkedOffSets } from '../lib/data-sets.ts'
 import { errorText } from '../lib/error-text.ts'
 import { intoParam } from '../lib/open-loads.ts'
@@ -17,6 +16,7 @@ import { controlSize } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/list-sources.json' with { type: 'json' }
 import { AppPopover } from './app-popover.tsx'
 import { confirmDialog } from './confirm.tsx'
+import { confirmDataSet } from './confirm-data-set.tsx'
 import type { DirectoryColumn } from './directory-table.tsx'
 import { RecordClassMark } from './low-confidence-warning.tsx'
 import { SourceMark } from './source-mark.tsx'
@@ -278,7 +278,7 @@ export function SetLinkAlert({
                 values: { name: set.title },
               })}
             </span>
-            <Button size={controlSize.bar.button} variant="light" onClick={() => switchSet(set.id, true)}>
+            <Button size={controlSize.bar.button} variant="light" onClick={() => void confirmDataSet(set, i18n)}>
               {i18n._({ id: 'listSources.setTurnOn', message: 'Turn it on' })}
             </Button>
           </Group>

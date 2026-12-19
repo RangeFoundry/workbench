@@ -26,6 +26,7 @@ export type PackedPowder = [
   string | null,
   true | null,
   string[] | null,
+  PowderRow['confidence'] | null,
 ]
 
 /** Powder rows as arrays: the list page's props carry no key names. */
@@ -47,6 +48,7 @@ export const packPowders = (rows: readonly PowderRow[]): PackedPowder[] =>
     r.retrieved ?? null,
     r.modelled ?? null,
     r.scope ?? null,
+    r.confidence ?? null,
   ])
 
 export const unpackPowders = (rows: readonly PackedPowder[]): PowderRow[] =>
@@ -68,6 +70,7 @@ export const unpackPowders = (rows: readonly PackedPowder[]): PowderRow[] =>
       retrieved,
       modelled,
       scope,
+      confidence,
     ]) => ({
       id,
       manufacturer,
@@ -86,6 +89,7 @@ export const unpackPowders = (rows: readonly PackedPowder[]): PowderRow[] =>
         retrieved,
         modelled,
         scope,
+        confidence,
       }),
     }),
   )

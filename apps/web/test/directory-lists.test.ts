@@ -88,6 +88,7 @@ it('packs cartridges without key names and back', () => {
       cartridgeLength: undefined,
       caseType: undefined,
     }),
+    c({ id: 'y', confidence: 'low' }),
   ]
   expect(unpackCartridges(packCartridges(rows))).toEqual(rows)
 })
@@ -138,6 +139,9 @@ it('orders powders fastest first and keeps the global order under the search', (
   // searched: Delta's fastest keeps order 2
   expect(rows.filter((r) => powderMatches(r, 'delta')).map((r) => r.burnRateOrder)).toEqual([3, 2])
   expect(unpackPowders(packPowders(rows))).toEqual(rows)
+  // the class of the record survives the packing: the list hides a low one by it
+  const low: PowderRow[] = [{ ...fast, confidence: 'low' }]
+  expect(unpackPowders(packPowders(low))).toEqual(low)
 })
 
 it('carries the training rows, cartridges and day of a fit, and packs them back', () => {

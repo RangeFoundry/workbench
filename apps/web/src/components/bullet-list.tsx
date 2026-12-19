@@ -43,6 +43,7 @@ import {
 import { controlSize } from '../lib/theme.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import { userBullets } from '../lib/variants.ts'
+import { useVisibleRows } from '../lib/visible-rows.ts'
 import englishMessages from '../locales/en/components/bullet-list.json' with { type: 'json' }
 import { CompareButton, hiddenPicks, SelectionSummary, usePicks } from './compare-picks.tsx'
 import { DirectoryPage } from './directory-page.tsx'
@@ -75,9 +76,10 @@ export function BulletList({ packed, cartridges = [] }: { packed: PackedBullet[]
   const fromSets = useSetRows('bullets')
   const sources = useMemo(() => listOrigins(onSets), [onSets])
   // the browser's designs first: a few rows would sit unseen behind 1684 catalogue rows
+  const catalogue = useVisibleRows(useMemo(() => unpackBullets(packed), [packed]))
   const items = useMemo<BulletRow[]>(
-    () => [...userBulletRows(mine, bulletKinds), ...unpackBullets(packed), ...fromSets],
-    [mine, packed, fromSets],
+    () => [...userBulletRows(mine, bulletKinds), ...catalogue, ...fromSets],
+    [mine, catalogue, fromSets],
   )
   const { system } = useUnits()
   const [state, set, clear] = useListState(bulletFacetKeys)

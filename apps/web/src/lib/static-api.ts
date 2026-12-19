@@ -29,6 +29,7 @@ import { maxRecordIdLength } from './compare-ids.ts'
 import { dataFile } from './data-file.ts'
 import { readOnSets } from './data-set-choice.ts'
 import { recordData } from './data-sets.ts'
+import { recentKeptIds } from './kept-records.ts'
 import { readShowLow } from './low-confidence-choice.ts'
 
 /** The record kind of each list path. */
@@ -79,7 +80,7 @@ let opened: { index: CatalogueIndex; sets: string; catalogue: Catalogue } | unde
 export async function catalogue(): Promise<Catalogue> {
   const whole = await dataFile<CatalogueIndex>('catalogue/index')
   if (!whole) throw new Error('catalogue/index.json answered 404')
-  const { index, sets, key } = await visibleCatalogue(whole, readOnSets(), readShowLow())
+  const { index, sets, key } = await visibleCatalogue(whole, readOnSets(), readShowLow(), await recentKeptIds())
   // the sets read, not the ones switched on: a set whose index failed joins on a later call
   if (opened?.index !== whole || opened.sets !== key) {
     const listsOnly = () => {

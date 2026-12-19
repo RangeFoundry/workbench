@@ -9,6 +9,7 @@ import type { ListedSet } from '../lib/data-sets.ts'
 import { setShowLow, useShowLow } from '../lib/low-confidence-choice.ts'
 import englishMessages from '../locales/en/components/data-sources-settings.json' with { type: 'json' }
 import { confirmDialog } from './confirm.tsx'
+import { confirmDataSet } from './confirm-data-set.tsx'
 import { licenseUrl, SourceMark } from './source-mark.tsx'
 
 loadEnglish(englishMessages)
@@ -92,46 +93,7 @@ function DataSource({ set }: { set: ListedSet }) {
       live = false
     }
   }, [set.id])
-  async function change(checked: boolean) {
-    if (
-      !checked ||
-      (await confirmDialog({
-        title: i18n._({
-          id: 'dataSources.setConfirmTitle',
-          message: 'Show records of {title}?',
-          values: { title: set.title },
-        }),
-        message: (
-          <Stack gap="xs">
-            <Text size="sm">
-              {i18n._({
-                id: 'dataSources.setConfirm',
-                message:
-                  "These records come from {title}, not from RangeFoundry. We have not checked them: use them at your own risk, and always follow the maker's published data.",
-                values: { title: set.title },
-              })}
-            </Text>
-            {manifest && (
-              <Group gap="md">
-                <Anchor href={manifest.url} target="_blank" rel="noreferrer" size="sm">
-                  {i18n._({ id: 'dataSources.source', message: 'The source' })}
-                </Anchor>
-                <Anchor href={licenseUrl(manifest.license)} target="_blank" rel="noreferrer" size="sm">
-                  {i18n._({
-                    id: 'dataSources.licenseLink',
-                    message: 'License {license}',
-                    values: { license: manifest.license },
-                  })}
-                </Anchor>
-              </Group>
-            )}
-          </Stack>
-        ),
-        confirmLabel: i18n._({ id: 'dataSources.setConfirmYes', message: 'Show records' }),
-      }))
-    )
-      switchSet(set.id, checked)
-  }
+  const change = (checked: boolean) => (checked ? confirmDataSet(set, i18n) : switchSet(set.id, false))
   return (
     <Paper withBorder p="sm">
       <Stack gap={4}>

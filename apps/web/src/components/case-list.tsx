@@ -15,6 +15,7 @@ import { productLabel } from '../lib/manufacturers.ts'
 import { countOrigins, inOrigins, onlyText, originNames, readOrigins, userRecordId } from '../lib/sources.ts'
 import { controlSize } from '../lib/theme.ts'
 import { formatQuantity, waterVolume } from '../lib/units.ts'
+import { useVisibleRows } from '../lib/visible-rows.ts'
 import englishMessages from '../locales/en/components/case-list.json' with { type: 'json' }
 import { useCaseGroup } from './case-group-editor.tsx'
 import { DirectoryPage } from './directory-page.tsx'
@@ -29,7 +30,7 @@ loadEnglish(englishMessages)
 
 /** The user's groups are Mine rows, opened in the case group editor beside the list of them, whose cartridge names come from `cartridgeNames` by cartridge id. */
 export function CaseList({
-  rows: catalogue,
+  rows: allCatalogue,
   cartridgeNames,
 }: {
   rows: CaseRow[]
@@ -47,6 +48,7 @@ export function CaseList({
     const id = userRecordId(rowId)
     if (id && !(await storedRecord(id).catch(() => true))) group.forget(id)
   }
+  const catalogue = useVisibleRows(allCatalogue)
   const groups = records.filter((r): r is UserCaseRecord => r.kind === 'case')
   const openRow = (r: CaseRow) => {
     // the open group's own card: the editor is ahead of the list, which a later write reads again

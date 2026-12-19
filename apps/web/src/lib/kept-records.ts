@@ -1,5 +1,6 @@
 /** The catalogue records the user's saved records rely on: they stay in the lists whatever the settings hide. */
 import { parseRef } from '@rangefoundry/schema'
+import { useEffect, useState } from 'react'
 import { storedRecords } from '@/platform/user-store.ts'
 
 const idOf = (ref: unknown) => {
@@ -8,7 +9,8 @@ const idOf = (ref: unknown) => {
 }
 
 /** The ids of the catalogue cartridges, bullets and powders that saved loads, firearms and designs name; none while the store cannot be read. */
-async function read(): Promise<Set<string>> {
+/** The ids now, read from the store. */
+async function readKeptIds(): Promise<Set<string>> {
   const { records } = await storedRecords().catch(() => ({ records: [] }))
   return new Set(
     records.flatMap((r) => {
@@ -29,8 +31,23 @@ async function read(): Promise<Set<string>> {
 
 let memo: { at: number; ids: Promise<Set<string>> } | undefined
 
-/** `read`, once per five seconds: every list read asks. shortcut: a record saved in that time joins on the next read after it, drop the memo when saves announce themselves. */
-export function keptRecordIds(): Promise<Set<string>> {
-  if (!memo || Date.now() - memo.at > 5000) memo = { at: Date.now(), ids: read() }
+/** `readKeptIds`, at most once per five seconds, for the list reads that every page makes. shortcut: a record saved in that time joins on the next read after it; drop the memo when saves announce themselves. */
+export function recentKeptIds(): Promise<Set<string>> {
+  if (!memo || Date.now() - memo.at > 5000) memo = { at: Date.now(), ids: readKeptIds() }
   return memo.ids
+}
+
+const none: ReadonlySet<string> = new Set()
+
+/** The ids when the page mounted; none until read. */
+export function useKeptIds(): ReadonlySet<string> {
+  const [ids, setIds] = useState(none)
+  useEffect(() => {
+    let live = true
+    void readKeptIds().then((read) => live && setIds(read))
+    return () => {
+      live = false
+    }
+  }, [])
+  return ids
 }

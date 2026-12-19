@@ -29,6 +29,7 @@ import { productLabel } from '../lib/manufacturers.ts'
 import { inOverlay, type PackedPowder, powderMatches, unpackPowders, userPowderRows } from '../lib/powder-rows.ts'
 import { countOrigins, designerHref, inOrigins, onlyText, originNames, readOrigins } from '../lib/sources.ts'
 import { controlSize } from '../lib/theme.ts'
+import { useVisibleRows } from '../lib/visible-rows.ts'
 import englishMessages from '../locales/en/components/powder-list.json' with { type: 'json' }
 import { CompareButton, hiddenPicks, SelectionSummary, usePicks } from './compare-picks.tsx'
 import { Day } from './day.tsx'
@@ -72,7 +73,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const [records, removeRow, read, failed, retry] = useUserRecords()
-  const catalogue = useMemo(() => unpackPowders(packed), [packed])
+  const catalogue = useVisibleRows(useMemo(() => unpackPowders(packed), [packed]))
   const { listed, on: onSets, unread } = useDataSets()
   const setSummaries = useSetRows('powders')
   const fromSets = useMemo(() => orderPowders(setSummaries), [setSummaries])

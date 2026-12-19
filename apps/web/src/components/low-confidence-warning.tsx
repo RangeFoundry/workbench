@@ -3,7 +3,7 @@ import { Badge } from '@mantine/core'
 import type { ConfidenceClass } from '@rangefoundry/schema'
 import { TriangleExclamationPoint } from 'lucide-react'
 import { loadEnglish } from '../i18n/lingui.ts'
-import { classOnly } from '../lib/confidence.ts'
+import { classOnly, classWords } from '../lib/confidence.ts'
 import englishMessages from '../locales/en/components/low-confidence-warning.json' with { type: 'json' }
 import { ConfidenceMark } from './field-table.tsx'
 
@@ -27,7 +27,20 @@ function LowConfidenceWarning() {
   )
 }
 
-/** The class of a whole record beside its source: the warning for a low one, else the class word. */
-export function RecordClassMark({ confidence }: { confidence: ConfidenceClass | undefined }) {
-  return confidence === 'low' ? <LowConfidenceWarning /> : <ConfidenceMark confidence={classOnly(confidence)} />
+/** The class of a whole record beside its source: the warning for a low one, else the class word; `plain` for a place a button cannot be (a picker's option), where the word has no explanation on hover. */
+export function RecordClassMark({
+  confidence,
+  plain = false,
+}: {
+  confidence: ConfidenceClass | undefined
+  plain?: boolean
+}) {
+  const { i18n } = useLingui()
+  if (confidence === 'low') return <LowConfidenceWarning />
+  if (!confidence || !plain) return <ConfidenceMark confidence={classOnly(confidence)} />
+  return (
+    <span className="confidence-mark" data-class={confidence}>
+      {i18n._(classWords[confidence])}
+    </span>
+  )
 }

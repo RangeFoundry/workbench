@@ -234,7 +234,7 @@ function ResultRow<R extends ChooserRow>({
         <span>
           {row.name}
           {(kind.sourced || row.origin === 'user') && <SourceMark origin={originOf(row)} sets={sets} ml="xs" />}
-          <RecordClassMark confidence={row.confidence} />
+          <RecordClassMark confidence={row.confidence} plain />
           {kind.incomplete?.(row) && <MissingMark burn={kind.noBurnModel} />}
         </span>
         {unavailable && <span className="bd-reason">{i18n._(unavailable)}</span>}
