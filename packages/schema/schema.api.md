@@ -672,6 +672,9 @@ export const embeddedFile: z.ZodObject<{
 }>;
 
 // @public
+export const embeddedPhotoBytes: (size: number, id?: string) => number;
+
+// @public
 export const eventScoring: z.ZodDiscriminatedUnion<[typeof hitFactorScoring, typeof ringScoring], 'method'>;
 
 // @public
@@ -1167,6 +1170,18 @@ export function parseRef(text: string): {
     scope: RefScope;
     id: string;
 } | undefined;
+
+// @public
+export const photoFitsFile: (size: number, sheetBytes: number) => boolean;
+
+// @public
+export function photosForExport(records: UserRecords, photos: {
+    id: string;
+    size: number;
+}[], invalid?: unknown[]): {
+    kept: string[];
+    left: string[];
+};
 
 // @public
 export type PhotoType = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif' | 'image/avif' | 'image/heic' | 'image/bmp';

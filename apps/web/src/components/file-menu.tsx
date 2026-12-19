@@ -66,7 +66,7 @@ import {
 } from '../lib/user-data.ts'
 import { reasonText, refNote } from '../lib/user-data-wording.ts'
 import { holdsSkipped, ownsFile, recordFileName } from '../lib/user-file-names.ts'
-import { embedFiles, photoIds } from '../lib/user-photos.ts'
+import { embedFiles, photoIds, photosForExportAll } from '../lib/user-photos.ts'
 import type { Worded } from '../lib/wording.ts'
 import { canPickFolder, chooseFolder, folderAllowed, forgetFolder, restoreFolder } from '../lib/workspace-folder.ts'
 import { useAddress, usePageHost } from '../platform/page-host.tsx'
@@ -188,16 +188,19 @@ export interface FileMenuHandle {
 /** An item a page adds to the Open menu. */
 type FileMenuItem = { label: string; run: () => void }
 
-/** The photos `records` point at, as file entries; the ones not in this browser are left out. */
-async function photosOf(records: UserRecord[]) {
+/** The photos `records` point at that this browser holds. */
+async function storedPhotosOf(records: UserRecord[]) {
   const blobs = await Promise.all(
     photoIds(records).map(async (id) => ({
       id,
       blob: await storedPhoto(id).catch(() => undefined),
     })),
   )
-  return embedFiles(blobs.filter((b): b is { id: string; blob: Blob } => b.blob !== undefined))
+  return blobs.filter((b): b is { id: string; blob: Blob } => b.blob !== undefined)
 }
+
+/** The photos `records` point at, as file entries; the ones not in this browser are left out. */
+const photosOf = async (records: UserRecord[]) => embedFiles(await storedPhotosOf(records))
 
 /** The user manufacturer `record` names, as `carried` holds it, kept unless one of its id is stored; false when the store refused it. */
 async function keepMakers(record: UserRecord, carried: UserRecord[]) {
@@ -1376,15 +1379,21 @@ function FileMenuOf<K extends UserRecordKind>({
   async function removeAll() {
     if (!list?.length) return
     // Skip export (or Escape) goes on to the delete question, where Cancel keeps everything
-    if (
-      (await confirmDialog({
-        title: t('Export all records of this browser to a file before deleting?'),
-        confirmLabel: t('Export first'),
-        cancelLabel: t('Skip export'),
-      })) &&
-      !(await exportAll())
-    )
-      return setMessage(plain(msg('Not deleted: the export was not saved.')))
+    const exportFirst = await confirmDialog({
+      title: t('Export all records of this browser to a file before deleting?'),
+      confirmLabel: t('Export first'),
+      cancelLabel: t('Skip export'),
+    })
+    if (exportFirst && !(await exportAll())) return setMessage(plain(msg('Not deleted: the export was not saved.')))
+    // a file without some photos is no copy of them
+    if (exportFirst && leftOut.current > 0)
+      return setMessage(
+        plain(
+          msg(
+            'Not deleted: photos did not fit in the export file. Save their sheets one by one first, or skip the export.',
+          ),
+        ),
+      )
     await remove(
       list,
       t('Delete all {count} {kind} from this browser? This cannot be undone.', {
@@ -1464,8 +1473,12 @@ function FileMenuOf<K extends UserRecordKind>({
     await use(mine, picked.file.name, picked.handle, ({ t }) => readNote(noted, t), parsed.records)
   }
 
+  /** How many photos the last Export all left out of its file. */
+  const leftOut = useRef(0)
+
   /** True when a file was written. */
   async function exportAll() {
+    leftOut.current = 0
     const { records, invalid } = await storedRecords()
     if (!records.length && !invalid.length) {
       setMessage(plain(msg('No records in this browser yet; Save keeps a record here.')))
@@ -1473,7 +1486,10 @@ function FileMenuOf<K extends UserRecordKind>({
     }
     // a plain import() like the data file import's: Export all is one click of the menu
     const { exportAllText, exportNotes } = await import('../lib/data-files.ts')
-    const checked = exportAllText(records, await photosOf(records), invalid)
+    // sized before encoding: the photos of a large store pass the string limit once encoded
+    const { files, left } = await photosForExportAll(records, invalid, await storedPhotosOf(records))
+    const exported = exportAllText(records, files, invalid)
+    const checked = exported.ok ? { ...exported, left: [...left, ...exported.left] } : exported
     if (!checked.ok) {
       const { reason } = checked
       setFailure(({ t, ...tr }) => t('Not exported: {reason}', { reason: reasonText(reason, { t, ...tr }) }))
@@ -1482,6 +1498,7 @@ function FileMenuOf<K extends UserRecordKind>({
     const day = localDay(new Date())
     const r = await saveAs(checked.text, `rangefoundry-data-${day}.json`, ready)
     if (r) {
+      leftOut.current = checked.left.length
       setMessage(({ t, tn }) => {
         const notes = exportNotes(records, invalid, checked.left, t, tn)
         return tn(
@@ -1512,19 +1529,27 @@ function FileMenuOf<K extends UserRecordKind>({
     try {
       if (choice.replace) {
         // Skip export (or Escape) goes on to the question, where Cancel keeps everything
-        if (
+        const exportFirst =
           preview.stored > 0 &&
           (await confirmDialog({
             title: t('Export all records of this browser to a file before replacing them?'),
             confirmLabel: t('Export first'),
             cancelLabel: t('Skip export'),
-          })) &&
-          !(await exportAll())
-        )
+          }))
+        if (exportFirst && !(await exportAll()))
           return setImportFailure(
             () =>
               ({ t }: Shown) =>
                 t('Not replaced: the export was not saved.'),
+          )
+        // a file without some photos is no copy of them
+        if (exportFirst && leftOut.current > 0)
+          return setImportFailure(
+            () =>
+              ({ t }: Shown) =>
+                t(
+                  'Not replaced: photos did not fit in the export file. Save their sheets one by one first, or skip the export.',
+                ),
           )
         if (!(await ask(replaceAllQuestion(preview, tr), t('Replace all')))) return
       }

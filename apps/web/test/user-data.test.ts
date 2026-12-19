@@ -21,7 +21,7 @@ import {
 } from '../src/lib/user-data.ts'
 import { reasonText, refNote } from '../src/lib/user-data-wording.ts'
 import { folderFileName, holdsSkipped, ownsFile, recordFileName } from '../src/lib/user-file-names.ts'
-import { droppedPhotos, embeddedFileBlob, embedFiles, photoIds } from '../src/lib/user-photos.ts'
+import { droppedPhotos, embeddedFileBlob, embedFiles, photoIds, photosForExportAll } from '../src/lib/user-photos.ts'
 import { defined } from './defined.ts'
 
 /** `n` characters of text that does not compress, the same in every run: chained SHA-256 digests. */
@@ -307,6 +307,30 @@ describe('user data files', () => {
       ok: false,
       reason: tooLargeMessage,
     })
+  })
+
+  it('sizes the photos of Export all before encoding any, so a store past the string limit still exports', async () => {
+    const sheet = (id: string, photo: string): UserRecord => ({
+      kind: 'targetSheet',
+      id,
+      name: id,
+      saved,
+      data: { photo, references: [], targetRotation: 0, groups: [] },
+    })
+    const records = [
+      sheet('00000000-0000-4000-8000-000000007341', 'p1'),
+      sheet('00000000-0000-4000-8000-000000007342', 'p2'),
+      sheet('00000000-0000-4000-8000-000000007343', 'p3'),
+    ]
+    const small = { id: 'p1', blob: new Blob([new Uint8Array(6)], { type: 'image/jpeg' }) }
+    // a blob that reports 400 MB and throws when read: encoding it would be the bug
+    const huge = (id: string) => ({
+      id,
+      blob: { size: 400_000_000, type: 'image/jpeg', arrayBuffer: () => Promise.reject(new Error('encoded')) } as Blob,
+    })
+    const out = await photosForExportAll(records, [], [small, huge('p2'), huge('p3')])
+    expect(out.files.map((f) => f.id)).toEqual(['p1'])
+    expect(out.left).toEqual(['p2', 'p3'])
   })
 
   it('measures a text in UTF-8 bytes, as the file Open reads', () => {
