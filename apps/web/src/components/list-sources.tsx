@@ -218,7 +218,7 @@ export function sourceColumn<
       message:
         'RF: the RangeFoundry catalog. Mine: designs saved in this browser. A data set marks its rows with its short name.',
     },
-    width: '12rem',
+    width: '7.5rem',
     value: (r) => originOf(r),
     cell: (r, tabIndex) =>
       r.origin === 'user' && onDelete ? (

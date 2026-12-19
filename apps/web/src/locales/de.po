@@ -5444,6 +5444,10 @@ msgstr "tief"
 msgid "confidence.low"
 msgstr "Niedrig"
 
+# en: "Low"
+msgid "lowConfidenceWarning.short"
+msgstr "Niedrig"
+
 # en: "Low confidence: uncertain values"
 msgid "lowConfidenceWarning.text"
 msgstr "Niedrige Verlässlichkeit: unsichere Werte"

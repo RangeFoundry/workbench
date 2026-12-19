@@ -4085,6 +4085,9 @@ msgstr "low"
 msgid "confidence.low"
 msgstr "Low"
 
+msgid "lowConfidenceWarning.short"
+msgstr "Low"
+
 msgid "lowConfidenceWarning.text"
 msgstr "Low confidence: uncertain values"
 
