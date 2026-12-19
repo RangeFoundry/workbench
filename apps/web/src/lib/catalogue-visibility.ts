@@ -3,7 +3,7 @@ import type { CatalogueIndex, IndexRow, SetIndex } from '@rangefoundry/use-cases
 import { listedSets, setIndexes } from './data-sets.ts'
 import { keptRecordIds } from './kept-records.ts'
 
-const shown = <T extends { id: string }>(
+const shown = <T extends { id: string; confidence?: string | undefined }>(
   rows: IndexRow<T>[],
   kept: ReadonlySet<string>,
   ok: boolean,
