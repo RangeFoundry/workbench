@@ -1,0 +1,61 @@
+name: Pull request screenshots
+
+# Temporary for #464: before (main) and after screenshots as an artifact; removed before merge.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/pr-screenshots.yml
+
+permissions: {}
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      API_URL: http://localhost:3000
+      PAGES_BASE_PATH: /workbench
+      WEB_URL: http://localhost:3003/workbench/
+      NEXT_PUBLIC_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+      E2E_RECORDS: tooling/test-kit/records
+      SHOT_DIR: ${{ github.workspace }}/shots
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/pnpm
+      - name: Pull the Playwright image of the locked @playwright/test
+        uses: ./.github/actions/playwright-image
+        with:
+          package: apps/e2e/node_modules/@playwright/test/package.json
+      - run: pnpm --filter "@rangefoundry/web^..." run build
+      - run: docker compose up --detach --build api
+      - name: Wait for the API
+        run: |
+          for _ in $(seq 1 60); do curl --silent --fail http://localhost:3000/ && exit 0; sleep 2; done
+          exit 1
+      - run: mkdir -p shots
+      - name: Shots of this branch, then of main
+        run: |
+          for tag in after before; do
+            if [ "$tag" = before ]; then git checkout "origin/$GITHUB_BASE_REF" -- apps/web; fi
+            pnpm --filter @rangefoundry/tools run pages --sample
+            node tools/src/pages-serve.ts &
+            server=$!
+            for _ in $(seq 1 30); do curl --silent --fail "$WEB_URL" > /dev/null && break; sleep 1; done
+            docker run --rm --init --ipc=host --network=host --user "$(id -u):$(id -g)" --env HOME=/tmp \
+              --env CI --env API_URL --env WEB_URL --env NEXT_PUBLIC_REPOSITORY_URL --env SHOT_DIR --env SHOT_TAG="$tag" \
+              --volume "$PWD:$PWD" --workdir "$PWD/apps/e2e" \
+              "$PLAYWRIGHT_IMAGE" npx playwright test tests/web/pr-screenshots.spec.ts --project full --workers 1 --retries 1
+            kill "$server"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pr-screenshots
+          path: shots
+      - if: always()
+        run: docker compose down --volumes
