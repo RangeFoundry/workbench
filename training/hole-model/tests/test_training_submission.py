@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+from urllib.error import URLError
 
 import pytest
 from PIL import Image, ImageDraw
@@ -12,11 +13,13 @@ from hole_model.collect_submissions import CollectOptions, SubmissionIssue, cap_
 from hole_model.dhash import dhash
 from hole_model.real_photos import Holdout, convert
 from hole_model.training_submission import (
+    CheckArgs,
     SubmissionError,
     check_duplicate,
     extract_prior_hashes,
     format_pass_comment,
     parse_submission_body,
+    run_check,
     validate_image_bytes,
 )
 
@@ -195,3 +198,37 @@ def test_cap_by_contributor_limits_dominant_author() -> None:
     alice_kept = sum(1 for v in kept if v < 100)
     assert alice_kept == 2
     assert alice_kept / (8 + len(kept)) <= 0.2
+
+
+@pytest.mark.parametrize("diameter", ['"a"', "1e999", "-1", "0", "NaN", "true"])
+def test_rejects_a_diameter_that_is_not_a_finite_positive_number(diameter: str) -> None:
+    shots = f'[{{"x_px": 50, "y_px": 40, "diameter_px": {diameter}}}]'
+    body = make_issue_body(shots_json=f'{{"version": 1, "image": {{"width": 200, "height": 160}}, "shots": {shots}}}')
+    with pytest.raises(SubmissionError, match="diameter_px must be a finite positive number"):
+        _ = parse_submission_body(body)
+
+
+def test_a_decompression_bomb_is_a_rejected_photo(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 100)
+    with pytest.raises(SubmissionError, match="could not be decoded"):
+        _ = validate_image_bytes(make_jpeg(1))
+
+
+def test_a_download_error_writes_no_result_so_the_issue_stays_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(_url: str) -> bytes:
+        raise URLError("offline")
+
+    monkeypatch.setattr("hole_model.training_submission.download_image", refuse)
+    body_file = tmp_path / "body.md"
+    _ = body_file.write_text(make_issue_body(), encoding="utf-8")
+    args = CheckArgs()
+    args.body_file, args.out = body_file, tmp_path / "result.json"
+    with pytest.raises(URLError):
+        _ = run_check(args)
+    assert not args.out.exists()
+
+    _ = body_file.write_text(make_issue_body(consent=False), encoding="utf-8")
+    assert run_check(args) == 1
+    assert json.loads(args.out.read_text(encoding="utf-8"))["ok"] is False
