@@ -477,14 +477,6 @@
                 "group": [
                   "@rangefoundry/*",
                   "@rangefoundry/*/**",
-                  "!@rangefoundry/units",
-                  "!@rangefoundry/units/**",
-                  "!@rangefoundry/statistics",
-                  "!@rangefoundry/statistics/**",
-                  "!@rangefoundry/ballistics",
-                  "!@rangefoundry/ballistics/**",
-                  "!@rangefoundry/shot-groups",
-                  "!@rangefoundry/shot-groups/**",
                   "!@rangefoundry/catalog",
                   "!@rangefoundry/catalog/**",
                   "!@rangefoundry/schema",
@@ -492,11 +484,11 @@
                   "!@rangefoundry/use-cases",
                   "!@rangefoundry/use-cases/**"
                 ],
-                "message": "api-imports-logic-catalog-schema-only: apps/api depends on the logic packages (units, statistics, ballistics, shot-groups), catalog, schema and use-cases."
+                "message": "api-imports-logic-catalog-schema-only: apps/api imports catalog, schema and use-cases of this repository."
               },
               {
                 "regex": "^(\\.\\./)+(web|docs|e2e|cli|packages|apps)/",
-                "message": "api-imports-logic-catalog-schema-only: apps/api depends on the logic packages (units, statistics, ballistics, shot-groups), catalog, schema and use-cases."
+                "message": "api-imports-logic-catalog-schema-only: apps/api imports catalog, schema and use-cases of this repository."
               }
             ]
           }
@@ -518,16 +510,15 @@
                   "!@rangefoundry/catalog/plausibility",
                   "@rangefoundry/api",
                   "@rangefoundry/api/**",
-                  "!@rangefoundry/api/catalogue",
                   "fastify",
                   "fastify/**",
                   "@fastify/**"
                 ],
-                "message": "web-reads-api-only: apps/web reads records through the API. Of @rangefoundry/catalog only the plausibility checks and of @rangefoundry/api only the catalogue entry of the static site runs in the web app."
+                "message": "web-reads-api-only: apps/web reads records through the API. Of @rangefoundry/catalog only the plausibility checks run in the web app."
               },
               {
                 "regex": "^(\\.\\./)+(packages|api)/",
-                "message": "web-reads-api-only: apps/web reads records through the API. Of @rangefoundry/catalog only the plausibility checks and of @rangefoundry/api only the catalogue entry of the static site runs in the web app."
+                "message": "web-reads-api-only: apps/web reads records through the API. Of @rangefoundry/catalog only the plausibility checks run in the web app."
               },
               {
                 "group": ["dexie", "dexie/**"],
@@ -557,16 +548,15 @@
                   "!@rangefoundry/catalog/plausibility",
                   "@rangefoundry/api",
                   "@rangefoundry/api/**",
-                  "!@rangefoundry/api/catalogue",
                   "fastify",
                   "fastify/**",
                   "@fastify/**"
                 ],
-                "message": "web-reads-api-only: apps/web reads records through the API. Of @rangefoundry/catalog only the plausibility checks and of @rangefoundry/api only the catalogue entry of the static site runs in the web app."
+                "message": "web-reads-api-only: apps/web reads records through the API. Of @rangefoundry/catalog only the plausibility checks run in the web app."
               },
               {
                 "regex": "^(\\.\\./)+(packages|api)/",
-                "message": "web-reads-api-only: apps/web reads records through the API. Of @rangefoundry/catalog only the plausibility checks and of @rangefoundry/api only the catalogue entry of the static site runs in the web app."
+                "message": "web-reads-api-only: apps/web reads records through the API. Of @rangefoundry/catalog only the plausibility checks run in the web app."
               },
               {
                 "regex": "^node:",
@@ -592,16 +582,15 @@
                   "!@rangefoundry/catalog/plausibility",
                   "@rangefoundry/api",
                   "@rangefoundry/api/**",
-                  "!@rangefoundry/api/catalogue",
                   "fastify",
                   "fastify/**",
                   "@fastify/**"
                 ],
-                "message": "web-reads-api-only: apps/web reads records through the API. Of @rangefoundry/catalog only the plausibility checks and of @rangefoundry/api only the catalogue entry of the static site runs in the web app."
+                "message": "web-reads-api-only: apps/web reads records through the API. Of @rangefoundry/catalog only the plausibility checks run in the web app."
               },
               {
                 "regex": "^(\\.\\./)+(packages|api)/",
-                "message": "web-reads-api-only: apps/web reads records through the API. Of @rangefoundry/catalog only the plausibility checks and of @rangefoundry/api only the catalogue entry of the static site runs in the web app."
+                "message": "web-reads-api-only: apps/web reads records through the API. Of @rangefoundry/catalog only the plausibility checks run in the web app."
               }
             ]
           }

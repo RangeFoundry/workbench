@@ -12,7 +12,7 @@
             "patterns": [
               {
                 "regex": "^(\\.\\./)+([a-z-]+/(src|dist)|packages|apps)/",
-                "message": "ui-imports-the-ui-base: packages/ui imports design-tokens, locale-format and units of this repository, React, Mantine, Lucide and Lingui, and its own files."
+                "message": "ui-imports-the-ui-base: packages/ui imports design-tokens of this repository, React, Mantine, Lucide and Lingui, and its own files."
               },
               {
                 "group": [
@@ -26,10 +26,6 @@
                   "!lucide-react/**",
                   "!@rangefoundry/design-tokens",
                   "!@rangefoundry/design-tokens/**",
-                  "!@rangefoundry/locale-format",
-                  "!@rangefoundry/locale-format/**",
-                  "!@rangefoundry/units",
-                  "!@rangefoundry/units/**",
                   "!@mantine/*",
                   "!@mantine/*/**",
                   "!@lingui/*",
@@ -37,7 +33,7 @@
                   "!./**",
                   "!../**"
                 ],
-                "message": "ui-imports-the-ui-base: packages/ui imports design-tokens, locale-format and units of this repository, React, Mantine, Lucide and Lingui, and its own files."
+                "message": "ui-imports-the-ui-base: packages/ui imports design-tokens of this repository, React, Mantine, Lucide and Lingui, and its own files."
               }
             ]
           }

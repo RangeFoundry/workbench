@@ -1,7 +1,5 @@
 /** Fails a tracked image outside the folders that ship images: `node tools/src/tracked-images.ts`. Screenshots go to the pull request or a CI artifact. */
-import { execFileSync } from 'node:child_process'
-import path from 'node:path'
-import { executable } from './executable.ts'
+import { git } from './git.ts'
 
 const image = /\.(png|jpe?g|gif|webp|avif|svg|ico)$/i
 const shipping = [
@@ -19,8 +17,7 @@ export function strayImages(files: string[]): string[] {
 }
 
 if (import.meta.main) {
-  const root = path.join(import.meta.dirname, '../..')
-  const files = execFileSync(executable('git'), ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 })
+  const files = git('ls-files', '-z')
   const stray = strayImages(files.split('\0'))
   if (stray.length > 0) {
     console.error(

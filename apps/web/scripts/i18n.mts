@@ -1,7 +1,7 @@
 /** The web app's English messages and a language's catalogue against them: `messages` lists every message, `missing <code>` what `src/i18n/<code>.json` lacks and its keys no message matches (exit 1 for such a key), `check <code> [<base>]` the lint `pnpm run lint` runs (with the term table and safe wording for German; CI passes the pull request's base and `check:changed` the merge base with `origin/main`, whose untranslated list must hold every listed text); a message is the literal first argument of `t` or `msg` or both forms of `tn` in a file importing from `src/i18n/`. shortcut: a text scan, not a parse (`tn` read by bracket depth, a template literal with `${` refused); upgrade to the TypeScript API if a source needs more. */
 import { globSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { git } from './ci-plan.mts'
+import { git } from '../../../tools/src/git.ts'
 import type { PoCatalog } from './po-catalog.mts'
 
 const webRoot = path.join(import.meta.dirname, '..')

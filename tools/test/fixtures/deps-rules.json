@@ -168,7 +168,7 @@
     "rules": ["catalog-imports-schema-only"]
   },
   "apps/api/src/logic-catalog-schema.ts": {
-    "source": "import { waterDensity } from '@rangefoundry/ballistics'\nimport { checkRecords } from '@rangefoundry/catalog'\nimport { Load } from '@rangefoundry/schema'\nimport { runTask } from '@rangefoundry/use-cases'\nimport Fastify from 'fastify'\nexport { waterDensity, checkRecords, Load, runTask, Fastify }",
+    "source": "import { checkRecords } from '@rangefoundry/catalog'\nimport { Load } from '@rangefoundry/schema'\nimport { runTask } from '@rangefoundry/use-cases'\nimport Fastify from 'fastify'\nexport { checkRecords, Load, runTask, Fastify }",
     "rules": []
   },
   "apps/api/src/importers.ts": {
@@ -190,10 +190,6 @@
   "apps/cli/src/api.ts": {
     "source": "import { buildApp } from '@rangefoundry/api'\nexport { buildApp }",
     "rules": ["cli-imports-logic-catalog-drawing-schema-only"]
-  },
-  "apps/cli/src/api-entries.ts": {
-    "source": "import { openCatalogue } from '@rangefoundry/api/catalogue'\nimport { operations } from '@rangefoundry/use-cases'\nexport { openCatalogue, operations }",
-    "rules": []
   },
   "apps/cli/src/api-static.ts": {
     "source": "import { startBundleApi } from '@rangefoundry/api/static'\nexport { startBundleApi }",
@@ -228,7 +224,7 @@
     "rules": ["api-imports-logic-catalog-schema-only"]
   },
   "apps/web/src/lib/allowed.ts": {
-    "source": "import { checkSpec } from '@rangefoundry/catalog/plausibility'\nimport { runTask } from '@rangefoundry/use-cases'\nimport { openCatalogue } from '@rangefoundry/api/catalogue'\nimport { waterDensity } from '@rangefoundry/ballistics'\nimport { seating } from '@rangefoundry/svg-drawings/seating'\nexport { checkSpec, runTask, openCatalogue, waterDensity, seating }",
+    "source": "import { checkSpec } from '@rangefoundry/catalog/plausibility'\nimport { runTask } from '@rangefoundry/use-cases'\nimport { waterDensity } from '@rangefoundry/ballistics'\nimport { seating } from '@rangefoundry/svg-drawings/seating'\nexport { checkSpec, runTask, waterDensity, seating }",
     "rules": []
   },
   "apps/web/src/lib/alias.ts": {

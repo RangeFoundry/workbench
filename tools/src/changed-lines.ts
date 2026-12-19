@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { executable } from './executable.ts'
+import { git } from './git.ts'
 
 /** Percent of the changed lines that the tests must run, fixed by the handbook's Testing rules. */
 export const floor = 80
@@ -50,7 +51,6 @@ if (import.meta.main) {
   const run = (command: string, ...args: string[]) =>
     execFileSync(executable(command), args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 })
   if (process.argv.length < 3) throw new Error('changed-lines: name the workspaces as pnpm filters')
-  const git = (...args: string[]) => run('git', '-c', 'core.quotePath=false', ...args)
   const base = process.env.BASE_SHA || git('merge-base', 'origin/main', 'HEAD').trim()
   const added = addedLines(
     git(

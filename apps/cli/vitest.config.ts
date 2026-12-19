@@ -2,6 +2,10 @@ import { availableParallelism } from 'node:os'
 import { defineConfig } from 'vitest/config'
 import { BaseSequencer, type TestSpecification } from 'vitest/node'
 
+/** One worker with its fit threads peaked near 900 MB resident (fit tests, measured with vitest included): 9 cores in 2 GiB lost a worker to the OOM killer. */
+const workerBytes = 1024 ** 3
+const workers = Math.max(1, Math.min(availableParallelism(), Math.floor(process.availableMemory() / workerBytes)))
+
 const isRefit = (f: TestSpecification) => f.moduleId.endsWith('/refit.test.ts')
 
 /** The refit test first: its one refit runs longer than any other file, and without a results cache, as on CI, vitest starts larger files first. */
@@ -17,8 +21,8 @@ export default defineConfig({
   test: {
     testTimeout: 30_000,
     sequence: { sequencer: RefitFirst },
-    // a test file blocks while its fits run on threads, so a file per core, none kept for vitest
-    maxWorkers: availableParallelism(),
+    // a test file blocks while its fits run on threads, so a file per core, none kept for vitest, as far as the memory reaches
+    maxWorkers: workers,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
