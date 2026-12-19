@@ -38,7 +38,7 @@
   min-width: 0;
 }
 
-main .page-bar h1 {
+:is(main, [role="main"]) .page-bar h1 {
   margin: 0;
   font-size: var(--mantine-h1-font-size);
   overflow-wrap: break-word;
@@ -271,13 +271,13 @@ main .page-bar h1 {
       max-width: 100%;
     }
 
-    main .page-bar h1 {
+    :is(main, [role="main"]) .page-bar h1 {
       line-height: 1.2;
       overflow-wrap: anywhere;
     }
 
     /* a long German compound breaks at a syllable where the browser knows the language's hyphenation */
-    :lang(de) main .page-bar h1 {
+    :lang(de) :is(main, [role="main"]) .page-bar h1 {
       hyphens: auto;
     }
 
@@ -413,7 +413,7 @@ main .page-bar h1 {
     display: none;
   }
 
-  main .page-bar h1 {
+  :is(main, [role="main"]) .page-bar h1 {
     overflow: visible;
     white-space: normal;
   }

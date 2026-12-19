@@ -154,7 +154,7 @@ html {
     text-underline-offset: 0.18em;
   }
 
-  main h1 {
+  :is(main, [role="main"]) h1 {
     margin: var(--space-md) 0 var(--space-xs);
     font-size: var(--mantine-h1-font-size);
     font-weight: 650;
@@ -162,19 +162,19 @@ html {
     letter-spacing: -0.01em;
   }
 
-  main h2 {
+  :is(main, [role="main"]) h2 {
     font-size: var(--mantine-h2-font-size);
     font-weight: 600;
     line-height: 1.3;
   }
 
-  main h3 {
+  :is(main, [role="main"]) h3 {
     font-size: var(--mantine-h3-font-size);
     font-weight: 600;
   }
 
   /* prose reads best at about 75 characters a line */
-  main p {
+  :is(main, [role="main"]) p {
     max-inline-size: 75ch;
   }
 
@@ -338,7 +338,7 @@ input[type="range"] {
   background: none;
 }
 
-main .home-cards h3 {
+:is(main, [role="main"]) .home-cards h3 {
   display: flex;
   align-items: center;
   gap: var(--space-xs);

@@ -18,7 +18,7 @@
 }
 
 /* a lead line stays within a readable measure, narrower than the document's (above, same weight, later) */
-.page-shell:not([data-width="tool"]) main p.page-lead {
+.page-shell:not([data-width="tool"]) :is(main, [role="main"]) p.page-lead {
   max-width: 75ch;
 }
 

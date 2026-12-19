@@ -45,7 +45,7 @@
     box-shadow: none;
   }
 
-  .mantine-AppShell-main:has(.side-pane) {
+  :is(.mantine-AppShell-main, .astryx-app-shell-main):has(.side-pane) {
     --app-shell-aside-offset: var(--side-pane-width);
   }
 }

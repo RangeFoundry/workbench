@@ -1,8 +1,13 @@
+import { AppShell } from '@astryxdesign/core/AppShell'
+import { Button } from '@astryxdesign/core/Button'
+import { IconButton } from '@astryxdesign/core/IconButton'
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
+import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav'
+import { HStack } from '@astryxdesign/core/Stack'
+import { TopNav } from '@astryxdesign/core/TopNav'
 import { useLingui } from '@lingui/react'
-import { ActionIcon, Box, Container, NavLink as MantineNavLink, Menu, SegmentedControl, Tooltip } from '@mantine/core'
-import { useHotkeys, useMediaQuery } from '@mantine/hooks'
-import { AppFrame } from '@rangefoundry/ui'
-import { ArrowLeft, Ellipsis, Library } from 'lucide-react'
+import { useHotkeys } from '@mantine/hooks'
+import { ArrowLeft, Ellipsis, Library, Search, Settings } from 'lucide-react'
 import { lazy, type ReactNode, Suspense, useContext, useEffect, useRef, useState } from 'react'
 import { docsAddress, noDocs, repositoryAddress } from '@/platform/build-env.ts'
 import { Brand } from '../components/brand.tsx'
@@ -12,7 +17,7 @@ import { NavIcon } from '../components/nav-icons.tsx'
 import { frameRoutes } from '../components/page-shell.tsx'
 import { PreReleaseData } from '../components/pre-release-data.tsx'
 import { ReportIssueButton, ReportIssueDialog } from '../components/report-issue.tsx'
-import { ContentSkipLink, ResultsSkipLink } from '../components/results-skip-link.tsx'
+import { ResultsSkipLink } from '../components/results-skip-link.tsx'
 import { SafetyBarButton, SafetyDialog } from '../components/safety-dialog.tsx'
 import { openSiteSearch, searchHost, siteSearchEvent } from '../components/search-host.ts'
 import { SettingsDialog } from '../components/settings-dialog.ts'
@@ -26,7 +31,6 @@ import { readShownLoad } from '../lib/open-loads.ts'
 import { repositoryUrl } from '../lib/repository-url.ts'
 import { isToolRoute, moreTools, pageCoversRoute, places, sections } from '../lib/sections.ts'
 import { shortcutAriaKeys } from '../lib/shortcuts.ts'
-import { pageWidth } from '../lib/theme.ts'
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
 import englishMessages from '../locales/en/routes/-shell.json' with { type: 'json' }
 import Link from '../platform/link.tsx'
@@ -50,256 +54,31 @@ function GitHubIcon() {
   )
 }
 
-/** Repository link: icon button in the top bar from 48em, labeled row in the mobile drawer. */
-function GitHubLink({ drawer }: { drawer?: boolean }) {
-  const { i18n } = useLingui()
-  const label = i18n._({ id: 'shell.github', message: 'GitHub' })
-  if (drawer)
-    return (
-      <MantineNavLink
-        component="a"
-        href={githubUrl}
-        target="_blank"
-        rel="noopener"
-        label={label}
-        leftSection={<GitHubIcon />}
-      />
-    )
-  return (
-    <Tooltip label={label}>
-      <ActionIcon
-        component="a"
-        href={githubUrl}
-        target="_blank"
-        rel="noopener"
-        variant="default"
-        visibleFrom="sm"
-        aria-label={label}
-        className="github-link"
-      >
-        <GitHubIcon />
-      </ActionIcon>
-    </Tooltip>
-  )
-}
+/** Primary pages in the Tools sidebar section: Home, Workbench, Range, Session, Groups. */
+const toolNavPages = [...places.slice(0, 3), sections[0].pages[1], sections[0].pages[2]]
 
-/** Search or Settings in the navigation, in the page links' look (the icon over its label in the sidebar): from the drawer the dialog opens once the drawer has closed. */
-function DialogRow({
-  icon,
-  label,
-  ariaKeys,
-  open,
-  afterDrawer,
-}: {
-  icon: string
-  label: string
-  ariaKeys?: string
-  open: () => void
-  afterDrawer: (open: () => void) => void
-}) {
-  // the frame's breakpoint: from 48em the row is in the sidebar, below it in the drawer
-  const wide = useMediaQuery('(width >= 48em)')
-  return (
-    <button
-      type="button"
-      className="ui-nav-item"
-      aria-haspopup="dialog"
-      aria-keyshortcuts={ariaKeys}
-      onClick={() => (wide ? open() : afterDrawer(open))}
-    >
-      <NavIcon name={icon} />
-      <span>{label}</span>
-    </button>
-  )
-}
+/** Library pages in the sidebar: Database, My Locker, Range & Competition. */
+const libraryNavPages = sections[1].pages
 
-/** A page of the rail: its one-word `short` label shown, the full name the link's name where it holds that word (WCAG 2.5.3), else its tooltip. */
-function NavLink({
-  href,
-  current,
-  icon,
-  label,
-  short = label,
-}: {
-  href: string
-  current: boolean
-  icon: string
-  label: string
-  short?: string | undefined
-}) {
-  const ref = useRef<HTMLAnchorElement>(null)
-  // sync aria-current after SPA _shell.html hydration, where React keeps mismatched host attributes
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    if (current) el.setAttribute('aria-current', 'page')
-    else el.removeAttribute('aria-current')
-  }, [current])
-  const holds = label.toLowerCase().split(/\s+/).includes(short.toLowerCase())
-  return (
-    <Link
-      ref={ref}
-      href={href}
-      className="ui-nav-item"
-      aria-current={current ? 'page' : undefined}
-      aria-label={holds && short !== label ? label : undefined}
-      title={short === label ? undefined : label}
-    >
-      <NavIcon name={icon} />
-      <span>{short}</span>
-    </Link>
-  )
-}
+const primaryHrefs = [...toolNavPages, ...libraryNavPages].map((p) => p.href)
 
-/** The rail's pages: the five places, with Session summary one click away beside Range, then My Locker. */
-const railPages = [
-  ...places.flatMap((p) => (p.href === '/range' ? [p, sections[0].pages[1]] : [p])),
-  sections[1].pages[1],
-]
-const railHrefs = railPages.map((p) => p.href)
-const rangePage = sections[1].pages[2]
-
-/** Metric or US units in one click, keeping custom unit overrides; a metric preset other than the common one stays as it is. */
+/** Metric or US units in one click in the top bar, keeping custom unit overrides. */
 export function UnitsSwitch() {
   const { choice, choose } = useUnits()
   const { i18n } = useLingui()
   return (
     <SegmentedControl
-      size="xs"
-      orientation="vertical"
-      fullWidth
-      className="rail-units"
-      aria-label={i18n._({ id: 'shell.units', message: 'Units' })}
+      size="sm"
+      label={i18n._({ id: 'shell.units', message: 'Units' })}
       value={choice.preset === 'us' ? 'us' : 'metric'}
       onChange={(v) =>
         choose({ preset: v === 'us' ? 'us' : 'metric-grains', overrides: choice.overrides }, { saveCustom: false })
       }
-      data={[
-        { value: 'metric', label: i18n._({ id: 'shell.metric', message: 'Metric' }) },
-        { value: 'us', label: i18n._({ id: 'shell.us', message: 'US' }) },
-      ]}
-    />
+    >
+      <SegmentedControlItem value="metric" label={i18n._({ id: 'shell.metric', message: 'Metric' })} />
+      <SegmentedControlItem value="us" label={i18n._({ id: 'shell.us', message: 'US' })} />
+    </SegmentedControl>
   )
-}
-
-/** Search, the places with the current one marked, More, the units, Install, Settings and the docs; in the drawer below 48em also Report an issue. */
-function Navigation({
-  route,
-  afterDrawer,
-  onReport,
-}: {
-  route: string
-  /** Opens a dialog once the drawer has closed. */
-  afterDrawer: (open: () => void) => void
-  onReport: () => void
-}) {
-  const { i18n } = useLingui()
-  const openSettings = useContext(SettingsDialog)
-  return (
-    <>
-      <DialogRow
-        icon="search"
-        label={i18n._({ id: 'shell.search', message: 'Search' })}
-        ariaKeys={shortcutAriaKeys('search')}
-        open={openSiteSearch}
-        afterDrawer={afterDrawer}
-      />
-      <ul className="nav-section">
-        {railPages.map((p) => (
-          <li key={p.href}>
-            <NavLink
-              href={p.href}
-              // a page with its own rail item is only its own: Range covers the session summary only in the phone bar
-              current={route === p.href || (pageCoversRoute(p.href, route) && !railHrefs.includes(route))}
-              icon={p.icon}
-              label={i18n._(p.label)}
-              short={p.short ? i18n._(p.short) : undefined}
-            />
-          </li>
-        ))}
-      </ul>
-      <MoreTools route={route} />
-      <UnitsSwitch />
-      {/* on a phone the header has it: in the drawer its hint would close the drawer */}
-      <Box visibleFrom="sm">
-        <InstallButton rail />
-      </Box>
-      <DialogRow
-        icon="settings"
-        label={i18n._({ id: 'shell.settings', message: 'Settings' })}
-        open={() => openSettings()}
-        afterDrawer={afterDrawer}
-      />
-      <ThemeSwitch nav />
-      <Box hiddenFrom="sm">
-        <ReportIssueButton url={repository} drawer onOpen={() => afterDrawer(onReport)} />
-        <GitHubLink drawer />
-      </Box>
-      {docs && (
-        <a href={docs} className="ui-nav-item" title={i18n._({ id: 'shell.documentation', message: 'Documentation' })}>
-          <Library size={20} aria-hidden="true" focusable="false" />
-          <span>{i18n._({ id: 'shell.docs', message: 'Docs' })}</span>
-        </a>
-      )}
-    </>
-  )
-}
-
-/** More: Range & Competition, then the tools under no section, in a menu beside the rail or below the item in the drawer. */
-function MoreTools({ route }: { route: string }) {
-  const { i18n } = useLingui()
-  const wide = useMediaQuery('(width >= 48em)')
-  return (
-    <Menu position={wide ? 'right-start' : 'bottom-start'} withinPortal shadow="sm">
-      <Menu.Target>
-        <button
-          type="button"
-          className="ui-nav-item"
-          aria-label={i18n._({ id: 'shell.moreTools', message: 'More tools' })}
-        >
-          <Ellipsis size={20} aria-hidden="true" focusable="false" />
-          <span>{i18n._({ id: 'shell.more', message: 'More' })}</span>
-        </button>
-      </Menu.Target>
-      <Menu.Dropdown>
-        <Menu.Item
-          component={Link}
-          href={rangePage.href}
-          aria-current={pageCoversRoute(rangePage.href, route) ? 'page' : undefined}
-        >
-          {i18n._(rangePage.label)}
-        </Menu.Item>
-        <Menu.Divider />
-        {moreTools
-          .filter((p) => p.href !== '/range')
-          .map((p) => (
-            <Menu.Item
-              key={p.href}
-              component={Link}
-              href={p.href}
-              aria-current={pageCoversRoute(p.href, route) ? 'page' : undefined}
-            >
-              {i18n._(p.label)}
-            </Menu.Item>
-          ))}
-      </Menu.Dropdown>
-    </Menu>
-  )
-}
-
-/** The five places at the window's foot of a phone, each by its short label. */
-function BottomBar({ route }: { route: string }) {
-  const { i18n } = useLingui()
-  return places.map((p) => (
-    <NavLink
-      key={p.href}
-      href={p.href}
-      current={pageCoversRoute(p.href, route)}
-      icon={p.icon}
-      label={i18n._(p.label)}
-      short={p.short ? i18n._(p.short) : undefined}
-    />
-  ))
 }
 
 /** Back to the open load from any other page, once the workbench has shown one in this browser. */
@@ -310,19 +89,21 @@ function BackToLoad({ route }: { route: string }) {
   useEffect(() => setName(readShownLoad()), [route])
   if (!name || route === '/workbench') return null
   return (
-    <Link
+    <Button
+      as={Link}
       href="/workbench"
-      className="back-to-load"
-      aria-label={i18n._({
+      size="sm"
+      variant="secondary"
+      icon={<ArrowLeft size={16} aria-hidden="true" />}
+      label={i18n._({
         id: 'shell.backToLoadNamed',
         message: 'Back to load {name}',
         values: { name },
       })}
-      title={name}
+      tooltip={name}
     >
-      <ArrowLeft size={16} aria-hidden="true" />
-      <span>{i18n._({ id: 'shell.backToLoad', message: 'Back to load' })}</span>
-    </Link>
+      {i18n._({ id: 'shell.backToLoad', message: 'Back to load' })}
+    </Button>
   )
 }
 
@@ -353,31 +134,159 @@ function SearchAndShortcuts({ route }: { route: string }) {
   )
 }
 
-/** Utility actions in the mobile top bar below 48em and in the rail footer from 48em. */
-function FrameEnd({ route, onReport }: { route: string; onReport: () => void }) {
+/** Astryx SideNav: collapsible desktop rail and automatic mobile slide-out drawer. */
+function AppSideNav({ route, onReport }: { route: string; onReport: () => void }) {
+  const { i18n } = useLingui()
+  const openSettings = useContext(SettingsDialog)
+  const isSelected = (href: string) => route === href || (pageCoversRoute(href, route) && !primaryHrefs.includes(route))
+
   return (
-    <div className="top-end">
-      <BackToLoad route={route} />
-      {/* from 48em Install is in the rail */}
-      <Box hiddenFrom="sm">
-        <InstallButton />
-      </Box>
-      <SafetyBarButton />
-      <Box className="rail-meta-icons" visibleFrom="sm">
-        <ReportIssueButton url={repository} onOpen={onReport} />
-        <GitHubLink />
-      </Box>
-    </div>
+    <SideNav
+      collapsible={{ defaultIsCollapsed: true }}
+      topContent={
+        <SideNavItem
+          label={i18n._({ id: 'shell.search', message: 'Search' })}
+          icon={<Search size={18} aria-hidden="true" />}
+          onClick={openSiteSearch}
+        />
+      }
+      footer={
+        <>
+          <SideNavItem
+            label={i18n._({ id: 'shell.settings', message: 'Settings' })}
+            icon={<Settings size={18} aria-hidden="true" />}
+            onClick={() => openSettings()}
+          />
+          {docs && (
+            <SideNavItem
+              label={i18n._({ id: 'shell.docs', message: 'Docs' })}
+              icon={<Library size={18} aria-hidden="true" />}
+              href={docs}
+            />
+          )}
+          <SideNavItem
+            label={i18n._({ id: 'shell.github', message: 'GitHub' })}
+            icon={<GitHubIcon />}
+            href={githubUrl}
+          />
+          <div className="astryx-mobile-only">
+            <ReportIssueButton url={repository} drawer onOpen={onReport} />
+          </div>
+        </>
+      }
+    >
+      <SideNavSection title={i18n._(sections[0].title)}>
+        {toolNavPages.map((p) => (
+          <SideNavItem
+            key={p.href}
+            as={Link}
+            href={p.href}
+            label={i18n._(p.label)}
+            icon={<NavIcon name={p.icon} size={18} />}
+            isSelected={isSelected(p.href)}
+          />
+        ))}
+      </SideNavSection>
+      <SideNavSection title={i18n._(sections[1].title)}>
+        {libraryNavPages.map((p) => (
+          <SideNavItem
+            key={p.href}
+            as={Link}
+            href={p.href}
+            label={i18n._(p.label)}
+            icon={<NavIcon name={p.icon} size={18} />}
+            isSelected={isSelected(p.href)}
+          />
+        ))}
+        <SideNavItem
+          label={i18n._({ id: 'shell.more', message: 'More' })}
+          icon={<Ellipsis size={18} aria-hidden="true" />}
+          collapsible={{ defaultIsCollapsed: true }}
+        >
+          {moreTools
+            .filter((p) => p.href !== '/range')
+            .map((p) => (
+              <SideNavItem
+                key={p.href}
+                as={Link}
+                href={p.href}
+                label={i18n._(p.label)}
+                icon={<NavIcon name={p.icon} size={18} />}
+                isSelected={pageCoversRoute(p.href, route)}
+              />
+            ))}
+        </SideNavItem>
+      </SideNavSection>
+    </SideNav>
   )
 }
 
-/** `ui`'s frame with the app's wordmark, pages and top bar actions; the page container takes the skip link's `#main`, as `main` is the frame's. */
+/** Astryx TopNav: brand mark, Metric/US units toggle, search, safety, theme and utility icons. */
+function AppTopNav({ route, onReport }: { route: string; onReport: () => void }) {
+  const { i18n } = useLingui()
+  const openSettings = useContext(SettingsDialog)
+  const searchLabel = i18n._({ id: 'shell.search', message: 'Search' })
+  const settingsLabel = i18n._({ id: 'shell.settings', message: 'Settings' })
+  const githubLabel = i18n._({ id: 'shell.github', message: 'GitHub' })
+
+  return (
+    <TopNav
+      label={i18n._({ id: 'shell.moreTools', message: 'More tools' })}
+      heading={
+        <div className="astryx-topbar-brand">
+          <Brand full />
+        </div>
+      }
+      endContent={
+        <HStack gap={2} align="center">
+          <BackToLoad route={route} />
+          <UnitsSwitch />
+          <div className="astryx-desktop-only">
+            <IconButton
+              size="sm"
+              variant="ghost"
+              label={searchLabel}
+              icon={<Search size={18} aria-hidden="true" />}
+              aria-keyshortcuts={shortcutAriaKeys('search')}
+              onClick={openSiteSearch}
+            />
+          </div>
+          <SafetyBarButton />
+          <ThemeSwitch />
+          <div className="astryx-desktop-only">
+            <HStack gap={1} align="center">
+              <InstallButton />
+              <IconButton
+                size="sm"
+                variant="ghost"
+                label={settingsLabel}
+                icon={<Settings size={18} aria-hidden="true" />}
+                onClick={() => openSettings()}
+              />
+              <ReportIssueButton url={repository} onOpen={onReport} />
+              <IconButton
+                as="a"
+                href={githubUrl}
+                target="_blank"
+                rel="noopener"
+                size="sm"
+                variant="ghost"
+                label={githubLabel}
+                icon={<GitHubIcon />}
+              />
+            </HStack>
+          </div>
+        </HStack>
+      }
+    />
+  )
+}
+
+/** Greenfield Astryx AppShell with TopNav (including Metric/US units toggle), collapsible SideNav and window-scrolling main content. */
 export function Shell({ children }: { children: ReactNode }) {
   const route = useRoute()
   const [reporting, setReporting] = useState(false)
   const report = () => setReporting(true)
-  // from the drawer the dialog opens once the drawer has closed and given focus back to its button
-  const afterDrawer = useRef<(() => void) | undefined>(undefined)
   const shell = useRef<HTMLDivElement>(null)
   const tool = isToolRoute(route)
   const framed = frameRoutes.has(route)
@@ -392,35 +301,22 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [tool, framed])
   return (
     <>
-      <ContentSkipLink />
       <ResultsSkipLink />
       <SafetyDialog />
       <PreReleaseData />
       <ChunkReload />
-      {/* the page wrapper, so the app's styles frame a list window-high and keep a document's text measure */}
       <div ref={shell} className="page-shell" data-width={tool ? 'tool' : undefined} data-frame={framed || undefined}>
-        <AppFrame
-          brand={<Brand full={route === '/'} />}
-          bar={<BottomBar route={route} />}
-          navigation={
-            <Navigation
-              route={route}
-              afterDrawer={(open) => {
-                afterDrawer.current = open
-              }}
-              onReport={report}
-            />
-          }
-          end={<FrameEnd route={route} onReport={report} />}
-          onDrawerClosed={() => {
-            afterDrawer.current?.()
-            afterDrawer.current = undefined
-          }}
+        <AppShell
+          height="auto"
+          variant="section"
+          contentPadding={0}
+          topNav={<AppTopNav route={route} onReport={report} />}
+          sideNav={<AppSideNav route={route} onReport={report} />}
         >
-          <Container id="main" tabIndex={-1} size={pageWidth}>
+          <div id="main" tabIndex={-1} className="astryx-shell-main" data-width={tool ? 'tool' : undefined}>
             {children}
-          </Container>
-        </AppFrame>
+          </div>
+        </AppShell>
       </div>
       <SearchAndShortcuts route={route} />
       {repository && (

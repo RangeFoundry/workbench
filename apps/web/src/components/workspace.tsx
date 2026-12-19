@@ -1,8 +1,10 @@
+import { Layout, LayoutContent, LayoutPanel } from '@astryxdesign/core/Layout'
+import { Tab, TabList } from '@astryxdesign/core/TabList'
 import { useLingui } from '@lingui/react'
-import { Button, Tabs } from '@mantine/core'
+import { Button } from '@mantine/core'
 import { useClipboard, useMediaQuery } from '@mantine/hooks'
 import { Check, Link as LinkIcon } from 'lucide-react'
-import { type ReactNode, type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { type ReactNode, type Ref, useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/components/workspace.json' with { type: 'json' }
@@ -18,7 +20,7 @@ export type WorkspaceHandle = {
   showRange: () => void
 }
 
-/** Below 48em the two are tabs with a readout bar under the inputs; from 48em CSS hides the tab list and shows both panels, side by side from 62em (`workbench.css`). */
+/** Unified Astryx Layout across all viewports (no hydration tree swap): side-by-side split from 62em, stacked 48em–62em, and Astryx TabList below 48em, with window-only scrolling. */
 export function Workspace({
   inputs,
   results,
@@ -47,19 +49,28 @@ export function Workspace({
 }) {
   const { i18n } = useLingui()
   const resultsLabel = i18n._({ id: 'workspace.results', message: 'Results' })
-  // from 48em CSS hides the phone tab list and shows both panels side by side, so they are layout groups rather than nested tabpanels
+  const inputsTabLabel = inputsLabel ?? i18n._({ id: 'workspace.inputs', message: 'Inputs' })
+  const resultsTabLabel = resultsName ?? resultsLabel
+  const rangeTabLabel = i18n._({ id: 'workspace.range', message: 'Range' })
+  // Only ARIA roles change on wide viewports; layout geometry is pure CSS so SSR and first paint match with zero CLS.
   const wide = useMediaQuery('(width >= 48em)')
-  const flatPanel = wide ? ({ role: 'group' } as const) : undefined
+  const panelRole = wide ? 'group' : 'tabpanel'
   const [tab, setTab] = useState('inputs')
+  const baseId = useId()
+  const inputsPanelId = `${baseId}-inputs`
+  const resultsPanelId = `${baseId}-results`
+  const rangePanelId = `${baseId}-range`
+
   useImperativeHandle(ref, () => ({ showInputs: () => setTab('inputs'), showRange: () => setTab('range') }), [])
   // from 48em both panels show and the tab list is gone: a Range tab left open would hide
   useEffect(() => {
     if (!range) return
-    const wide = matchMedia('(width >= 48em)')
-    const leave = () => wide.matches && setTab((open) => (open === 'range' ? 'inputs' : open))
-    wide.addEventListener('change', leave)
-    return () => wide.removeEventListener('change', leave)
+    const mq = matchMedia('(width >= 48em)')
+    const leave = () => mq.matches && setTab((open) => (open === 'range' ? 'inputs' : open))
+    mq.addEventListener('change', leave)
+    return () => mq.removeEventListener('change', leave)
   }, [range])
+
   const region = useRef<HTMLElement>(null)
   const scrollFocus = useScrollFocus(resultsLabel, region)
   const show = useCallback(() => {
@@ -73,47 +84,62 @@ export function Workspace({
       show()
     }
     window.addEventListener('show-results', onShow)
-    // the link was pressed before this listener existed, or the page was opened at #results; out of the effect, as `flushSync` does not flush inside one
     const frame = window.location.hash === '#results' ? requestAnimationFrame(show) : undefined
     return () => {
       window.removeEventListener('show-results', onShow)
       if (frame !== undefined) cancelAnimationFrame(frame)
     }
   }, [show])
+
   return (
     <div
       className={className ? `workspace ${className}` : 'workspace'}
       data-phone-tab={tab}
       {...(panel && { id: panel.id, role: 'tabpanel', 'aria-labelledby': panel.labelledBy })}
     >
-      <Tabs value={tab} onChange={(v) => setTab(v ?? 'inputs')} className="workspace-tabs">
-        <Tabs.List grow className="workspace-tablist">
-          <Tabs.Tab value="inputs">{inputsLabel ?? i18n._({ id: 'workspace.inputs', message: 'Inputs' })}</Tabs.Tab>
-          <Tabs.Tab value="results">{resultsName ?? resultsLabel}</Tabs.Tab>
-          {range && <Tabs.Tab value="range">{i18n._({ id: 'workspace.range', message: 'Range' })}</Tabs.Tab>}
-        </Tabs.List>
-        <Tabs.Panel value="inputs" className="workspace-inputs" {...flatPanel}>
-          {inputs}
-        </Tabs.Panel>
-        <Tabs.Panel value="results" className="workspace-results" {...flatPanel}>
-          {/* scrolls on its own from 62em, so it takes focus for keyboard scrolling */}
-          <section
-            id="results"
-            aria-label={resultsLabel}
-            // the skip link focuses it; a tab stop only while it scrolls
-            tabIndex={-1}
-            {...scrollFocus}
-            className="workspace-scroll"
+      <Layout
+        height="auto"
+        padding={0}
+        className="astryx-workbench-layout"
+        header={
+          <div className="workspace-tablist">
+            <TabList role="tablist" layout="fill" hasDivider value={tab} onChange={setTab}>
+              <Tab value="inputs" label={inputsTabLabel} panelId={inputsPanelId} />
+              <Tab value="results" label={resultsTabLabel} panelId={resultsPanelId} />
+              {range && <Tab value="range" label={rangeTabLabel} panelId={rangePanelId} />}
+            </TabList>
+          </div>
+        }
+        start={
+          <LayoutPanel
+            width="var(--astryx-inputs-width, 21rem)"
+            hasDivider
+            isScrollable={false}
+            padding={0}
+            role={panelRole}
+            className="workspace-inputs astryx-workbench-inputs"
           >
-            {results}
-          </section>
-        </Tabs.Panel>
-        {range && (
-          <Tabs.Panel value="range" className="workspace-range">
-            {tab === 'range' && range}
-          </Tabs.Panel>
-        )}
-      </Tabs>
+            <div id={inputsPanelId}>{inputs}</div>
+          </LayoutPanel>
+        }
+        content={
+          <LayoutContent
+            isScrollable={false}
+            padding={0}
+            role={panelRole}
+            className="workspace-results astryx-workbench-results"
+          >
+            <section id="results" aria-label={resultsLabel} tabIndex={-1} {...scrollFocus} className="workspace-scroll">
+              <div id={resultsPanelId}>{results}</div>
+            </section>
+          </LayoutContent>
+        }
+      />
+      {range && (
+        <div id={rangePanelId} role="tabpanel" className="workspace-range">
+          {tab === 'range' && range}
+        </div>
+      )}
       {/* Run on the Range tab keeps it open, so the next shot goes on there */}
       <div className="workspace-bar">{bar(tab === 'range' ? () => {} : show)}</div>
     </div>

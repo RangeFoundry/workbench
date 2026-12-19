@@ -1,4 +1,6 @@
-import { localStorageColorSchemeManager, mantineHtmlProps } from '@mantine/core'
+import { Theme as AstryxTheme } from '@astryxdesign/core/theme'
+import { neutralTheme } from '@astryxdesign/theme-neutral/built'
+import { localStorageColorSchemeManager, mantineHtmlProps, useComputedColorScheme } from '@mantine/core'
 import { colors } from '@rangefoundry/brand'
 import albertSans from '@rangefoundry/brand/fonts/albert-sans-latin-wght-normal.woff2?url'
 import { UiProvider } from '@rangefoundry/ui'
@@ -88,16 +90,28 @@ function Document({ children }: { children: ReactNode }) {
           colorSchemeManager={colorSchemeManager}
         >
           <LucideProvider {...iconDefaults}>
-            <UnitsProvider>
-              {/* first: its Escape listener is added before the page's dialogs add theirs */}
-              <ConfirmHost />
-              <SettingsDialogProvider>{children}</SettingsDialogProvider>
-            </UnitsProvider>
+            <AstryxThemeBridge>
+              <UnitsProvider>
+                {/* first: its Escape listener is added before the page's dialogs add theirs */}
+                <ConfirmHost />
+                <SettingsDialogProvider>{children}</SettingsDialogProvider>
+              </UnitsProvider>
+            </AstryxThemeBridge>
           </LucideProvider>
         </UiProvider>
         <Scripts />
       </body>
     </html>
+  )
+}
+
+/** Keeps Astryx's theme provider synchronized with Mantine's resolved light/dark scheme. */
+function AstryxThemeBridge({ children }: { children: ReactNode }) {
+  const scheme = useComputedColorScheme('light')
+  return (
+    <AstryxTheme theme={neutralTheme} mode={scheme}>
+      {children}
+    </AstryxTheme>
   )
 }
 

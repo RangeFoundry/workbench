@@ -1,5 +1,8 @@
 /* The global styles of the app root, in cascade order */
 @import "./layers.css";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
 @import "@mantine/core/styles/baseline.layer.css";
 @import "@mantine/core/styles/default-css-variables.layer.css";
 @import "@mantine/core/styles/global.layer.css";
@@ -21,7 +24,6 @@
 @import "@mantine/core/styles/Anchor.layer.css";
 @import "@mantine/core/styles/Burger.layer.css";
 @import "@mantine/core/styles/Container.layer.css";
-@import "@mantine/core/styles/AppShell.layer.css";
 @import "@mantine/core/styles/NavLink.layer.css";
 @import "@mantine/core/styles/Stack.layer.css";
 @import "@mantine/core/styles/Drawer.layer.css";
@@ -80,3 +82,4 @@
 @import "@rangefoundry/brand/fonts.css";
 @import "./platform/fonts/fonts.css";
 @import "./theme.css";
+@import "./styles/astryx-brand-theme.css";

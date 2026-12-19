@@ -1,0 +1,240 @@
+/* Maps @rangefoundry/brand tokens into Astryx CSS custom properties, preserving brand fonts and scale. */
+
+@layer astryx-theme {
+  @scope ([data-astryx-theme="neutral"]) to ([data-astryx-theme]) {
+    :scope {
+      /* Restore brand font-size tokens shadowed by theme-neutral's unprefixed --font-size-* variables. */
+      --font-size-xs: 0.75rem;
+      --font-size-sm: 0.875rem;
+      --font-size-base: 0.875rem;
+      --font-size-lg: 1rem;
+      --font-size-xl: 1.25rem;
+      --text-heading-1-size: var(--font-heading-h1-size);
+      --text-heading-1-weight: var(--font-heading-h1-weight);
+      --text-heading-1-leading: var(--font-heading-h1-line-height);
+      --text-heading-2-size: var(--font-heading-h2-size);
+      --text-heading-2-weight: var(--font-heading-h2-weight);
+      --text-heading-2-leading: var(--font-heading-h2-line-height);
+      --text-heading-3-size: var(--font-heading-h3-size);
+      --text-heading-3-weight: var(--font-heading-h3-weight);
+      --text-heading-3-leading: var(--font-heading-h3-line-height);
+      --text-body-size: var(--font-size-md);
+      --text-label-size: var(--font-size-sm);
+      --text-supporting-size: var(--font-size-xs);
+
+      /* Keep RangeFoundry brand fonts (Albert Sans) across all Astryx surfaces. */
+      --font-family-body: var(--font-family-ui);
+      --font-family-heading: var(--font-family-ui);
+      --font-family-code: var(--mantine-font-family-monospace, ui-monospace, monospace);
+
+      /* Surface, text, icon, accent, border and semantic tokens from @rangefoundry/brand. */
+      --color-background-body: var(--surface);
+      --color-background-surface: var(--surface-alt);
+      --color-background-card: var(--surface);
+      --color-background-popover: var(--surface);
+      --color-background-muted: var(--surface-alt);
+      --color-text-primary: var(--ink);
+      --color-text-secondary: var(--muted);
+      --color-text-accent: var(--accent);
+      --color-on-accent: var(--on-accent);
+      --color-icon-primary: var(--ink);
+      --color-icon-secondary: var(--muted);
+      --color-icon-accent: var(--accent);
+      --color-accent: var(--accent);
+      --color-accent-muted: var(--accent-tint);
+      --color-info: var(--accent);
+      --color-info-muted: var(--accent-tint);
+      --color-text-info: var(--info-text);
+      --color-warning: var(--warn-border);
+      --color-warning-muted: var(--warn-fill);
+      --color-text-warning: var(--warn-text);
+      --color-error: var(--danger);
+      --color-error-muted: var(--error-fill);
+      --color-text-error: var(--danger);
+      --color-border: var(--line);
+      --color-border-emphasized: var(--control-line);
+      --color-border-control: var(--control-line);
+      --color-focus-outline: var(--focus);
+      --radius-inner: var(--radius-default);
+      --radius-element: var(--radius-default);
+      --radius-container: var(--radius-card);
+    }
+
+    .astryx-segmented-control-item {
+      --color-text-secondary: var(--muted);
+    }
+  }
+}
+
+/* Keep inline SVGs inline for existing Mantine and RangeFoundry markup; Astryx icons win in @layer astryx-base. */
+@layer base {
+  :where(svg) {
+    display: inline;
+  }
+}
+
+/* Astryx greenfield shell structure: sticky top bar offset and print hiding. */
+:root {
+  --astryx-topbar-height: 3.25rem;
+  --app-shell-header-offset: var(--astryx-topbar-height);
+  --app-shell-footer-offset: 0px;
+  --astryx-inputs-width: 21rem;
+}
+
+@media screen and (width >= 75em) {
+  :root {
+    --astryx-inputs-width: 23.5rem;
+  }
+}
+
+.astryx-shell-main {
+  width: 100%;
+  min-width: 0;
+  padding-inline: var(--space-md);
+  padding-bottom: var(--space-lg);
+}
+
+.astryx-shell-main[data-width="tool"] {
+  max-width: none;
+}
+
+.astryx-shell-main:not([data-width="tool"]) {
+  max-width: 82rem;
+  margin-inline: auto;
+}
+
+.astryx-topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.astryx-topbar-brand .brand {
+  text-decoration: none;
+}
+
+.astryx-topbar-brand .brand img {
+  height: 1.75rem; /* off-scale: fits brand wordmark aspect ratio inside TopNav */
+  width: auto;
+}
+
+@media (width < 48em) {
+  .astryx-shell-main {
+    padding-inline: var(--space-sm);
+    padding-bottom: var(--space-md);
+  }
+
+  .astryx-topbar-brand .brand img {
+    width: 1.625rem; /* off-scale: crops cleanly to the square RangeFoundry mark */
+    object-fit: cover;
+    object-position: left center;
+  }
+
+  .astryx-topbar-brand .alpha-badge {
+    display: none;
+  }
+
+  .astryx-desktop-only {
+    display: none;
+  }
+}
+
+@media (width >= 48em) {
+  .astryx-mobile-only {
+    display: none;
+  }
+}
+
+/* Workbench split layout built on Astryx Layout, LayoutPanel and LayoutContent: window scrolls, results stage has zero overflow. */
+.astryx-workbench-layout {
+  width: 100%;
+  min-width: 0;
+}
+
+.astryx-workbench-inputs {
+  min-width: 0;
+  overflow: visible;
+}
+
+.astryx-workbench-results {
+  min-width: 0;
+  overflow: visible;
+}
+
+@media screen and (width >= 62em) {
+  .astryx-workbench-inputs {
+    padding-inline-end: var(--space-md);
+  }
+
+  .astryx-workbench-results {
+    position: sticky;
+    top: calc(var(--astryx-topbar-height) + var(--space-xs));
+    align-self: start;
+    padding-inline-start: var(--space-md);
+  }
+
+  .workbench .workspace-results {
+    position: static;
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+/* At 62em-75em (e.g. 1024x768), stack Peak pressure above Velocity and Energy and let the load identity line grow so nothing clips. */
+@media screen and (width >= 62em) and (width < 75em) {
+  .astryx-workbench-results .run-line {
+    height: auto;
+    min-height: var(--size-field);
+    margin-top: var(--space-xs);
+  }
+
+  .astryx-workbench-results .readouts.readout-keys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .astryx-workbench-results .readouts.readout-keys > .readout-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Below 62em, stack Astryx Layout's start panel above content; below 48em, switch visible panels via data-phone-tab without hydration swap. */
+@media screen and (width < 62em) {
+  :root {
+    --astryx-inputs-width: 100%;
+  }
+
+  .astryx-workbench-layout > div > div:has(> .astryx-workbench-inputs) {
+    flex-direction: column;
+  }
+
+  .astryx-workbench-inputs {
+    max-width: 100%;
+    border-inline-end: 0;
+  }
+}
+
+@media screen and (width < 48em) {
+  .workspace[data-phone-tab="inputs"] :is(.workspace-results, .workspace-range),
+  .workspace[data-phone-tab="results"] :is(.workspace-inputs, .workspace-range),
+  .workspace[data-phone-tab="range"] :is(.workspace-inputs, .workspace-results) {
+    display: none;
+  }
+}
+
+@media screen and (width >= 48em) {
+  .workspace > .workspace-range {
+    display: none;
+  }
+}
+
+@media print {
+  .astryx-app-shell-header,
+  .astryx-app-shell-sidenav {
+    display: none;
+  }
+
+  .astryx-shell-main {
+    max-width: none;
+    padding: 0;
+  }
+}
