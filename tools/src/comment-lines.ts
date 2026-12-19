@@ -1,11 +1,10 @@
 /** Fails a changed source file that adds a multi-line comment, or whose comment-only change drops a reference: `node tools/src/comment-lines.ts [base]`, the base being the merge base with `origin/main` by default, uncommitted and untracked files included. */
-import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { computeLineStarts, type Node, type SourceFile, SyntaxKind } from 'typescript/unstable/ast'
 import { createVirtualFileSystem } from 'typescript/unstable/fs'
 import { API } from 'typescript/unstable/sync'
-import { executable } from './executable.ts'
+import { git } from './git.ts'
 
 export interface Finding {
   line: number
@@ -200,15 +199,13 @@ function check(changes: Change[]): Finding[][] {
 export const commentFindings = (file: string, base: string, head: string) => check([{ file, base, head }])[0] ?? []
 
 if (import.meta.main) {
-  const git = (...args: string[]) =>
-    execFileSync(executable('git'), args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 })
   const base = process.argv[2] ?? git('merge-base', 'origin/main', 'HEAD').trim()
   const changes: Change[] = []
   for (const [status, from = '', file = from] of [
-    ...git('-c', 'core.quotePath=false', 'diff', '--name-status', '--find-renames', base)
+    ...git('diff', '--name-status', '--find-renames', base)
       .split('\n')
       .map((entry) => entry.split('\t')),
-    ...git('-c', 'core.quotePath=false', 'ls-files', '--others', '--exclude-standard')
+    ...git('ls-files', '--others', '--exclude-standard')
       .split('\n')
       .map((untracked) => ['A', untracked]),
   ])

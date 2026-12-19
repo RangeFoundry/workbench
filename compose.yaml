@@ -1,5 +1,7 @@
 services:
   api:
+    # named, so the e2e jobs of ci.yml save the built image and load it in the jobs that run it
+    image: rangefoundry-api
     build:
       context: .
       dockerfile: apps/api/Dockerfile

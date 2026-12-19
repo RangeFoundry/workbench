@@ -17,16 +17,16 @@ RUN npm rm -g pnpm && cd /opt/devcontainer-tools && npm ci --ignore-scripts --no
 # API contract tools of `pnpm run api:check` and `pnpm run api:conformance`; keep the versions equal to the images in ci.yml
 RUN arch=$(dpkg --print-architecture) \
   && case $arch in \
-    amd64) sum=96365453163118e6503eb71742643d9ee67f91aedbaadd1a1ce9c6213e3b71c7 ;; \
-    arm64) sum=8d4b8ddd467440885675db918e229ab8db330111c6428eb864e7eb766a7f4071 ;; \
+    amd64) sum=faf630348c2618d855cefa27ecb3b35dd72e3cc4b8d938b9bc3a6cc2689c7d38 ;; \
+    arm64) sum=9bbc15588478aedc5d3741b03700d2b681fa7d204b0bdd6d51cbecc99d0c83ed ;; \
   esac \
-  && curl -fsSL -o /tmp/oasdiff.tar.gz https://github.com/oasdiff/oasdiff/releases/download/v1.41.0/oasdiff_1.41.0_linux_$arch.tar.gz \
+  && curl -fsSL -o /tmp/oasdiff.tar.gz https://github.com/oasdiff/oasdiff/releases/download/v1.45.0/oasdiff_1.45.0_linux_$arch.tar.gz \
   && echo "$sum  /tmp/oasdiff.tar.gz" | sha256sum -c - \
   && tar -xzf /tmp/oasdiff.tar.gz -C /usr/local/bin oasdiff \
   && rm /tmp/oasdiff.tar.gz
-COPY --from=ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 /uv /uvx /usr/local/bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13.16@sha256:492bbd8e3e2c99944a4c1d7b27710e89394d969552b744997797029223094c09 /uv /uvx /usr/local/bin/
 RUN UV_TOOL_BIN_DIR=/usr/local/bin UV_TOOL_DIR=/opt/uv-tools UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1 \
-  uv tool install schemathesis==4.34.4
+  uv tool install schemathesis==4.36.2
 
 # runtime user: the image's own non-root user (rootless podman keep-id maps the host uid to it)
 USER node

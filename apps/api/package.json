@@ -22,7 +22,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@rangefoundry/ballistics": "workspace:*",
     "@rangefoundry/catalog": "workspace:*",
     "@rangefoundry/schema": "workspace:*",
     "@rangefoundry/use-cases": "workspace:*",
@@ -31,6 +30,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@rangefoundry/ballistics": "workspace:*",
     "@rangefoundry/statistics": "workspace:*",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",

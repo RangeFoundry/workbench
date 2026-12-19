@@ -20,29 +20,23 @@
                 "group": [
                   "@*/*",
                   "@*/*/**",
-                  "!@rangefoundry/units",
-                  "!@rangefoundry/units/**",
                   "!@rangefoundry/statistics",
                   "!@rangefoundry/statistics/**",
                   "!@rangefoundry/schema",
                   "!@rangefoundry/schema/**",
                   "!@rangefoundry/ballistics",
                   "!@rangefoundry/ballistics/**",
-                  "!@rangefoundry/shot-groups",
-                  "!@rangefoundry/shot-groups/**",
-                  "!@rangefoundry/catalog",
-                  "!@rangefoundry/importers",
-                  "!@rangefoundry/importers/**"
+                  "!@rangefoundry/catalog"
                 ],
-                "message": "use-cases-imports-logic-only: packages/use-cases has no framework and no I/O: it imports units, statistics, schema, ballistics, shot-groups, catalog (types from its root), importers, zod and its own files."
+                "message": "use-cases-imports-logic-only: packages/use-cases has no framework and no I/O: it imports statistics, schema, ballistics, catalog (types from its root), zod and its own files."
               },
               {
                 "regex": "^([^.@z]|z([^o]|o([^d]|d[^/])))",
-                "message": "use-cases-imports-logic-only: packages/use-cases has no framework and no I/O: it imports units, statistics, schema, ballistics, shot-groups, catalog (types from its root), importers, zod and its own files."
+                "message": "use-cases-imports-logic-only: packages/use-cases has no framework and no I/O: it imports statistics, schema, ballistics, catalog (types from its root), zod and its own files."
               },
               {
                 "regex": "^(\\.\\./)+[^.]",
-                "message": "use-cases-imports-logic-only: packages/use-cases has no framework and no I/O: it imports units, statistics, schema, ballistics, shot-groups, catalog (types from its root), importers, zod and its own files."
+                "message": "use-cases-imports-logic-only: packages/use-cases has no framework and no I/O: it imports statistics, schema, ballistics, catalog (types from its root), zod and its own files."
               }
             ]
           }

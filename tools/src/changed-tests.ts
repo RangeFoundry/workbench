@@ -2,14 +2,14 @@
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { executable } from './executable.ts'
+import { git } from './git.ts'
 
 const root = path.join(import.meta.dirname, '../..')
-const git = (...args: string[]) => execFileSync(executable('git'), args, { cwd: root, encoding: 'utf8' }).trim()
 
 const env: NodeJS.ProcessEnv = {
   ...process.env,
   EVENT_NAME: 'pull_request',
-  BASE_SHA: git('merge-base', 'origin/main', 'HEAD'),
+  BASE_SHA: git('merge-base', 'origin/main', 'HEAD').trim(),
 }
 // LIGHT is CI's flag for a light release pull request; an inherited one would plan no tests here
 delete env.LIGHT

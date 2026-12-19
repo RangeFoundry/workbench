@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { executable } from '../../../tools/src/executable.ts'
+import { git } from '../../../tools/src/git.ts'
 
 const webRoot = path.join(import.meta.dirname, '..')
 const repoRoot = path.join(webRoot, '../..')
@@ -280,14 +281,6 @@ export function selected(filter: string): string[] | undefined {
   } catch {
     return
   }
-}
-
-export function git(...args: string[]) {
-  return execFileSync(executable('git'), args, {
-    cwd: repoRoot,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
 }
 
 /** Files that differ from `base`: committed, staged, unstaged and untracked ones. */
