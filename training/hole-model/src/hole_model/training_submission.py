@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import io
 import json
+import math
 import re
 import sys
 from collections.abc import Sequence
@@ -122,6 +123,14 @@ def strip_code_fence(text: str) -> str:
     return stripped
 
 
+def check_diameter(idx: int, diameter: object) -> None:
+    """Raises `SubmissionError` unless the optional `diameter_px` of shot `idx` is a finite positive number."""
+    if diameter is not None and (
+        not isinstance(diameter, (int, float)) or isinstance(diameter, bool) or not 0 < diameter < math.inf
+    ):
+        raise SubmissionError(f"Shot {idx} diameter_px must be a finite positive number.")
+
+
 def validate_payload(raw: object) -> SubmissionPayload:
     """Validates the shot-data JSON structure and coordinate bounds."""
     if not isinstance(raw, dict):
@@ -165,6 +174,7 @@ def validate_payload(raw: object) -> SubmissionPayload:
             or not (0 <= float(y) <= height)
         ):
             raise SubmissionError(f"Shot {idx} coordinates are outside the image bounds.")
+        check_diameter(idx, shot.get("diameter_px"))
     return cast("SubmissionPayload", cast("object", data))
 
 
@@ -221,7 +231,7 @@ def validate_image_bytes(
                 ew, eh = expected_size
                 raise SubmissionError(f"Photo size {width} x {height} px does not match shot data {ew} x {eh} px.")
             image_dhash = dhash_image(upright)
-    except (UnidentifiedImageError, OSError) as exc:
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError) as exc:
         raise SubmissionError(f"Photo could not be decoded as an image: {exc}.") from exc
     return CheckedImage(
         width=width,
@@ -328,6 +338,7 @@ def run_check(args: CheckArgs) -> int:
     prior: list[dict[str, object]] = []
     if args.prior_issues and args.prior_issues.is_file():
         prior = cast("list[dict[str, object]]", json.loads(args.prior_issues.read_text(encoding="utf-8")))
+    # only a SubmissionError is a verdict; download and network errors write no result and keep the issue open
     try:
         parsed = parse_submission_body(body)
         img_size = parsed.payload["image"]
