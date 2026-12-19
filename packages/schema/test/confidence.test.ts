@@ -79,10 +79,10 @@ it('the values of a record are its leaves that hold a number', () => {
   ).toEqual(['mass', 'base.length', 'ballisticCoefficients', 'interior.gamma', 'interior.covolume'])
 })
 
-describe('the class of a whole record', () => {
-  const record = (sources: object[], more: object = {}) =>
-    ({ mass: { value: 1 }, length: { value: 2 }, provenance: { kind: 'published', sources }, ...more }) as never
+const record = (sources: object[], more: object = {}) =>
+  ({ mass: { value: 1 }, length: { value: 2 }, provenance: { kind: 'published', sources }, ...more }) as never
 
+describe('the class of a whole record', () => {
   it('is the lowest class of its values', () => {
     expect(recordClass(record([maker]), 'Example Bullets')).toBe('high')
     expect(recordClass(record([maker, { ...forum, fields: ['mass'] }]), 'Example Bullets')).toBe('medium')

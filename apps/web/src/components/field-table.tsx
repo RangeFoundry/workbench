@@ -12,7 +12,7 @@ import {
   TextInput,
   Tooltip,
 } from '@mantine/core'
-import { Search as SearchIcon } from 'lucide-react'
+import { Search as SearchIcon, TriangleExclamationPoint } from 'lucide-react'
 import { Fragment, type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 import Link from '@/platform/link.tsx'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
@@ -81,6 +81,7 @@ export function ConfidenceMark({ confidence }: { confidence: Confidence | undefi
   if (!confidence) return null
   return (
     <span className="confidence-mark" data-class={confidence.class}>
+      {confidence.class === 'low' && <TriangleExclamationPoint size={12} aria-hidden="true" />}
       <Noted
         value={i18n._(classWords[confidence.class])}
         notes={[i18n._(classLines[confidence.class]), ...confidence.notes.map((n) => sayLingui(i18n, n))]}

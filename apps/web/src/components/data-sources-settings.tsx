@@ -8,6 +8,7 @@ import { defaultSets, switchSet, useOnSets } from '../lib/data-set-choice.ts'
 import type { ListedSet } from '../lib/data-sets.ts'
 import { setShowLow, useShowLow } from '../lib/low-confidence-choice.ts'
 import englishMessages from '../locales/en/components/data-sources-settings.json' with { type: 'json' }
+import { confirmDialog } from './confirm.tsx'
 import { licenseUrl, SourceMark } from './source-mark.tsx'
 
 loadEnglish(englishMessages)
@@ -31,17 +32,37 @@ export function DataSourcesForm({ listed }: { listed: readonly ListedSet[] }) {
   )
 }
 
-/** Whether lists, pickers and search show the records of low confidence; records that saved records name stay either way. */
+/** Whether lists, pickers and search show the records of low confidence; records that saved records name stay either way. Switching it on asks first. */
 function LowConfidence() {
   const { i18n } = useLingui()
+  const on = useShowLow()
+  async function change(checked: boolean) {
+    if (
+      !checked ||
+      (await confirmDialog({
+        title: i18n._({ id: 'dataSources.lowConfirmTitle', message: 'Show low-confidence data?' }),
+        message: (
+          <Text size="sm">
+            {i18n._({
+              id: 'dataSources.lowConfirm',
+              message:
+                "Low-confidence values are uncertain: estimated, from weak sources or with a major unknown. Each one carries a warning. Results are simulations, not load data; always follow the maker's published data.",
+            })}
+          </Text>
+        ),
+        confirmLabel: i18n._({ id: 'dataSources.lowConfirmYes', message: 'Show' }),
+      }))
+    )
+      setShowLow(checked)
+  }
   return (
     <Paper withBorder p="sm">
       <Stack gap={4}>
         <Switch
           label={i18n._({ id: 'dataSources.showLow', message: 'Show low-confidence data' })}
           labelPosition="left"
-          checked={useShowLow()}
-          onChange={(e) => setShowLow(e.currentTarget.checked)}
+          checked={on}
+          onChange={(e) => void change(e.currentTarget.checked)}
         />
         <Text size="sm" c="dimmed">
           {i18n._({
@@ -71,6 +92,46 @@ function DataSource({ set }: { set: ListedSet }) {
       live = false
     }
   }, [set.id])
+  async function change(checked: boolean) {
+    if (
+      !checked ||
+      (await confirmDialog({
+        title: i18n._({
+          id: 'dataSources.setConfirmTitle',
+          message: 'Show records of {title}?',
+          values: { title: set.title },
+        }),
+        message: (
+          <Stack gap="xs">
+            <Text size="sm">
+              {i18n._({
+                id: 'dataSources.setConfirm',
+                message:
+                  "These records come from {title}, not from RangeFoundry. We have not checked them: use them at your own risk, and always follow the maker's published data.",
+                values: { title: set.title },
+              })}
+            </Text>
+            {manifest && (
+              <Group gap="md">
+                <Anchor href={manifest.url} target="_blank" rel="noreferrer" size="sm">
+                  {i18n._({ id: 'dataSources.source', message: 'The source' })}
+                </Anchor>
+                <Anchor href={licenseUrl(manifest.license)} target="_blank" rel="noreferrer" size="sm">
+                  {i18n._({
+                    id: 'dataSources.licenseLink',
+                    message: 'License {license}',
+                    values: { license: manifest.license },
+                  })}
+                </Anchor>
+              </Group>
+            )}
+          </Stack>
+        ),
+        confirmLabel: i18n._({ id: 'dataSources.setConfirmYes', message: 'Show records' }),
+      }))
+    )
+      switchSet(set.id, checked)
+  }
   return (
     <Paper withBorder p="sm">
       <Stack gap={4}>
@@ -84,7 +145,7 @@ function DataSource({ set }: { set: ListedSet }) {
             })}
             labelPosition="left"
             checked={on}
-            onChange={(e) => switchSet(set.id, e.currentTarget.checked)}
+            onChange={(e) => void change(e.currentTarget.checked)}
           />
         </Group>
         {defaultSets.includes(set.id) && (

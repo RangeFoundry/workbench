@@ -4085,11 +4085,17 @@ msgstr "low"
 msgid "confidence.low"
 msgstr "Low"
 
+msgid "lowConfidenceWarning.text"
+msgstr "Low confidence: uncertain values"
+
 msgid "targetEditor.lowLeft"
 msgstr "low left"
 
 msgid "targetEditor.lowRight"
 msgstr "low right"
+
+msgid "dataSources.lowConfirm"
+msgstr "Low-confidence values are uncertain: estimated, from weak sources or with a major unknown. Each one carries a warning. Results are simulations, not load data; always follow the maker's published data."
 
 msgid "disciplines.row.maxMagnification"
 msgstr "Magnification up to"
@@ -6683,17 +6689,29 @@ msgstr "Shoulder"
 msgid "cartridgeRecord.meaning.shoulderDiameter"
 msgstr "shoulder diameter at L1"
 
+msgid "dataSources.lowConfirmYes"
+msgstr "Show"
+
 msgid "bulletRecord.showAll"
 msgstr "Show all {count}"
 
 msgid "dataSources.showLow"
-msgstr "Show low-confidence records"
+msgstr "Show low-confidence data"
+
+msgid "dataSources.lowConfirmTitle"
+msgstr "Show low-confidence data?"
 
 msgid "targetEditor.showPanels"
 msgstr "Show panels"
 
+msgid "dataSources.setConfirmYes"
+msgstr "Show records"
+
 msgid "dataSources.showSet"
 msgstr "Show records of {title}"
+
+msgid "dataSources.setConfirmTitle"
+msgstr "Show records of {title}?"
 
 msgid "settingsSections.expertModeHelp"
 msgstr "Shows all advanced load inputs and extra simulation readouts without opening More."
@@ -7575,6 +7593,9 @@ msgstr "These dimensions do not form an outline."
 
 msgid "targetEditor.pointsGiveNoScale"
 msgstr "These points give no scale: three lie on one line."
+
+msgid "dataSources.setConfirm"
+msgstr "These records come from {title}, not from RangeFoundry. We have not checked them: use them at your own risk, and always follow the maker's published data."
 
 msgid "powderTune.refusedUnresolved"
 msgstr "These strings cannot tell one of the values apart from the burn coefficient. Widen the charge spread, add a measured pressure, or fit the burn coefficient alone."

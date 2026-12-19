@@ -7,7 +7,6 @@ import { useRouter } from '@/platform/navigation.ts'
 import { type UsedKind, usePageHost } from '@/platform/page-host.tsx'
 import { deleteRecords, storedRecords } from '@/platform/user-store.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
-import { classOnly } from '../lib/confidence.ts'
 import { switchSet } from '../lib/data-set-choice.ts'
 import { type ListedSet, linkedOffSets } from '../lib/data-sets.ts'
 import { errorText } from '../lib/error-text.ts'
@@ -19,7 +18,7 @@ import englishMessages from '../locales/en/components/list-sources.json' with { 
 import { AppPopover } from './app-popover.tsx'
 import { confirmDialog } from './confirm.tsx'
 import type { DirectoryColumn } from './directory-table.tsx'
-import { ConfidenceMark } from './field-table.tsx'
+import { RecordClassMark } from './low-confidence-warning.tsx'
 import { SourceMark } from './source-mark.tsx'
 import { ErrorNote } from './states.tsx'
 
@@ -219,7 +218,7 @@ export function sourceColumn<
       message:
         'RF: the RangeFoundry catalog. Mine: designs saved in this browser. A data set marks its rows with its short name.',
     },
-    width: '9rem',
+    width: '12rem',
     value: (r) => originOf(r),
     cell: (r, tabIndex) =>
       r.origin === 'user' && onDelete ? (
@@ -245,7 +244,7 @@ function Marks({
   return (
     <Group component="span" display="inline-flex" gap={4} wrap="nowrap">
       <SourceMark origin={originOf(row)} sets={sets} />
-      <ConfidenceMark confidence={classOnly(row.confidence)} />
+      <RecordClassMark confidence={row.confidence} />
     </Group>
   )
 }

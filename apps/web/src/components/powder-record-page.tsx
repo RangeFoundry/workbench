@@ -8,7 +8,6 @@ import { fetchRecord } from '../lib/api-fetch.ts'
 import type { PowderSummary } from '../lib/api-types.ts'
 import { classifyPowder, isFitted, neighbours, orderPowders, rateDomain, uncertaintyFactor } from '../lib/burn-rate.ts'
 import { powderIncomplete } from '../lib/complete-records.ts'
-import { classOnly } from '../lib/confidence.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { countryOf } from '../lib/countries.ts'
 import {
@@ -24,7 +23,8 @@ import { tunePowderHref } from '../lib/tune-href.ts'
 import englishMessages from '../locales/en/components/powder-record-page.json' with { type: 'json' }
 import { type BurnRatePlace, BurnRateSummary, type Neighbour } from './burn-rate-section.tsx'
 import { FieldStrip } from './field-strip.tsx'
-import { ConfidenceMark, FieldPanel, FieldTable } from './field-table.tsx'
+import { FieldPanel, FieldTable } from './field-table.tsx'
+import { RecordClassMark } from './low-confidence-warning.tsx'
 import { Panel } from './panel.tsx'
 import { PowderFit } from './powder-fit.tsx'
 import { LinkButton } from './record-actions.tsx'
@@ -123,7 +123,7 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
       mark={
         <>
           <SourceMark origin={origin} sets={listed} />
-          <ConfidenceMark confidence={classOnly(recordClass(p, manufacturerName))} />
+          <RecordClassMark confidence={recordClass(p, manufacturerName)} />
         </>
       }
       credit={set && <SetCredit set={set} />}
