@@ -6,6 +6,7 @@ import uiCss from '@rangefoundry/ui/ui.css?url'
 import { createRootRoute, HeadContent, Outlet, Scripts, useRouter, useRouterState } from '@tanstack/react-router'
 import { LucideProvider } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
+import { AstryxTheme } from '../components/astryx-theme.tsx'
 import { ConfirmHost } from '../components/confirm.tsx'
 import { SettingsDialogProvider } from '../components/providers.tsx'
 import { UnitsProvider } from '../components/units-settings.tsx'
@@ -87,13 +88,15 @@ function Document({ children }: { children: ReactNode }) {
           defaultColorScheme="auto"
           colorSchemeManager={colorSchemeManager}
         >
-          <LucideProvider {...iconDefaults}>
-            <UnitsProvider>
-              {/* first: its Escape listener is added before the page's dialogs add theirs */}
-              <ConfirmHost />
-              <SettingsDialogProvider>{children}</SettingsDialogProvider>
-            </UnitsProvider>
-          </LucideProvider>
+          <AstryxTheme>
+            <LucideProvider {...iconDefaults}>
+              <UnitsProvider>
+                {/* first: its Escape listener is added before the page's dialogs add theirs */}
+                <ConfirmHost />
+                <SettingsDialogProvider>{children}</SettingsDialogProvider>
+              </UnitsProvider>
+            </LucideProvider>
+          </AstryxTheme>
         </UiProvider>
         <Scripts />
       </body>

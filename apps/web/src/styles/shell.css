@@ -466,12 +466,11 @@ main .home-cards h3 {
   text-wrap: pretty;
 }
 
-/* the tab bar of the Database, between the page bar and the list */
+/* the tab bar of the Database, between the page bar and the list; its strip scrolls sideways itself */
 .library-tabs {
   flex: none;
   min-width: 0;
   max-width: 100%;
-  overflow-x: auto;
   margin-bottom: var(--space-xs);
 }
 

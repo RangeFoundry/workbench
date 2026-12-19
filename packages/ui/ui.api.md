@@ -101,6 +101,7 @@ export function PageBar(input: PageBarProps): ReactElement;
 export interface PageBarProps {
     actions?: ReactNode;
     after?: ReactNode;
+    end?: ReactNode;
     fold?: ReactNode;
     reserve?: boolean | undefined;
     short?: string | undefined;

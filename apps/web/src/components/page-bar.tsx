@@ -4,8 +4,9 @@ import { type PageBarProps, PageBar as UiPageBar } from '@rangefoundry/ui'
 import { useEffect } from 'react'
 import { usePageHost } from '@/platform/page-host.tsx'
 import { titleTemplate } from '../lib/title-template.ts'
+import { UnitsSwitch } from './units-switch.tsx'
 
-/** ui's `PageBar` with the app's title: a record's name as published, or a catalogue message the tab title follows. */
+/** ui's `PageBar` with the app's title (a record's name as published, or a catalogue message the tab title follows) and, from 48em, the units switch at its end. */
 export function PageBar({
   title: given,
   translated,
@@ -38,5 +39,5 @@ export function PageBar({
     head.observe(document.head, { childList: true, subtree: true, characterData: true })
     return () => head.disconnect()
   }, [translated, title, hosted])
-  return <UiPageBar title={title} {...bar} />
+  return <UiPageBar title={title} {...bar} end={<UnitsSwitch />} />
 }

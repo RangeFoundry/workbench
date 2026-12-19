@@ -1,0 +1,60 @@
+/* Astryx's theme tokens from the brand's, so its components follow the brand palette, font, radii and control sizes in both schemes */
+/* a Theme wrapper keeps the page's text and the four font sizes the brand owns on :root, which the neutral theme redefines */
+[data-astryx-theme]:not(:root) {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  --font-size-xs: inherit;
+  --font-size-sm: inherit;
+  --font-size-lg: inherit;
+  --font-size-xl: inherit;
+}
+
+[data-astryx-theme] {
+  --font-family-body: var(--mantine-font-family);
+  --font-family-heading: var(--mantine-font-family-headings);
+
+  --color-accent: var(--accent);
+  --color-accent-muted: var(--accent-tint);
+  --color-on-accent: var(--on-accent);
+  --color-text-accent: var(--accent);
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--muted);
+  --color-text-disabled: var(--muted);
+  --color-background-body: var(--surface);
+  --color-background-surface: var(--surface);
+  --color-background-card: var(--surface);
+  --color-background-popover: var(--surface);
+  --color-background-muted: var(--surface-alt);
+  --color-border: var(--line);
+  --color-border-control: var(--control-line);
+  --color-border-emphasized: var(--control-line);
+  --color-error: var(--danger);
+  --color-text-error: var(--danger);
+  --color-border-error: var(--danger);
+  --color-warning: var(--warn-border);
+  --color-warning-muted: var(--warn-fill);
+  --color-on-warning-muted: var(--warn-text);
+  --color-text-warning: var(--warn-text);
+  --color-border-warning: var(--warn-border);
+  --color-info-muted: var(--info-fill);
+  --color-on-info-muted: var(--info-text);
+  --focus-outline-color: var(--focus);
+
+  --radius-element: var(--radius-default);
+  --radius-container: var(--radius-card);
+  --size-element-sm: var(--size-field);
+  --size-element-md: var(--size-control);
+}
+
+/* the neutral theme's element typography would restyle every heading and paragraph of the app: only Astryx components take it */
+@layer reset {
+  @scope ([data-astryx-theme]) {
+    :where(h1, h2, h3, h4, h5, h6, p, small, code, pre, hr) {
+      border: revert-layer;
+      color: revert-layer;
+      font: revert-layer;
+    }
+  }
+}

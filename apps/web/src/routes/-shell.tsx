@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react'
-import { ActionIcon, Box, Container, NavLink as MantineNavLink, Menu, SegmentedControl, Tooltip } from '@mantine/core'
+import { ActionIcon, Box, Container, NavLink as MantineNavLink, Menu, Tooltip } from '@mantine/core'
 import { useHotkeys, useMediaQuery } from '@mantine/hooks'
 import { AppFrame } from '@rangefoundry/ui'
 import { ArrowLeft, Ellipsis, Library } from 'lucide-react'
@@ -18,7 +18,7 @@ import { openSiteSearch, searchHost, siteSearchEvent } from '../components/searc
 import { SettingsDialog } from '../components/settings-dialog.ts'
 import { openShortcuts, ShortcutsHelp, useShortcuts } from '../components/shortcuts.tsx'
 import { ThemeSwitch } from '../components/theme-switch.tsx'
-import { useUnits } from '../components/units-settings.tsx'
+import { UnitsSwitch } from '../components/units-switch.tsx'
 import { useRoute } from '../components/use-route.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { docsUrl } from '../lib/docs-url.ts'
@@ -159,30 +159,7 @@ const railPages = [
 const railHrefs = railPages.map((p) => p.href)
 const rangePage = sections[1].pages[2]
 
-/** Metric or US units in one click, keeping custom unit overrides; a metric preset other than the common one stays as it is. */
-export function UnitsSwitch() {
-  const { choice, choose } = useUnits()
-  const { i18n } = useLingui()
-  return (
-    <SegmentedControl
-      size="xs"
-      orientation="vertical"
-      fullWidth
-      className="rail-units"
-      aria-label={i18n._({ id: 'shell.units', message: 'Units' })}
-      value={choice.preset === 'us' ? 'us' : 'metric'}
-      onChange={(v) =>
-        choose({ preset: v === 'us' ? 'us' : 'metric-grains', overrides: choice.overrides }, { saveCustom: false })
-      }
-      data={[
-        { value: 'metric', label: i18n._({ id: 'shell.metric', message: 'Metric' }) },
-        { value: 'us', label: i18n._({ id: 'shell.us', message: 'US' }) },
-      ]}
-    />
-  )
-}
-
-/** Search, the places with the current one marked, More, the units, Install, Settings and the docs; in the drawer below 48em also Report an issue. */
+/** Search, the places with the current one marked, More, Install, Settings and the docs; in the drawer below 48em also Report an issue. */
 function Navigation({
   route,
   afterDrawer,
@@ -219,7 +196,6 @@ function Navigation({
         ))}
       </ul>
       <MoreTools route={route} />
-      <UnitsSwitch />
       {/* on a phone the header has it: in the drawer its hint would close the drawer */}
       <Box visibleFrom="sm">
         <InstallButton rail />
@@ -357,6 +333,10 @@ function SearchAndShortcuts({ route }: { route: string }) {
 function FrameEnd({ route, onReport }: { route: string; onReport: () => void }) {
   return (
     <div className="top-end">
+      {/* from 48em the page bar has it */}
+      <Box hiddenFrom="sm">
+        <UnitsSwitch />
+      </Box>
       <BackToLoad route={route} />
       {/* from 48em Install is in the rail */}
       <Box hiddenFrom="sm">

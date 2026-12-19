@@ -94,7 +94,8 @@ describe('a cartridge record without values', () => {
     const page = html('metric-grams', <Cartridge c={gap} />)
     expect(text(page)).toMatch(/^308 Win\. CIP .*? Gap 308 Winchester/)
     expect(text(page)).toContain('No dimensions or pressures in this record')
-    expect(page).not.toContain('role="radiogroup"')
+    // the page bar's Units switch is the page's, not the record's
+    expect(page).not.toMatch(/role="radiogroup"(?! aria-label="Units")/)
     expect(page).not.toContain('/cartridges/designer')
     expect(text(page)).toContain('Use in workbench')
     expect(text(html('metric-grams', <Cartridge c={sheetRecord('cip-308-win-2008-09-23')} />))).not.toMatch(

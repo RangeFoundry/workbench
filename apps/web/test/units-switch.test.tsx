@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { UnitsProvider, useUnits } from '../src/components/units-settings.tsx'
-import { UnitsSwitch } from '../src/routes/-shell.tsx'
+import { UnitsSwitch } from '../src/components/units-switch.tsx'
 import { Providers } from './providers.tsx'
 
 beforeAll(() => {
@@ -42,9 +42,9 @@ describe('UnitsSwitch', () => {
     })
 
     const output = () => box.querySelector('output')
-    const click = async (value: 'metric' | 'us') => {
-      const input = box.querySelector<HTMLInputElement>(`input[value="${value}"]`)
-      if (!input) throw new Error(`missing ${value} input`)
+    const click = async (name: 'Metric' | 'US') => {
+      const input = [...box.querySelectorAll<HTMLElement>('[role="radio"]')].find((r) => r.textContent === name)
+      if (!input) throw new Error(`missing ${name} radio`)
       await act(async () => {
         input.click()
       })
@@ -52,7 +52,7 @@ describe('UnitsSwitch', () => {
 
     expect(output()?.dataset).toMatchObject({ preset: 'metric-grains', charge: 'g', velocity: 'm/s' })
 
-    await click('us')
+    await click('US')
     expect(output()?.dataset).toMatchObject({ preset: 'us', charge: 'g', velocity: 'ft/s' })
     expect(JSON.parse(output()?.textContent ?? '')).toEqual({ preset: 'us', overrides: { charge: 'g' } })
     expect(JSON.parse(localStorage.getItem('units') ?? '')).toEqual({ preset: 'us', overrides: { charge: 'g' } })
@@ -61,7 +61,7 @@ describe('UnitsSwitch', () => {
       overrides: { charge: 'g', length: 'in' },
     })
 
-    await click('metric')
+    await click('Metric')
     expect(output()?.dataset).toMatchObject({ preset: 'metric-grains', charge: 'g', velocity: 'm/s' })
     expect(JSON.parse(output()?.textContent ?? '')).toEqual({
       preset: 'metric-grains',

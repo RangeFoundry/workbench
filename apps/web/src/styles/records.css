@@ -12,11 +12,6 @@
   width: auto;
 }
 
-/* the rail's Metric or US switch, one above the other in the rail's width */
-.rail-units {
-  margin-block: var(--space-2xs);
-}
-
 /* a lead line stays within a readable measure, narrower than the document's (above, same weight, later) */
 .page-shell:not([data-width="tool"]) main p.page-lead {
   max-width: 75ch;

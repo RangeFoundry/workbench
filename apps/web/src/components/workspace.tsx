@@ -1,8 +1,9 @@
+import { Tab, TabList } from '@astryxdesign/core/TabList'
 import { useLingui } from '@lingui/react'
-import { Button, Tabs } from '@mantine/core'
+import { Button } from '@mantine/core'
 import { useClipboard, useMediaQuery } from '@mantine/hooks'
 import { Check, Link as LinkIcon } from 'lucide-react'
-import { type ReactNode, type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { type ReactNode, type Ref, useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/components/workspace.json' with { type: 'json' }
@@ -51,6 +52,14 @@ export function Workspace({
   const wide = useMediaQuery('(width >= 48em)')
   const flatPanel = wide ? ({ role: 'group' } as const) : undefined
   const [tab, setTab] = useState('inputs')
+  const id = useId()
+  // inline, as Mantine did: from 48em `workbench.css` shows both panels over it
+  const panelOf = (value: string) => ({
+    id: `${id}-${value}`,
+    role: 'tabpanel',
+    'aria-labelledby': `${id}-${value}-tab`,
+    style: tab === value ? undefined : { display: 'none' },
+  })
   useImperativeHandle(ref, () => ({ showInputs: () => setTab('inputs'), showRange: () => setTab('range') }), [])
   // from 48em both panels show and the tab list is gone: a Range tab left open would hide
   useEffect(() => {
@@ -86,16 +95,22 @@ export function Workspace({
       data-phone-tab={tab}
       {...(panel && { id: panel.id, role: 'tabpanel', 'aria-labelledby': panel.labelledBy })}
     >
-      <Tabs value={tab} onChange={(v) => setTab(v ?? 'inputs')} className="workspace-tabs">
-        <Tabs.List grow className="workspace-tablist">
-          <Tabs.Tab value="inputs">{inputsLabel ?? i18n._({ id: 'workspace.inputs', message: 'Inputs' })}</Tabs.Tab>
-          <Tabs.Tab value="results">{resultsName ?? resultsLabel}</Tabs.Tab>
-          {range && <Tabs.Tab value="range">{i18n._({ id: 'workspace.range', message: 'Range' })}</Tabs.Tab>}
-        </Tabs.List>
-        <Tabs.Panel value="inputs" className="workspace-inputs" {...flatPanel}>
+      <div className="workspace-tabs">
+        <TabList value={tab} onChange={setTab} role="tablist" layout="fill" className="workspace-tablist">
+          {(
+            [
+              ['inputs', inputsLabel ?? i18n._({ id: 'workspace.inputs', message: 'Inputs' })],
+              ['results', resultsName ?? resultsLabel],
+              ...(range ? [['range', i18n._({ id: 'workspace.range', message: 'Range' })]] : []),
+            ] as const
+          ).map(([value, label]) => (
+            <Tab key={value} value={value} label={label} id={`${id}-${value}-tab`} panelId={`${id}-${value}`} />
+          ))}
+        </TabList>
+        <div className="workspace-inputs" {...panelOf('inputs')} {...flatPanel}>
           {inputs}
-        </Tabs.Panel>
-        <Tabs.Panel value="results" className="workspace-results" {...flatPanel}>
+        </div>
+        <div className="workspace-results" {...panelOf('results')} {...flatPanel}>
           {/* scrolls on its own from 62em, so it takes focus for keyboard scrolling */}
           <section
             id="results"
@@ -107,13 +122,13 @@ export function Workspace({
           >
             {results}
           </section>
-        </Tabs.Panel>
+        </div>
         {range && (
-          <Tabs.Panel value="range" className="workspace-range">
+          <div className="workspace-range" {...panelOf('range')}>
             {tab === 'range' && range}
-          </Tabs.Panel>
+          </div>
         )}
-      </Tabs>
+      </div>
       {/* Run on the Range tab keeps it open, so the next shot goes on there */}
       <div className="workspace-bar">{bar(tab === 'range' ? () => {} : show)}</div>
     </div>

@@ -62,12 +62,12 @@
   font-weight: 600;
 }
 /* one row that scrolls sideways where it is wider than the page: the current tab stays in view (use-tab-in-view.ts) */
-:is(.library-tabs, .settings-dialog) .mantine-Tabs-list[data-orientation="horizontal"] {
+.settings-dialog .mantine-Tabs-list[data-orientation="horizontal"] {
   flex-wrap: nowrap;
   overflow-x: auto;
 }
 
-:is(.library-tabs, .settings-dialog) .mantine-Tabs-list[data-orientation="horizontal"] > .mantine-Tabs-tab {
+.settings-dialog .mantine-Tabs-list[data-orientation="horizontal"] > .mantine-Tabs-tab {
   flex: none;
   padding-inline: var(--space-xs);
   /* the scrolling list clips what is drawn outside a tab: the focus ring goes inside */
@@ -310,9 +310,6 @@
   grid-column: 1 / -1;
 }
 
-.workbench .result-tablist .mantine-Tabs-tab {
-  flex: none;
-}
 @media screen and (width >= 62em) {
   .workbench .workspace-inputs .panel-fields > .mantine-InputWrapper-root {
     display: grid;
@@ -539,10 +536,6 @@
 
 .cartridge-figure .mantine-SegmentedControl-root {
   margin-bottom: var(--space-xs);
-}
-
-.workbench .result-tablist .mantine-Tabs-tab {
-  padding: var(--space-2xs) var(--space-xs);
 }
 
 @media screen and (width >= 62em) {
@@ -843,21 +836,6 @@
 @media screen and (width >= 62em) {
   .workbench .results-error > .mantine-Alert-root {
     margin: 0;
-  }
-
-  /* the selected tab changes color and underline only: a bolder label would widen the tab */
-  .workbench .result-tablist .mantine-Tabs-tab {
-    min-height: 2rem;
-    padding: 0 var(--space-sm);
-    border-bottom-width: 2px;
-    color: var(--muted);
-    font-size: var(--mantine-font-size-sm);
-  }
-
-  .workbench .result-tablist .mantine-Tabs-tab[data-active] {
-    border-bottom-color: var(--mantine-primary-color-filled);
-    background: none;
-    color: var(--ink);
   }
 }
 

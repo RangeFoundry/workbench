@@ -573,6 +573,10 @@
   min-width: 0;
 }
 
+.workbench .result-tablist > .astryx-tab-strip {
+  flex-wrap: wrap;
+}
+
 .result-tabbar {
   display: flex;
   align-items: center;

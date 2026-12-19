@@ -126,7 +126,7 @@ it('renders the discipline list: one row per discipline linking its page, no fed
   expect(out).toContain(`href="/disciplines/${pistol.id}"`)
   expect(out).not.toContain('href="/federations"')
   // the Disciplines tab selected
-  expect(out).toMatch(/aria-selected="true"[^>]*>(?:<[^>]+>)*Disciplines/)
+  expect(out).toMatch(/aria-current="true"[^>]*>(?:<[^>]+>)*Disciplines/)
 })
 
 it('gives the strip, the number, section, page and caliber classes, and the rule book with its page', () => {
@@ -179,7 +179,7 @@ it('counts per federation its disciplines and renders the list with the tabs and
   expect(out).not.toContain('Federations, ')
   expect(out).toContain('href="/federations/dsb"')
   expect(out).not.toContain('href="/disciplines"')
-  expect(out).toMatch(/aria-selected="true"[^>]*>(?:<[^>]+>)*Federations/)
+  expect(out).toMatch(/aria-current="true"[^>]*>(?:<[^>]+>)*Federations/)
   // the homepage link: the host as its name, no new window, no referrer
   expect(out).toMatch(/<a href="https:\/\/www\.dsb\.de\/"[^>]*rel="noopener noreferrer"[^>]*>dsb\.de<\/a>/)
 })

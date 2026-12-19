@@ -1,6 +1,7 @@
-import { Button, Switch, Tabs, Textarea } from '@mantine/core'
+import { Tab, TabList } from '@astryxdesign/core/TabList'
+import { Button, Switch, Textarea } from '@mantine/core'
 import { useClipboard, useMediaQuery } from '@mantine/hooks'
-import { memo, useMemo, useState } from 'react'
+import { memo, type ReactNode, useMemo, useState } from 'react'
 import dynamic from '@/platform/dynamic.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { canonicalNumberText } from '../i18n/number.ts'
@@ -268,19 +269,59 @@ function TrajectoryPanel() {
 type ChecklistItems = ReturnType<typeof useResult>['todo']
 
 /** The tab row, every tab in it: a narrow row wraps. */
-function ResultTabBar() {
+function ResultTabBar({ tab, choose }: { tab: ResultTab; choose: (v: ResultTab) => void }) {
   const { t } = useTranslation()
   // the first tab holds the readouts too; on a phone the page's own Results tab is beside them
   const wide = useMediaQuery('(width >= 62em)', false) ?? false
   return (
     <div className="result-tabbar">
-      <Tabs.List className="result-tablist">
+      <TabList
+        value={tab}
+        onChange={(v) => choose(v as ResultTab)}
+        role="tablist"
+        size="sm"
+        overflow="visible"
+        className="result-tablist"
+      >
         {resultTabs.map(([v, label]) => (
-          <Tabs.Tab key={v} value={v}>
-            {t(wide && v === 'results' ? msg('Results') : label)}
-          </Tabs.Tab>
+          <Tab
+            key={v}
+            value={v}
+            id={`result-tab-${v}`}
+            panelId={`result-panel-${v}`}
+            label={t(wide && v === 'results' ? msg('Results') : label)}
+          />
         ))}
-      </Tabs.List>
+      </TabList>
+    </div>
+  )
+}
+
+/** A result tab's panel, kept mounted while another is shown, so its state stays. */
+function Panel({
+  value,
+  tab,
+  className,
+  stale,
+  children,
+}: {
+  value: ResultTab
+  tab: ResultTab
+  className?: string
+  stale?: boolean
+  children: ReactNode
+}) {
+  return (
+    <div
+      role="tabpanel"
+      id={`result-panel-${value}`}
+      aria-labelledby={`result-tab-${value}`}
+      className={className}
+      data-stale={stale || undefined}
+      // inline, as the workbench's rules set each panel's display
+      style={tab === value ? undefined : { display: 'none' }}
+    >
+      {children}
     </div>
   )
 }
@@ -431,14 +472,14 @@ function BarrelSection({ stale }: { stale: boolean }) {
   )
 }
 
-function ResultPanels({ figureTab }: { figureTab: boolean }) {
+function ResultPanels({ figureTab, tab }: { figureTab: boolean; tab: ResultTab }) {
   const { t } = useTranslation()
   const { ok, stale, steps, opened, notes, setNotes, chronoSessions, setChronoSessions, system } = useResult()
   // held here, above the chart a new load unmounts, for this page's life: the file is read in the browser and stored nowhere
   const [trace, setTrace] = useState<MeasuredTrace>()
   return (
     <>
-      <Tabs.Panel value="results" className="results-panel">
+      <Panel value="results" tab={tab} className="results-panel">
         {heading('results', t)}
         {ok ? (
           // the figure below is no result: only the chart and the study fade while stale or running
@@ -452,8 +493,8 @@ function ResultPanels({ figureTab }: { figureTab: boolean }) {
         {/* the desktop draws the inputs' cartridge figure here (`inspectorFrame`) */}
         {figureTab && <FigureTab />}
         {ok && <BarrelSection stale={stale} />}
-      </Tabs.Panel>
-      <Tabs.Panel value="ladder" data-stale={stale || undefined}>
+      </Panel>
+      <Panel value="ladder" tab={tab} stale={stale}>
         {heading('ladder', t)}
         <LadderBody />
         <h2 className="print-only">{t('Measurements')}</h2>
@@ -465,16 +506,16 @@ function ResultPanels({ figureTab }: { figureTab: boolean }) {
             setSessions={setChronoSessions}
           />
         )}
-      </Tabs.Panel>
-      <Tabs.Panel value="groups">
+      </Panel>
+      <Panel value="groups" tab={tab}>
         {heading('groups', t)}
         {opened('groups') && <GroupsPanel />}
-      </Tabs.Panel>
-      <Tabs.Panel value="trajectory">
+      </Panel>
+      <Panel value="trajectory" tab={tab}>
         {heading('trajectory', t)}
         {opened('trajectory') && <TrajectoryPanel />}
-      </Tabs.Panel>
-      <Tabs.Panel value="notes">
+      </Panel>
+      <Panel value="notes" tab={tab}>
         {heading('notes', t)}
         <LoadLots />
         <SessionNotes />
@@ -486,7 +527,7 @@ function ResultPanels({ figureTab }: { figureTab: boolean }) {
           value={notes}
           onChange={(e) => setNotes(e.currentTarget.value)}
         />
-      </Tabs.Panel>
+      </Panel>
     </>
   )
 }
@@ -513,27 +554,23 @@ export const ResultsArea = memo(function ResultsArea() {
       // a result's load line, readouts and notes belong to the first tab; an error shows on every tab
       data-tab={ok ? tab : undefined}
     >
-      <Tabs
-        value={tab}
-        onChange={(v) => choose((v ?? 'results') as ResultTab)}
-        className="result-tabs workbench-results"
-      >
+      <div className="result-tabs workbench-results">
         <div className="workbench-centre">
           {ok && (
             <h2 id="interior-result" className="visually-hidden">
               {t('Result')}
             </h2>
           )}
-          <ResultTabBar />
+          <ResultTabBar tab={tab} choose={choose} />
           {/* one line: the load and the notice; the run's time and the stale mark are in the page bar's status, and the status, which the readouts repeat, is for screen readers */}
           <RunLine ok={ok} identity={identity} status={status} echoed={echoed} />
           <ResultsHead outcome={outcome} ok={ok} system={system} stale={stale} todo={todo} next={next} />
           {ok && <ResultNotes ok={ok} />}
           {/* the ladder bar drives every tab, above each */}
           <ShownStrip />
-          <ResultPanels figureTab={figureTab} />
+          <ResultPanels figureTab={figureTab} tab={tab} />
         </div>
-      </Tabs>
+      </div>
     </section>
   )
 })

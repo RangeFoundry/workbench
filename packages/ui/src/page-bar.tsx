@@ -144,6 +144,8 @@ export interface PageBarProps {
   single?: boolean
   /** Holds the box of the bar that replaces it, so nothing moves: the status row and the Page actions slot, empty and not shown. */
   reserve?: boolean | undefined
+  /** After the actions on every page, such as the app's units switch. */
+  end?: ReactNode
 }
 
 /** An action chosen in the panel closes it, a menu item in its portal too, not one that opens a menu or a dialog, which returns to it, nor an aria-disabled one, whose tooltip says why. */
@@ -269,6 +271,7 @@ export function PageBar({
   single = false,
   reserve = false,
   titleHidden = false,
+  end,
 }: PageBarProps): ReactElement {
   const [line, setLine] = useState<HTMLDivElement | null>(null)
   const panel = usePanel()
@@ -294,6 +297,7 @@ export function PageBar({
       )}
       {actions && !single && <PanelActions actions={actions} fold={fold} line={line} panel={panel} />}
       {reserve && <ActionIcon className="page-bar-toggle" variant="default" style={{ visibility: 'hidden' }} />}
+      {end !== undefined && <div className="page-bar-tail">{end}</div>}
     </div>
   )
 }

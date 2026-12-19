@@ -17,6 +17,8 @@
     "test:coverage": "pnpm run lingui:compile && vitest run --dir test --coverage"
   },
   "dependencies": {
+    "@astryxdesign/core": "catalog:",
+    "@astryxdesign/theme-neutral": "catalog:",
     "@lingui/core": "6.13.0",
     "@lingui/react": "6.13.0",
     "@mantine/core": "catalog:",
@@ -38,6 +40,7 @@
     "@rangefoundry/ui": "workspace:*",
     "@rangefoundry/units": "workspace:*",
     "@rangefoundry/use-cases": "workspace:*",
+    "@stylexjs/stylex": "catalog:",
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-start": "1.170.1",
     "dexie": "4.4.7",
@@ -54,6 +57,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "catalog:",
     "@lingui/cli": "6.13.0",
     "@lingui/conf": "6.13.0",
     "@lingui/format-po": "6.13.0",
