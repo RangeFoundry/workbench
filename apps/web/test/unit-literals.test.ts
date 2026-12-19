@@ -28,6 +28,7 @@ const other: [file: string, text: string][] = [
   ['apps/web/src/lib/bullet-compare.ts', 'em * 1100'],
   ['apps/web/src/lib/burn-rate.ts', 'perPa * 1e6'],
   ['apps/web/src/lib/record-fields.ts', '/ 1e6'],
+  ['apps/web/src/components/target-editor.tsx', 'maxUserDataBytes / 1e6'],
 ]
 
 function sources(dir: string): string[] {

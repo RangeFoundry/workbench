@@ -7414,6 +7414,9 @@ msgstr "The photo is only {n} px on its longer side."
 msgid "photoQuality.blurred"
 msgstr "The photo is soft: the edges of the target are blurred."
 
+msgid "targetEditor.photoTooLarge"
+msgstr "The photo is too large to save: a sheet file is limited to {limit} MB."
+
 msgid "targetEditor.photoSheetBrowserShots"
 msgstr "The photo of this sheet is not in this browser; its shots are kept."
 

@@ -128,20 +128,42 @@ export function checkedUserDataFileText(
   return check.ok ? { ok: true, text } : check
 }
 
-/** The photos of `files` in order while they fit in `room` bytes, and the ids of those left out. */
-function photosThatFit(files: EmbeddedFile[], room: number) {
+/** The photos of `photos` in order while they fit in `room` bytes, and the ids of those left out. */
+function photosThatFit(photos: { id: string; bytes: number }[], room: number) {
   let left = room
-  const kept: EmbeddedFile[] = []
+  const kept: string[] = []
   const out: string[] = []
-  for (const f of files) {
+  for (const { id, bytes } of photos) {
     // a photo adds its entry and less than 64 characters of indentation and separators
-    const size = fileBytes(JSON.stringify(f)) + 64
+    const size = bytes + 64
     if (size <= left) {
-      kept.push(f)
+      kept.push(id)
       left -= size
-    } else out.push(f.id)
+    } else out.push(id)
   }
   return { kept, left: out }
+}
+
+/** The bytes a photo of `size` bytes takes as a file entry: base64 and under 200 characters of keys, id and type. */
+export const embeddedPhotoBytes = (size: number): number => 4 * Math.ceil(size / 3) + 200
+
+/** Room kept for the records of a sheet file that carries one photo. */
+const sheetReserveBytes = 1_000_000
+
+/** True when a sheet file with a photo of `size` bytes stays under {@link maxUserDataBytes}. */
+export const photoFitsFile = (size: number): boolean => embeddedPhotoBytes(size) + sheetReserveBytes <= maxUserDataBytes
+
+/** The ids of the photos of `photos` that fit in an Export all file of `records` and `invalid`, by byte size and in order, and those left out. */
+export function photosForExport(
+  records: UserRecords,
+  photos: { id: string; size: number }[],
+  invalid: unknown[] = [],
+): { kept: string[]; left: string[] } {
+  const room = maxUserDataBytes - fileBytes(userDataFileText(records, undefined, invalid)) - 64
+  return photosThatFit(
+    photos.map(({ id, size }) => ({ id, bytes: embeddedPhotoBytes(size) })),
+    room,
+  )
 }
 
 /**
@@ -158,7 +180,14 @@ export function exportAllFileText(
   if (all.ok) return { ...all, left: [] }
   if (all.diagnostic.code !== 'tooLarge') return all
   const room = maxUserDataBytes - fileBytes(userDataFileText(records, undefined, invalid)) - 64
-  const { kept, left } = photosThatFit(files, room)
-  const checked = checkedUserDataFileText(records, kept, invalid)
+  const { left } = photosThatFit(
+    files.map((f) => ({ id: f.id, bytes: fileBytes(JSON.stringify(f)) })),
+    room,
+  )
+  const checked = checkedUserDataFileText(
+    records,
+    files.filter((f) => !left.includes(f.id)),
+    invalid,
+  )
   return checked.ok ? { ...checked, left } : checked
 }

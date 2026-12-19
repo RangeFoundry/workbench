@@ -1,10 +1,25 @@
 /** Target photos in user data files: the ids records point at, and base64 file entries. */
-import type { EmbeddedFile, UserRecord } from '@rangefoundry/schema'
+import { type EmbeddedFile, photosForExport, type UserRecord } from '@rangefoundry/schema'
+import type { InvalidRecord } from './user-data.ts'
 
 /** Ids of the photos the target sheets among `records` point at. */
 export const photoIds = (records: UserRecord[]) => [
   ...new Set(records.flatMap((r) => (r.kind === 'targetSheet' && r.data.photo ? [r.data.photo] : []))),
 ]
+
+/** The photos of an Export all file as entries, chosen by byte length before any is encoded, and the ids left out. */
+export async function photosForExportAll(
+  records: UserRecord[],
+  invalid: InvalidRecord[],
+  blobs: { id: string; blob: Blob }[],
+) {
+  const { kept, left } = photosForExport(
+    records,
+    blobs.map(({ id, blob }) => ({ id, size: blob.size })),
+    invalid.map((i) => i.raw),
+  )
+  return { files: await embedFiles(blobs.filter((b) => kept.includes(b.id))), left }
+}
 
 /** Blobs as file entries, base64 in chunks: one spread over megabytes overflows the stack. */
 export function embedFiles(blobs: { id: string; blob: Blob }[]): Promise<EmbeddedFile[]> {

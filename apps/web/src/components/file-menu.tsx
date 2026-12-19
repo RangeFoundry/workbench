@@ -66,7 +66,7 @@ import {
 } from '../lib/user-data.ts'
 import { reasonText, refNote } from '../lib/user-data-wording.ts'
 import { holdsSkipped, ownsFile, recordFileName } from '../lib/user-file-names.ts'
-import { embedFiles, photoIds } from '../lib/user-photos.ts'
+import { embedFiles, photoIds, photosForExportAll } from '../lib/user-photos.ts'
 import type { Worded } from '../lib/wording.ts'
 import { canPickFolder, chooseFolder, folderAllowed, forgetFolder, restoreFolder } from '../lib/workspace-folder.ts'
 import { useAddress, usePageHost } from '../platform/page-host.tsx'
@@ -188,16 +188,19 @@ export interface FileMenuHandle {
 /** An item a page adds to the Open menu. */
 type FileMenuItem = { label: string; run: () => void }
 
-/** The photos `records` point at, as file entries; the ones not in this browser are left out. */
-async function photosOf(records: UserRecord[]) {
+/** The photos `records` point at that this browser holds. */
+async function storedPhotosOf(records: UserRecord[]) {
   const blobs = await Promise.all(
     photoIds(records).map(async (id) => ({
       id,
       blob: await storedPhoto(id).catch(() => undefined),
     })),
   )
-  return embedFiles(blobs.filter((b): b is { id: string; blob: Blob } => b.blob !== undefined))
+  return blobs.filter((b): b is { id: string; blob: Blob } => b.blob !== undefined)
 }
+
+/** The photos `records` point at, as file entries; the ones not in this browser are left out. */
+const photosOf = async (records: UserRecord[]) => embedFiles(await storedPhotosOf(records))
 
 /** The user manufacturer `record` names, as `carried` holds it, kept unless one of its id is stored; false when the store refused it. */
 async function keepMakers(record: UserRecord, carried: UserRecord[]) {
@@ -1473,7 +1476,10 @@ function FileMenuOf<K extends UserRecordKind>({
     }
     // a plain import() like the data file import's: Export all is one click of the menu
     const { exportAllText, exportNotes } = await import('../lib/data-files.ts')
-    const checked = exportAllText(records, await photosOf(records), invalid)
+    // sized before encoding: the photos of a large store pass the string limit once encoded
+    const { files, left } = await photosForExportAll(records, invalid, await storedPhotosOf(records))
+    const exported = exportAllText(records, files, invalid)
+    const checked = exported.ok ? { ...exported, left: [...left, ...exported.left] } : exported
     if (!checked.ok) {
       const { reason } = checked
       setFailure(({ t, ...tr }) => t('Not exported: {reason}', { reason: reasonText(reason, { t, ...tr }) }))

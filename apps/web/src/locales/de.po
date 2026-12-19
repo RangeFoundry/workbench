@@ -9882,6 +9882,10 @@ msgstr "Das Foto ist auf der längeren Seite nur {n} px groß."
 msgid "photoQuality.blurred"
 msgstr "Das Foto ist unscharf: Die Kanten der Zielscheibe sind verwischt."
 
+# en: "The photo is too large to save: a sheet file is limited to {limit} MB."
+msgid "targetEditor.photoTooLarge"
+msgstr "Das Foto ist zu groß zum Speichern: Eine Blattdatei ist auf {limit} MB begrenzt."
+
 # en: "The photo of this sheet is not in this browser; its shots are kept."
 msgid "targetEditor.photoSheetBrowserShots"
 msgstr "Das Foto dieses Blatts befindet sich nicht in diesem Browser; seine Schüsse bleiben erhalten."

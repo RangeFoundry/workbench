@@ -4,6 +4,8 @@ import { useElementSize, useMediaQuery, useMergedRef } from '@mantine/hooks'
 import {
   type CalibrationReference,
   type GroupFace,
+  maxUserDataBytes,
+  photoFitsFile,
   photoTypes,
   type SessionRecord,
   type SheetNote,
@@ -732,6 +734,16 @@ export function TargetEditor({
           i18n._({
             id: 'targetEditor.fileNotPhoto',
             message: 'The file is not a photo: JPEG, PNG, WebP, GIF, AVIF, HEIC or BMP.',
+          }),
+        true,
+      )
+    if (!photoFitsFile(file.size))
+      return say(
+        (_, i18n) =>
+          i18n._({
+            id: 'targetEditor.photoTooLarge',
+            message: 'The photo is too large to save: a sheet file is limited to {limit} MB.',
+            values: { limit: maxUserDataBytes / 1e6 },
           }),
         true,
       )
