@@ -21,12 +21,15 @@ export const Route = createFileRoute('/powders/burn-rates')({
     const c = await readCatalogue()
     const names = manufacturerNames(c.manufacturers().items)
     // the page carries names only; the overlay fetches the burn law of each powder it shows
-    const all = (c.powders().items as PowderSummary[]).map((p) => classifyPowder(p, names))
+    const all = (c.powders().items as PowderSummary[]).map((p) => ({
+      c: classifyPowder(p, names),
+      confidence: p.confidence,
+    }))
     const options = all
-      .filter(isFitted)
-      .map((p) => ({ value: p.id, label: p.label }))
+      .flatMap(({ c, confidence }) => (isFitted(c) ? [{ value: c.id, label: c.label, confidence }] : []))
       .sort((a, b) => a.label.localeCompare(b.label))
-    return { options, unfitted: all.filter((p): p is UnfittedPowder => !isFitted(p)) }
+    const unfitted = all.flatMap(({ c, confidence }) => (isFitted(c) ? [] : [{ ...c, confidence }]))
+    return { options, unfitted }
   },
   head: () =>
     listHead(

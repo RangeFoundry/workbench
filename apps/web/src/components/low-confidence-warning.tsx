@@ -10,7 +10,7 @@ import { ConfidenceMark } from './field-table.tsx'
 loadEnglish(englishMessages)
 
 /** The warning of a value, record or result of low confidence: an icon and words, never color alone; one mark for every place that shows low-confidence data. */
-function LowConfidenceWarning({ short = false }: { short?: boolean }) {
+export function LowConfidenceWarning({ short = false }: { short?: boolean }) {
   const { i18n } = useLingui()
   return (
     <Badge

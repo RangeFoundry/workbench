@@ -19,7 +19,8 @@ class RefitFirst extends BaseSequencer {
 
 export default defineConfig({
   test: {
-    testTimeout: 30_000,
+    // a 4-vCPU CI runner takes ~15 times what a test takes alone (a fit test: 2.3 s alone, 34.9 s there), so 30 s failed it at random
+    testTimeout: process.env.CI ? 90_000 : 30_000,
     sequence: { sequencer: RefitFirst },
     // a test file blocks while its fits run on threads, so a file per core, none kept for vitest, as far as the memory reaches
     maxWorkers: workers,
