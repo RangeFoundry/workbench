@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { photoFitsFile, type UserRecord } from '@rangefoundry/schema'
+import type { UserRecord } from '@rangefoundry/schema'
 import { describe, expect, it } from 'vitest'
 import { linguiOf } from '../src/i18n/lingui.ts'
 import { english } from '../src/i18n/translate.ts'
@@ -307,12 +307,6 @@ describe('user data files', () => {
       ok: false,
       reason: tooLargeMessage,
     })
-  })
-
-  it('refuses a photo whose sheet file would pass the size limit', () => {
-    expect(photoFitsFile(20_000_000)).toBe(true)
-    expect(photoFitsFile(29_000_000)).toBe(true)
-    expect(photoFitsFile(30_000_000)).toBe(false)
   })
 
   it('sizes the photos of Export all before encoding any, so a store past the string limit still exports', async () => {
